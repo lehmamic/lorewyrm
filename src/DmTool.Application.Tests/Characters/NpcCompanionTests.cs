@@ -259,7 +259,13 @@ public sealed class NpcCompanionTests
 
     private async Task<(int Npcs, int Characters)> CountAsync() => (
         (await new ListCampaignNpcsQueryHandler(
-                _context.Articles, _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.Scopes, _context.Policy)
+                _context.Articles,
+                _context.Campaigns,
+                _context.Characters,
+                _context.CharacterAccess,
+                _context.Scopes,
+                _context.Policy,
+                _context.Readers)
             .Handle(new ListCampaignNpcsQuery(_campaign.Id), Token)).Count,
         (await new ListCampaignCharactersQueryHandler(
                 _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.CharacterResponses, _context.Policy)
@@ -305,10 +311,18 @@ public sealed class NpcCompanionTests
 
     private async Task<ArticleResponse> LinkAsync(CharacterId? characterId, ArticleCategory category = ArticleCategory.Person) =>
         await new UpdateArticleCommandHandler(
-                _context.Articles, _context.Scopes, _context.ArticleDetails, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
+                _context.Articles,
+                _context.Scopes,
+                _context.ArticleDetails,
+                _context.NpcReferences,
+                _context.NpcFightMaximums,
+                _context.ArticleResponses,
+                _context.Policy,
+                _context.Readers,
+                _context.Clock)
             .Handle(
                 new UpdateArticleCommand(
-                    _article.Id, _article.Name, category, _article.Status, _article.Summary, _article.Content,
+                    _article.Id, _article.Text().Name, category, _article.Status, _article.Text().Summary, _article.Text().Content,
                     _article.ParentId, [],
                     Npc: new NpcDetailsData(Statblock: characterId is { } id ? new NpcStatblockData(CharacterId: id) : null)),
                 Token);

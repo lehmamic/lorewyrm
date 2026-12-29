@@ -47,6 +47,7 @@ export function NpcList({ campaignId, npcs: npcsKey, canEdit, onNew }: NpcListPr
         role
         faction
         location
+        searchTexts
         parent {
           articleId
           name
@@ -64,7 +65,9 @@ export function NpcList({ campaignId, npcs: npcsKey, canEdit, onNew }: NpcListPr
     (npc) =>
       matchesFilter(parentsOf(npc), parent) &&
       matchesStatusFilter(npc.status, status) &&
-      [npc.name, ...detailsOf(npc), npc.parent?.name, npc.summary].some((value) => value?.toLowerCase().includes(text)),
+      [npc.name, ...detailsOf(npc), npc.parent?.name, npc.summary, ...npc.searchTexts].some((value) =>
+        value?.toLowerCase().includes(text),
+      ),
   );
 
   const showAll = () => {

@@ -11,4 +11,5 @@ public sealed record NpcSummaryResponse(
     string? Role,
     string? Faction,
     string? Location,
-    NpcParentResponse? Parent);
+    NpcParentResponse? Parent,
+    IReadOnlyList<string> SearchTexts);

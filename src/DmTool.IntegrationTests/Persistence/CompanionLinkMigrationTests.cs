@@ -55,7 +55,7 @@ public sealed class CompanionLinkMigrationTests(MongoFixture mongo) : IClassFixt
 
     private async Task<Character> AddAsync(bool joins)
     {
-        var article = Article.Create(_scope, "Vex", ArticleCategory.Person, null, null, WorldFactory.CreatedAt);
+        var article = Article.Create(ContentLanguage.English, _scope, "Vex", ArticleCategory.Person, null, null, WorldFactory.CreatedAt);
         var character = Character.StartForNpc(
             article.Id, _scope.CampaignId!.Value, RuleSystemId.From("dnd-2024"), "Vex", "create", "class", "{}",
             StateVersions.Current, WorldFactory.CreatedAt);

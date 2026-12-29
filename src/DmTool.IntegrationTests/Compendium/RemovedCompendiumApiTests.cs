@@ -114,7 +114,7 @@ public sealed class RemovedCompendiumApiTests(SamplePacksFixture fixture) : ICla
         statblock.Delete(Now);
         await services.GetRequiredService<IStatblockRepository>().AddAsync(statblock, Token);
 
-        var article = Article.Create(ArticleScope.OfWorld(world.Id), "Swamp", ArticleCategory.Person, null, Link, Now);
+        var article = Article.Create(ContentLanguage.English, ArticleScope.OfWorld(world.Id), "Swamp", ArticleCategory.Person, null, Link, Now);
         await services.GetRequiredService<IArticleRepository>().AddAsync(article, Token);
 
         var encounter = Encounter.Create(campaign.Id, "Ambush", [], null, Now);

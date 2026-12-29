@@ -73,10 +73,10 @@ public sealed class ArticleVisibilityTests
 
         await AssertVisibleAsync(shown, hidden, seesDrafts);
 
-        var listed = await new ListWorldArticlesQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+        var listed = await new ListWorldArticlesQueryHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy)
             .Handle(new ListWorldArticlesQuery(_world.Id), Token);
         AssertListed(listed, shown, hidden, seesDrafts);
-        var targets = await new ListWorldLinkTargetsQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+        var targets = await new ListWorldLinkTargetsQueryHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Readers)
             .Handle(new ListWorldLinkTargetsQuery(_world.Id), Token);
         Assert.Equal(seesDrafts ? hidden.Count + 1 : 1, targets.Count);
         Assert.Contains(targets, target => target.Id == shown.Id.Value);
@@ -145,7 +145,14 @@ public sealed class ArticleVisibilityTests
         SignIn(viewer);
 
         var targets = await new ListCampaignLinkTargetsQueryHandler(
-                _context.Campaigns, _context.Articles, _context.Characters, _context.Statblocks, _context.Scopes, _context.CharacterAccess, _context.Policy)
+                _context.Campaigns,
+                _context.Articles,
+                _context.Characters,
+                _context.Statblocks,
+                _context.Scopes,
+                _context.CharacterAccess,
+                _context.Policy,
+                _context.Readers)
             .Handle(new ListCampaignLinkTargetsQuery(_campaign.Id), Token);
 
         Assert.Equal(expected, targets.Select(target => target.Name).Order(StringComparer.Ordinal));
@@ -176,8 +183,13 @@ public sealed class ArticleVisibilityTests
             _context.SignedIn = viewer;
             var summary = Assert.Single(
                 await new ListCampaignNpcsQueryHandler(
-                    _context.Articles, _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.Scopes,
-                    _context.Policy)
+                    _context.Articles,
+                    _context.Campaigns,
+                    _context.Characters,
+                    _context.CharacterAccess,
+                    _context.Scopes,
+                    _context.Policy,
+                    _context.Readers)
                     .Handle(new ListCampaignNpcsQuery(_campaign.Id), Token),
                 listed => listed.Id == npc.Id.Value);
             return ((await GetAsync(npc)).References.Count, summary.Faction, summary.Location);
@@ -190,8 +202,13 @@ public sealed class ArticleVisibilityTests
         _context.Articles.Seed(ArticleFactory.InCampaign(_campaign, "Vex", ArticleCategory.Person))
             .ChangeStatus(ArticleStatus.Ready, WorldFactory.CreatedAt);
         var handler = new ListCampaignNpcsQueryHandler(
-                    _context.Articles, _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.Scopes,
-                    _context.Policy);
+                    _context.Articles,
+                    _context.Campaigns,
+                    _context.Characters,
+                    _context.CharacterAccess,
+                    _context.Scopes,
+                    _context.Policy,
+                    _context.Readers);
 
         _context.SignedIn = _player;
         Assert.Empty(await handler.Handle(new ListCampaignNpcsQuery(_campaign.Id), Token));
@@ -279,9 +296,17 @@ public sealed class ArticleVisibilityTests
 
         async Task<ArticleResponse> SaveAsync(IReadOnlyList<ArticleReferenceData> references) =>
             await new UpdateArticleCommandHandler(
-                    _context.Articles, _context.Scopes, _context.ArticleDetails, _context.NpcReferences, _context.NpcFightMaximums, _context.Policy, _context.Clock)
+                    _context.Articles,
+                    _context.Scopes,
+                    _context.ArticleDetails,
+                    _context.NpcReferences,
+                    _context.NpcFightMaximums,
+                    _context.ArticleResponses,
+                    _context.Policy,
+                    _context.Readers,
+                    _context.Clock)
                 .Handle(
-                    new UpdateArticleCommand(npc.Id, npc.Name, npc.Category, null, null, null, null, references), Token);
+                    new UpdateArticleCommand(npc.Id, npc.Text().Name, npc.Category, null, null, null, null, references), Token);
     }
 
     private static void AssertListed(
@@ -342,17 +367,17 @@ public sealed class ArticleVisibilityTests
         };
 
     private async Task<ArticleResponse> GetAsync(Article article) =>
-        await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.Policy)
+        await new GetArticleQueryHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy)
             .Handle(new GetArticleQuery(article.Id), Token);
 
     private async Task<IReadOnlyList<ArticleSummaryResponse>> ListCampaignAsync() =>
-        await new ListCampaignArticlesQueryHandler(_context.Articles, _context.Campaigns, _context.Policy)
+        await new ListCampaignArticlesQueryHandler(_context.Articles, _context.Campaigns, _context.ArticleResponses, _context.Policy)
             .Handle(new ListCampaignArticlesQuery(_campaign.Id), Token);
 
     private Task<ArticleResponse> SetStatusAsync(Article article, ArticleStatus status) =>
         SendAsync(new SetArticleStatusCommand(article.Id, status));
 
     private async Task<ArticleResponse> SendAsync(SetArticleStatusCommand command) =>
-        await new SetArticleStatusCommandHandler(_context.Articles, _context.Scopes, _context.Policy, _context.Clock)
+        await new SetArticleStatusCommandHandler(_context.Articles, _context.Scopes, _context.ArticleResponses, _context.Policy, _context.Clock)
             .Handle(command, Token);
 }

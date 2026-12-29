@@ -32,6 +32,7 @@ const campaignQuery = graphql`
         targetId
         name
         aliases
+        searchTexts
         category
         isCampaignArticle
       }
@@ -48,6 +49,7 @@ const worldQuery = graphql`
         targetId
         name
         aliases
+        searchTexts
         category
         isCampaignArticle
       }
@@ -86,10 +88,10 @@ const kindOf: Record<string, LinkKind | undefined> = {
 
 type LoadedTarget = NonNullable<linkIndexProviderWorldQuery['response']['world']>['linkTargets'][number];
 
-function toTarget({ kind, targetId, name, aliases, category, isCampaignArticle }: LoadedTarget): LinkTarget[] {
+function toTarget({ kind, targetId, category, ...target }: LoadedTarget): LinkTarget[] {
   const known = kindOf[kind];
 
-  return known ? [{ kind: known, id: targetId, name, aliases, category: category ?? null, isCampaignArticle }] : [];
+  return known ? [{ ...target, kind: known, id: targetId, category: category ?? null }] : [];
 }
 
 export type LinkIndexProviderProps = {

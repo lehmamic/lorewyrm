@@ -27,7 +27,10 @@ public sealed record ArticleModel(
     Instant CreatedAt,
     Instant? UpdatedAt,
     [property: GraphQLDescription(PlayedDescriptions.PlayedAt)] Instant? PlayedAt,
-    [property: GraphQLDescription(PlayedDescriptions.IsPlayed)] bool? IsPlayed)
+    [property: GraphQLDescription(PlayedDescriptions.IsPlayed)] bool? IsPlayed,
+    [property: GraphQLDescription("The language of the shown texts: that of the user, else English, else the one the article has.")]
+    string Language,
+    [property: GraphQLDescription("The languages the article has a text in.")] IReadOnlyList<string> Languages)
 {
     public static ArticleModel From(ArticleResponse article) =>
         new(
@@ -54,5 +57,7 @@ public sealed record ArticleModel(
             article.CreatedAt,
             article.UpdatedAt,
             article.PlayedAt,
-            article.IsPlayed);
+            article.IsPlayed,
+            article.Language,
+            article.Languages);
 }

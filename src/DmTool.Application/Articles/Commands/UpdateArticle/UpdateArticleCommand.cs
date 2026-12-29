@@ -15,4 +15,8 @@ public sealed record UpdateArticleCommand(
     IReadOnlyList<SceneTransitionData>? Transitions = null,
     NpcDetailsData? Npc = null,
     IReadOnlyList<string>? Aliases = null,
-    string? Role = null) : ICommand<ArticleResponse>;
+    string? Role = null,
+    string? Language = null,
+    IReadOnlyList<ArticleTextData>? OtherTexts = null,
+    // For clients that send back the text they showed without naming its language.
+    bool KeepsShownLanguage = false) : ICommand<ArticleResponse>;

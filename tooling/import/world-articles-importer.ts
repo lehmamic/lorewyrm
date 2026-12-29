@@ -24,6 +24,7 @@ export const worldArticlesImporter: Importer = {
     const articles = await syncArticles({
       api: context.api,
       isDryRun: context.isDryRun,
+      language: context.language,
       scope: { worldId: world.id },
       scopeExists: world.exists,
       keyPrefixes: ['world/'],

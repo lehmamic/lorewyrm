@@ -52,7 +52,7 @@ public sealed class NpcVitalsMigrationTests(MongoFixture mongo) : IClassFixture<
     public async Task ChoicesAndVitalsAreStoredAndOlderDocumentsStillLoad()
     {
         var toad = NpcStatblock.OfEntry(CompendiumEntryId.From("dnd-2024:monster:cave-toad"), [new("knack", ["hide"])]);
-        var npc = Article.Create(_scope, "Vex", ArticleCategory.Person, null, null, Now);
+        var npc = Article.Create(ContentLanguage.English, _scope, "Vex", ArticleCategory.Person, null, null, Now);
         npc.ChangeNpc(NpcDetails.Empty.WithStatblock(toad), Now);
         npc.ChangeVitals(new NpcVitals(20, 3, 1, [Prone]));
         await Articles.AddAsync(npc, Token);
@@ -74,7 +74,7 @@ public sealed class NpcVitalsMigrationTests(MongoFixture mongo) : IClassFixture<
 
     private async Task<ArticleId> AddNpcAsync(NpcVitals? vitals = null)
     {
-        var npc = Article.Create(_scope, "Vex", ArticleCategory.Person, null, null, Now);
+        var npc = Article.Create(ContentLanguage.English, _scope, "Vex", ArticleCategory.Person, null, null, Now);
         if (vitals is not null)
         {
             npc.ChangeVitals(vitals);

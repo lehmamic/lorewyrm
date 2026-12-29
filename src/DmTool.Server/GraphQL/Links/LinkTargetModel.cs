@@ -14,7 +14,9 @@ public sealed record LinkTargetModel(
     string Name,
     IReadOnlyList<string> Aliases,
     ArticleCategory? Category,
-    bool IsCampaignArticle)
+    bool IsCampaignArticle,
+    [property: GraphQLDescription("Names and aliases in the languages that are not shown, so that a search finds them.")]
+    IReadOnlyList<string> SearchTexts)
 {
     [GraphQLType<NonNullType<IdType>>]
     [GraphQLDescription("The global id of the article, character or stat block.")]
@@ -27,5 +29,5 @@ public sealed record LinkTargetModel(
     };
 
     public static LinkTargetModel From(LinkTargetResponse target) =>
-        new(target.Kind, target.Id, target.Name, target.Aliases, target.Category, target.IsCampaignArticle);
+        new(target.Kind, target.Id, target.Name, target.Aliases, target.Category, target.IsCampaignArticle, target.SearchTexts);
 }

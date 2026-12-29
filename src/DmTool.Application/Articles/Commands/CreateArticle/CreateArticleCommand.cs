@@ -14,4 +14,6 @@ public sealed record CreateArticleCommand(
     string? Summary,
     string? SourceKey = null,
     string? Content = null,
-    ArticleDetailsData? Details = null) : ICommand<ArticleResponse>;
+    ArticleDetailsData? Details = null,
+    string? Language = null,
+    IReadOnlyList<ArticleTextData>? OtherTexts = null) : ICommand<ArticleResponse>;

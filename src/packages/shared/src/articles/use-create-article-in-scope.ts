@@ -32,6 +32,7 @@ export function useCreateArticleInScope(scope: ArticleScope) {
         order: null,
         status: ArticleStatus.Draft,
         summary: input.summary ?? null,
+        searchTexts: input.otherTexts?.map(({ name }) => name) ?? [],
         isCampaignArticle: scope.kind === ArticleScopeKind.Campaign,
         isPlayed: null,
       };

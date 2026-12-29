@@ -53,6 +53,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<CleanupRestorer>();
         services.AddScoped<NpcReferences>();
         services.AddScoped<ArticleDetails>();
+        services.AddScoped<ArticleResponses>();
+        services.AddScoped<ReaderLanguage>();
         services.AddScoped<CharacterAccess>();
         services.AddScoped<CharacterRules>();
         services.AddScoped<CharacterOptions>();

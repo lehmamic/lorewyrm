@@ -17,7 +17,7 @@ import { useSetEncounterSceneMutation } from './use-set-encounter-scene-mutation
 export type EncounterScenesFieldProps = {
   campaignId: string;
   encounter: encounterScenesField_encounter$key;
-  scenes: readonly { readonly id: string; readonly name: string }[];
+  scenes: readonly { readonly id: string; readonly name: string; readonly searchTexts: readonly string[] }[];
 };
 
 export function EncounterScenesField({ campaignId, encounter, scenes }: EncounterScenesFieldProps) {
@@ -88,7 +88,7 @@ export function EncounterScenesSelect({ campaignId, scenes, linked, onAdd, onRem
         )}
         <Combobox
           aria-label={t`Add a scene`}
-          options={others.map((scene) => ({ value: scene.id, label: scene.name }))}
+          options={others.map((scene) => ({ value: scene.id, label: scene.name, keywords: [...scene.searchTexts] }))}
           value={null}
           onValueChange={onAdd}
           placeholder={t`Add a scene`}

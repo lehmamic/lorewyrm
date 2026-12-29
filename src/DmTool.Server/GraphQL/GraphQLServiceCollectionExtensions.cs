@@ -80,6 +80,8 @@ public static class GraphQLServiceCollectionExtensions
                     "How many of an encounter row have it, 0 for each of them. Null keeps what is saved for this item. Not for NPCs.");
             })
             .AddInputObjectType<NpcDetailsData>(descriptor => descriptor.Name("NpcDetailsInput"))
+            .AddInputObjectType<ArticleTextData>(descriptor => descriptor.Name("ArticleTextInput"))
+            .AddInputObjectType<ArticleNpcTextsData>(descriptor => descriptor.Name("ArticleNpcTextsInput"))
             .AddInputObjectType<NpcStatblockData>(descriptor =>
             {
                 descriptor.Name("NpcStatblockInput");

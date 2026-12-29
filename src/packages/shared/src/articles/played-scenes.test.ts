@@ -16,6 +16,7 @@ const article = (
   order: null,
   status: 'DRAFT',
   summary: null,
+  searchTexts: [],
   isCampaignArticle: true,
   isPlayed,
 });

@@ -17,7 +17,8 @@ public sealed class ListCampaignLinkTargetsQueryHandler(
     IStatblockRepository statblocks,
     ArticleScopes scopes,
     CharacterAccess characterAccess,
-    IAuthorizationPolicy policy)
+    IAuthorizationPolicy policy,
+    ReaderLanguage readers)
     : IQueryHandler<ListCampaignLinkTargetsQuery, IReadOnlyList<LinkTargetResponse>>
 {
     public async ValueTask<IReadOnlyList<LinkTargetResponse>> Handle(
@@ -33,15 +34,17 @@ public sealed class ListCampaignLinkTargetsQueryHandler(
             .Concat(await articles.ListByScopeAsync(ArticleScope.OfWorld(campaign.WorldId), cancellationToken))
             .Where(visibility.CanSee);
 
+        var reader = await readers.GetAsync(cancellationToken);
+
         if (query.AsPlayers)
         {
             var group = await scopes.GroupVisibilityAsync(campaign, cancellationToken);
-            return [.. found.Where(group.CanSee).Select(article => article.ToLinkTarget())];
+            return [.. found.Where(group.CanSee).Select(article => article.ToLinkTarget(reader))];
         }
 
         return
         [
-            .. found.Select(article => article.ToLinkTarget()),
+            .. found.Select(article => article.ToLinkTarget(reader)),
             .. (await characters.ListByCampaignAsync(campaign.Id, cancellationToken))
                 .Where(character => character.Name is not null && characterAccess.CanRead(character, campaign, policy))
                 .Select(character => character.ToLinkTarget()),

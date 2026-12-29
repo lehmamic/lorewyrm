@@ -6,6 +6,7 @@ A person sets theme, language, units, paper size and the mails once for the web 
 
 - `settings-profile` shows name and address.
 - `settings-theme`, `settings-language`, `settings-units` and `settings-paper` are stored for the account.
+- `settings-language-texts` shows the texts of articles in the new language at once.
 - `settings-paper-print` every print view starts with the chosen paper, A4 as long as nothing is chosen.
 - `settings-mails` switches the mails about sessions on and off per kind. Notifications in the app always arrive.
 - `settings-app` says on web how to install Lorewyrm, and that it looks for a new version by itself. The Studio has no such section.
@@ -74,6 +75,35 @@ see in complementary "Tool: Compendium" text "18 m"
 click in complementary "Tool: Compendium" button ="Close"
 ```
 
+- **Texts of articles follow** the language, without a reload. The article is created for this, with a German name of its own.
+
+```steps gm
+mcp list_campaigns
+keep campaign "The Dimming Lamps" id
+mcp create_article {"campaignId":"<campaign>","name":"The lamp oil","category":"Item"}
+keep oil id
+mcp update_article {"articleId":"<oil>","name":"Das Lampenöl","category":"Item","language":"de"}
+goto /
+click link /^The Dimming Lamps/
+click in navigation "Campaign modes" link "Plan"
+click in navigation "Planning" link "Articles"
+click treeitem "The lamp oil"
+see h2 "The lamp oil"
+press "ControlOrMeta+Shift+p"
+see dialog "Command bar"
+type "Switch language"
+click option /^Switch language/
+click option "Language: Deutsch"
+see h2 "Das Lampenöl"
+press "ControlOrMeta+Shift+p"
+see dialog "Befehlsleiste"
+type "Sprache wechseln"
+click option /^Sprache wechseln/
+click option "Sprache: English"
+see h2 "The lamp oil"
+settle
+```
+
 - **The menu of the avatar** switches the language at once, also without a connection: the page and the menu itself. Without a
   connection the choice cannot be saved, which logs an error.
 
@@ -108,7 +138,7 @@ see menuitem "Sign out"
 see menuitemradio "Dark"
 shot menu-english
 press "Escape"
-expect-error "ERR_INTERNET_DISCONNECTED"
+expect-error /ERR_INTERNET_DISCONNECTED|the connection is cut/
 online
 ```
 

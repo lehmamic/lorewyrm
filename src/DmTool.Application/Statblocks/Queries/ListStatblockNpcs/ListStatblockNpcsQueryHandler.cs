@@ -11,6 +11,7 @@ public sealed class ListStatblockNpcsQueryHandler(
     IStatblockRepository statblocks,
     IArticleRepository articles,
     StatblockAccess access,
+    ArticleResponses responses,
     IAuthorizationPolicy policy)
     : IQueryHandler<ListStatblockNpcsQuery, IReadOnlyList<ArticleSummaryResponse>>
 {
@@ -21,9 +22,10 @@ public sealed class ListStatblockNpcsQueryHandler(
         var campaign = await access.AuthorizeAsync(
             statblock.CampaignId, CampaignPermission.ViewSecrets, policy, cancellationToken);
 
-        return (await articles.ListByScopeAsync(
+        var users = (await articles.ListByScopeAsync(
                 ArticleScope.OfCampaign(campaign.WorldId, campaign.Id), cancellationToken))
-            .Where(article => article.IsNpc && article.Npc?.Statblock?.Value.StatblockId == statblock.Id)
-            .ToSummaries(policy, campaign);
+            .Where(article => article.IsNpc && article.Npc?.Statblock?.Value.StatblockId == statblock.Id);
+
+        return await responses.SummariesAsync(users, campaign, cancellationToken);
     }
 }

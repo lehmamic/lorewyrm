@@ -115,6 +115,13 @@ internal sealed class HandlerContext
 
     public InMemoryArticleRepository Articles { get; } = new();
 
+    public IUserPreferencesRepository Preferences { get; } = Substitute.For<IUserPreferencesRepository>();
+
+    // One per use case, as in a request.
+    public ReaderLanguage Readers => new(Preferences, CurrentUser);
+
+    public ArticleResponses ArticleResponses => new(Articles, Scopes, Policy, Readers);
+
     public InMemoryCharacterRepository Characters { get; } = new();
 
     public InMemoryStatblockRepository Statblocks { get; } = new();
@@ -211,7 +218,7 @@ internal sealed class HandlerContext
     public NpcFightMaximums NpcFightMaximumsWith(ISessionRepository sessions, IRuleEngine engine) =>
         new(sessions, SessionEditor(sessions), ContenderLoader(engine), Policy, NullLogger<NpcFightMaximums>.Instance);
 
-    public SessionResponses SessionResponses => new(Users, Articles, Worlds, OpponentNames, CurrentUser, Policy);
+    public SessionResponses SessionResponses => new(Users, Articles, Worlds, OpponentNames, Readers, CurrentUser, Policy);
 
     public InMemoryNotificationRepository Notifications { get; } = new();
 
@@ -251,7 +258,7 @@ internal sealed class HandlerContext
 
     public CompendiumEntryLookup CompendiumEntryLookup => new(Compendium, EntryReplacementCatalog);
 
-    public OpponentNames OpponentNames => new(CompendiumEntryLookup, SourceAccess);
+    public OpponentNames OpponentNames => new(CompendiumEntryLookup, SourceAccess, Articles, Readers);
 
     public UsableEntries UsableEntries => new(CompendiumEntryLookup, SourceAccess);
 

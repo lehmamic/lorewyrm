@@ -27,7 +27,7 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
         var town = ArticleFactory.InWorld(world);
         var plot = ArticleFactory.InCampaign(campaign, "Act one");
         var villain = ArticleFactory.InCampaign(campaign, "Captain Vex", ArticleCategory.Person, plot);
-        villain.Update("Captain Vex", ArticleCategory.Person, ArticleStatus.Outdated, "Smuggler", "# Vex", Later);
+        villain.Update(ContentLanguage.English, "Captain Vex", ArticleCategory.Person, ArticleStatus.Outdated, "Smuggler", "# Vex", Later);
         villain.ReplaceReferences([(ArticleReferenceFields.Location, town)], Later);
 
         foreach (var article in new[] { town, plot, villain })
@@ -41,8 +41,8 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
         Assert.Equal(ArticleScope.OfCampaign(world.Id, campaign.Id), loaded.Scope);
         Assert.Equal(plot.Id, loaded.ParentId);
         Assert.Equal(ArticleStatus.Outdated, loaded.Status);
-        Assert.Equal("Smuggler", loaded.Summary);
-        Assert.Equal("# Vex", loaded.Content);
+        Assert.Equal("Smuggler", loaded.Text().Summary);
+        Assert.Equal("# Vex", loaded.Text().Content);
         Assert.Equal([new ArticleReference(ArticleReferenceFields.Location, town.Id)], loaded.References);
     }
 
@@ -85,17 +85,37 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
         var database = mongo.NewDatabase();
         var repository = await CreateAsync(database);
         var article = ArticleFactory.InWorld(WorldFactory.Own(UserId.New()));
-        article.ChangeAliases(["Lantern Bay"], Later);
+        article.ChangeAliases(ContentLanguage.English, ["Lantern Bay"], Later);
         await repository.AddAsync(article, Token);
 
-        Assert.Equal(["Lantern Bay"], (await repository.FindByIdAsync(article.Id, Token))!.Aliases);
+        Assert.Equal(["Lantern Bay"], (await repository.FindByIdAsync(article.Id, Token))!.Text().Aliases);
 
         await database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName).UpdateOneAsync(
             document => document.Id == article.Id,
-            Builders<ArticleDocument>.Update.Unset(document => document.Aliases),
+            Builders<ArticleDocument>.Update.Unset(document => document.Aliases).Unset(document => document.Texts),
             cancellationToken: Token);
 
-        Assert.Empty((await repository.FindByIdAsync(article.Id, Token))!.Aliases);
+        Assert.Empty((await repository.FindByIdAsync(article.Id, Token))!.Text().Aliases);
+    }
+
+    [Fact]
+    public async Task StoresEveryLanguageAndTheGermanOneInTheFieldsOlderServersRead()
+    {
+        var database = mongo.NewDatabase();
+        var repository = await CreateAsync(database);
+        var article = ArticleFactory.InWorld(WorldFactory.Own(UserId.New()), "Toll House");
+        article.Update(ContentLanguage.German, "Zollhaus", article.Category, null, "Am Fluss", "# Zoll", Later);
+        await repository.AddAsync(article, Token);
+
+        var loaded = (await repository.FindByIdAsync(article.Id, Token))!;
+        var document = await database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName)
+            .Find(stored => stored.Id == article.Id)
+            .SingleAsync(Token);
+
+        Assert.Equal(
+            article.Texts.Select(text => (text.Language, text.Name, text.Summary)),
+            loaded.Texts.Select(text => (text.Language, text.Name, text.Summary)));
+        Assert.Equal(("Zollhaus", "Am Fluss", "# Zoll"), (document.Name, document.Summary, document.Content));
     }
 
     [Fact]
@@ -190,17 +210,17 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
         var dagger = CompendiumEntryId.From("dnd-2024:weapon:dagger");
         var vex = ArticleFactory.InCampaign(campaign, "Vex", ArticleCategory.Person);
         vex.ChangeNpc(
-            new NpcDetails(
-                "Scar", "Navy", "Gold", "Hates Mira", "A ghost", "A spy", NpcStatblock.OfStatblock(statblockId),
-                [LootItem.OfEntry(dagger), LootItem.OfText("2W6 gold")]),
-            Later);
+            new NpcTexts("Scar", "Navy", "Gold", "Hates Mira", "A ghost", "A spy"),
+            Later,
+            NpcStatblock.OfStatblock(statblockId),
+            [LootItem.OfEntry(dagger), LootItem.OfText("2W6 gold")]);
         vex.ChangeStatus(ArticleStatus.Published, Later);
         var old = ArticleFactory.InCampaign(campaign, "Old", ArticleCategory.Person);
         await repository.AddAsync(vex, Token);
         await repository.AddAsync(old, Token);
         await database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName).UpdateOneAsync(
             document => document.Id == old.Id,
-            Builders<ArticleDocument>.Update.Unset(document => document.Npc),
+            Builders<ArticleDocument>.Update.Unset(document => document.Npc).Unset(document => document.Texts),
             cancellationToken: Token);
 
         var loaded = (await repository.FindByIdAsync(vex.Id, Token))!;
@@ -208,12 +228,13 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
 
         Assert.True(loaded.IsPublished);
         var npc = loaded.Npc!;
+        var texts = loaded.Text().Npc;
         Assert.Equal(
             ("Scar", "Navy", "Gold", "Hates Mira", "A ghost"),
-            (npc.Appearance, npc.Background, npc.Motivation?.Value, npc.Relationships?.Value, npc.Rumours?.Value));
-        Assert.Equal(vex.Npc!.Secret, npc.Secret);
-        Assert.Equal(vex.Npc.Statblock, npc.Statblock);
-        Assert.NotNull(npc.Secret);
+            (texts.Appearance, texts.Background, texts.Motivation?.Value, texts.Relationships?.Value, texts.Rumours?.Value));
+        Assert.Equal(vex.Text().Npc.Secret, texts.Secret);
+        Assert.Equal(vex.Npc!.Statblock, npc.Statblock);
+        Assert.NotNull(texts.Secret);
         Assert.NotNull(npc.Statblock);
         Assert.False(loadedOld.IsPublished);
         Assert.Null(loadedOld.Npc);
@@ -233,12 +254,12 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
 
         withdrawn.ChangeStatus(ArticleStatus.Draft, Later);
         await repository.UpdateAsync(withdrawn, Token);
-        stale.Update("Stale", ArticleCategory.Person, ArticleStatus.Published, null, null, Later);
+        stale.Update(ContentLanguage.English, "Stale", ArticleCategory.Person, ArticleStatus.Published, null, null, Later);
 
         await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(stale, Token));
         var stored = (await repository.FindByIdAsync(vex.Id, Token))!;
         Assert.False(stored.IsPublished);
-        Assert.Equal("Vex", stored.Name);
+        Assert.Equal("Vex", stored.Text().Name);
     }
 
     [Fact]
@@ -271,12 +292,12 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
             cancellationToken: Token);
         var loaded = (await repository.FindByIdAsync(article.Id, Token))!;
 
-        loaded.Update("First", ArticleCategory.General, ArticleStatus.Draft, null, null, Later);
+        loaded.Update(ContentLanguage.English, "First", ArticleCategory.General, ArticleStatus.Draft, null, null, Later);
         await repository.UpdateAsync(loaded, Token);
-        loaded.Update("Second", ArticleCategory.General, ArticleStatus.Draft, null, null, Later);
+        loaded.Update(ContentLanguage.English, "Second", ArticleCategory.General, ArticleStatus.Draft, null, null, Later);
         await repository.UpdateAsync(loaded, Token);
 
-        Assert.Equal("Second", (await repository.FindByIdAsync(article.Id, Token))!.Name);
+        Assert.Equal("Second", (await repository.FindByIdAsync(article.Id, Token))!.Text().Name);
     }
 
     [Fact]

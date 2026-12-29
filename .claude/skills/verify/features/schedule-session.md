@@ -141,7 +141,7 @@ see option "Show notifications"
 press "Enter"
 gone dialog "Command bar"
 click in dialog "Notifications" button /^Delete notification: Poll night takes place on/
-see text "Deleted the notification"
+see text ="Deleted the notification"
 gone in dialog "Notifications" button /^Poll night takes place on/
 see in dialog "Notifications" button /^Greta Gamemaster started a date poll for Poll night/
 click button "Undo"

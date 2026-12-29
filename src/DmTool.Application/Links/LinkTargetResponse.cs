@@ -8,4 +8,8 @@ public sealed record LinkTargetResponse(
     string Name,
     IReadOnlyList<string> Aliases,
     ArticleCategory? Category = null,
-    bool IsCampaignArticle = false);
+    bool IsCampaignArticle = false)
+{
+    // Names and aliases of the languages that are not shown.
+    public IReadOnlyList<string> SearchTexts { get; init; } = [];
+}

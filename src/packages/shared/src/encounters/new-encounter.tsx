@@ -55,6 +55,7 @@ export function NewEncounter({ campaign: campaignRef }: { campaign: newEncounter
         articles {
           articleId
           name
+          searchTexts
           category
         }
         sessions {
@@ -89,7 +90,7 @@ export function NewEncounter({ campaign: campaignRef }: { campaign: newEncounter
   );
   const scenes = campaign.articles
     .filter(({ category }) => category === ArticleCategory.Scene)
-    .map(({ articleId, name }) => ({ id: articleId, name }));
+    .map(({ articleId, name, searchTexts }) => ({ id: articleId, name, searchTexts }));
   const startScene = scenes.find(({ id }) => id === start.sceneId);
   const startSession = campaign.sessions.find(({ id }) => id === start.sessionId);
   const [initial] = useState((): EncounterDraft => {

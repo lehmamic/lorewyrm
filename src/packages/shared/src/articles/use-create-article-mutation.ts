@@ -17,6 +17,8 @@ const mutation = graphql`
     $npc: NpcDetailsInput
     $aliases: [String!]
     $role: String
+    $language: String
+    $otherTexts: [ArticleTextInput!]
   ) {
     createArticle(
       input: {
@@ -32,6 +34,8 @@ const mutation = graphql`
         npc: $npc
         aliases: $aliases
         role: $role
+        language: $language
+        otherTexts: $otherTexts
       }
     ) {
       article {

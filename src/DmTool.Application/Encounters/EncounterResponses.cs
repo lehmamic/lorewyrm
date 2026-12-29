@@ -1,4 +1,5 @@
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Articles;
 using DmTool.Application.Sessions;
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
@@ -9,7 +10,8 @@ using DmTool.Domain.Sessions;
 namespace DmTool.Application.Encounters;
 
 public sealed class EncounterResponses(
-    ICharacterRepository characters, IArticleRepository articles, ISessionRepository sessions, OpponentNames opponentNames)
+    ICharacterRepository characters, IArticleRepository articles, ISessionRepository sessions,
+    OpponentNames opponentNames, ReaderLanguage readers)
 {
     public async Task<EncounterResponse> CreateAsync(
         Encounter encounter, Campaign campaign, CancellationToken cancellationToken) =>
@@ -40,10 +42,12 @@ public sealed class EncounterResponses(
 
         var names = await opponentNames.LoadAsync(
             encounters.SelectMany(encounter => encounter.Combatants)
-                .Select(combatant => new StoredOpponent(campaign, combatant.Source.EntryId)),
+                .Select(combatant => new StoredOpponent(campaign, combatant.Source.EntryId, combatant.Source.NpcId)),
             cancellationToken);
 
-        return [.. encounters.Select(encounter => Create(encounter, party, scenesById, sessionsById, names))];
+        var reader = await readers.GetAsync(cancellationToken);
+
+        return [.. encounters.Select(encounter => Create(encounter, party, scenesById, sessionsById, names, reader))];
     }
 
     private static EncounterResponse Create(
@@ -51,19 +55,20 @@ public sealed class EncounterResponses(
         IReadOnlyList<Character> characters,
         Dictionary<ArticleId, Article> scenesById,
         Dictionary<SessionId, Session> sessionsById,
-        ShownOpponentNames names)
+        ShownOpponentNames names,
+        ContentLanguage reader)
     {
         var participants = encounter.ParticipantsAmong(characters).Select(character => character.Id).ToHashSet();
         EncounterLinkResponse[] scenes =
         [
             .. encounter.SceneIds.Select(scenesById.GetValueOrDefault).OfType<Article>()
-                .Select(scene => new EncounterLinkResponse(scene.Id.Value, scene.Name)),
+                .Select(scene => new EncounterLinkResponse(scene.Id.Value, scene.TextFor(reader).Name)),
         ];
 
         return encounter.ToResponse(
             [
                 .. encounter.CombatantsBeside(characters).Select(combatant => combatant.ToResponse(
-                    names.Of(encounter.CampaignId, combatant.Source.EntryId, combatant.Name))),
+                    names.Of(encounter.CampaignId, combatant.Source.EntryId, combatant.Source.NpcId, combatant.Name))),
             ],
             [.. encounter.PartyAmong(characters).ToEncounterResponses(character => participants.Contains(character.Id))],
             scenes.FirstOrDefault(),

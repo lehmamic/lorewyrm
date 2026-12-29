@@ -29,7 +29,7 @@
     "packs:validate": "node tooling/lorewyrm.ts pack validate",
     "packs:upload": "node tooling/lorewyrm.ts upload",
     "import": "node tooling/import/import-content.ts",
-    "import:seed": "node tooling/import/import-content.ts --target local --wiki seed/wiki --prototype seed/prototype --campaign camp:wiederkehr --campaign camp:kornkammer",
+    "import:seed": "node tooling/import/import-content.ts --target local --wiki seed/wiki --prototype seed/prototype --campaign camp:wiederkehr --campaign camp:kornkammer --language en",
     "links:compare": "node tooling/compare-links.ts",
     "packages:check": "node tooling/npm-packages.ts check",
     "packages:publish": "node tooling/npm-packages.ts publish",

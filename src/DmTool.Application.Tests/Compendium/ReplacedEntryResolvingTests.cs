@@ -257,7 +257,7 @@ public sealed class ReplacedEntryResolvingTests
     {
         var npc = ArticleFactory.InCampaign(_campaign, "Captain Vex", ArticleCategory.Person);
         npc.ChangeNpc(
-            new NpcDetails("", "", "", "", "", "", NpcStatblock.OfEntry(CompendiumEntryId.From(Marsh)), []),
+            new NpcDetails(NpcStatblock.OfEntry(CompendiumEntryId.From(Marsh)), []),
             WorldFactory.CreatedAt);
         return npc;
     }

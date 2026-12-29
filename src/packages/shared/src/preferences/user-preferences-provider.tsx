@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRelayEnvironment } from 'react-relay';
 
 import { type PaperFormat, Theme, toast, Tone, useTheme } from '@lorewyrm/design-system';
 
@@ -8,6 +9,7 @@ import { isLocale, type Locale } from '../i18n/locale';
 import { useLocale } from '../i18n/locale-provider';
 import { isMeasurementSystem, type MeasurementSystem } from '../measures/measurement-system';
 import { usePlatform } from '../platform/platform-context';
+import { AppRelayEnvironment } from '../relay/app-relay-environment';
 import { useMutationQueue } from '../relay/use-mutation-queue';
 import type {
   MeasurementSystem as SavedMeasurementSystem,
@@ -54,6 +56,7 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
   const { theme, setTheme: applyTheme } = useTheme();
   const { locale, setLocale: applyLocale } = useLocale();
   const { execute } = useUpdateMyPreferencesMutation();
+  const environment = useRelayEnvironment();
   const { enqueue } = useMutationQueue();
   const changes = useRef<Record<PreferenceField, number>>({
     theme: 0,
@@ -86,14 +89,24 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
     [storage, userKey],
   );
 
+  // The server resolves texts by the saved language, so what is loaded is asked for again.
+  const reload = useCallback(() => {
+    if (environment instanceof AppRelayEnvironment) {
+      void environment.refresh();
+    }
+  }, [environment]);
+
   const save = useCallback(
     async (input: PreferencesInput) => {
       const sent = { ...changes.current };
       await enqueue(() => execute({ input }));
       const isLatest = (field: PreferenceField) => field in input && changes.current[field] === sent[field];
       markPreferencesSaved(storage, userKey, Object.values(PreferenceField).filter(isLatest));
+      if (input.locale) {
+        reload();
+      }
     },
-    [enqueue, execute, storage, userKey],
+    [enqueue, execute, reload, storage, userKey],
   );
 
   const saveChange = useCallback(
@@ -206,7 +219,10 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
         outgoing.locale = latest.current.locale;
       } else if (changes.current.locale === 0) {
         if (isLocale(saved.locale)) {
-          applyLocale(saved.locale);
+          if (saved.locale !== latest.current.locale) {
+            applyLocale(saved.locale);
+            reload();
+          }
         } else if (!saved.locale) {
           outgoing.locale = latest.current.locale;
         }
@@ -254,6 +270,7 @@ export function UserPreferencesProvider({ userKey, children }: { userKey: string
       applyTheme,
       dismissHintHere,
       noteChange,
+      reload,
       save,
       storage,
       userKey,

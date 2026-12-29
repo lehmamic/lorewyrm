@@ -91,6 +91,7 @@ function CampaignSessions({
           articles {
             articleId
             name
+            searchTexts
             category
             isPlayed
           }
@@ -198,7 +199,12 @@ function CampaignSessions({
   );
   const scenes = campaign.articles
     .filter((article) => article.category === ArticleCategory.Scene)
-    .map((article) => ({ id: article.articleId, name: article.name, isPlayed: article.isPlayed === true }));
+    .map((article) => ({
+      id: article.articleId,
+      name: article.name,
+      searchTexts: article.searchTexts,
+      isPlayed: article.isPlayed === true,
+    }));
   const worlds = data.myWorlds.filter((world) => world.id !== campaign.world.worldId);
   const detail =
     isCreating && canEdit ? (

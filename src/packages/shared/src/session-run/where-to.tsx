@@ -64,6 +64,7 @@ export function WhereTo({
   const optionOf = (scene: SceneRef, group: string) => ({
     value: scene.id,
     label: scene.name,
+    keywords: [...(scene.searchTexts ?? [])],
     description:
       [visited.has(scene.id) ? t`Already played in this session` : null, playedTextOf(scene.id)]
         .filter(Boolean)

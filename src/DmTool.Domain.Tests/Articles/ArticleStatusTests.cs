@@ -99,5 +99,5 @@ public sealed class ArticleStatusTests
     }
 
     private static void Save(Article article, ArticleStatus? status) =>
-        article.Update(article.Name, article.Category, status, null, null, Later);
+        article.Update(ContentLanguage.English, article.Text().Name, article.Category, status, null, null, Later);
 }

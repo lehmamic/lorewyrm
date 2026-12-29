@@ -27,7 +27,7 @@ const icons: Record<StatblockSourceKind, ReactNode> = {
   npc: <UserRound aria-hidden />,
 };
 
-type NamedSource = { readonly id: string; readonly name: string };
+type NamedSource = { readonly id: string; readonly name: string; readonly searchTexts?: readonly string[] };
 
 export type StatblockPickerProps = EntrySearchScope & {
   label: string;
@@ -52,7 +52,9 @@ export function StatblockPicker({
   const { entries, sections, isLoading, hasFailed } = useEntrySearch(scope, text);
   const sectionLabel = useSectionLabel(entryTypesOfRows(entries));
   const compendium = t`Compendium`;
-  const matches = ({ name }: NamedSource) => name.toLowerCase().includes(text.trim().toLowerCase());
+  const wanted = text.trim().toLowerCase();
+  const matches = ({ name, searchTexts = [] }: NamedSource) =>
+    [name, ...searchTexts].some((value) => value.toLowerCase().includes(wanted));
   const own = statblocks.filter(matches);
   const people = npcs.filter(matches);
   const selectedName = value?.name;

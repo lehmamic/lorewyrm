@@ -17,7 +17,9 @@ public sealed record NpcSummaryModel(
     [property: GraphQLDescription("The article the NPC belongs to, or null when there is none the viewer may open.")]
     NpcParentModel? Parent,
     [property: GraphQLDeprecated("Use faction.")] string? Affiliation,
-    [property: GraphQLDeprecated("Use location.")] string? Residence)
+    [property: GraphQLDeprecated("Use location.")] string? Residence,
+    [property: GraphQLDescription("Names, aliases and short descriptions in the languages that are not shown, so that a search finds them.")]
+    IReadOnlyList<string> SearchTexts)
 {
     public static NpcSummaryModel From(NpcSummaryResponse npc) =>
         new(
@@ -31,5 +33,6 @@ public sealed record NpcSummaryModel(
             npc.Location,
             npc.Parent is { } parent ? NpcParentModel.From(parent) : null,
             npc.Faction,
-            npc.Location);
+            npc.Location,
+            npc.SearchTexts);
 }

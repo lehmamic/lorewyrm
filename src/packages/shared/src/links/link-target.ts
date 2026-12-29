@@ -7,6 +7,8 @@ import { LinkKind } from './link-kind';
 export type LinkTarget = EntryRef & {
   name: string;
   aliases: readonly string[];
+  // Names of other languages: completion finds the target by them, texts do not link them.
+  searchTexts?: readonly string[];
   wordForms?: readonly string[];
   listForms?: readonly string[];
   category: string | null;

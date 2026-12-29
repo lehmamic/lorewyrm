@@ -15,8 +15,9 @@ internal sealed partial class NpcMentions
     public NpcMentions(Article npc, string linkId)
     {
         _linkId = linkId;
-        var names = npc.Aliases.Prepend(npc.Name)
+        var names = npc.Texts.SelectMany(text => text.Aliases.Prepend(text.Name))
             .Where(name => name.Length >= MinimumNameLength)
+            .Distinct(StringComparer.Ordinal)
             .Select(Regex.Escape)
             .ToList();
         _names = names.Count == 0
@@ -28,7 +29,7 @@ internal sealed partial class NpcMentions
     }
 
     public bool IsIn(Article article) =>
-        IsIn(article.Name) || IsIn(article.Summary) || IsIn(article.Content);
+        article.Texts.Any(text => IsIn(text.Name) || IsIn(text.Summary) || IsIn(text.Content));
 
     private bool IsIn(string? text) =>
         text is not null

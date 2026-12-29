@@ -10,6 +10,7 @@ public sealed class ReorderArticlesCommandHandler(
     IArticleRepository articles,
     ArticleScopes scopes,
     IAuthorizationPolicy policy,
+    ReaderLanguage readers,
     IClock clock)
     : ICommandHandler<ReorderArticlesCommand, IReadOnlyList<ArticleSummaryResponse>>
 {
@@ -27,6 +28,8 @@ public sealed class ReorderArticlesCommandHandler(
         var ordered = ArticleOrder.Arrange(siblings, command.OrderedIds, now);
         await articles.UpdateOrdersAsync(ordered, now, cancellationToken);
 
-        return [.. ordered.Select(article => article.ToSummary(policy, grant.Campaign))];
+        var reader = await readers.GetAsync(cancellationToken);
+
+        return [.. ordered.Select(article => article.ToSummary(reader, policy, grant.Campaign))];
     }
 }

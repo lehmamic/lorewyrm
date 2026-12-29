@@ -62,6 +62,7 @@ export function SceneTab({
         articles {
           articleId
           name
+          searchTexts
           category
           isPlayed
         }
@@ -128,7 +129,7 @@ export function SceneTab({
     () =>
       articles
         .filter(({ category }) => category === ArticleCategory.Scene)
-        .map(({ articleId, name }): SceneRef => ({ id: articleId, name })),
+        .map(({ articleId, name, searchTexts }): SceneRef => ({ id: articleId, name, searchTexts })),
     [articles],
   );
   const links = useMemo(

@@ -7,7 +7,8 @@ using Mediator;
 namespace DmTool.Application.Articles.Commands.ChangeNpcVitals;
 
 public sealed class ChangeNpcVitalsCommandHandler(
-    IArticleRepository articles, ArticleScopes scopes, CurrentConditions conditions, IAuthorizationPolicy policy)
+    IArticleRepository articles, ArticleScopes scopes, CurrentConditions conditions, ArticleResponses responses,
+    IAuthorizationPolicy policy)
     : ICommandHandler<ChangeNpcVitalsCommand, ArticleResponse>
 {
     public const int MaxRetries = 3;
@@ -39,7 +40,7 @@ public sealed class ChangeNpcVitalsCommandHandler(
                 }
             }
 
-            return await article.ToResponseAsync(grant, articles, scopes, policy, cancellationToken);
+            return await responses.CreateAsync(article, grant, cancellationToken);
         }
     }
 }

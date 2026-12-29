@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Lock, Plus, Swords } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
 import {
@@ -24,6 +24,7 @@ import { NewEncounter } from '../../encounters/new-encounter';
 import { useLocale } from '../../i18n/locale-provider';
 import { NewEntryForm } from '../../new-entry/new-entry-form';
 import { newEntryPath } from '../../new-entry/new-entry-url';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath, campaignEncountersPath, campaignPath } from '../../routing/app-path';
 import { urlSearchOf, useUrlState } from '../../routing/url-state';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -36,7 +37,7 @@ function CampaignEncounters({ campaignId, encounterId, isCreating }: CampaignEnc
   const { t } = useLingui();
   const { locale } = useLocale();
   const [listState] = useUrlState(encounterListSchema);
-  const { campaign } = useLazyLoadQuery<campaignEncountersPageQuery>(
+  const { campaign } = useRevisitedQuery<campaignEncountersPageQuery>(
     graphql`
       query campaignEncountersPageQuery($id: ID!, $locale: String!) {
         campaign(id: $id) {
@@ -55,7 +56,6 @@ function CampaignEncounters({ campaignId, encounterId, isCreating }: CampaignEnc
       }
     `,
     { id: campaignId, locale },
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (!campaign) {

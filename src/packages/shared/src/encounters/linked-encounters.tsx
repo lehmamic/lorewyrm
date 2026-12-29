@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Plus } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link } from 'react-router';
 
 import {
@@ -22,6 +22,7 @@ import { LinkedRow, LinkedSection } from '../lists/linked-list';
 import { LinkedItems } from '../lists/linked-list.styled';
 import { newEntryPath } from '../new-entry/new-entry-url';
 import { QueryBoundary } from '../relay/query-boundary';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { campaignEncountersPath } from '../routing/app-path';
 import type { linkedEncountersQuery } from './__generated__/linkedEncountersQuery.graphql';
 import { EncounterLinkKind } from './encounter-link';
@@ -42,7 +43,7 @@ function LoadedEncounters({ campaignId, target }: LinkedEncountersProps) {
   const showError = useErrorToast();
   const changeWithUndo = useChangeWithUndo();
   const { link, isProcessing } = useEncounterLink(target.kind);
-  const { campaign } = useLazyLoadQuery<linkedEncountersQuery>(
+  const { campaign } = useRevisitedQuery<linkedEncountersQuery>(
     graphql`
       query linkedEncountersQuery($id: ID!, $locale: String!) {
         campaign(id: $id) {
@@ -64,7 +65,6 @@ function LoadedEncounters({ campaignId, target }: LinkedEncountersProps) {
       }
     `,
     { id: campaignId, locale },
-    { fetchPolicy: 'store-and-network' },
   );
   const encounters = byTitle(campaign?.encounters ?? [], locale);
   const isScene = target.kind === EncounterLinkKind.Scene;

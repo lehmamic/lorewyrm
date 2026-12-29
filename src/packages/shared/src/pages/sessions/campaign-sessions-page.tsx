@@ -2,7 +2,7 @@ import { LocalDateTime } from '@js-joda/core';
 import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft, CalendarDays, Plus } from 'lucide-react';
 import { type ReactNode, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import {
@@ -23,6 +23,7 @@ import { rhythmDraftOf } from '../../campaigns/rhythm-draft';
 import { NewEntryForm } from '../../new-entry/new-entry-form';
 import { newEntryPath, withoutDate } from '../../new-entry/new-entry-url';
 import { parseLocalDateTime, serializeLocalDateTime } from '../../relay/scalars';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath, campaignPath, campaignSessionsPath } from '../../routing/app-path';
 import { calendarEntriesOf } from '../../sessions/calendar-entries';
 import { currentMinute } from '../../sessions/current-minute';
@@ -76,7 +77,7 @@ function CampaignSessions({
   const { view, month, search, calendarPathOf, chooseView, showMonth } = useSessionsView(campaignId);
   const newSessionPath = (date?: string) => newEntryPath(campaignSessionsPath(campaignId), { date }, search);
   const [fetchKey, setFetchKey] = useState(0);
-  const data = useLazyLoadQuery<campaignSessionsPageQuery>(
+  const data = useRevisitedQuery<campaignSessionsPageQuery>(
     graphql`
       query campaignSessionsPageQuery($id: ID!, $after: LocalDateTime!) {
         campaign(id: $id) {
@@ -123,7 +124,7 @@ function CampaignSessions({
       }
     `,
     { id: campaignId, after: serializeLocalDateTime(now) },
-    { fetchPolicy: 'store-and-network', fetchKey: `${fetchKey}:${visitKey}` },
+    { fetchKey: `${fetchKey}:${visitKey}` },
   );
   const { campaign } = data;
   const freeDates = useMemo(() => campaign?.freeSessionDates.map(parseLocalDateTime) ?? [], [campaign]);

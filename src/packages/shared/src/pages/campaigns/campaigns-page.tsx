@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Plus, Swords } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link } from 'react-router';
 
 import { Button, ButtonVariant, Cover, CoverSize, EmptyState, Heading } from '@lorewyrm/design-system';
@@ -8,6 +8,7 @@ import { Button, ButtonVariant, Cover, CoverSize, EmptyState, Heading } from '@l
 import { toCoverColor } from '../../appearance/appearance-color';
 import { CampaignCard } from '../../campaigns/campaign-card';
 import { groupByWorld } from '../../campaigns/group-by-world';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath } from '../../routing/app-path';
 import { CardGrid, Page, PageSection } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -16,7 +17,7 @@ import { WorldGroupHeading } from './campaigns-page.styled';
 
 function CampaignList() {
   const { t } = useLingui();
-  const data = useLazyLoadQuery<campaignsPageQuery>(
+  const data = useRevisitedQuery<campaignsPageQuery>(
     graphql`
       query campaignsPageQuery {
         myCampaigns {
@@ -33,7 +34,6 @@ function CampaignList() {
       }
     `,
     {},
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (data.myCampaigns.length === 0) {

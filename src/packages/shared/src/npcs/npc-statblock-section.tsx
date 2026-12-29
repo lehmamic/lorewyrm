@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link } from 'react-router';
 
 import { Text } from '@lorewyrm/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { campaignStatblocksPath } from '../routing/app-path';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
@@ -28,7 +29,7 @@ function OwnStatblockBody({ pluginId, source }: { pluginId: string; source: stri
 
 function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblockId: string }) {
   const { locale } = useLocale();
-  const { campaign, statblock } = useLazyLoadQuery<npcStatblockSectionOwnQuery>(
+  const { campaign, statblock } = useRevisitedQuery<npcStatblockSectionOwnQuery>(
     graphql`
       query npcStatblockSectionOwnQuery($campaignId: ID!, $id: ID!, $locale: String!) {
         campaign(id: $campaignId) {
@@ -50,7 +51,6 @@ function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblo
       }
     `,
     { campaignId, id: statblockId, locale },
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (!statblock) {

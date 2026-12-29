@@ -1,8 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useParams } from 'react-router';
 
 import { CampaignMembers } from '../../members/campaign-members';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { AppPath } from '../../routing/app-path';
 import { ResourceNotFound } from '../not-found/resource-not-found';
 import { Page } from '../page';
@@ -11,7 +12,7 @@ import type { campaignMembersPageQuery } from './__generated__/campaignMembersPa
 
 function CampaignMembersContent({ campaignId }: { campaignId: string }) {
   const { t } = useLingui();
-  const data = useLazyLoadQuery<campaignMembersPageQuery>(
+  const data = useRevisitedQuery<campaignMembersPageQuery>(
     graphql`
       query campaignMembersPageQuery($id: ID!) {
         campaign(id: $id) {
@@ -23,7 +24,6 @@ function CampaignMembersContent({ campaignId }: { campaignId: string }) {
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'store-and-network' },
   );
 
   if (!data.campaign) {

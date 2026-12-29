@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { RotateCcw } from 'lucide-react';
 import { type ReactNode, useCallback, useId, useMemo } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import { Avatar, AvatarSize, Button, Heading, HeadingSize, Text, TextColor, TextSize } from '@lorewyrm/design-system';
 import type { PluginPack, StatblockData, StatblockView } from '@lorewyrm/plugin-api';
@@ -12,6 +12,7 @@ import { CoreValueList } from '../core-values/core-value-list';
 import { statblockCoreValues } from '../core-values/core-values';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { useLocalize } from '../rule-engine/use-localize';
 import { CampaignRules, type LoadedCampaignRules } from '../session-run/campaign-rules';
 import { type FightRules, noFightRules, useFightRules } from '../session-run/fight-rules';
@@ -74,7 +75,7 @@ type SourceProps = { pluginId: string; campaignId: string; picks: readonly Saved
 
 function EntryView({ entryId, pluginId, campaignId, picks, children }: SourceProps & { entryId: string }) {
   const { locale } = useLocale();
-  const { compendiumEntriesByIds } = useLazyLoadQuery<npcSheetEntryQuery>(
+  const { compendiumEntriesByIds } = useRevisitedQuery<npcSheetEntryQuery>(
     graphql`
       query npcSheetEntryQuery($ids: [String!]!, $campaignId: ID!, $locale: String!) {
         compendiumEntriesByIds(ids: $ids, campaignId: $campaignId, locale: $locale) {
@@ -86,7 +87,6 @@ function EntryView({ entryId, pluginId, campaignId, picks, children }: SourcePro
       }
     `,
     { ids: [entryId], campaignId, locale },
-    { fetchPolicy: 'store-and-network' },
   );
   const entry = compendiumEntriesByIds[0];
 
@@ -101,7 +101,7 @@ function EntryView({ entryId, pluginId, campaignId, picks, children }: SourcePro
 
 function OwnView({ statblockId, pluginId, children }: SourceProps & { statblockId: string }) {
   const { locale } = useLocale();
-  const { statblock } = useLazyLoadQuery<npcSheetStatblockQuery>(
+  const { statblock } = useRevisitedQuery<npcSheetStatblockQuery>(
     graphql`
       query npcSheetStatblockQuery($id: ID!, $locale: String!) {
         statblock(id: $id) {
@@ -114,7 +114,6 @@ function OwnView({ statblockId, pluginId, children }: SourceProps & { statblockI
       }
     `,
     { id: statblockId, locale },
-    { fetchPolicy: 'store-and-network' },
   );
   const source = statblock ? (statblock.view?.data ?? statblock.data) : null;
   const data = useMemo(() => (source === null ? null : parseStatblockData(source)), [source]);
@@ -235,7 +234,7 @@ function WithFightRules({ pack, children }: { pack: PluginPack; children: (rules
 }
 
 function LoadedSheet(props: SheetProps) {
-  const { campaign } = useLazyLoadQuery<npcSheetQuery>(
+  const { campaign } = useRevisitedQuery<npcSheetQuery>(
     graphql`
       query npcSheetQuery($campaignId: ID!) {
         campaign(id: $campaignId) {
@@ -244,7 +243,6 @@ function LoadedSheet(props: SheetProps) {
       }
     `,
     { campaignId: props.campaignId },
-    { fetchPolicy: 'store-and-network' },
   );
   const plain = <SheetContent {...props} rules={null} fightRules={noFightRules} />;
 

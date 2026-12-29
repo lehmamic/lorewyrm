@@ -1,9 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
 import { startTransition, useCallback, useEffect, useEffectEvent, useState } from 'react';
-import { fetchQuery, graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
+import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import type {
   useNotificationCenterQuery,
   useNotificationCenterQuery$data,
@@ -65,11 +66,7 @@ export function useNotificationCenter(openSessionId: string | null) {
   const [newIds, setNewIds] = useState(none);
   const [hiddenIds, setHiddenIds] = useState(none);
 
-  const { notificationCenter: center } = useLazyLoadQuery<useNotificationCenterQuery>(
-    centerQuery,
-    { count },
-    { fetchPolicy: count === notificationPageSize ? 'store-and-network' : 'store-or-network' },
-  );
+  const { notificationCenter: center } = useRevisitedQuery<useNotificationCenterQuery>(centerQuery, { count });
 
   const load = useCallback(
     async (size: number): Promise<Center> => {

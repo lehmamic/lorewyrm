@@ -1,9 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import type { SelectOption } from '@lorewyrm/design-system';
 
 import { usePersonName } from '../members/use-person-name';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import type { usePlayerOptionsQuery } from './__generated__/usePlayerOptionsQuery.graphql';
 
 export const noPlayer = 'none';
@@ -11,7 +12,7 @@ export const noPlayer = 'none';
 export function usePlayerOptions(campaignId: string): SelectOption[] {
   const { t } = useLingui();
   const personName = usePersonName();
-  const data = useLazyLoadQuery<usePlayerOptionsQuery>(
+  const data = useRevisitedQuery<usePlayerOptionsQuery>(
     graphql`
       query usePlayerOptionsQuery($id: ID!) {
         campaign(id: $id) {
@@ -27,7 +28,6 @@ export function usePlayerOptions(campaignId: string): SelectOption[] {
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'store-and-network' },
   );
 
   return [

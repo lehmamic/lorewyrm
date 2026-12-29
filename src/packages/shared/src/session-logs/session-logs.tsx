@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { NotebookPen, ScrollText } from 'lucide-react';
 import { useMemo } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link, useNavigate } from 'react-router';
 
 import { Button, ControlSize, Heading, HeadingSize, Spinner, Text, TextColor } from '@lorewyrm/design-system';
@@ -9,6 +9,7 @@ import { Button, ControlSize, Heading, HeadingSize, Spinner, Text, TextColor } f
 import { NewEntryForm } from '../new-entry/new-entry-form';
 import { QueryBoundary } from '../relay/query-boundary';
 import { parseInstant } from '../relay/scalars';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { campaignSessionsPath, campaignStoryPath, logParameter, newSessionLogPath } from '../routing/app-path';
 import { optionalParameter, useUrlState } from '../routing/url-state';
 import { SessionStatus } from '../sessions/session-status';
@@ -31,7 +32,7 @@ type SessionLogsProps = {
 function LoadedLogs({ campaignId, sessionId, sessionStatus, isWriting }: SessionLogsProps) {
   const { t } = useLingui();
   const [{ logId }] = useUrlState(linkedLogSchema);
-  const { node } = useLazyLoadQuery<sessionLogsQuery>(
+  const { node } = useRevisitedQuery<sessionLogsQuery>(
     graphql`
       query sessionLogsQuery($id: ID!) {
         node(id: $id) {
@@ -46,7 +47,6 @@ function LoadedLogs({ campaignId, sessionId, sessionStatus, isWriting }: Session
       }
     `,
     { id: sessionId },
-    { fetchPolicy: 'store-and-network' },
   );
   const logs = useMemo(
     () =>

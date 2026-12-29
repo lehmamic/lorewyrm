@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Check, ChevronsUpDown, Plus } from 'lucide-react';
 import { Fragment } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useNavigate } from 'react-router';
 
 import {
@@ -20,6 +20,7 @@ import {
 import { toCoverColor } from '../appearance/appearance-color';
 import { groupByWorld } from '../campaigns/group-by-world';
 import { useCampaignLabels } from '../campaigns/use-campaign-labels';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { AppPath, campaignPath } from '../routing/app-path';
 import type { campaignSwitcherQuery } from './__generated__/campaignSwitcherQuery.graphql';
 import { CampaignModes } from './campaign-modes';
@@ -29,7 +30,7 @@ export function CampaignSwitcher({ activeId }: { activeId: string | null }) {
   const { t } = useLingui();
   const navigate = useNavigate();
   const { roleLabel } = useCampaignLabels();
-  const data = useLazyLoadQuery<campaignSwitcherQuery>(
+  const data = useRevisitedQuery<campaignSwitcherQuery>(
     graphql`
       query campaignSwitcherQuery {
         myCampaigns {
@@ -48,7 +49,6 @@ export function CampaignSwitcher({ activeId }: { activeId: string | null }) {
       }
     `,
     {},
-    { fetchPolicy: 'store-and-network' },
   );
   const active = data.myCampaigns.find((campaign) => campaign.id === activeId);
 

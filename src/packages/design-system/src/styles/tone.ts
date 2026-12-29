@@ -22,6 +22,14 @@ export function toneColor(tone: Tone): string {
   return toneColors[tone];
 }
 
+export function toneText(tone: Tone): string {
+  if (tone === Tone.Neutral) {
+    return toneColors[tone];
+  }
+
+  return `color-mix(in srgb, ${toneColors[tone]} 70%, var(--text))`;
+}
+
 export function toneSoft(tone: Tone, percent = 14): string {
   if (tone === Tone.Neutral) {
     return 'var(--surface-3)';

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Swords } from 'lucide-react';
-import { fetchQuery, graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
+import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 import { Link } from 'react-router';
 
 import { Combobox, Field, Text, TextColor, TextSize } from '@lorewyrm/design-system';
@@ -13,6 +13,7 @@ import { useChangeWithUndo } from '../feedback/use-change-with-undo';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { linkedRootProps, LinkedRow } from '../lists/linked-list';
 import { LinkedItems } from '../lists/linked-list.styled';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { campaignEncountersPath, campaignPlanPath } from '../routing/app-path';
 import type { npcAppearancesQuery } from './__generated__/npcAppearancesQuery.graphql';
 import { NpcControl, NpcControlWide } from './npc.styled';
@@ -52,11 +53,7 @@ export function NpcAppearances({ campaignId, articleId, articles: campaignArticl
   const showError = useErrorToast();
   const changeWithUndo = useChangeWithUndo();
   const { execute } = useSetArticleNpcMutation();
-  const { node } = useLazyLoadQuery<npcAppearancesQuery>(
-    query,
-    { id: articleId },
-    { fetchPolicy: 'store-and-network' },
-  );
+  const { node } = useRevisitedQuery<npcAppearancesQuery>(query, { id: articleId });
   const articles = node?.appearsIn?.articles ?? [];
   const encounters = node?.appearsIn?.encounters ?? [];
   const assignedIds = node?.appearsIn?.assignedArticleIds ?? [];

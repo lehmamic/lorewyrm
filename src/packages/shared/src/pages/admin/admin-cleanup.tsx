@@ -2,7 +2,7 @@ import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { Archive, Layers, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
 import {
@@ -34,6 +34,7 @@ import {
 import { useDateFormat } from '../../i18n/format-date';
 import { useLocale } from '../../i18n/locale-provider';
 import { parseInstant } from '../../relay/scalars';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { adminCleanupEntryPath, adminCleanupLayerPath, adminCleanupPackPath } from '../../routing/app-path';
 import { shownParameter } from '../../routing/url-state/url-parameter';
 import { UrlHistory, useUrlState } from '../../routing/url-state/use-url-state';
@@ -191,7 +192,7 @@ function RemovedList({
 function CleanupLists() {
   const { t } = useLingui();
   const { locale } = useLocale();
-  const { removedCompendium, rulePluginVersions, orphanedImages } = useLazyLoadQuery<adminCleanupQuery>(
+  const { removedCompendium, rulePluginVersions, orphanedImages } = useRevisitedQuery<adminCleanupQuery>(
     graphql`
       query adminCleanupQuery($locale: String!) {
         removedCompendium(locale: $locale) {
@@ -214,7 +215,6 @@ function CleanupLists() {
       }
     `,
     { locale },
-    { fetchPolicy: 'store-and-network' },
   );
 
   return (

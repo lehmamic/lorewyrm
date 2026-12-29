@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { useParams } from 'react-router';
 
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import { campaignSessionsPath } from '../../routing/app-path';
 import { SessionRunner } from '../../session-run/session-runner';
 import { ResourceNotFound } from '../not-found/resource-not-found';
@@ -10,7 +11,7 @@ import type { sessionRunPageQuery } from './__generated__/sessionRunPageQuery.gr
 
 function SessionRun({ campaignId, sessionId }: { campaignId: string; sessionId: string }) {
   const { t } = useLingui();
-  const { campaign, node } = useLazyLoadQuery<sessionRunPageQuery>(
+  const { campaign, node } = useRevisitedQuery<sessionRunPageQuery>(
     graphql`
       query sessionRunPageQuery($campaignId: ID!, $id: ID!) {
         campaign(id: $campaignId) {
@@ -30,7 +31,6 @@ function SessionRun({ campaignId, sessionId }: { campaignId: string; sessionId: 
       }
     `,
     { campaignId, id: sessionId },
-    { fetchPolicy: 'store-and-network' },
   );
   const isOwnSession = node?.__typename === 'Session' && node.campaign.campaignId === campaignId;
 

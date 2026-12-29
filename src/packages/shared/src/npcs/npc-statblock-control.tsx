@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link } from 'react-router';
 
 import { Text, TextColor } from '@lorewyrm/design-system';
@@ -9,6 +9,7 @@ import { CompendiumEntryLink } from '../compendium/compendium-entry-link';
 import { useEntryNames } from '../compendium/use-entry-names';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { campaignStatblocksPath, characterPath } from '../routing/app-path';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import { StatblockSourceKind } from '../statblocks/statblock-source';
@@ -58,7 +59,7 @@ export function NpcStatblockControl({
   const vitals = useNpcVitalsStore(noSavedVitals);
   const entryIds = useMemo(() => (value?.kind === StatblockSourceKind.Entry ? [value.id] : []), [value]);
   const names = useEntryNames(entryIds, campaignId);
-  const { campaign } = useLazyLoadQuery<npcStatblockControlQuery>(
+  const { campaign } = useRevisitedQuery<npcStatblockControlQuery>(
     graphql`
       query npcStatblockControlQuery($id: ID!) {
         campaign(id: $id) {
@@ -78,7 +79,6 @@ export function NpcStatblockControl({
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'store-and-network' },
   );
   const name = useNpcStatblockName(value, campaign?.statblocks ?? noStatblocks, names);
 

@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import type { assignCharacterDialogQuery } from './__generated__/assignCharacterDialogQuery.graphql';
 import { isFormerCharacter } from './character-status';
 import { ChoiceDialog, ChoiceFields } from './choice-dialog';
@@ -17,7 +18,7 @@ type AssignCharacterDialogProps = {
 function CharacterChoice({ campaign, isProcessing, onAssign, onClose }: AssignCharacterDialogProps) {
   const { t } = useLingui();
   const { characterName, campaignName } = useCharacterLabels();
-  const data = useLazyLoadQuery<assignCharacterDialogQuery>(
+  const data = useRevisitedQuery<assignCharacterDialogQuery>(
     graphql`
       query assignCharacterDialogQuery {
         myCharacters {
@@ -36,7 +37,6 @@ function CharacterChoice({ campaign, isProcessing, onAssign, onClose }: AssignCh
       }
     `,
     {},
-    { fetchPolicy: 'store-and-network' },
   );
   const characters = data.myCharacters.filter(
     (character) =>

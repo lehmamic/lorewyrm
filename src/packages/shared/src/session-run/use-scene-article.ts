@@ -1,10 +1,11 @@
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 
 import { useAssignedNpcs } from '../npcs/use-assigned-npcs';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import type { useSceneArticleQuery } from './__generated__/useSceneArticleQuery.graphql';
 
 export function useSceneArticle(sceneId: string) {
-  const { node } = useLazyLoadQuery<useSceneArticleQuery>(
+  const { node } = useRevisitedQuery<useSceneArticleQuery>(
     graphql`
       query useSceneArticleQuery($id: ID!) {
         node(id: $id) {
@@ -19,7 +20,6 @@ export function useSceneArticle(sceneId: string) {
       }
     `,
     { id: sceneId },
-    { fetchPolicy: 'store-and-network' },
   );
 
   return {

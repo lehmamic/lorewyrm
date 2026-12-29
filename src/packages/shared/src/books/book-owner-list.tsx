@@ -7,6 +7,7 @@ import { Button, EmptyState, SettingsSectionBody, SettingsSectionFooter } from '
 
 import { useLocale } from '../i18n/locale-provider';
 import { useRefreshLoadedPages } from '../relay/use-refresh-loaded-pages';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { useLoadedPages } from '../routing/url-state';
 import type { bookOwnerList_query$key } from './__generated__/bookOwnerList_query.graphql';
 import type { bookOwnerListBooksQuery } from './__generated__/bookOwnerListBooksQuery.graphql';
@@ -133,14 +134,13 @@ export function BookOwnerList({
     { fetchPolicy: 'store-or-network' },
   );
   const bookId = onlyOwners && onlyBook ? onlyBook.id : null;
-  const data = useLazyLoadQuery<bookOwnerListQuery>(
+  const data = useRevisitedQuery<bookOwnerListQuery>(
     graphql`
       query bookOwnerListQuery($search: String, $bookId: ID) {
         ...bookOwnerList_query @arguments(search: $search, bookId: $bookId)
       }
     `,
     { search: search || null, bookId },
-    { fetchPolicy: 'store-and-network' },
   );
 
   return (

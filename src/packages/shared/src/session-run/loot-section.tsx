@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link } from 'react-router';
 
 import { Heading, HeadingSize, Text, TextColor, TextSize } from '@lorewyrm/design-system';
@@ -13,6 +13,7 @@ import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import type { SavedLoot } from '../loot/loot-item';
 import { NpcBoundary } from '../npcs/npc-boundary';
+import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { campaignEncountersPath } from '../routing/app-path';
 import type { lootSectionQuery } from './__generated__/lootSectionQuery.graphql';
 import type { useFightLootMarks_fight$key } from './__generated__/useFightLootMarks_fight.graphql';
@@ -40,7 +41,7 @@ type NpcLoot = ReadonlyMap<string, readonly SavedLoot[]>;
 const noNpcLoot: NpcLoot = new Map();
 
 function WithNpcLoot({ ids, children }: { ids: readonly string[]; children: (loot: NpcLoot) => ReactNode }) {
-  const { nodes } = useLazyLoadQuery<lootSectionQuery>(
+  const { nodes } = useRevisitedQuery<lootSectionQuery>(
     graphql`
       query lootSectionQuery($ids: [ID!]!) {
         nodes(ids: $ids) {
@@ -58,7 +59,6 @@ function WithNpcLoot({ ids, children }: { ids: readonly string[]; children: (loo
       }
     `,
     { ids },
-    { fetchPolicy: 'store-and-network' },
   );
 
   return children(new Map(nodes.flatMap((node) => (node?.id ? [[node.id, node.npc?.loot ?? []] as const] : []))));

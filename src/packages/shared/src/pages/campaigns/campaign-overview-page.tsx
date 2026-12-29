@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { BookOpen, CalendarDays, LibraryBig, ScrollText, Settings, VenetianMask } from 'lucide-react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql } from 'react-relay';
 import { Link, useParams } from 'react-router';
 
 import {
@@ -35,6 +35,7 @@ import { CampaignRole, useCampaignLabels } from '../../campaigns/use-campaign-la
 import { useRhythmSummary } from '../../campaigns/use-rhythm-summary';
 import { useCoverUrl } from '../../images/image-url-context';
 import { MarkdownText } from '../../markdown/markdown-text';
+import { useRevisitedQuery } from '../../relay/use-revisited-query';
 import {
   AppPath,
   campaignArticlesPath,
@@ -56,7 +57,7 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
   const { t } = useLingui();
   const { kindLabel, roleLabel } = useCampaignLabels();
   const summarize = useRhythmSummary();
-  const data = useLazyLoadQuery<campaignOverviewPageQuery>(
+  const data = useRevisitedQuery<campaignOverviewPageQuery>(
     graphql`
       query campaignOverviewPageQuery($id: ID!) {
         campaign(id: $id) {
@@ -109,7 +110,6 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
       }
     `,
     { id: campaignId },
-    { fetchPolicy: 'store-and-network' },
   );
   const coverUrl = useCoverUrl(data.campaign?.appearance.coverImageId);
 

@@ -3,7 +3,9 @@ import { join, relative } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { Tone } from '../components/core/tone';
 import { coverColors } from '../components/data-display/cover-color';
+import { toneSoft, toneText } from '../styles/tone';
 
 const packageRoot = join(import.meta.dirname, '../..');
 const tokensDirectory = join(packageRoot, 'src/tokens');
@@ -98,6 +100,24 @@ describe('design tokens', () => {
         .map((surface) => `--rarity-${level} on ${surface}`),
     );
 
+    expect(unreadable).toEqual([]);
+  });
+
+  it.each(['dark', 'light'])('keeps every tone readable on its soft badge in %s mode', (theme) => {
+    const block = blockFor(colorCss, `:root[data-theme='${theme}']`);
+    const colorOf = (token: string) => resolveColor(new RegExp(`${token}: var`).test(block) ? block : colorCss, token);
+    const tones = Object.values(Tone).filter((tone) => tone !== Tone.Neutral);
+    const unreadable = tones.flatMap((tone) => {
+      const [, token, share, other] =
+        /^color-mix\(in srgb, var\((--[a-z0-9-]+)\) (\d+)%, var\((--[a-z0-9-]+)\)\)$/.exec(toneText(tone)) ?? [];
+      const softShare = Number(/ (\d+)%/.exec(toneSoft(tone))?.[1]) / 100;
+      const text = mix(colorOf(token), colorOf(other), Number(share) / 100);
+      return ['--bg', '--surface', '--surface-2', '--surface-overlay', '--hover']
+        .filter((surface) => !(contrast(text, mix(colorOf(token), colorOf(surface), softShare)) >= 4.5))
+        .map((surface) => `${tone} on ${surface}`);
+    });
+
+    expect(tones).toHaveLength(14);
     expect(unreadable).toEqual([]);
   });
 

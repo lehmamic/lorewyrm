@@ -616,20 +616,24 @@ internal static partial class PluginPackReferences
         ]);
     }
 
+    internal static (int Progress, IReadOnlyList<JsonElement> Steps) ReachedSteps(JsonElement entry, JsonElement character)
+    {
+        var level = character.TryGetProperty("level", out var sent) ? sent.GetInt32() : 1;
+        if (!entry.TryGetProperty("progression", out var progression))
+        {
+            return (level, []);
+        }
+
+        var track = Text(progression, "track")!;
+        var progress = track == "level" ? level
+            : character.GetProperty("values").TryGetProperty(track, out var value) ? value.GetInt32() : 0;
+        return (progress, [.. Items(progression, "steps").Where(step => step.GetProperty("at").GetInt32() <= progress)]);
+    }
+
     internal static IEnumerable<(string Key, JsonElement Choice)> OpenEntryChoices(
         JsonElement entry, JsonElement character)
     {
-        var level = character.TryGetProperty("level", out var sent) ? sent.GetInt32() : 1;
-        var progress = level;
-        var steps = Array.Empty<JsonElement>();
-        if (entry.TryGetProperty("progression", out var progression))
-        {
-            var track = Text(progression, "track")!;
-            progress = track == "level" ? level
-                : character.GetProperty("values").TryGetProperty(track, out var value) ? value.GetInt32() : 0;
-            steps = [.. Items(progression, "steps").Where(step => step.GetProperty("at").GetInt32() <= progress)];
-        }
-
+        var (progress, steps) = ReachedSteps(entry, character);
         var pending = new Queue<JsonElement>(
         [
             .. Items(entry, "choices")

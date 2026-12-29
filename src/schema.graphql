@@ -356,6 +356,19 @@ type Mutation {
     @cost(weight: "10")
   withdrawNpcReturn(input: WithdrawNpcReturnInput!): WithdrawNpcReturnPayload!
     @cost(weight: "10")
+  "Writes a secret that only its author reads until it is released. Only for the player of the character."
+  createCharacterSecret(input: CreateCharacterSecretInput!): CreateCharacterSecretPayload!
+    @cost(weight: "10")
+  "Replaces title and text of an own secret."
+  changeCharacterSecret(input: ChangeCharacterSecretInput!): ChangeCharacterSecretPayload!
+    @cost(weight: "10")
+  "Shows an own secret to the game masters of the current campaign, or hides it again."
+  setCharacterSecretRelease(input: SetCharacterSecretReleaseInput!): SetCharacterSecretReleasePayload!
+    @cost(weight: "10")
+  deleteCharacterSecret(input: DeleteCharacterSecretInput!): DeleteCharacterSecretPayload!
+    @cost(weight: "10")
+  restoreCharacterSecret(input: RestoreCharacterSecretInput!): RestoreCharacterSecretPayload!
+    @cost(weight: "10")
   "Deletes removed entries, removed layers and retired packs that nothing uses. What is in use is kept. Only for administrators."
   deleteRemovedContent(input: DeleteRemovedContentInput!): DeleteRemovedContentPayload!
     @cost(weight: "10")
@@ -981,6 +994,11 @@ type ChangeCharacterPlayPayload {
   errors: [ChangeCharacterPlayError!]
 }
 
+type ChangeCharacterSecretPayload {
+  characterSecret: CharacterSecret
+  errors: [ChangeCharacterSecretError!]
+}
+
 type ChangeCharacterStatusPayload {
   character: Character
   errors: [ChangeCharacterStatusError!]
@@ -1043,6 +1061,8 @@ type ChangeWorldMemberRolePayload {
 
 type Character implements Node {
   id: ID!
+  "The secrets of the character that the viewer may read, oldest first. Reads them for each character, so do not select it in lists."
+  secrets: [CharacterSecret!]! @cost(weight: "10")
   "What the character uses and cannot open now. Reads the compendium, so do not select it in lists."
   lockedOptions(locale: String! = "en"): [LockedOption!]! @cost(weight: "10")
   "JSON, KeptChoices of the plugin API for a change of a choice of the finished character. Null without rule options. Do not select it in lists."
@@ -1144,6 +1164,16 @@ type CharacterOrigin {
 type CharacterOwner {
   userId: ID!
   displayName: String
+}
+
+type CharacterSecret {
+  id: ID!
+  title: String!
+  text: String
+  "Whether the game masters of the current campaign may read it."
+  isReleased: Boolean!
+  viewerIsAuthor: Boolean!
+  viewerCanRelease: Boolean!
 }
 
 type CleanupResult {
@@ -1410,6 +1440,11 @@ type CreateCampaignPayload {
   errors: [CreateCampaignError!]
 }
 
+type CreateCharacterSecretPayload {
+  characterSecret: CharacterSecret
+  errors: [CreateCharacterSecretError!]
+}
+
 type CreateEncounterPayload {
   encounter: Encounter
   errors: [CreateEncounterError!]
@@ -1456,6 +1491,11 @@ type DeleteCampaignPayload {
 type DeleteCharacterPayload {
   id: ID
   errors: [DeleteCharacterError!]
+}
+
+type DeleteCharacterSecretPayload {
+  id: ID
+  errors: [DeleteCharacterSecretError!]
 }
 
 type DeleteEncounterPayload {
@@ -1839,7 +1879,10 @@ type Notification {
   id: ID!
   kind: NotificationKind!
   campaign: SessionCampaign!
+  "The session it is about. With a character it is a stand-in: a deleted session with the name of the character as its title."
   session: NotificationSession!
+  "The character it is about. Null when it is about a session."
+  character: NotificationCharacter
   actorName: String
   date: LocalDateTime
   createdAt: DateTime!
@@ -1852,6 +1895,12 @@ type NotificationCenter {
   notifications: [Notification!]!
   totalCount: Int!
   unreadCount: Int!
+}
+
+type NotificationCharacter {
+  characterId: ID!
+  name: String
+  isDeleted: Boolean!
 }
 
 type NotificationSession {
@@ -2176,6 +2225,11 @@ type RestoreCharacterAdditionPayload {
 type RestoreCharacterPayload {
   character: Character
   errors: [RestoreCharacterError!]
+}
+
+type RestoreCharacterSecretPayload {
+  characterSecret: CharacterSecret
+  errors: [RestoreCharacterSecretError!]
 }
 
 type RestoreContentPackPayload {
@@ -2513,6 +2567,11 @@ type SetArticleReleasePayload {
 type SetArticleStatusPayload {
   article: Article
   errors: [SetArticleStatusError!]
+}
+
+type SetCharacterSecretReleasePayload {
+  characterSecret: CharacterSecret
+  errors: [SetCharacterSecretReleaseError!]
 }
 
 type SetEncounterPlayedPayload {
@@ -2894,6 +2953,8 @@ union ChangeCharacterOwnerError = ValidationError
 
 union ChangeCharacterPlayError = ValidationError
 
+union ChangeCharacterSecretError = ValidationError
+
 union ChangeCharacterStatusError = ValidationError
 
 union ChangeEncounterCombatantsError = ValidationError
@@ -2932,6 +2993,8 @@ union CreateArticleError = ValidationError
 
 union CreateCampaignError = ValidationError
 
+union CreateCharacterSecretError = ValidationError
+
 union CreateEncounterError = ValidationError
 
 union CreateSessionError = ValidationError
@@ -2947,6 +3010,8 @@ union DeleteArticleError = ValidationError
 union DeleteCampaignError = ValidationError
 
 union DeleteCharacterError = ValidationError
+
+union DeleteCharacterSecretError = ValidationError
 
 union DeleteEncounterError = ValidationError
 
@@ -3028,6 +3093,8 @@ union RestoreCharacterAdditionError = ValidationError
 
 union RestoreCharacterError = ValidationError
 
+union RestoreCharacterSecretError = ValidationError
+
 union RestoreContentPackError = ValidationError
 
 union RestoreDateProposalError = ValidationError
@@ -3067,6 +3134,8 @@ union SetArticlePlayedError = ValidationError
 union SetArticleReleaseError = ValidationError
 
 union SetArticleStatusError = ValidationError
+
+union SetCharacterSecretReleaseError = ValidationError
 
 union SetEncounterPlayedError = ValidationError
 
@@ -3288,6 +3357,12 @@ input ChangeCharacterPlayInput {
   patch: String!
 }
 
+input ChangeCharacterSecretInput {
+  id: ID!
+  title: String!
+  text: String
+}
+
 input ChangeCharacterStatusInput {
   id: ID!
   status: CharacterStatus!
@@ -3447,6 +3522,12 @@ input CreateCampaignInput {
   appearance: AppearanceInput!
 }
 
+input CreateCharacterSecretInput {
+  characterId: ID!
+  title: String!
+  text: String
+}
+
 input CreateEncounterInput {
   campaignId: ID!
   title: String!
@@ -3498,6 +3579,10 @@ input DeleteCampaignInput {
 }
 
 input DeleteCharacterInput {
+  id: ID!
+}
+
+input DeleteCharacterSecretInput {
   id: ID!
 }
 
@@ -3826,6 +3911,10 @@ input RestoreCharacterInput {
   id: ID!
 }
 
+input RestoreCharacterSecretInput {
+  id: ID!
+}
+
 input RestoreContentPackInput {
   id: ID!
 }
@@ -3940,6 +4029,11 @@ input SetArticleReleaseInput {
 input SetArticleStatusInput {
   id: ID!
   status: ArticleStatus!
+}
+
+input SetCharacterSecretReleaseInput {
+  id: ID!
+  isReleased: Boolean!
 }
 
 input SetEncounterPlayedInput {
@@ -4333,6 +4427,7 @@ enum NotificationKind {
   SESSION_CREATED
   SESSION_MOVED
   SESSION_CANCELLED
+  SECRET_RELEASED
 }
 
 enum PaperFormat {

@@ -45,6 +45,7 @@ import {
   useDetailsEditing,
 } from './details-editing-context';
 import { groupedResourceKeys, isEntryTable, splitLists } from './entry-table';
+import { type ExtraGroup, ExtraGroupCommand, ExtraGroupSection } from './extra-group';
 import { useIsLocked } from './features/list-picks';
 import { LooseChoiceSection } from './features/loose-choice-section';
 import { looseChoices } from './features/loose-choices';
@@ -60,7 +61,14 @@ import { RestActions } from './rest-actions';
 import { sheetColumnsWidth } from './sheet-columns-width';
 import { type ShownDetails, shownFields, usedEntries } from './sheet-content';
 import { arrangeSections, openPanel, panelIds, sheetLayout, startTabId } from './sheet-layout';
-import { earlierSectionId, type NotedSection, type SheetNotes, sheetWithNotes, shownNotes } from './sheet-notes';
+import {
+  earlierSectionId,
+  lastNotesTab,
+  type NotedSection,
+  type SheetNotes,
+  sheetWithNotes,
+  shownNotes,
+} from './sheet-notes';
 import { useSheetPlay } from './sheet-play';
 import { SheetSection, type SheetSectionLevel } from './sheet-section';
 import { type CharacterSheetData, needsRolls, useCharacterSheet } from './use-character-sheet';
@@ -91,6 +99,7 @@ export type CharacterSheetProps = {
   onTabsShown?: (tabs: string[]) => void;
   // Opens the tab without a filter. With it, the sheet offers a command for each of its notes.
   onShowSection?: (tab: string) => void;
+  extraGroup?: ExtraGroup | null;
 };
 
 const noSections: SheetSectionData[] = [];
@@ -124,6 +133,7 @@ export function CharacterSheet({
   onSectionFilterChange,
   onTabsShown,
   onShowSection,
+  extraGroup = null,
 }: CharacterSheetProps) {
   const { t } = useLingui();
   const pack = useMemo(() => packOfSheet(wholePack), [wholePack]);
@@ -197,10 +207,12 @@ export function CharacterSheet({
   const detailsFor = ({ kind, aliases }: DetailsEditing) => ({ own, rules, isEditor: kind !== 'readOnly', aliases });
   const details = detailsFor(shownEditing);
   const groupedKeys = data ? groupedResourceKeys(pack.sheet, data.stats) : undefined;
-  const layoutWith = (of: typeof sheet, shown: ShownDetails) =>
-    of && data ? sheetLayout(of, { character, data, find, details: shown, groupedKeys }) : null;
-  const layout = layoutWith(sheet, details);
-  const screenLayout = isPrinting ? layoutWith(screenSheet, detailsFor(editing)) : layout;
+  const shownExtra = isPrinting ? null : extraGroup;
+  const extraTab = extraGroup && pack.sheet ? lastNotesTab(pack.sheet) : null;
+  const layoutWith = (of: typeof sheet, shown: ShownDetails, keptTab: string | null) =>
+    of && data ? sheetLayout(of, { character, data, find, details: shown, groupedKeys }, keptTab) : null;
+  const layout = layoutWith(sheet, details, shownExtra && extraTab);
+  const screenLayout = isPrinting ? layoutWith(screenSheet, detailsFor(editing), extraTab) : layout;
   const onScreen = screenLayout && arrangeSections(screenLayout, isNarrow ?? false);
   const arrangement = layout && isPrinting ? arrangeSections(layout, false) : onScreen;
   const tabsShown = onScreen && isNarrow !== null ? JSON.stringify(panelIds(onScreen)) : null;
@@ -224,8 +236,25 @@ export function CharacterSheet({
 
   useEffect(() => (offersAliases ? offerAliases?.() : undefined), [offerAliases, offersAliases]);
 
+  const extraBelow = shownExtra && !extraTab && <ExtraGroupSection group={shownExtra} level={headingLevel} />;
+  const extraCommand = shownExtra?.add && onShowSection && (
+    <ExtraGroupCommand
+      id={shownExtra.id}
+      title={shownExtra.add.title}
+      run={shownExtra.add.run}
+      tab={extraTab}
+      onShowSection={onShowSection}
+    />
+  );
+
   if (!sheet) {
-    return <Alert tone={Tone.Info} title={t`This rule system has no character sheet yet`} />;
+    return (
+      <>
+        <Alert tone={Tone.Info} title={t`This rule system has no character sheet yet`} />
+        {extraCommand}
+        {extraBelow}
+      </>
+    );
   }
   if (!data || !layout || !arrangement) {
     return <Spinner label={t`Loading the character sheet`} />;
@@ -258,7 +287,9 @@ export function CharacterSheet({
   };
   const { header, start, side, panels, defaultPanel } = arrangement;
   const hasStartTab = panels[0]?.id === startTabId;
-  const requestedTab = onTabChange ? activeTab : ownTab;
+  const shownSection = onSectionFilterChange ? (sectionFilter ?? null) : ownSectionFilter;
+  const opensExtraTab = extraTab !== null && shownSection === extraGroup?.id;
+  const requestedTab = (onTabChange ? activeTab : ownTab) ?? (opensExtraTab ? extraTab : null);
   const changeTab = onTabChange ?? setOwnTab;
   const noteCommands =
     onShowSection && play && !isPrinting && onScreen
@@ -288,7 +319,7 @@ export function CharacterSheet({
           variant={TabsVariant.Underline}
           activationMode="manual"
           value={openPanel(arrangement, requestedTab)}
-          onValueChange={(tab) => changeTab(tab === defaultPanel ? null : tab)}
+          onValueChange={(tab) => changeTab(tab === defaultPanel && !opensExtraTab ? null : tab)}
         >
           <TabsScroller>
             <TabsList aria-label={t`Character sheet`}>
@@ -303,13 +334,15 @@ export function CharacterSheet({
             <TabsContent key={tab.id} value={tab.id}>
               <SheetPanel>
                 {!isPrinting &&
-                tab.sections.some(
-                  (section: NotedSection) => groups.has(section.id) || section.notesLook === 'grouped',
-                ) ? (
+                ((shownExtra && tab.id === extraTab) ||
+                  tab.sections.some(
+                    (section: NotedSection) => groups.has(section.id) || section.notesLook === 'grouped',
+                  )) ? (
                   <DetailPanel
                     sections={tab.sections}
+                    extraGroup={tab.id === extraTab ? shownExtra : null}
                     level={headingLevel}
-                    filter={onSectionFilterChange ? (sectionFilter ?? null) : ownSectionFilter}
+                    filter={shownSection}
                     onFilterChange={onSectionFilterChange ?? setOwnSectionFilter}
                     pack={pack}
                     pluginId={pluginId}
@@ -351,6 +384,7 @@ export function CharacterSheet({
                       onShowSection={onShowSection}
                     />
                   )}
+                  {extraCommand}
                   <PluginDisplay theme={pack.theme}>
                     <SheetRoot ref={rootRef} {...{ [sheetRootAttribute]: true }}>
                       {placed && (
@@ -392,6 +426,7 @@ export function CharacterSheet({
                           {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
                         </SheetBody>
                       )}
+                      {extraBelow}
                       {pack.attribution && (
                         <SheetAttribution>
                           <MarkdownView>{localize(pack.attribution)}</MarkdownView>

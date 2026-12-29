@@ -164,7 +164,7 @@ public sealed class CharacterStateVersionTests
         var character = Finished();
 
         var copy = await new TransferCharacterCommandHandler(
-                _context.Campaigns, _context.Characters, _context.CharacterLoader(_engine), _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Campaigns, _context.Characters, _context.CharacterLoader(_engine), _context.CharacterAccess, _context.CharacterSecrets, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new TransferCharacterCommand(character.Id, _target.Id), Token);
 
         Assert.Equal("1.1.0", _context.Characters.All.Single(known => known.Id.Value == copy.Id).StateVersion.Value);

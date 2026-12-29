@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
+using DmTool.Application.Characters.Secrets;
 using DmTool.Application.Exceptions;
 using DmTool.Domain.Characters;
 using Mediator;
@@ -12,6 +13,7 @@ public sealed class RestoreCharacterCommandHandler(
     ICharacterRepository characters,
     IArticleRepository articles,
     CharacterAccess access,
+    CharacterSecrets secrets,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -24,6 +26,7 @@ public sealed class RestoreCharacterCommandHandler(
 
         await EnsureIsStillTheNpcAsync(character, cancellationToken);
         character.Restore(clock.GetCurrentInstant());
+        await secrets.KeepAsync(character.Id, cancellationToken);
         await characters.UpdateAsync(character, cancellationToken);
 
         return await responses.CreateAsync(character, cancellationToken);

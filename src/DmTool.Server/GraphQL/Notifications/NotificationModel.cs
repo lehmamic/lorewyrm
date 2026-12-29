@@ -10,7 +10,11 @@ public sealed record NotificationModel(
     [property: ID("Notification")] NotificationId Id,
     NotificationKind Kind,
     SessionCampaignModel Campaign,
+    [property: GraphQLDescription(
+        "The session it is about. With a character it is a stand-in: a deleted session with the name of the character as its title.")]
     NotificationSessionModel Session,
+    [property: GraphQLDescription("The character it is about. Null when it is about a session.")]
+    NotificationCharacterModel? Character,
     string? ActorName,
     LocalDateTime? Date,
     Instant CreatedAt,
@@ -21,7 +25,10 @@ public sealed record NotificationModel(
             NotificationId.From(notification.Id),
             notification.Kind,
             SessionCampaignModel.From(notification.Campaign),
-            NotificationSessionModel.From(notification.Session),
+            notification.Session is { } session
+                ? NotificationSessionModel.From(session)
+                : NotificationSessionModel.StandInFor(notification.Character),
+            notification.Character is { } character ? NotificationCharacterModel.From(character) : null,
             notification.ActorName,
             notification.Date,
             notification.CreatedAt,

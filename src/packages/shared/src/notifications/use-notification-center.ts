@@ -36,6 +36,11 @@ const centerQuery = graphql`
           title
           isDeleted
         }
+        character {
+          characterId
+          name
+          isDeleted
+        }
       }
     }
   }

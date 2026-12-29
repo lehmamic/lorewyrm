@@ -10,6 +10,7 @@ using DmTool.Application.Authorization;
 using DmTool.Application.Books;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Characters;
+using DmTool.Application.Characters.Secrets;
 using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Compendium.Queries.GetCompendiumFilters;
@@ -267,6 +268,19 @@ internal sealed class HandlerContext
     public LootReferences LootReferences => new(UsableEntries, EntryReplacementCatalog);
 
     public CharacterAccess CharacterAccess { get; }
+
+    public InMemoryCharacterSecretRepository Secrets { get; } = new();
+
+    public RecordingLogger<CharacterSecretNotifier> SecretNotifierLog { get; } = new();
+
+    public CharacterSecrets CharacterSecrets =>
+        new(
+            Secrets,
+            Characters,
+            CharacterAccess,
+            new CharacterSecretNotifier(Notifications, CurrentUser, Clock, SecretNotifierLog),
+            CurrentUser,
+            Clock);
 
     public CharacterRules CharacterRules { get; }
 

@@ -31,4 +31,15 @@ describe('findPageSections', () => {
       ['Harbour Guard#1', 'H2'],
     ]);
   });
+
+  it('leaves out the headings of a part that is marked as unlisted', () => {
+    document.body.innerHTML = `
+      <main>
+        <h2>Secrets</h2>
+        <ul data-unlisted><li><h3>The oath</h3><h4>To the drowned queen</h4></li></ul>
+      </main>
+    `;
+
+    expect(findPageSections().map(({ title }) => title)).toEqual(['Secrets']);
+  });
 });

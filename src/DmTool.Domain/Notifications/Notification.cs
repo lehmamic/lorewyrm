@@ -12,12 +12,13 @@ public sealed class Notification : Entity<NotificationId>
         UserId recipientId,
         NotificationKind kind,
         CampaignId campaignId,
-        SessionId sessionId,
+        SessionId? sessionId,
         UserId actorId,
         LocalDateTime? date,
         Instant createdAt,
         Instant? readAt,
-        Instant? deletedAt = null)
+        Instant? deletedAt = null,
+        NotificationSecret? secret = null)
     {
         Id = id;
         RecipientId = recipientId;
@@ -29,6 +30,7 @@ public sealed class Notification : Entity<NotificationId>
         CreatedAt = createdAt;
         ReadAt = readAt;
         DeletedAt = deletedAt;
+        Secret = secret;
     }
 
     public UserId RecipientId { get; }
@@ -37,7 +39,9 @@ public sealed class Notification : Entity<NotificationId>
 
     public CampaignId CampaignId { get; }
 
-    public SessionId SessionId { get; }
+    public SessionId? SessionId { get; }
+
+    public NotificationSecret? Secret { get; }
 
     public UserId ActorId { get; }
 
@@ -52,4 +56,18 @@ public sealed class Notification : Entity<NotificationId>
     public static Notification Create(
         UserId recipient, NotificationKind kind, Session session, UserId actor, LocalDateTime? date, Instant now) =>
         new(NotificationId.New(), recipient, kind, session.CampaignId, session.Id, actor, date, now, readAt: null);
+
+    public static Notification CreateForSecret(
+        UserId recipient, CampaignId campaign, NotificationSecret secret, UserId actor, Instant now) =>
+        new(
+            NotificationId.New(),
+            recipient,
+            NotificationKind.SecretReleased,
+            campaign,
+            sessionId: null,
+            actor,
+            date: null,
+            now,
+            readAt: null,
+            secret: secret);
 }

@@ -14,6 +14,8 @@ internal sealed class AuthorizationPolicy(ICurrentUser currentUser) : IAuthoriza
     public bool IsPackagePublisher =>
         IsAdministrator || (currentUser.IsAuthenticated && currentUser.IsPackagePublisher);
 
+    public bool IsCurrentUser(UserId user) => CurrentUserId() == user;
+
     public bool Can(CampaignMembers members, CampaignPermission permission) =>
         CurrentUserId() is { } user && members.Allows(user, permission);
 

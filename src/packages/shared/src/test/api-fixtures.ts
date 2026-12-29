@@ -326,6 +326,7 @@ export function notificationFixture(overrides: Partial<Record<string, unknown>> 
     isRead: false,
     campaign: { __typename: 'SessionCampaign', campaignId: 'campaign-1', name: 'The Sunken Crown' },
     session: { __typename: 'NotificationSession', sessionId: 'session-1', title: 'Session 1', isDeleted: false },
+    character: null as { __typename: string; characterId: string; name: string | null; isDeleted: boolean } | null,
     ...overrides,
   };
 }
@@ -485,6 +486,21 @@ export function characterImagesFixture(avatarImageId: string | null = null, cove
   return { __typename: 'CharacterImages', avatarImageId, coverImageId };
 }
 
+export type CharacterSecretFixture = ReturnType<typeof characterSecretFixture>;
+
+export function characterSecretFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'CharacterSecret',
+    id: 'secret-1',
+    title: 'The oath',
+    text: 'Sworn to the **drowned** queen.' as string | null,
+    isReleased: false,
+    viewerIsAuthor: true,
+    viewerCanRelease: true,
+    ...overrides,
+  };
+}
+
 export function characterFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'Character',
@@ -500,7 +516,8 @@ export function characterFixture(overrides: Partial<Record<string, unknown>> = {
     currentCampaign: characterCampaignFixture() as ReturnType<typeof characterCampaignFixture> | null,
     assignments: [assignmentFixture()],
     origin: null as Record<string, unknown> | null,
-    viewerIsOwner: true,
+    // The player of a character may always change it
+    viewerIsOwner: overrides.viewerCanEdit !== false,
     viewerCanChangeOwner: false,
     name: null as string | null,
     aliases: [] as string[],
@@ -514,6 +531,7 @@ export function characterFixture(overrides: Partial<Record<string, unknown>> = {
     keptChoices: null as string | null,
     calculation: null as Record<string, unknown> | null,
     lockedOptions: [] as Record<string, unknown>[],
+    secrets: [] as CharacterSecretFixture[],
     npcArticleId: null as string | null,
     isCompanion: false,
     companionArticleId: null as string | null,

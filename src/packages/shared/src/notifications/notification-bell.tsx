@@ -25,9 +25,16 @@ import {
   noParameters,
   useRegisterAppCommands,
 } from '../app-commands';
+import { useRefreshCharacterSecrets } from '../character-secrets/use-refresh-character-secrets';
 import { SettingsSectionId } from '../pages/settings/settings-section-id';
 import { QueryBoundary } from '../relay/query-boundary';
-import { campaignSessionsPath, sessionPattern, settingsPath } from '../routing/app-path';
+import {
+  campaignSessionsPath,
+  characterSecretsPath,
+  charactersPath,
+  sessionPattern,
+  settingsPath,
+} from '../routing/app-path';
 import {
   NotificationActions,
   NotificationHeader,
@@ -61,6 +68,7 @@ function LoadedBell() {
   const navigate = useNavigate();
   const { isOpen, setOpen, unreadCount, notifications, hasMore, isNew, isLoadingMore, showMore, remove, removeAll } =
     useNotificationCenter(useOpenSessionId());
+  const refreshSecrets = useRefreshCharacterSecrets();
   const content = useRef<HTMLDivElement>(null);
   const settingsLabel = t`Notification settings`;
 
@@ -83,8 +91,18 @@ function LoadedBell() {
 
   const focusContent = () => content.current?.focus();
 
-  const open = ({ campaign, session }: CenterNotification) => {
+  const open = ({ campaign, session, character }: CenterNotification) => {
     setOpen(false);
+    if (character) {
+      // The page of the character can be open already, loaded before the secret was shared
+      refreshSecrets(character.characterId);
+      void navigate(
+        character.isDeleted
+          ? charactersPath(campaign.campaignId)
+          : characterSecretsPath(campaign.campaignId, character.characterId),
+      );
+      return;
+    }
     void navigate(campaignSessionsPath(campaign.campaignId, session.isDeleted ? undefined : session.sessionId));
   };
 

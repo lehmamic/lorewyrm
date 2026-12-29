@@ -83,6 +83,11 @@ export function sheetWithNotes(sheet: Sheet, notes: SheetNotes): Sheet {
   return { ...sheet, sections };
 }
 
+export function lastNotesTab({ sections, tabs = [] }: Sheet): string | null {
+  const section = sections.findLast(({ fields, tab }) => fields.some(isNotes) && tabs.some(({ id }) => id === tab));
+  return section?.tab ?? null;
+}
+
 // Each note once, with the name it has on screen
 export function shownNotes(sections: readonly NotedSection[]): ShownNote[] {
   const notes = sections.flatMap((section) =>

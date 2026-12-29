@@ -1,9 +1,11 @@
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Characters.Secrets;
 using DmTool.Application.Sessions;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
@@ -14,6 +16,8 @@ public sealed class NotificationResponses(
     INotificationRepository notifications,
     ICampaignRepository campaigns,
     ISessionRepository sessions,
+    ICharacterRepository characters,
+    CharacterSecrets secrets,
     IUserRepository users,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy)
@@ -31,14 +35,20 @@ public sealed class NotificationResponses(
         return
         [
             .. described.Where(notification =>
-                notification.Kind != NotificationKind.SessionCancelled && !notification.Session.IsDeleted),
+                notification.Kind != NotificationKind.SessionCancelled && notification.Session is { IsDeleted: false }),
         ];
     }
 
     public async Task<NotificationCenterResponse> GetCenterAsync(int count, CancellationToken cancellationToken)
     {
         var visible = Visible(await campaigns.ListForMemberAsync(currentUser.Id, cancellationToken));
-        var page = await notifications.ListInCampaignsAsync(currentUser.Id, visible.Keys, count, cancellationToken);
+        var released = await secrets.FilterReleasedAsync(
+            await notifications.ListForSecretsAsync(currentUser.Id, visible.Keys, cancellationToken),
+            visible,
+            policy,
+            cancellationToken);
+        var page = await notifications.ListInCampaignsAsync(
+            currentUser.Id, visible.Keys, released, count, cancellationToken);
 
         return new NotificationCenterResponse(
             await DescribeAsync(page.Notifications, visible, cancellationToken), page.TotalCount, page.UnreadCount);
@@ -58,31 +68,40 @@ public sealed class NotificationResponses(
             return [];
         }
 
-        SessionId[] sessionIds = [.. found.Select(notification => notification.SessionId).Distinct()];
+        SessionId[] sessionIds = [.. found.Select(notification => notification.SessionId).OfType<SessionId>().Distinct()];
+        CharacterId[] characterIds =
+            [.. found.Select(notification => notification.Secret?.CharacterId).OfType<CharacterId>().Distinct()];
         UserId[] actorIds = [.. found.Select(notification => notification.ActorId).Distinct()];
         var sessionsById = (await sessions.FindByIdsAsync(sessionIds, cancellationToken)).ToDictionary(session => session.Id);
+        var charactersById = characterIds.Length == 0
+            ? []
+            : (await characters.FindByIdsAsync(characterIds, cancellationToken)).ToDictionary(character => character.Id);
         var actorsById = (await users.FindByIdsAsync(actorIds, cancellationToken)).ToDictionary(user => user.Id);
 
         return
         [
             .. found
-                .Where(notification => campaignsById.ContainsKey(notification.CampaignId)
-                                       && sessionsById.ContainsKey(notification.SessionId))
+                .Where(notification => campaignsById.ContainsKey(notification.CampaignId))
                 .Select(notification => Describe(
                     notification,
                     campaignsById[notification.CampaignId],
-                    sessionsById[notification.SessionId],
-                    actorsById.GetValueOrDefault(notification.ActorId))),
+                    notification.SessionId is { } session ? sessionsById.GetValueOrDefault(session) : null,
+                    notification.Secret is { } secret ? charactersById.GetValueOrDefault(secret.CharacterId) : null,
+                    actorsById.GetValueOrDefault(notification.ActorId)))
+                .Where(notification => notification.Session is not null || notification.Character is not null),
         ];
     }
 
     private static NotificationResponse Describe(
-        Notification notification, Campaign campaign, Session session, User? actor) =>
+        Notification notification, Campaign campaign, Session? session, Character? character, User? actor) =>
         new(
             notification.Id.Value,
             notification.Kind,
             new SessionReferenceResponse(campaign.Id.Value, campaign.Name),
-            new NotificationSessionResponse(session.Id.Value, session.Title, session.IsDeleted),
+            session is null ? null : new NotificationSessionResponse(session.Id.Value, session.Title, session.IsDeleted),
+            character is null
+                ? null
+                : new NotificationCharacterResponse(character.Id.Value, character.Name, character.IsDeleted),
             actor?.DisplayName,
             notification.Date,
             notification.CreatedAt,

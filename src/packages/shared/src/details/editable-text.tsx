@@ -73,8 +73,8 @@ export function EditableText(props: EditableTextProps) {
   }, [isEditing, onFocusTaken, takesFocus]);
 
   if (draft !== null) {
-    const error = lengthError(draft.text, props.maxLength) ?? props.error;
-    const isOutdated = !props.isSaving && value.trim() !== draft.base.trim() && value.trim() !== draft.text.trim();
+    const error = lengthError(draft.value, props.maxLength) ?? props.error;
+    const isOutdated = !props.isSaving && value.trim() !== draft.base.trim() && value.trim() !== draft.value.trim();
     const isBlocked = error !== undefined || !props.canSave;
     const submit = (event: FormEvent) => {
       event.preventDefault();
@@ -86,12 +86,12 @@ export function EditableText(props: EditableTextProps) {
     const field = (
       <Field label={hidesName ? <VisuallyHidden>{name}</VisuallyHidden> : name} error={error}>
         {isMarkdown ? (
-          <MarkdownInput value={draft.text} onChange={props.onChange} />
+          <MarkdownInput value={draft.value} onChange={props.onChange} />
         ) : (
           <Textarea
             autoResize
             minRows={textRows}
-            value={draft.text}
+            value={draft.value}
             onChange={(event) => props.onChange(event.target.value)}
           />
         )}

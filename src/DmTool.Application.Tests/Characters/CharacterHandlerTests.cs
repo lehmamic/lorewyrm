@@ -383,7 +383,7 @@ public sealed class CharacterHandlerTests
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => GetAsync(character));
 
         await new RestoreCharacterCommandHandler(
-                _context.Characters, _context.Articles, _context.CharacterAccess, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.Articles, _context.CharacterAccess, _context.CharacterSecrets, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new RestoreCharacterCommand(CharacterId.From(character.Id)), Token);
         Assert.Single(await ListAsync());
     }
@@ -470,7 +470,7 @@ public sealed class CharacterHandlerTests
             .Handle(new CompleteCharacterWorkflowCommand(CharacterId.From(character.Id), locale), Token);
 
     private async Task<CharacterId> DeleteAsync(CharacterResponse character) =>
-        await new DeleteCharacterCommandHandler(_context.Characters, _context.CharacterAccess, _context.Policy, _context.Clock)
+        await new DeleteCharacterCommandHandler(_context.Characters, _context.CharacterAccess, _context.CharacterSecrets, _context.Policy, _context.Clock)
             .Handle(new DeleteCharacterCommand(CharacterId.From(character.Id)), Token);
 
     private async Task<CharacterResponse> GetAsync(CharacterResponse character) =>

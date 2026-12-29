@@ -11,10 +11,11 @@ import { forgetPluginSource, type PluginVersion } from './use-plugin-source';
 type RulesRequestBoundaryProps = {
   plugin: PluginVersion | null | undefined;
   placeholder?: ReactNode;
+  withoutRules?: ReactNode;
   children: ReactNode;
 };
 
-export function RulesRequestBoundary({ plugin, placeholder, children }: RulesRequestBoundaryProps) {
+export function RulesRequestBoundary({ plugin, placeholder, withoutRules, children }: RulesRequestBoundaryProps) {
   const { t } = useLingui();
   const environment = useRelayEnvironment();
 
@@ -37,6 +38,7 @@ export function RulesRequestBoundary({ plugin, placeholder, children }: RulesReq
         <>
           <RulesLoadError onRetry={() => retry(reset)} />
           {placeholder}
+          {withoutRules}
         </>
       )}
     >

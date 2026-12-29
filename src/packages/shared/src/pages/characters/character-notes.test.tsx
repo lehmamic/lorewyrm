@@ -356,7 +356,8 @@ describe('The note groups of a character sheet', () => {
         section.id === 'standing' ? { ...section, fields: [...section.fields, loose] } : section,
       ),
     );
-    setUp({ bundle, play: { notes: 'Owes Vex' }, search: '?tab=accounts' });
+    // Without the secrets, which only the player gets as a group of their own
+    setUp({ bundle, play: { notes: 'Owes Vex' }, character: { viewerIsOwner: false }, search: '?tab=accounts' });
 
     const standing = await region('Standing');
     expect(within(standing).getByText('Loose leaves')).toBeInTheDocument();
@@ -447,7 +448,11 @@ describe('The notes of a plugin with one notes field', () => {
   const tidewardens = testBundle('tidewardens');
 
   it('has the pencil at the heading of the section, no filter and no second label', async () => {
-    const { user, patches } = setUp({ bundle: tidewardens, search: '?tab=journal' });
+    const { user, patches } = setUp({
+      bundle: tidewardens,
+      character: { viewerIsOwner: false },
+      search: '?tab=journal',
+    });
 
     const notes = await region('Logbook');
     expect(headings().filter((name) => name === 'Logbook')).toHaveLength(1);

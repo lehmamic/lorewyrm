@@ -5,6 +5,13 @@ export const NotificationKind = {
   DateFixed: 'DATE_FIXED' as NotificationKind,
   SessionMoved: 'SESSION_MOVED' as NotificationKind,
   SessionCancelled: 'SESSION_CANCELLED' as NotificationKind,
+  SecretReleased: 'SECRET_RELEASED' as NotificationKind,
 };
 export type NotificationKind =
-  'SESSION_CREATED' | 'POLL_OPENED' | 'DATE_PROPOSED' | 'DATE_FIXED' | 'SESSION_MOVED' | 'SESSION_CANCELLED';
+  | 'SESSION_CREATED'
+  | 'POLL_OPENED'
+  | 'DATE_PROPOSED'
+  | 'DATE_FIXED'
+  | 'SESSION_MOVED'
+  | 'SESSION_CANCELLED'
+  | 'SECRET_RELEASED';

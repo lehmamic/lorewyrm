@@ -1,4 +1,5 @@
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
@@ -11,7 +12,14 @@ public interface INotificationRepository
     Task<IReadOnlyList<Notification>> ListNewestAsync(UserId recipient, int count, CancellationToken cancellationToken);
 
     Task<NotificationPage> ListInCampaignsAsync(
-        UserId recipient, IReadOnlyCollection<CampaignId> campaigns, int count, CancellationToken cancellationToken);
+        UserId recipient,
+        IReadOnlyCollection<CampaignId> campaigns,
+        IReadOnlyCollection<NotificationId> releasedSecrets,
+        int count,
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Notification>> ListForSecretsAsync(
+        UserId recipient, IReadOnlyCollection<CampaignId> campaigns, CancellationToken cancellationToken);
 
     Task AddAsync(IReadOnlyCollection<Notification> notifications, CancellationToken cancellationToken);
 
@@ -27,4 +35,6 @@ public interface INotificationRepository
 
     Task<IReadOnlyList<NotificationId>> RestoreAsync(
         UserId recipient, IReadOnlyCollection<NotificationId> ids, CancellationToken cancellationToken);
+
+    Task RemoveForSecretsAsync(IReadOnlyCollection<CharacterSecretId> secrets, CancellationToken cancellationToken);
 }

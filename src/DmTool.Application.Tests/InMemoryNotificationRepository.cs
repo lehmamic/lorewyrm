@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
@@ -20,13 +21,29 @@ internal sealed class InMemoryNotificationRepository : INotificationRepository
         Task.FromResult<IReadOnlyList<Notification>>([.. LiveOf(recipient).Take(count)]);
 
     public Task<NotificationPage> ListInCampaignsAsync(
-        UserId recipient, IReadOnlyCollection<CampaignId> campaigns, int count, CancellationToken cancellationToken)
+        UserId recipient,
+        IReadOnlyCollection<CampaignId> campaigns,
+        IReadOnlyCollection<NotificationId> releasedSecrets,
+        int count,
+        CancellationToken cancellationToken)
     {
-        Notification[] found = [.. LiveOf(recipient).Where(notification => campaigns.Contains(notification.CampaignId))];
+        Notification[] found =
+        [
+            .. LiveOf(recipient).Where(notification => campaigns.Contains(notification.CampaignId)
+                                                       && (notification.Secret is null || releasedSecrets.Contains(notification.Id))),
+        ];
 
         return Task.FromResult(new NotificationPage(
             [.. found.Take(count)], found.Length, found.Count(notification => notification.ReadAt is null)));
     }
+
+    public Task<IReadOnlyList<Notification>> ListForSecretsAsync(
+        UserId recipient, IReadOnlyCollection<CampaignId> campaigns, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Notification>>(
+        [
+            .. LiveOf(recipient).Where(notification =>
+                notification.Secret is not null && campaigns.Contains(notification.CampaignId)),
+        ]);
 
     public Task AddAsync(IReadOnlyCollection<Notification> notifications, CancellationToken cancellationToken)
     {
@@ -66,10 +83,17 @@ internal sealed class InMemoryNotificationRepository : INotificationRepository
             _notifications.Where(found => found.RecipientId == recipient && found.DeletedAt is not null && ids.Contains(found.Id)),
             found => Copy(found, found.ReadAt, deletedAt: null)));
 
+    public Task RemoveForSecretsAsync(
+        IReadOnlyCollection<CharacterSecretId> secrets, CancellationToken cancellationToken)
+    {
+        _notifications.RemoveAll(found => found.Secret is { } secret && secrets.Contains(secret.CharacterSecretId));
+        return Task.CompletedTask;
+    }
+
     private static Notification Copy(Notification found, Instant? readAt, Instant? deletedAt) =>
         new(
             found.Id, found.RecipientId, found.Kind, found.CampaignId, found.SessionId, found.ActorId, found.Date,
-            found.CreatedAt, readAt, deletedAt);
+            found.CreatedAt, readAt, deletedAt, found.Secret);
 
     private IEnumerable<Notification> LiveOf(UserId recipient) =>
         _notifications.Where(notification => notification.RecipientId == recipient && notification.DeletedAt is null)

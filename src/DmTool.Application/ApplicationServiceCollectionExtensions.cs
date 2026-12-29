@@ -5,6 +5,7 @@ using DmTool.Application.Authorization;
 using DmTool.Application.Books;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Characters;
+using DmTool.Application.Characters.Secrets;
 using DmTool.Application.Cleanup;
 using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
@@ -56,6 +57,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ArticleResponses>();
         services.AddScoped<ReaderLanguage>();
         services.AddScoped<CharacterAccess>();
+        services.AddScoped<CharacterSecretNotifier>();
+        services.AddScoped<CharacterSecrets>();
         services.AddScoped<CharacterRules>();
         services.AddScoped<CharacterOptions>();
         services.AddScoped<CharacterRuleEngine>();

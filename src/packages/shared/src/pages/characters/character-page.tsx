@@ -7,6 +7,7 @@ import { Alert, AppThemeScope, Button, ButtonVariant, Heading, Spinner, Tone } f
 import type { Workflow } from '@lorewyrm/plugin-api';
 
 import { AppCommandSection } from '../../app-commands/app-command';
+import { CharacterSecretsSection } from '../../character-secrets/character-secrets-section';
 import { CharacterSheet } from '../../character-sheet/character-sheet';
 import { DetailsEditingProvider } from '../../character-sheet/details-editing-context';
 import { fallbackHeadLayout } from '../../character-sheet/header/fallback-head-layout';
@@ -224,6 +225,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
     coverUrl,
   };
   const head: Head = { parts, onSheetHead };
+  const secretsWithoutSheet = <CharacterSecretsSection character={character} />;
   const themeOfSheetHead = pack?.sheet?.header ? pack.theme : null;
 
   return (
@@ -288,9 +290,10 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
             plugin={character.rulePlugin}
             needsClientUpdate={character.rulePluginNeedsClientUpdate}
             storedValues={<StoredCharacterValues character={character} />}
+            withoutRules={secretsWithoutSheet}
           >
             {(rules) =>
-              values && (
+              values ? (
                 <CharacterRulesScope
                   systemId={character.ruleSystem.id}
                   campaign={character.currentCampaign}
@@ -348,9 +351,15 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                         />
                       </DetailsEditingProvider>
                     )}
-                    {character.state && <CharacterAdditions character={character} pack={rules.pack} />}
+                    {character.state ? (
+                      <CharacterAdditions character={character} pack={rules.pack} />
+                    ) : (
+                      secretsWithoutSheet
+                    )}
                   </LinkScope>
                 </CharacterRulesScope>
+              ) : (
+                secretsWithoutSheet
               )
             }
           </RulesBoundary>
@@ -422,6 +431,7 @@ function CharacterContent({ campaignId, characterId }: { campaignId: string | nu
           ...characterPlaySheet_character
           ...characterMenu_character
           ...storedCharacterValues_character
+          ...characterSecretsSection_character
           ...characterHistory_character
           ...characterDialogs_character
         }

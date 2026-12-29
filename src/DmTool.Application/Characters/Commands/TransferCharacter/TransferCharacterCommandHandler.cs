@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
+using DmTool.Application.Characters.Secrets;
 using DmTool.Domain.Authorization;
 using Mediator;
 using NodaTime;
@@ -12,6 +13,7 @@ public sealed class TransferCharacterCommandHandler(
     ICharacterRepository characters,
     CharacterLoader loader,
     CharacterAccess access,
+    CharacterSecrets secrets,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -29,6 +31,10 @@ public sealed class TransferCharacterCommandHandler(
         var copy = character.TransferTo(
             target.Id, target.RuleSystemId, target.RuleSystemMajor, clock.GetCurrentInstant());
         await characters.AddAsync(copy, cancellationToken);
+        if (access.IsOwner(character))
+        {
+            await secrets.CopyOwnAsync(character, copy.Id, policy);
+        }
 
         return await responses.CreateAsync(copy, cancellationToken);
     }

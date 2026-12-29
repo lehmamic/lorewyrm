@@ -130,7 +130,9 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
 
     public IReadOnlyList<CampaignAssignment> Assignments => _assignments;
 
-    public CampaignId? CampaignId => _assignments.Find(assignment => assignment.IsOpen)?.CampaignId;
+    public CampaignAssignment? OpenAssignment => _assignments.Find(assignment => assignment.IsOpen);
+
+    public CampaignId? CampaignId => OpenAssignment?.CampaignId;
 
     public CharacterOrigin? Origin { get; }
 

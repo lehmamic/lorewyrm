@@ -6,6 +6,9 @@ const labelledSelector = ['section', 'article', 'li']
   .flatMap((name) => [`${name}[aria-label]`, `${name}[aria-labelledby]`])
   .join(', ');
 
+// Marks a part whose headings never appear in a command, neither for a person nor for an agent
+export const unlistedAttribute = 'data-unlisted';
+
 const oneLine = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
 
 function titleOf(element: HTMLElement): string {
@@ -21,7 +24,7 @@ function titleOf(element: HTMLElement): string {
 
 export function findPageSections(page: Document = document): PageSection[] {
   const elements = [...page.querySelectorAll<HTMLElement>(`${headingSelector}, ${labelledSelector}`)].filter(
-    (element) => element.closest(rootSelector) && !element.closest('[hidden]'),
+    (element) => element.closest(rootSelector) && !element.closest(`[hidden], [${unlistedAttribute}]`),
   );
   const found: PageSection[] = [];
   const counts = new Map<string, number>();

@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Campaigns;
+using DmTool.Application.Characters.Secrets;
 using DmTool.Domain.Authorization;
 using Mediator;
 using NodaTime;
@@ -11,6 +12,7 @@ public sealed class AssignCharacterCommandHandler(
     ICampaignRepository campaigns,
     ICharacterRepository characters,
     CharacterAccess access,
+    CharacterSecrets secrets,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
     IClock clock)
@@ -28,8 +30,14 @@ public sealed class AssignCharacterCommandHandler(
         var campaign = await campaigns.LoadLiveAsync(command.CampaignId, cancellationToken);
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
+        var before = character.OpenAssignment;
         character.AssignTo(
             campaign.Id, campaign.RuleSystemId, campaign.RuleSystemMajor, clock.GetCurrentInstant());
+        if (character.OpenAssignment != before)
+        {
+            await secrets.EndReleasesAsync(character.Id, cancellationToken);
+        }
+
         await characters.UpdateAsync(character, cancellationToken);
 
         return await responses.CreateAsync(character, cancellationToken);

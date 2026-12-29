@@ -554,14 +554,15 @@ public sealed class SessionHandlerTests
         await FixAsync(session);
         _context.SignedIn = _mira;
         var responses = new Application.Notifications.NotificationResponses(
-            _notifications, _context.Campaigns, _sessions, _context.Users, _context.CurrentUser, _context.Policy);
+            _notifications, _context.Campaigns, _sessions, _context.Characters, _context.CharacterSecrets, _context.Users,
+            _context.CurrentUser, _context.Policy);
         var list = new ListMyNotificationsQueryHandler(responses);
         var mark = new MarkNotificationsReadCommandHandler(
             _notifications, responses, _context.CurrentUser, _context.Clock);
         var foreign = _notifications.All.Single(notification => notification.RecipientId == _tom);
 
         var mine = Assert.Single(await list.Handle(new ListMyNotificationsQuery(), Token));
-        Assert.Equal((session.Title, (Instant?)null), (mine.Session.Name, mine.ReadAt));
+        Assert.Equal((session.Title, (Instant?)null), (mine.Session!.Name, mine.ReadAt));
 
         Assert.Null(Assert.Single(await mark.Handle(new MarkNotificationsReadCommand([foreign.Id]), Token)).ReadAt);
         Assert.NotNull(Assert.Single(await mark.Handle(new MarkNotificationsReadCommand(null), Token)).ReadAt);
@@ -582,14 +583,15 @@ public sealed class SessionHandlerTests
         await DeleteAsync(session);
         _context.SignedIn = _mira;
         var responses = new Application.Notifications.NotificationResponses(
-            _notifications, _context.Campaigns, _sessions, _context.Users, _context.CurrentUser, _context.Policy);
+            _notifications, _context.Campaigns, _sessions, _context.Characters, _context.CharacterSecrets, _context.Users,
+            _context.CurrentUser, _context.Policy);
         var center = new GetNotificationCenterQueryHandler(responses);
 
         var all = await center.Handle(new GetNotificationCenterQuery(30), Token);
         Assert.Equal(
             [NotificationKind.SessionCancelled, NotificationKind.SessionMoved],
             all.Notifications.Select(notification => notification.Kind));
-        Assert.All(all.Notifications, notification => Assert.True(notification.Session.IsDeleted));
+        Assert.All(all.Notifications, notification => Assert.True(notification.Session!.IsDeleted));
         var newest = await center.Handle(new GetNotificationCenterQuery(0), Token);
         Assert.Equal((1, 2, 2), (newest.Notifications.Count, newest.TotalCount, newest.UnreadCount));
 

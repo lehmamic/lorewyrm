@@ -1,4 +1,5 @@
 using DmTool.Domain.Authorization;
+using DmTool.Domain.Users;
 
 namespace DmTool.Application.Authorization;
 
@@ -7,6 +8,8 @@ public interface IAuthorizationPolicy
     bool IsAdministrator { get; }
 
     bool IsPackagePublisher { get; }
+
+    bool IsCurrentUser(UserId user);
 
     bool Can(CampaignMembers members, CampaignPermission permission);
 

@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
+using DmTool.Domain.Characters;
 using DmTool.Domain.Notifications;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Users;
@@ -20,14 +21,30 @@ internal sealed class MongoNotificationRepository(IMongoDatabase database) : INo
         NewestAsync(LiveOf(recipient), count, cancellationToken);
 
     public async Task<NotificationPage> ListInCampaignsAsync(
-        UserId recipient, IReadOnlyCollection<CampaignId> campaigns, int count, CancellationToken cancellationToken)
+        UserId recipient,
+        IReadOnlyCollection<CampaignId> campaigns,
+        IReadOnlyCollection<NotificationId> releasedSecrets,
+        int count,
+        CancellationToken cancellationToken)
     {
-        var found = LiveOf(recipient) & Filters.In(notification => notification.CampaignId, campaigns);
+        var found = LiveIn(recipient, campaigns)
+                    & (Filters.Where(notification => notification.SecretId == null)
+                       | Filters.In(notification => notification.Id, releasedSecrets));
         var total = await _notifications.CountDocumentsAsync(found, cancellationToken: cancellationToken);
         var unread = await _notifications.CountDocumentsAsync(
             found & Filters.Where(notification => notification.ReadAt == null), cancellationToken: cancellationToken);
 
         return new NotificationPage(await NewestAsync(found, count, cancellationToken), (int)total, (int)unread);
+    }
+
+    public async Task<IReadOnlyList<Notification>> ListForSecretsAsync(
+        UserId recipient, IReadOnlyCollection<CampaignId> campaigns, CancellationToken cancellationToken)
+    {
+        var documents = await _notifications
+            .Find(LiveIn(recipient, campaigns) & Filters.Where(notification => notification.SecretId != null))
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToNotification())];
     }
 
     public Task AddAsync(IReadOnlyCollection<Notification> notifications, CancellationToken cancellationToken) =>
@@ -50,7 +67,7 @@ internal sealed class MongoNotificationRepository(IMongoDatabase database) : INo
 
         if (session is { } sessionId)
         {
-            unread &= Filters.Where(notification => notification.SessionId == sessionId);
+            unread &= Filters.Where(notification => notification.SessionId == sessionId && notification.SecretId == null);
         }
 
         return _notifications.UpdateManyAsync(
@@ -76,8 +93,17 @@ internal sealed class MongoNotificationRepository(IMongoDatabase database) : INo
             null,
             cancellationToken);
 
+    public Task RemoveForSecretsAsync(
+        IReadOnlyCollection<CharacterSecretId> secrets, CancellationToken cancellationToken) =>
+        _notifications.DeleteManyAsync(
+            Filters.In(notification => notification.SecretId, secrets.Select(id => (CharacterSecretId?)id)), cancellationToken);
+
     private static FilterDefinition<NotificationDocument> LiveOf(UserId recipient) =>
         Filters.Where(notification => notification.RecipientId == recipient && notification.DeletedAt == null);
+
+    private static FilterDefinition<NotificationDocument> LiveIn(
+        UserId recipient, IReadOnlyCollection<CampaignId> campaigns) =>
+        LiveOf(recipient) & Filters.In(notification => notification.CampaignId, campaigns);
 
     private async Task<IReadOnlyList<Notification>> NewestAsync(
         FilterDefinition<NotificationDocument> filter, int count, CancellationToken cancellationToken)

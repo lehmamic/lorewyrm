@@ -3,19 +3,21 @@ import { useCallback, useState } from 'react';
 import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { useErrorToast } from '../feedback/use-error-toast';
 
-export type TextDraft = { base: string; text: string };
+export type Draft<T> = { base: T; value: T };
+export type TextDraft = Draft<string>;
 
-export type TextDrafts = {
-  drafts: ReadonlyMap<string, TextDraft>;
+export type Drafts<T> = {
+  drafts: ReadonlyMap<string, Draft<T>>;
   saving: ReadonlySet<string>;
   focusing: string | null;
-  edit: (id: string, value: string) => void;
-  changeDraft: (id: string, text: string) => void;
+  edit: (id: string, value: T) => void;
+  changeDraft: (id: string, value: T) => void;
   cancel: (id: string) => void;
   focusTaken: () => void;
-  // The draft stays unless the text is stored, and what was typed meanwhile stays in any case
-  save: (id: string, store: (text: string) => Promise<boolean>) => Promise<void>;
+  // The draft stays unless it is stored, and what was typed meanwhile stays in any case
+  save: (id: string, store: (value: T) => Promise<boolean>) => Promise<void>;
 };
+export type TextDrafts = Drafts<string>;
 
 function without<T>(map: ReadonlyMap<string, T>, key: string): Map<string, T> {
   const next = new Map(map);
@@ -23,26 +25,26 @@ function without<T>(map: ReadonlyMap<string, T>, key: string): Map<string, T> {
   return next;
 }
 
-export function useTextDrafts(): TextDrafts {
+export function useDrafts<T>(isSame: (left: T, right: T) => boolean): Drafts<T> {
   const showError = useErrorToast();
-  const [drafts, setDrafts] = useState<ReadonlyMap<string, TextDraft>>(new Map());
+  const [drafts, setDrafts] = useState<ReadonlyMap<string, Draft<T>>>(new Map());
   const [saving, setSaving] = useState<ReadonlySet<string>>(new Set());
   const [focusing, setFocusing] = useState<string | null>(null);
-  useAnnounceUnsavedInput([...drafts.values()].some(({ base, text }) => base !== text));
+  useAnnounceUnsavedInput([...drafts.values()].some(({ base, value }) => !isSame(base, value)));
 
-  const save = async (id: string, store: (text: string) => Promise<boolean>) => {
+  const save = async (id: string, store: (value: T) => Promise<boolean>) => {
     const draft = drafts.get(id);
     if (!draft || saving.has(id)) {
       return;
     }
     setSaving((current) => new Set(current).add(id));
     try {
-      if (await store(draft.text)) {
+      if (await store(draft.value)) {
         setDrafts((current) => {
           const latest = current.get(id);
-          return !latest || latest.text === draft.text
+          return !latest || isSame(latest.value, draft.value)
             ? without(current, id)
-            : new Map(current).set(id, { base: draft.text, text: latest.text });
+            : new Map(current).set(id, { base: draft.value, value: latest.value });
         });
       }
     } catch (error) {
@@ -52,15 +54,15 @@ export function useTextDrafts(): TextDrafts {
     }
   };
 
-  const edit = useCallback((id: string, value: string) => {
-    setDrafts((current) => (current.has(id) ? current : new Map(current).set(id, { base: value, text: value })));
+  const edit = useCallback((id: string, value: T) => {
+    setDrafts((current) => (current.has(id) ? current : new Map(current).set(id, { base: value, value })));
     setFocusing(id);
   }, []);
   const changeDraft = useCallback(
-    (id: string, text: string) =>
+    (id: string, value: T) =>
       setDrafts((current) => {
         const draft = current.get(id);
-        return draft ? new Map(current).set(id, { ...draft, text }) : current;
+        return draft ? new Map(current).set(id, { ...draft, value }) : current;
       }),
     [],
   );
@@ -69,3 +71,5 @@ export function useTextDrafts(): TextDrafts {
 
   return { drafts, saving, focusing, edit, changeDraft, cancel, focusTaken, save };
 }
+
+export const useTextDrafts = (): TextDrafts => useDrafts<string>(Object.is);

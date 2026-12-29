@@ -121,7 +121,7 @@ export function createCharacterMutations(
           },
         };
       case 'changeCharacterOwner':
-        return changed({ owner: input.ownerId ? ownerFixture(input.ownerId, 'Ada') : null });
+        return changed({ owner: input.ownerId ? ownerFixture(input.ownerId, 'Ada') : null, viewerIsOwner: false });
       case 'transferCharacter': {
         const campaign = characterCampaignFixture({ campaignId: input.campaignId, name: 'Second Table' });
         return created({

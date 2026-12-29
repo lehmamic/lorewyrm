@@ -67,7 +67,14 @@ function openRun(
     play = {},
     people = [],
     played = [],
-  }: { search?: string; play?: CharacterPlay; people?: ArticleFixture[]; played?: string[] } = {},
+    prepare = () => undefined,
+  }: {
+    search?: string;
+    play?: CharacterPlay;
+    people?: ArticleFixture[];
+    played?: string[];
+    prepare?: (campaign: CampaignFixture) => void;
+  } = {},
 ) {
   const rulePlugin = rulePluginFixture(dnd);
   const aria = characterFixture({
@@ -113,6 +120,7 @@ function openRun(
     ],
     ...overrides,
   });
+  prepare(campaign);
   const articles = [gate, vault, tower, cellar, vex, ...people].map((article) => ({
     ...article,
     isPlayed: played.includes(article.id) || article.isPlayed,
@@ -692,12 +700,8 @@ describe('SessionRunPage, initiative', () => {
   const fightersOf = (calls: { name: string; input: unknown }[]) =>
     lastInput(calls, 'changeSessionFight')!.fighters as Record<string, unknown>[];
 
-  async function startFight(
-    options: Parameters<typeof openRun>[2] = {},
-    prepare: (campaign: CampaignFixture) => void = () => undefined,
-  ) {
+  async function startFight(options: Parameters<typeof openRun>[2] = {}) {
     const app = openRun({}, {}, options);
-    prepare(app.campaign);
     await runInitiative(app.user);
     expect(app.router.state.location.pathname).toBe(path);
     await app.user.click(await screen.findByRole('button', { name: 'Start the fight' }));
@@ -978,8 +982,10 @@ describe('SessionRunPage, initiative', () => {
     ['tab', { encounter: 'encounter-1' }],
     ['encounter', { encounter: 'encounter-2' }],
   ])('keeps a change that is still saving when the %s changes', async (kind, { encounter }) => {
-    const { user, calls, hold, router } = await startFight({}, (campaign) => {
-      campaign.encounters = [...campaign.encounters, encounterFixture({ id: 'encounter-2', title: 'The old mill' })];
+    const { user, calls, hold, router } = await startFight({
+      prepare: (campaign) => {
+        campaign.encounters = [...campaign.encounters, encounterFixture({ id: 'encounter-2', title: 'The old mill' })];
+      },
     });
     await user.click(screen.getByRole('button', { name: 'Start round 1' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'End fight' })).toBeEnabled());

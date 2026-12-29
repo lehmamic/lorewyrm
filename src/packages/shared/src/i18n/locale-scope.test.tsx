@@ -20,7 +20,7 @@ describe('LocaleScope', () => {
     render(
       <Providers locale={Locale.English}>
         <Probe label="app" />
-        <LocaleScope locale={Locale.German} fallback="loading">
+        <LocaleScope locale={Locale.German}>
           <Probe label="print" />
         </LocaleScope>
       </Providers>,

@@ -67,7 +67,7 @@ settle
 goto /campaigns/<frost>/compendium/entries/glass-orchard%3Aspell%3Afrost-guard
 see in main text "The ledger keeps the frost out of a whole row of trees."
 see in main img "A moon over hills"
-see in main text /^Source: The Frost Ledger/
+see in main text /^Source: frost-ledger, page 12/
 see in main complementary "Added from the SRD"
 see in main text /^Not in the book, from .*Image, Rule values/
 see in main link "CC BY 4.0"

@@ -26,7 +26,9 @@ public sealed class StartCharacterCommandHandler(
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
         var plugin = (await rules.ResolveAsync(campaign, cancellationToken)).RequirePlugin();
-        var workflow = PluginWorkflow.Find(plugin.Pack, command.WorkflowId);
+        var workflow = command.WorkflowId is { } id
+            ? PluginWorkflow.Find(plugin.Pack, id)
+            : PluginWorkflow.FindCreate(plugin.Pack);
         if (workflow.Kind != PluginWorkflow.Create)
         {
             throw new InvalidInputException($"The workflow '{workflow.Id}' does not create a character.");

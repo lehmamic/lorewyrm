@@ -40,7 +40,7 @@ Questions to answer, not headings to fill. Take the two or three that matter her
 - **Place**: What hits you first when you arrive? Who has the say, and who really has it? What do people here live on? What is wrong here at the moment?
 - **People or species**: How does an ordinary day look? What do they argue about among themselves? What do outsiders always get wrong? Biology comes last. No people is all of one mind, so show at least one fault line.
 - **History**: What caused it, what did it cost, what is left of it to see or touch today? Who tells it differently, and why?
-- **Person**: What do they want, what are they afraid of, which habit gives them away, how do they talk? One line in their own words often does more than a paragraph.
+- **Person**: What do they want, what are they afraid of, which habit gives them away, how do they talk? One line in their own words often does more than a paragraph. A game master has to play them, so say outright what they want or fear, even where the world only has rumours about them.
 - **Organisation, religion**: What does it promise, what does it demand, who pays for it?
 - **Item, technology**: Who made it for what, and what is it used for now?
 

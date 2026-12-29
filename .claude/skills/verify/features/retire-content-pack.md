@@ -16,7 +16,7 @@ An administrator takes a content pack out of use that others replace. Other pack
 
 ## How to get to it (user POV)
 
-- Administrator: `Administration` in `Areas`, then `Content packs`, buttons `Retire` and `Restore` of a pack.
+- Administrator: `Administration` in `Areas`, then `Extensions` (`/admin/extensions`), buttons `Retire` and `Restore` of a pack, in the list and on its page.
 - After retiring: `Undo` in the notice.
 
 ## Driving it with verify.ts
@@ -50,7 +50,7 @@ see link "Cave Toad"
 - **Only for administrators.**
 
 ```steps gm
-goto /admin/packs
+goto /admin/extensions
 see text "Only administrators can open this area"
 refused "Only administrators" graphql { contentPacks { id } }
 refused "Only administrators" graphql { contentPackRetirement(id: "<first>") { entryCount } }
@@ -69,7 +69,7 @@ refused "Only administrators" graphql mutation { retireContentPack(input: { id: 
 
 ```steps admin
 click in navigation "Areas" link "Administration"
-click in navigation "Administration sections" link "Content packs"
+click in navigation "Administration sections" link "Extensions"
 see h1 "Administration"
 text row /dnd-2024-sample/ "Active"
 text row /dnd-2024-second-sample/ "Active"
@@ -228,7 +228,7 @@ gone in region "Books" switch "Sample Handbook"
 - **Restore.** License and unlock work again without doing them again.
 
 ```steps admin
-click in navigation "Administration sections" link "Content packs"
+click in navigation "Administration sections" link "Extensions"
 click button "Restore dnd-2024-second-sample"
 text row /dnd-2024-second-sample/ "Active"
 click button "Restore dnd-2024-sample"
@@ -284,7 +284,7 @@ graphql { compendiumEntriesByIds(ids: ["daggerheart:item:brass-bell"]) { name } 
 answer "Brass Bell"
 graphql { contentPacks { id packId } }
 keep curios contentPacks "daggerheart-curios" id
-click in navigation "Administration sections" link "Content packs"
+click in navigation "Administration sections" link "Extensions"
 click button "Retire daggerheart-curios"
 click in alertdialog button "Retire pack"
 text row /daggerheart-curios/ "Retired"

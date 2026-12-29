@@ -16,7 +16,7 @@ public sealed class ContentPackRetirementApiTests(SamplePacksFixture fixture) : 
 {
     private ApiFactory Api => fixture.Api;
 
-    private const string Packs = "{ contentPacks { id packId ruleSystemName version sourceNames entryCount isFromPlugin retiredAt } }";
+    private const string Packs = "{ contentPacks { id packId ruleSystemName version sourceNames entryCount isFromPlugin retiredAt systemId languages importedAt sources { bookId name } } }";
 
     private const string Catalog =
         """
@@ -37,6 +37,12 @@ public sealed class ContentPackRetirementApiTests(SamplePacksFixture fixture) : 
         var pack = await ReadPackAsync(administrator, SampleContentPack.Dnd);
         var id = pack.GetProperty("id").GetString();
         Assert.Equal(SampleContentPack.Dnd, pack.GetProperty("packId").GetString());
+        Assert.Equal("dnd-2024", pack.GetProperty("systemId").GetString());
+        Assert.Contains("en", pack.GetProperty("languages").EnumerateArray().Select(language => language.GetString()));
+        Assert.NotEqual(JsonValueKind.Null, pack.GetProperty("importedAt").ValueKind);
+        Assert.Contains(
+            "dnd-2024:sample-book",
+            pack.GetProperty("sources").EnumerateArray().Select(source => source.GetProperty("bookId").GetString()));
         var before = await ReadAsync(administrator, Catalog);
 
         var preview = await ReadAsync(

@@ -57,6 +57,11 @@ public sealed class ContentPackRetirementTests : IAsyncLifetime
         Assert.Equal((Sample, "1.0.0", 5, false, null), (active.Id, active.Version, active.EntryCount, active.IsFromPlugin, active.RetiredAt));
         Assert.Equal(2, active.SourceNames.Count);
         Assert.NotEmpty(active.RuleSystemName);
+        Assert.Equal("dnd-2024", active.SystemId);
+        Assert.Contains("en", active.Languages);
+        Assert.Equal(_context.Clock.Now, active.ImportedAt);
+        Assert.Equal(active.SourceNames, active.Sources.Select(source => source.Name));
+        Assert.All(active.Sources, source => Assert.StartsWith("dnd-2024:", source.BookId));
     }
 
     [Fact]
@@ -171,7 +176,9 @@ public sealed class ContentPackRetirementTests : IAsyncLifetime
         var response = await Import(SamplePackJson(version));
 
         Assert.Equal(ImportStatus.Unchanged, response.Status);
-        Assert.Contains("is retired", Assert.Single(response.Warnings), StringComparison.Ordinal);
+        var warning = Assert.Single(response.Warnings);
+        Assert.Contains("is retired", warning, StringComparison.Ordinal);
+        Assert.Contains("Administration > Extensions", warning, StringComparison.Ordinal);
         Assert.Equal(saved, (_context.Compendium.SavedCount, _context.BookContent.SavedCount, _context.ContentPacks.SavedCount));
         Assert.Equal("1.0.0", (await List()).Single().Version);
     }

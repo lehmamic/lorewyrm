@@ -19,6 +19,7 @@ builder.AddApiAuthentication();
 
 builder.Services
     .AddMcpServer(options => options.ServerInstructions = McpInstructions.Text)
+    .WithArgumentErrors()
     .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
     .WithTools<ViewerTools>()
     .WithTools<WorldTools>(McpJson.Options)
@@ -31,6 +32,8 @@ builder.Services
     .WithTools<SessionTools>(McpJson.Options)
     .WithTools<SessionLogTools>(McpJson.Options)
     .WithTools<CharacterTools>(McpJson.Options)
+    .WithTools<CharacterWorkflowTools>(McpJson.Options)
+    .WithTools<CharacterPlayTools>(McpJson.Options)
     .WithTools<MemberTools>(McpJson.Options)
     .WithTools<ContentTools>(McpJson.Options);
 

@@ -6,6 +6,7 @@ import { dismissToast, toast } from '@lorewyrm/design-system';
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
 import { createFixtureApi, type FixtureApiOptions } from '../../test/api-fixtures';
+import { findUndoButton } from '../../test/find-undo-button';
 import { renderApp } from '../../test/render-app';
 
 vi.mock('@lorewyrm/design-system', async (importOriginal) => {
@@ -209,7 +210,7 @@ describe('AdminCleanup', () => {
     await waitFor(() => expect(screen.queryByRole('link', { name: 'Tin Whistle' })).not.toBeInTheDocument());
     expect(screen.queryByRole('button', { name: 'Delete Drum' })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    await user.click(await findUndoButton());
 
     expect(await screen.findByRole('link', { name: 'Tin Whistle' })).toBeInTheDocument();
     expect(onMutation).toHaveBeenLastCalledWith('useUndoCleanupMutation', { id: 'cleanup-1' });

@@ -1,20 +1,18 @@
 import { createContext, useContext } from 'react';
 
-import type { liveNotes_session$key } from './__generated__/liveNotes_session.graphql';
+import type { sessionNotesProvider_session$key } from './__generated__/sessionNotesProvider_session.graphql';
 
 // The object is the version of a draft: a save only settles the very draft it sent
 export type NotesDraft = { text: string; state: 'waiting' | 'sent' | 'failed' };
 
-export type LedSession = { id: string; session: liveNotes_session$key };
-
 export type SessionNotesActions = {
-  lead: (session: LedSession) => () => void;
+  lead: (session: sessionNotesProvider_session$key) => () => void;
   write: (sessionId: string, text: string) => void;
   flush: () => void;
 };
 
 export type SessionNotesState = {
-  led: LedSession | null;
+  led: { id: string; notes: string } | null;
   drafts: Readonly<Record<string, NotesDraft>>;
 };
 

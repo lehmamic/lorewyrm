@@ -169,6 +169,7 @@ export { ImagePicker, type ImagePickerProps } from './components/forms/image-pic
 export { Input, type InputProps } from './components/forms/input';
 export { Label, type LabelProps } from './components/forms/label';
 export { LevelStepper, type LevelStepperProps } from './components/forms/level-stepper';
+export { focusMarkdownEditor } from './components/forms/focus-markdown-editor';
 export { MarkdownEditor, type MarkdownEditorProps } from './components/forms/markdown-editor';
 export { MarkdownField, type MarkdownFieldProps } from './components/forms/markdown-field';
 export { MarkdownFieldMode } from './components/forms/markdown-field-mode';

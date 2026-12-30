@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
-import { graphql, useFragment } from 'react-relay';
 
 import {
   Field,
@@ -17,7 +16,6 @@ import { takesFocus } from '../side-tools/side-tool-elements';
 import { SideToolHeader } from '../side-tools/side-tool-header';
 import { SideToolId } from '../side-tools/side-tool-id';
 import { useSideTools } from '../side-tools/side-tools-context';
-import type { liveNotes_session$key } from './__generated__/liveNotes_session.graphql';
 import { useSessionNotesActions, useSessionNotesState } from './session-notes-context';
 
 function useWriteModeOnFocusRequest() {
@@ -35,19 +33,8 @@ function useWriteModeOnFocusRequest() {
   return [mode, setMode] as const;
 }
 
-function SessionNotes({ sessionRef }: { sessionRef: liveNotes_session$key }) {
+function SessionNotes({ id, notes }: { id: string; notes: string }) {
   const { t } = useLingui();
-  const { id, run } = useFragment(
-    graphql`
-      fragment liveNotes_session on Session {
-        id
-        run {
-          notes
-        }
-      }
-    `,
-    sessionRef,
-  );
   const draft = useSessionNotesState().drafts[id];
   const { write, flush } = useSessionNotesActions();
   const [mode, setMode] = useWriteModeOnFocusRequest();
@@ -73,7 +60,7 @@ function SessionNotes({ sessionRef }: { sessionRef: liveNotes_session$key }) {
         <div {...takesFocus}>
           <Field label={t`Notes of this session`}>
             <MarkdownInput
-              value={draft?.text ?? run?.notes ?? ''}
+              value={draft?.text ?? notes}
               onChange={(text) => write(id, text)}
               onBlur={flush}
               minRows={16}
@@ -90,5 +77,5 @@ function SessionNotes({ sessionRef }: { sessionRef: liveNotes_session$key }) {
 export function LiveNotesTool() {
   const { led } = useSessionNotesState();
 
-  return led && <SessionNotes key={led.id} sessionRef={led.session} />;
+  return led && <SessionNotes key={led.id} {...led} />;
 }

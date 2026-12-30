@@ -87,7 +87,7 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
           }
         }
         ...useSessionPath_session
-        ...liveNotes_session
+        ...sessionNotesProvider_session
         ...useSessionFights_session
         ...sceneTab_session
         ...initiativeTab_session
@@ -108,7 +108,7 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
 
   const { lead, flush } = useSessionNotesActions();
   useOfferSideTool(SideToolId.Notes);
-  useEffect(() => lead({ id: session.id, session }), [lead, session]);
+  useEffect(() => lead(session), [lead, session]);
   // Also on the way in: notes that failed to save after the page was left are sent again
   useEffect(() => {
     flush();

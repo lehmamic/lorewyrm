@@ -4,10 +4,13 @@ import { hasCommandModifier } from '../platform/shortcut';
 import type { SideTool } from './side-tool';
 import { isKeepingEscape, sideToolPanelId } from './side-tool-elements';
 
+// A popover has the role of a dialog too, but leaves the page usable
+const popoverSelector = '[data-radix-popper-content-wrapper]';
+
 function hasOtherDialog(): boolean {
   const dialogs = document.querySelectorAll('[role="dialog"], [role="alertdialog"]');
 
-  return Array.from(dialogs).some(({ id }) => id !== sideToolPanelId);
+  return Array.from(dialogs).some((dialog) => dialog.id !== sideToolPanelId && !dialog.closest(popoverSelector));
 }
 
 export function useSideToolShortcuts(tools: readonly SideTool[], openTool: (toolId: string) => void) {

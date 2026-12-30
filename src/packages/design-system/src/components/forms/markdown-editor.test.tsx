@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../../test/axe';
 import { markdownEditorView, typeInMarkdownEditor } from '../../test/markdown-editor';
 import { Field } from './field';
+import { focusMarkdownEditor } from './focus-markdown-editor';
 import { MarkdownEditor } from './markdown-editor';
 
 function ControlledEditor({ initial = '', onChange }: { initial?: string; onChange?: (value: string) => void }) {
@@ -44,6 +45,9 @@ describe('MarkdownEditor', () => {
 
     rerender(<Kept mode="hidden" />);
     rerender(<Kept mode="visible" />);
+    act(() => void focusMarkdownEditor(document.body));
+    const { anchorOffset, focusOffset } = document.getSelection()!;
+    expect([anchorOffset, focusOffset]).toEqual([2, 4]);
 
     expect(editor()).not.toBe(before);
     expect(editor().state.selection.main).toMatchObject({ from: 2, to: 4 });

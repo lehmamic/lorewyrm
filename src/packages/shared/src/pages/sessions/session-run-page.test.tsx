@@ -603,6 +603,28 @@ describe('SessionRunPage, live notes', () => {
     expect(await selectionOf()).toEqual([4, 9]);
   });
 
+  it('keeps the cursor when the save ends while the panel is closed', async () => {
+    const { user, calls, hold } = openRun({}, { notes: 'The miller about the keys.' });
+    const release = hold('useChangeSessionNotesMutation');
+    const notes = await openNotes(user);
+    act(() =>
+      markdownEditorView(notes).dispatch({
+        changes: { from: 10, insert: ' lied' },
+        selection: { anchor: 15 },
+        userEvent: 'input.type',
+      }),
+    );
+
+    await user.click(await railButton('Live notes'));
+    await waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument());
+    await act(async () => release());
+    await waitFor(() => expect(calls).toHaveLength(1));
+
+    expect(await openNotes(user)).toHaveTextContent('The miller lied about the keys.');
+    expect(await selectionOf()).toEqual([15, 15]);
+    expect(notesStatus()).toHaveTextContent('Saved');
+  });
+
   it.each(['Details', 'Live notes'])('saves what was typed when %s is pressed right after', async (button) => {
     const { user, calls } = openRun();
     typeInMarkdownEditor(await openNotes(user), 'A deal');
@@ -650,6 +672,17 @@ describe('SessionRunPage, live notes', () => {
     const notes = await notesField();
     await waitFor(() => expect(notes).toHaveFocus());
     expect(notes).toBeVisible();
+  });
+
+  it('opens with Ctrl J from the search of an open popover', async () => {
+    const { user } = openRun();
+    await current('The gate');
+    await user.click(screen.getByRole('button', { name: 'Other scene' }));
+    expect(await screen.findByPlaceholderText('Search scenes')).toHaveFocus();
+
+    await user.keyboard('{Control>}j{/Control}');
+
+    await waitFor(async () => expect(await notesField()).toHaveFocus());
   });
 
   it('leaves Ctrl J to a terminal, and opens nothing over a dialog', async () => {

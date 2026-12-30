@@ -41,9 +41,13 @@ export function TextWidget(props: WidgetProps) {
     <Labelled
       label={label}
       shownLabel={
-        <ValueName pack={pack} valueKey={boundKey(field.bind)}>
-          {label}
-        </ValueName>
+        isPlayerText(field.bind) ? (
+          label
+        ) : (
+          <ValueName pack={pack} valueKey={boundKey(field.bind)}>
+            {label}
+          </ValueName>
+        )
       }
     >
       {field.widget === 'markdown' ? (

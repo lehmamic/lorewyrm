@@ -174,6 +174,15 @@ click in region "Supplies" button ="Lamp oil"
 see in complementary "Tool: Details" h2 "Lamp oil"
 click in complementary "Tool: Details" button "Close"
 gone complementary "Tool: Details"
+click in region "Supplies" first button ="Storm shutter closed"
+pressed in region "Supplies" first button ="Storm shutter closed"
+gone complementary "Tool: Details"
+click in region "Supplies" last button ="Storm shutter closed"
+see in complementary "Tool: Details" h2 "Storm shutter"
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
+pressed in region "Supplies" first button ="Storm shutter closed"
+shot switch-in-a-list
 axe main
 ```
 
@@ -225,21 +234,28 @@ press "Escape"
 tappable in region "Gifts" first button ="Guiding beacon"
 tappable in region "Gifts" last button ="Guiding beacon"
 tappable in region "Health" button ="Health"
+tappable in region "Supplies" button ="Lamp oil"
+tappable in region "Supplies" checkbox "Lamp oil: use 1"
+click-top in region "Supplies" checkbox "Lamp oil: use 1"
+see in region "Supplies" group /^Lamp oil: 2 of 3 left/
+gone dialog "Details"
+tappable in region "Supplies" first button ="Storm shutter closed"
+tappable in region "Supplies" last button ="Storm shutter closed"
 click in region "Gifts" first button ="Guiding beacon"
-see in complementary "Tool: Details" h2 "Guiding beacon"
+see in dialog "Details" h2 "Guiding beacon"
 press "Escape"
-gone complementary "Tool: Details"
+gone dialog "Details"
 unpressed in region "Gifts" last button ="Guiding beacon"
 click in region "Gifts" last button ="Guiding beacon"
 pressed in region "Gifts" last button ="Guiding beacon"
-gone complementary "Tool: Details"
+gone dialog "Details"
 shot phone-switch
 click in region "Gifts" last button ="Guiding beacon"
 unpressed in region "Gifts" last button ="Guiding beacon"
 click in region "Health" button ="Health"
-see in complementary "Tool: Details" h2 "Breath"
+see in dialog "Details" h2 "Breath"
 press "Escape"
-gone complementary "Tool: Details"
+gone dialog "Details"
 touch off
 size 1440 900
 ```
@@ -316,7 +332,7 @@ axe main
 - `page` looks for the English navigation, so it runs only before the switch to German.
 - On a card the whole card changes the value, only the name opens the rule.
 - The card of the hit points shows the name only in its heading, so the heading `Health` opens the rule of `Breath`.
-- Not driven: the switch as a chip, which a section without number cards shows.
+- A section without number cards shows a switch as a chip with `On` or `Off`, and its name with the rule beside it.
 - An entry of a closed book comes without tags, so it is in no group by tag. A group by type keeps it.
 - Not driven: a rule of a closed book, which needs a book, the side panel of a fighter, and the Studio.
 - The printed sheet of this rule system is not driven. `print-character` prints a sheet with a layout of its own.

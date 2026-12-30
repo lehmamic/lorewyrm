@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { RelayEnvironmentProvider } from 'react-relay';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
@@ -14,7 +15,9 @@ import {
 
 import { AppCommandsProvider } from '../app-commands/app-commands-context';
 import { CompendiumPeekContext } from '../compendium/compendium-peek-context';
+import { createRelayEnvironment } from '../relay/create-relay-environment';
 import { PluginHostProvider } from '../rule-engine/plugin-host-context';
+import { createFixtureApi } from '../test/api-fixtures';
 import { Providers } from '../test/render-app';
 import { createTestPluginHost, testBundle } from '../test/test-plugin-host';
 import { CharacterSheet } from './character-sheet';
@@ -69,15 +72,21 @@ type Sheet = {
   label?: string;
   header?: SheetHeader;
   hasEntry?: boolean;
+  more?: SheetSection[];
+  uses?: number;
 };
 
-function bundleWith({ fields, label = 'Own', header, hasEntry = true }: Sheet): PluginBundle {
+function bundleWith({ fields, label = 'Own', header, hasEntry = true, more = [] }: Sheet): PluginBundle {
   const bundle = testBundle('lantern-guild');
   const section: SheetSection = { id: 'own', label: { en: label }, fields };
   const tide = { label: { en: name }, ...(hasEntry && { entry: rule }) };
   return {
     ...bundle,
-    pack: { ...bundle.pack, values: { tide, top: { label: { en: 'Top' } } }, sheet: { header, sections: [section] } },
+    pack: {
+      ...bundle.pack,
+      values: { tide, top: { label: { en: 'Top' } } },
+      sheet: { header, sections: [section, ...more] },
+    },
   };
 }
 
@@ -89,22 +98,24 @@ function renderSheet(sheet: Sheet) {
     deriveStats: () =>
       Promise.resolve({
         values: { tide: 2, top: 5 },
-        resources: { tide: { max: 3 } },
+        resources: { tide: { max: sheet.uses ?? 3 }, empty: { max: 4 } },
         texts: { tide: { en: 'High water' } },
       }),
     describeRolls: () => Promise.resolve([{ id: 'tide', type: 'check', text: '1d20', dice: '1d20' }]),
   });
   const view = render(
     <Providers>
-      <PluginHostProvider createPluginHost={() => host}>
-        <CompendiumPeekContext value={{ open, campaignId: null }}>
-          <AppCommandsProvider>
-            <SheetPlayProvider value={{ isFrozen: false, change, changeWithUndo: vi.fn(), changeCurrent: vi.fn() }}>
-              <CharacterSheet pack={bundle.pack} pluginId={pluginKey(bundle.manifest)} character={character} />
-            </SheetPlayProvider>
-          </AppCommandsProvider>
-        </CompendiumPeekContext>
-      </PluginHostProvider>
+      <RelayEnvironmentProvider environment={createRelayEnvironment(createFixtureApi())}>
+        <PluginHostProvider createPluginHost={() => host}>
+          <CompendiumPeekContext value={{ open, campaignId: null }}>
+            <AppCommandsProvider>
+              <SheetPlayProvider value={{ isFrozen: false, change, changeWithUndo: vi.fn(), changeCurrent: vi.fn() }}>
+                <CharacterSheet pack={bundle.pack} pluginId={pluginKey(bundle.manifest)} character={character} />
+              </SheetPlayProvider>
+            </AppCommandsProvider>
+          </CompendiumPeekContext>
+        </PluginHostProvider>
+      </RelayEnvironmentProvider>
     </Providers>,
   );
   return { ...view, open, change };
@@ -181,6 +192,40 @@ describe('the name of a value', () => {
 
     const heading = await screen.findByRole('heading', { name: 'Health' });
     expect(within(heading).getByRole('button', { name: 'Health' })).toBeInTheDocument();
+  });
+
+  it('links the name in the heading of the card at zero hit points', async () => {
+    renderSheet({
+      fields: [{ id: 'field', widget: 'hit-points', bind: 'resources.empty' }],
+      header: { hitPoints: 'own', atZero: 'last' },
+      more: [
+        {
+          id: 'last',
+          label: { en: name },
+          fields: [{ id: 'marks', widget: 'resource-list', bind: 'resources.tide', marks: true }],
+        },
+      ],
+    });
+    await userEvent.click(await screen.findByRole('button', { name: `Show ${name}` }));
+
+    const heading = await screen.findByRole('heading', { name });
+    expect(within(heading).getByRole('button', { name })).toBeInTheDocument();
+  });
+
+  it('opens its rule from a counter with too many uses for marks', async () => {
+    const { open } = renderSheet({
+      fields: [{ id: 'field', widget: 'resource-list', bind: 'resources.tide' }],
+      uses: 20,
+    });
+
+    await userEvent.click(await findRuleLink());
+    expect(open).toHaveBeenCalledWith(rule);
+  });
+
+  it('is linked once where a list names it under a heading of the same name', async () => {
+    renderSheet({ fields: [{ id: 'field', widget: 'resource-list', bind: 'resources.tide' }], label: name });
+
+    expect((await findRuleLink()).closest('h2, h3')).toBeNull();
   });
 
   it('keeps its value beside it in the identity line', async () => {

@@ -6,7 +6,7 @@ import { StatToggle, ToggleChip, VisuallyHidden } from '@lorewyrm/design-system'
 import { useValueEntry, ValueName } from '../../rule-engine/value-name';
 import { boundKey, boundNumber } from '../bind-value';
 import { useSheetPlay } from '../sheet-play';
-import { ToggleRow } from './toggle-widget.styled';
+import { ToggleName, ToggleRow } from './toggle-widget.styled';
 import type { WidgetProps } from './widget-props';
 
 export function ToggleWidget({ field, isCard, label, source, pack }: WidgetProps) {
@@ -52,9 +52,11 @@ export function ToggleWidget({ field, isCard, label, source, pack }: WidgetProps
         )}
       </ToggleChip>
       {hasEntry && (
-        <ValueName pack={pack} valueKey={valueKey}>
-          {label}
-        </ValueName>
+        <ToggleName>
+          <ValueName pack={pack} valueKey={valueKey}>
+            {label}
+          </ValueName>
+        </ToggleName>
       )}
     </ToggleRow>
   );

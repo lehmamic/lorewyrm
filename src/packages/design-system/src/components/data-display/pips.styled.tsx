@@ -40,6 +40,13 @@ export const PipsLabel = styled.span`
   color: var(--text);
   font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
+
+  /* Room for the target of the link, so that it ends above the controls below. */
+  @media (pointer: coarse) {
+    &:has(button, a) {
+      padding-block-end: calc((var(--space-12) - var(--space-1) - 1lh) / 2 - var(--space-2));
+    }
+  }
 `;
 
 export const PipsValue = styled.span`

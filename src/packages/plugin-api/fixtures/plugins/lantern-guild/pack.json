@@ -362,6 +362,15 @@
         "en": "One flask feeds your lantern for a night.",
         "de": "Eine Flasche speist deine Laterne für eine Nacht."
       }
+    },
+    {
+      "id": "lantern-guild:rule:shutter",
+      "type": "rule",
+      "name": { "en": "Storm shutter", "de": "Sturmklappe" },
+      "description": {
+        "en": "A closed shutter keeps the wind out and the light in.",
+        "de": "Eine geschlossene Klappe hält den Wind draussen und das Licht drinnen."
+      }
     }
   ],
   "values": {
@@ -397,7 +406,11 @@
     "passive.nose": { "label": { "en": "Passive nose", "de": "Passive Spürnase" } },
     "beacon": { "label": { "en": "Guiding beacon", "de": "Leitfeuer" }, "entry": "lantern-guild:rule:beacon" },
     "breath": { "label": { "en": "Breath", "de": "Atem" }, "entry": "lantern-guild:rule:breath" },
-    "oil": { "label": { "en": "Lamp oil", "de": "Lampenöl" }, "entry": "lantern-guild:rule:oil" }
+    "oil": { "label": { "en": "Lamp oil", "de": "Lampenöl" }, "entry": "lantern-guild:rule:oil" },
+    "shutter": {
+      "label": { "en": "Storm shutter closed", "de": "Sturmklappe geschlossen" },
+      "entry": "lantern-guild:rule:shutter"
+    }
   },
   "sheet": {
     "header": { "hitPoints": "health", "core": ["round"] },
@@ -542,7 +555,10 @@
         "label": { "en": "Supplies", "de": "Vorräte" },
         "area": "side",
         "layout": "list",
-        "fields": [{ "id": "oil", "widget": "resource-list", "bind": "resources.oil", "hideEmpty": true }]
+        "fields": [
+          { "id": "oil", "widget": "resource-list", "bind": "resources.oil", "hideEmpty": true },
+          { "id": "shutter", "widget": "toggle", "bind": "values.shutter" }
+        ]
       },
       {
         "id": "health",

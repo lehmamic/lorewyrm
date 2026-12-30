@@ -22,6 +22,7 @@ import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import { ValueName } from '../../rule-engine/value-name';
 import { useSheetFeatures } from '../features/sheet-features-context';
+import { useSectionHeading } from '../section-heading';
 import { shownFields } from '../sheet-content';
 import { useSheetPlay } from '../sheet-play';
 import { type SheetContext, SheetSectionFields, type SheetSectionLevel } from '../sheet-section';
@@ -118,6 +119,7 @@ export function HitPointCard({ points, atZero, level, ...context }: HitPointCard
   }, [view]);
 
   const { groupedKeys } = useSheetFeatures();
+  const headingOf = useSectionHeading(context);
   const fields = shownFields(atZeroShown ? atZeroShown.fields : others, { character, data, find, groupedKeys });
   const shownLabel = localize(shown.label);
   const hiddenLabel = hidden && localize(hidden.label);
@@ -127,7 +129,7 @@ export function HitPointCard({ points, atZero, level, ...context }: HitPointCard
       <CardHead>
         <HeaderLineHeading level={level} size={HeadingSize.Small} id={headingId}>
           {atZeroShown ? (
-            shownLabel
+            headingOf(atZeroShown)
           ) : (
             <ValueName pack={pack} valueKey={key}>
               {shownLabel}

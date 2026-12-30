@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type FocusEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '../core/button';
 import { ButtonVariant } from '../core/button-variant';
@@ -9,10 +9,16 @@ export type ExpandableProps = {
   moreLabel: string;
   lessLabel: string;
   preview?: ReactNode;
+  // Shows this many lines with an ellipsis instead of the fixed height.
+  lines?: number;
+  // Accessible names of the button, which contain the visible label.
+  moreName?: string;
+  lessName?: string;
   children: ReactNode;
 };
 
-export function Expandable({ moreLabel, lessLabel, preview, children }: ExpandableProps) {
+export function Expandable(props: ExpandableProps) {
+  const { moreLabel, lessLabel, preview, lines, moreName, lessName, children } = props;
   const clipId = useId();
   const clipRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -28,18 +34,39 @@ export function Expandable({ moreLabel, lessLabel, preview, children }: Expandab
     }
     const measure = () => setIsClipped(clip.scrollHeight > clip.clientHeight + 1);
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(content);
-    return () => observer.disconnect();
-  }, [isOpen, hasPreview]);
+    // Why: a clamped box keeps its size when only its text changes.
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(clip);
+    sizes.observe(content);
+    const texts = new MutationObserver(measure);
+    texts.observe(content, { subtree: true, childList: true, characterData: true });
+    return () => {
+      sizes.disconnect();
+      texts.disconnect();
+    };
+  }, [isOpen, hasPreview, lines]);
+
+  const openForHidden = ({ target }: FocusEvent<HTMLDivElement>) => {
+    const clip = clipRef.current;
+    if (!clip || isOpen || lines === undefined) {
+      return;
+    }
+    // Why: the browser scrolls a clipped box to what gets the focus, which would hide the first lines.
+    clip.scrollTop = 0;
+    if (target.getBoundingClientRect().top >= clip.getBoundingClientRect().bottom - 1) {
+      setIsOpen(true);
+    }
+  };
 
   return (
-    <ExpandableRoot>
+    <ExpandableRoot $isCompact={lines !== undefined}>
       <ExpandableClip
         ref={clipRef}
         id={clipId}
         $isOpen={isOpen || hasPreview}
-        $isFaded={isClipped && !isOpen && !hasPreview}
+        $isFaded={lines === undefined && isClipped && !isOpen && !hasPreview}
+        $lines={lines}
+        onFocus={openForHidden}
       >
         <div ref={contentRef}>{hasPreview && !isOpen ? preview : children}</div>
       </ExpandableClip>
@@ -47,6 +74,8 @@ export function Expandable({ moreLabel, lessLabel, preview, children }: Expandab
         <Button
           variant={ButtonVariant.Ghost}
           size={ControlSize.Small}
+          data-expandable-toggle
+          aria-label={isOpen ? lessName : moreName}
           aria-expanded={isOpen}
           aria-controls={clipId}
           onClick={() => setIsOpen(!isOpen)}

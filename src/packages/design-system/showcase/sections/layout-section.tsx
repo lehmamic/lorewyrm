@@ -301,6 +301,18 @@ export function LayoutSection() {
         </Expandable>
       </Example>
       <Example>
+        <ExampleTitle>Expandable · A Number of Lines</ExampleTitle>
+        <Expandable
+          lines={2}
+          moreLabel="More"
+          lessLabel="Less"
+          moreName="More notes on the chronicle"
+          lessName="Less notes on the chronicle"
+        >
+          {chronicle.map((year) => `In the year ${year}, another lamp was added to the harbour wall. `)}
+        </Expandable>
+      </Example>
+      <Example>
         <ExampleTitle>Filtered Groups · One Filter per Group</ExampleTitle>
         <FilteredGroups
           groups={[

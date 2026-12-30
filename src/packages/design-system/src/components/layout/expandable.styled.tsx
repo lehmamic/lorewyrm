@@ -1,20 +1,33 @@
-import { styled } from 'next-yak';
+import { css, styled } from 'next-yak';
 
-export const ExpandableRoot = styled.div`
+export const ExpandableRoot = styled.div<{ $isCompact: boolean }>`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
   min-width: 0;
 
+  ${({ $isCompact }) =>
+    $isCompact &&
+    css`
+      gap: var(--space-0-5);
+
+      && > button {
+        height: auto;
+        min-height: var(--space-6);
+        padding-inline: 0;
+        color: var(--accent-text);
+      }
+    `}
+
   @media (pointer: coarse) {
-    & > button {
+    && > button {
       min-height: calc(var(--space-12) - var(--space-1));
     }
   }
 `;
 
-export const ExpandableClip = styled.div<{ $isOpen: boolean; $isFaded: boolean }>`
+export const ExpandableClip = styled.div<{ $isOpen: boolean; $isFaded: boolean; $lines?: number }>`
   width: 100%;
   max-height: ${({ $isOpen }) => ($isOpen ? 'none' : 'calc(var(--space-12) * 4)')};
   overflow: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
@@ -23,4 +36,14 @@ export const ExpandableClip = styled.div<{ $isOpen: boolean; $isFaded: boolean }
   &:focus-within {
     mask-image: none;
   }
+
+  ${({ $isOpen, $lines }) =>
+    !$isOpen &&
+    $lines !== undefined &&
+    css`
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: ${({ $lines }) => $lines};
+      max-height: none;
+    `}
 `;

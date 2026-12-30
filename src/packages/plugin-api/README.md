@@ -965,8 +965,14 @@ without `count` and `feature`, so a choice has one of the two.
 
 - `at` is the id of a rest of the sheet, or of a workflow of the kind `advance` for a change that happens at a level-up. The same id must not
   be both. Only rests are offered on the sheet, so a choice that changes only at a level-up cannot be changed there.
+- At a level-up the server accepts another selection of a choice made before only when (a) a step of that workflow offers it and `at` of one of
+  its changes is the workflow, or (b) it is a follow-up: after an accepted change it is offered, and before that change it was not or with another definition.
+  Return such choices from `options` of a step, or leave `choices` out of the answer of a step of the kind `choices` to offer every open one.
+  Every other earlier choice keeps its selection, also one that is offered because of a new pick alone. The server counts no new picks: show
+  the amount with `limits` and refuse too many in `validateStep`.
+- A choice that only a level-up offers, stored as `level-up@2#…`, cannot be swapped later.
 - `count` is the most new picks on that occasion, shared by all choices of the `list`. When they name different amounts, the most generous one
-  counts, and without `count` all picks may change. The server checks neither the rest nor the amount.
+  counts, and without `count` all picks may change. After a rest the server checks neither the rest nor the amount.
 - `feature` on the choice says at which entry of the pack the sheet shows it. Without it, that is the entry that offers the choice. Name it when
   a class stores what one of its features is about.
 - Choices with the same `list` are one list for the player, such as cantrips that two entries give. The name counts within a character. The
@@ -980,7 +986,7 @@ without `count` and `feature`, so a choice has one of the two.
   field, so an entry that moves to another field is a new pick there. Name `1.53` in `manifest.json`, because an older server refuses the
   package.
 - Put `changeAt` or `changes` on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A
-  choice that only another workflow offers cannot be changed.
+  choice that only another workflow offers cannot be changed on the sheet.
 - An optional choice that the player left empty at creation is not offered later and cannot be changed.
 - A required `pick` without an answer can be filled in on the sheet of a finished character at any time, marked or not. That happens when a new
   version adds a choice and `validateStep` spares the gap, see [spare a gap](#spare-a-gap). It stands apart from the other choices of its

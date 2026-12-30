@@ -3558,5 +3558,117 @@
         ]
       }
     }
+  },
+  {
+    "name": "offers at a level-up the choices made before that change then",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "level-up",
+      "step": "knacks",
+      "character": {
+        "systemId": "cinder-watch",
+        "level": 2,
+        "values": {
+          "might": 2,
+          "quickness": 1
+        },
+        "choices": {
+          "cinder-watch:calling:warden#trade": {
+            "entries": ["cinder-watch:feature:ember-eye"]
+          },
+          "create#home": {
+            "options": ["tower"]
+          }
+        },
+        "entries": [
+          {
+            "id": "cinder-watch:calling:warden"
+          }
+        ]
+      },
+      "kept": {
+        "choices": {
+          "cinder-watch:calling:warden#trade": {
+            "entries": ["cinder-watch:feature:knot-lore"]
+          },
+          "create#home": {
+            "options": ["tower"]
+          }
+        },
+        "entries": ["cinder-watch:calling:warden"]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "cinder-watch:calling:warden#trade",
+          "choice": {
+            "id": "trade",
+            "type": "pick",
+            "count": 1,
+            "feature": "cinder-watch:feature:second-trade",
+            "from": {
+              "types": ["feature"],
+              "tags": ["knack"]
+            },
+            "changes": [
+              {
+                "at": "level-up"
+              }
+            ],
+            "label": {
+              "en": "Knack",
+              "de": "Kniff"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a level-up keeps exactly one knack",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "level-up",
+      "step": "knacks",
+      "character": {
+        "systemId": "cinder-watch",
+        "level": 2,
+        "values": {
+          "might": 2,
+          "quickness": 1
+        },
+        "choices": {
+          "cinder-watch:calling:warden#trade": {
+            "entries": []
+          }
+        },
+        "entries": [
+          {
+            "id": "cinder-watch:calling:warden"
+          }
+        ]
+      },
+      "kept": {
+        "choices": {
+          "cinder-watch:calling:warden#trade": {
+            "entries": ["cinder-watch:feature:knot-lore"]
+          },
+          "create#home": {
+            "options": ["tower"]
+          }
+        },
+        "entries": ["cinder-watch:calling:warden"]
+      }
+    },
+    "expected": [
+      {
+        "code": "wrong-count",
+        "message": "Choose one knack.",
+        "choice": "cinder-watch:calling:warden#trade"
+      }
+    ]
   }
 ]

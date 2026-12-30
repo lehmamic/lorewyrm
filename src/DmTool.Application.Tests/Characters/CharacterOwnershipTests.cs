@@ -488,7 +488,7 @@ public sealed class CharacterOwnershipTests
                 _context.CharacterLoader(engine),
                 _context.CharacterRules,
                 _context.CharacterOptions,
-                _context.EntryReplacementCatalog,
+                _context.CharacterRuleEngine(engine), _context.EntryReplacementCatalog,
                 _context.CharacterResponses,
                 _context.Policy,
                 _context.Clock)

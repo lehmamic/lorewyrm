@@ -73,16 +73,17 @@ public sealed class ChangeCharacterStepCommandHandler(
             }
 
             changed.AddRange(await new StepChangeApplier(context, step).ApplyAsync(changes));
+            changed.AddRange(await PutBackLockedAsync(context, changes, cancellationToken));
             var (issues, _) = await context.Check.IssuesAsync(step, context.Ruled(), context.State(), cancellationToken);
             return [.. issues.Distinct()];
         });
 
         // Nothing that can fail may follow the save, else a saved change is answered with an error
         var steps = await WorkflowStepReader.ListAsync(context, command.StepId, name);
-        await new CharacterDraftSaver(characters, options, replacements, clock).SaveAsync(
+        await new CharacterDraftSaver(characters, options, engine, replacements, clock).SaveAsync(
             character,
             campaign,
-            context.Plugin,
+            context.RuleSet,
             command.StepId,
             context.Saved(),
             name,
@@ -95,6 +96,35 @@ public sealed class ChangeCharacterStepCommandHandler(
             fallen,
             problems,
             [.. steps.Where(open => open.Problems > 0).Select(open => open.Id)]);
+    }
+
+    // A swap taken back leaves changes that are no longer offered, an agent could not undo them itself
+    private static async Task<IReadOnlyList<string>> PutBackLockedAsync(
+        CharacterWorkflowContext context, CharacterStepChanges changes, CancellationToken cancellationToken)
+    {
+        var lines = new List<string>();
+        // A locked choice that the call itself changes stays, so that saving refuses it
+        var done = (changes.Choices ?? []).Select(choice => choice.Key).ToHashSet(StringComparer.Ordinal);
+        while (true)
+        {
+            var locked = await EarlierChoices.NotOfferedAsync(
+                context.Character, context.Workflow, context.Saved(), context.Check, cancellationToken);
+            var open = locked.Count > 0 ? await context.OpenChoiceKeysAsync() : null;
+            var due = locked
+                .Where(choice => !done.Contains(choice.Key) && (!choice.IsRemoved || open!.Contains(choice.Key)))
+                .ToList();
+            if (due.Count == 0)
+            {
+                return lines;
+            }
+
+            foreach (var choice in due)
+            {
+                done.Add(choice.Key);
+                await context.Editor.ChooseAsync(choice.Key, choice.Before.DeepClone().AsObject());
+                lines.Add($"Put '{choice.Key}' back to the earlier choice, this step does not offer to change it.");
+            }
+        }
     }
 
     private static bool ChangesMoreThanTheName(CharacterStepChanges changes) =>

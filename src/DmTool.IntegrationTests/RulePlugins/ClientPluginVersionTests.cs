@@ -91,8 +91,8 @@ public sealed class ClientPluginVersionTests(ApiFactory factory) : IClassFixture
         var bundled = await plugins.Find(plugin => plugin.SystemId == "dnd-2024" && plugin.Version != OlderVersion)
             .SingleAsync(Token);
         var older = bundled with { Id = $"dnd-2024@{OlderVersion}", Version = OlderVersion, Api = "1.0" };
-        await plugins.ReplaceOneAsync(
-            plugin => plugin.Id == older.Id, older, new ReplaceOptions { IsUpsert = true }, Token);
+        await factory.ChangeRulesContentAsync(() => plugins.ReplaceOneAsync(
+            plugin => plugin.Id == older.Id, older, new ReplaceOptions { IsUpsert = true }, Token));
 
         return bundled.Version;
     }

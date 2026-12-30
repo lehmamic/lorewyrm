@@ -37,8 +37,9 @@ internal sealed class CharacterWorkflowCompleter(
 
         var session = engine.Open((ruleSet.SystemId, ruleSet.Major), plugin, bookAccess);
         var offers = new OfferedEntries(options, character.RuleSystemId, plugin, bookAccess, session);
-        await new CharacterStepCheck(session, character, campaign, plugin, workflow, offers, locale)
-            .EnsurePassesAsync(ruled, state, cancellationToken);
+        var check = new CharacterStepCheck(session, character, campaign, plugin, workflow, offers, locale);
+        await EarlierChoices.EnsureOfferedAsync(character, workflow, draft.State, check, cancellationToken);
+        await check.EnsurePassesAsync(ruled, state, cancellationToken);
 
         var now = clock.GetCurrentInstant();
         if (await CreationAscent.FindNextAsync(character, plugin, session, cancellationToken) is { } next)

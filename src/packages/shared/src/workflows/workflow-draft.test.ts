@@ -5,6 +5,7 @@ import type { CharacterDraft, Entry, PluginPack } from '@lorewyrm/plugin-api';
 import draftCases from '../../../plugin-api/fixtures/draft-cases.json';
 import { packFind } from '../rule-engine/pack-find';
 import {
+  lockedChanges,
   reduceWithEntries,
   type WorkflowDraftAction,
   workflowDraftReducer,
@@ -510,5 +511,48 @@ describe('reduceWithEntries of the shared cases', () => {
 
     expect(reduced.character).toEqual(draftCase.expected.character);
     expect(Object.keys(reduced.fallen ?? {}).sort()).toEqual(draftCase.expected.fallen);
+  });
+});
+
+describe('lockedChanges', () => {
+  const kept = {
+    'create#swap': { options: ['a'] },
+    'create#follow-up': { options: ['x'] },
+    'create#gone': { options: ['y'] },
+    'create#spent': { spend: { edge: 1 } },
+  };
+  const character = {
+    ...start.character,
+    choices: {
+      'create#swap': { options: ['b'] },
+      'create#follow-up': { options: ['z'] },
+      'create#spent': { spend: { edge: 1 } },
+    },
+  };
+
+  it('names the changed and the removed earlier choices that nothing offers', () => {
+    const locked = lockedChanges(character, kept, new Set(['create#swap']), new Set(['create#follow-up']));
+
+    expect(locked).toEqual({ 'create#follow-up': { options: ['x'] } });
+    expect(lockedChanges(character, kept, new Set(['create#swap']), new Set(['create#gone']))).toEqual({
+      'create#follow-up': { options: ['x'] },
+      'create#gone': { options: ['y'] },
+    });
+  });
+
+  it('is empty once they are restored, with the values they wrote', () => {
+    const changed: WorkflowDraftState = {
+      ...start,
+      character: { ...character, values: { edge: 4 }, choices: { 'create#spent': { spend: { edge: 3 } } } },
+    };
+    const open = new Set(['create#spent']);
+    const restored = workflowDraftReducer(changed, {
+      type: 'restoreChoices',
+      choices: lockedChanges(changed.character, { 'create#spent': { spend: { edge: 1 } } }, new Set(), open),
+    });
+
+    expect(restored.character.choices).toEqual({ 'create#spent': { spend: { edge: 1 } } });
+    expect(restored.character.values).toEqual({ edge: 1 });
+    expect(lockedChanges(restored.character, { 'create#spent': { spend: { edge: 1 } } }, new Set(), open)).toEqual({});
   });
 });

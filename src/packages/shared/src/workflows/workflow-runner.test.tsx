@@ -127,3 +127,58 @@ describe('a level-up that lets one of two trades rise', () => {
     await waitFor(() => expect(steps.queryByRole('button', { name: /^New choices/ })).not.toBeInTheDocument());
   });
 });
+
+describe('a level-up that swaps a knack', () => {
+  const trade = 'cinder-watch:calling:warden#trade';
+  const drills = 'cinder-watch:calling:warden#drills';
+  const tools = (...ids: string[]) => ({ entries: ids.map((id) => `cinder-watch:tool:${id}`) });
+  const knack = (id: string) => ({ entries: [`cinder-watch:feature:${id}`] });
+  const finished: CharacterDraft = {
+    systemId: 'cinder-watch',
+    level: 1,
+    values: { might: 2, quickness: 1 },
+    choices: { [drills]: tools('fire-hook', 'sling'), [trade]: knack('knot-lore') },
+    entries: [{ id: 'cinder-watch:calling:warden' }],
+  };
+
+  it('says on the review what was swapped and puts back a change that nothing offers', async () => {
+    const bundle = testBundle('cinder-watch');
+    const levelUp = bundle.pack.workflows!.find(({ id }) => id === 'level-up')!;
+    const host = createTestPluginHost([bundle]);
+    const started = characterForWorkflow(finished, levelUp);
+    let saved: CharacterDraft | undefined;
+    render(
+      <Providers>
+        <PluginHostProvider createPluginHost={() => host}>
+          <StepInputsProvider value={{ kept: keptChoicesOf(finished, levelUp) }}>
+            <WorkflowRunner
+              saving={{
+                saveDraft: ({ state }) => {
+                  saved = JSON.parse(state) as CharacterDraft;
+                  return Promise.resolve();
+                },
+                complete: () => Promise.resolve(),
+                autosaveDelay: 0,
+              }}
+              workflow={levelUp}
+              pack={bundle.pack}
+              pluginId={pluginKey(bundle.manifest)}
+              name="Mira"
+              savedStepId="review"
+              character={{
+                ...started,
+                choices: { [drills]: tools('long-saw', 'sling'), [trade]: knack('ember-eye') },
+              }}
+              finished={finished}
+            />
+          </StepInputsProvider>
+        </PluginHostProvider>
+      </Providers>,
+    );
+
+    expect(await screen.findByText(/swapped for/)).toHaveTextContent('Knot lore swapped for Ember eye');
+    await waitFor(() =>
+      expect(saved?.choices).toEqual({ [drills]: finished.choices[drills], [trade]: knack('ember-eye') }),
+    );
+  });
+});

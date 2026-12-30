@@ -174,7 +174,7 @@ public sealed class ReplacedEntryResolvingTests
         var character = Draft(State(Marsh));
         await new SaveCharacterDraftCommandHandler(
                 _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions,
-                _context.EntryReplacementCatalog, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.CharacterRuleEngine(_engine), _context.EntryReplacementCatalog, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new SaveCharacterDraftCommand(character.Id, "class", State(Marsh), "Mira"), Token);
         var finished = Finished();
 

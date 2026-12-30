@@ -44,22 +44,23 @@ public sealed class SheetTrafficTests : IAsyncLifetime
         // The first entries by id are the backgrounds, classes, feats and features that a sheet asks for
         var ids = (await Collection(Entries).Distinct<string>("_id", FilterDefinition<BsonDocument>.Empty, cancellationToken: Token).ToListAsync(Token))
             .Order(StringComparer.Ordinal).Take(80).ToArray();
-        var entries = await SizeAsync(Entries, Builders<BsonDocument>.Filter.In("_id", ids));
-        var packs = await SizeAsync(Packs, FilterDefinition<BsonDocument>.Empty);
+        await _factory.ChangeRulesContentAsync(() => Task.CompletedTask);
 
-        await OpenSheetAsync(character, campaign, ids);
-        long ofPacks = 0;
-        var again = await _entries.MeasureAsync(async () =>
-            ofPacks = await _packs.MeasureAsync(() => OpenSheetAsync(character, campaign, ids)));
+        var (firstEntries, firstPacks) = await MeasureSheetAsync(character, campaign, ids);
+        var (entries, packs) = await MeasureSheetAsync(character, campaign, ids);
 
-        TestContext.Current.TestOutputHelper?.WriteLine(
-            $"stored: {entries:N0} bytes of entries, {packs:N0} of packs. Opened again: {again:N0} and {ofPacks:N0}");
+        Assert.True(firstEntries > 0 && firstPacks > 0);
         Assert.True(
-            again > 0 && again < entries,
-            $"A sheet that was open before read {again:N0} bytes of entries that take {entries:N0}. Read them with FindByIdsAsync, which keeps them.");
-        Assert.True(
-            ofPacks > 0 && ofPacks < 3 * packs,
-            $"A sheet that was open before read {ofPacks:N0} bytes of packs that take {packs:N0}. Read them with ListAsync, which keeps them.");
+            (entries, packs) == (0, 0),
+            $"A sheet that was open before read {entries:N0} bytes of entries and {packs:N0} of packs. Read them through the repositories, which keep them.");
+    }
+
+    private async Task<(long Entries, long Packs)> MeasureSheetAsync(string character, string campaign, string[] ids)
+    {
+        long packs = 0;
+        var entries = await _entries.MeasureAsync(async () =>
+            packs = await _packs.MeasureAsync(() => OpenSheetAsync(character, campaign, ids)));
+        return (entries, packs);
     }
 
     [Fact]
@@ -109,7 +110,4 @@ public sealed class SheetTrafficTests : IAsyncLifetime
     }
 
     private IMongoCollection<BsonDocument> Collection(string name) => _factory.Database.GetCollection<BsonDocument>(name);
-
-    private async Task<long> SizeAsync(string collection, FilterDefinition<BsonDocument> filter) =>
-        (await Collection(collection).Find(filter).ToListAsync(Token)).Sum(document => (long)document.ToBson().Length);
 }

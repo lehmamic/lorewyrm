@@ -93,6 +93,7 @@ public sealed partial class CharacterPlayTests
 
         Answer(PluginOperation.ValidateStep, "[]");
         Answer(PluginOperation.DeriveStats, Stats);
+        Answer(PluginOperation.Options, "{}");
         Answer(PluginOperation.DescribeRolls, """[{"id":"a","type":"check","text":"1d20"}]""");
     }
 
@@ -628,7 +629,7 @@ public sealed partial class CharacterPlayTests
 
     private async Task<CharacterResponse> SaveAsync(Character character, string state, string step = "class") =>
         await new SaveCharacterDraftCommandHandler(
-                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.EntryReplacementCatalog, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterRuleEngine(_engine), _context.EntryReplacementCatalog, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new SaveCharacterDraftCommand(character.Id, step, state, "Mira"), Token);
 
     private async Task<CharacterResponse> CompleteAsync(Character character) =>

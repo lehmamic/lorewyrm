@@ -87,6 +87,9 @@ export function moveTo(
   if (navigationType === NavigationType.Pop || !isDocked) {
     return hideView(moved);
   }
+  if (state.view && !toolIds.includes(state.view.toolId)) {
+    return hideView(moved);
+  }
   return hasContextChanged && state.isOpen && state.view
     ? showView(moved, { toolId: state.view.toolId, entry: null })
     : moved;

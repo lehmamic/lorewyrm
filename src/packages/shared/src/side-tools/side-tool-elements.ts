@@ -1,3 +1,5 @@
+import { focusMarkdownEditor } from '@lorewyrm/design-system';
+
 export const sideToolPanelId = 'side-tool-panel';
 export const sideToolPanelSelector = '[data-side-tools]';
 
@@ -10,7 +12,10 @@ export function isKeepingEscape(target: EventTarget | null): boolean {
 
 export function focusShownTool(content: HTMLElement | null): void {
   const target = content?.querySelector<HTMLElement>(':scope > [data-side-tool]:not([hidden]) [data-takes-focus]');
-  (target ?? content)?.focus({ preventScroll: true });
+
+  if (!target || !focusMarkdownEditor(target)) {
+    (target ?? content)?.focus({ preventScroll: true });
+  }
 }
 
 export function isInSideTool(element: Element, toolId: string): boolean {

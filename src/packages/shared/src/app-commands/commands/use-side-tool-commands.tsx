@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { PanelRightClose } from 'lucide-react';
 import { useMemo } from 'react';
 
+import { shortcutText } from '../../platform/shortcut';
 import { useSideTools } from '../../side-tools/side-tools-context';
 import { type AppCommand, AppCommandEffect, AppCommandOrigin, AppCommandSection, noParameters } from '../app-command';
 
@@ -12,7 +13,7 @@ export function useSideToolCommands(): AppCommand[] {
 
   return useMemo(
     () => [
-      ...tools.map(({ id, icon, title }) => {
+      ...tools.map(({ id, icon, title, shortcut }) => {
         const name = i18n._(title);
 
         return {
@@ -21,6 +22,7 @@ export function useSideToolCommands(): AppCommand[] {
           section: AppCommandSection.GoTo,
           effect: AppCommandEffect.Show,
           icon,
+          shortcut: shortcut && shortcutText(shortcut),
           parameters: noParameters,
           isAvailable: true,
           run: (_: unknown, origin: AppCommandOrigin) =>

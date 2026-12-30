@@ -1,13 +1,11 @@
 import { useEffect } from 'react';
 
-import { isApplePlatform } from '../platform/is-apple-platform';
+import { hasCommandModifier } from '../platform/shortcut';
 
 export function useCommandBarShortcut(onShortcut: (withCommands: boolean) => void) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const hasModifier = isApplePlatform() ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-
-      if (!hasModifier || event.altKey || event.isComposing || event.key.toLowerCase() !== 'p') {
+      if (!hasCommandModifier(event) || event.altKey || event.isComposing || event.key.toLowerCase() !== 'p') {
         return;
       }
 

@@ -292,13 +292,13 @@ public sealed class SessionRunTests
     [Fact]
     public void AHazardTakenOutOfTheInitiativePassesItsTurnOn()
     {
-        Start(Npc("Vex"), Trap(initiative: 15));
-        FighterState[] states = [States()[0] with { Initiative = 9 }, States()[1]];
-        Change(1, states[1].FighterId, states);
+        Start(Npc("Ulm"), Npc("Vex"), Trap(initiative: 15));
+        FighterState[] states = [States()[0] with { Initiative = 20 }, States()[1] with { Initiative = 9 }, States()[2]];
+        Change(1, states[2].FighterId, states);
 
-        Change(1, states[1].FighterId, [states[0], states[1] with { Initiative = null }]);
+        Change(1, states[2].FighterId, [states[0], states[1], states[2] with { Initiative = null }]);
 
-        Assert.Equal((2, states[0].FighterId), (Fight.Round, Fight.ActiveFighterId!.Value));
+        Assert.Equal((1, states[1].FighterId), (Fight.Round, Fight.ActiveFighterId!.Value));
     }
 
     [Fact]

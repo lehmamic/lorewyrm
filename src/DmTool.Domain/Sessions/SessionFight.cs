@@ -286,7 +286,13 @@ public sealed record SessionFight(
     // A client of an earlier release has waiting hazards in its order, among those without initiative, and gives them the turn.
     private (int Round, FighterId? ActiveFighterId) PassedOn(int round, FighterId? activeFighterId, Fighter[] fighters)
     {
-        Fighter[] order = [.. fighters.OrderByDescending(fighter => fighter.Initiative ?? int.MinValue)];
+        // A hazard that has just left the initiative still stands where it had the turn.
+        var leftInitiative = Fighters.FirstOrDefault(fighter => fighter.Id == activeFighterId)?.Initiative;
+        Fighter[] order =
+        [
+            .. fighters.OrderByDescending(fighter =>
+                fighter.Initiative ?? (fighter.Id == activeFighterId ? leftInitiative : null) ?? int.MinValue),
+        ];
         var position = Array.FindIndex(order, fighter => fighter.Id == activeFighterId);
         if (round == 0 || position < 0 || order[position] is not { IsWaiting: true, IsOut: false })
         {

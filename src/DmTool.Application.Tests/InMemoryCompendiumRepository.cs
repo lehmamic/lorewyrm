@@ -125,6 +125,47 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
     public Task<IReadOnlyList<CompendiumEntry>> ListBySystemAsync(RuleSystemId systemId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. _entries.Values.Where(entry => entry.SystemId == systemId)]);
 
+    public Task<IReadOnlyList<EntryVersion>> ListVersionsAsync(ContentPackId packId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<EntryVersion>>(
+            [.. _entries.Values.Where(entry => entry.LayerOf(packId) is not null).Select(VersionOf)]);
+
+    public Task<IReadOnlyList<EntryVersion>> FindVersionsAsync(
+        IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<EntryVersion>>([.. ids.Where(_entries.ContainsKey).Select(id => VersionOf(_entries[id]))]);
+
+    public Task<IReadOnlyList<EntryOutline>> FindOutlinesAsync(
+        IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken) =>
+        Task.FromResult(OutlinesOf(ids.Where(_entries.ContainsKey).Select(id => _entries[id]), _ => true));
+
+    public Task<IReadOnlyList<EntryOutline>> ListOutlinesAsync(
+        RuleSystemId systemId,
+        IReadOnlyCollection<ContentPackId> packs,
+        IReadOnlyCollection<ContentPackId> except,
+        CancellationToken cancellationToken) =>
+        Task.FromResult(OutlinesOf(
+            _entries.Values.Where(entry => entry.SystemId == systemId),
+            layer => (layer.Origin == PackOrigin.Plugin || packs.Contains(layer.PackId)) && !except.Contains(layer.PackId)));
+
+    public Task<IReadOnlyList<InstalledEntry>> ListInstalledAsync(
+        RuleSystemId systemId, IReadOnlyCollection<ContentPackId> except, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<InstalledEntry>>(
+        [
+            .. _entries.Values.Where(entry => entry.SystemId == systemId).SelectMany(
+                entry => entry.Layers.Where(layer => !layer.IsRemoved && !except.Contains(layer.PackId)),
+                (entry, layer) => new InstalledEntry(entry.Id, layer.PackId, layer.Replaces, layer.Rules.RollTable)),
+        ]);
+
+    public Task<IReadOnlyList<EntryFacetData>> ListFacetDataAsync(
+        RuleSystemId systemId, IReadOnlyCollection<string> types, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<EntryFacetData>>(
+        [
+            .. _entries.Values
+                .Where(entry => entry.SystemId == systemId
+                    && (types.Contains(entry.Type) || entry.Layers.Any(layer => layer.Facets.Count > 0)))
+                .Select(entry => new EntryFacetData(
+                    entry.Id, [.. entry.Layers.Select(layer => new LayerFacetData(layer.PackId, layer.Facets, layer.Rules.Data))])),
+        ]);
+
     public Task<IReadOnlyList<CompendiumEntry>> ListWithRemovedLayersAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. _entries.Values.Where(entry => entry.Layers.Any(layer => layer.IsRemoved))]);
 
@@ -182,6 +223,39 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
 
         return Task.CompletedTask;
     }
+
+    private static EntryVersion VersionOf(CompendiumEntry entry) =>
+        new(
+            entry.Id,
+            [
+                .. entry.Layers.Select(layer => new LayerVersion(
+                    layer.PackId, layer.Origin, layer.FirstImportedAt, layer.ContentHash, layer.Facets, [.. layer.Books], layer.RemovedAt, layer.RetiredAt)),
+            ]);
+
+    private static IReadOnlyList<EntryOutline> OutlinesOf(IEnumerable<CompendiumEntry> entries, Func<EntryLayer, bool> isWanted) =>
+    [
+        .. entries
+            .Select(entry => (entry.Id, Layers: entry.Layers.Where(isWanted).Select(WithoutTexts).ToArray()))
+            .Where(entry => entry.Layers.Length > 0)
+            .Select(entry => new EntryOutline(new CompendiumEntry(entry.Id, entry.Layers))),
+    ];
+
+    private static EntryLayer WithoutTexts(EntryLayer layer) =>
+        layer with
+        {
+            Description = LanguagesOf(layer.Description),
+            Summary = LanguagesOf(layer.Summary),
+            Variants =
+            [
+                .. layer.Variants.Select(variant => variant with
+                {
+                    Description = LanguagesOf(variant.Description)!, Summary = LanguagesOf(variant.Summary),
+                }),
+            ],
+        };
+
+    private static LocalizedText? LanguagesOf(LocalizedText? text) =>
+        text is null ? null : new LocalizedText(text.Texts.ToDictionary(item => item.Key, _ => EntryOutline.TextPlaceholder));
 
     private static bool HasRollTable(CompendiumEntry entry, SourceAccess access) =>
         access.Choose(entry.SystemId, entry.Views, view => (view.Source, view.Kind))!.Layer.Rules.RollTable is not null;

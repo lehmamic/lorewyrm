@@ -870,6 +870,14 @@
       ],
       "states": {
         "cinder-watch:calling:warden#drills": {
+          "options": {
+            "cinder-watch:tool:fire-hook": {
+              "description": "Trick: drag the target one step towards you."
+            },
+            "cinder-watch:tool:sling": {
+              "description": "Trick: the bead marks the target with soot."
+            }
+          },
           "limits": [
             {
               "options": ["cinder-watch:tool:ash-lance", "cinder-watch:tool:storm-lantern"],

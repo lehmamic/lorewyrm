@@ -31,3 +31,21 @@ it('shows of a fixed option the summary, else the description, and both on deman
   expect(within(description!).getByText('Only long.')).toBeInTheDocument();
   expect(within(description!).queryByRole('button')).not.toBeInTheDocument();
 });
+
+it('shows the text of a chosen entry below its name, and only the name without one', async () => {
+  render(
+    <Providers>
+      <ChosenPicks
+        options={[]}
+        entries={[
+          { id: 'x:tool:rope', key: 'x#tools', name: 'Rope', description: 'Holds two people.' },
+          { id: 'x:tool:pole', key: 'x#tools', name: 'Pole', description: null },
+        ]}
+      />
+    </Providers>,
+  );
+  const [rope, pole] = await screen.findAllByRole('listitem');
+
+  expect(rope).toHaveTextContent('RopeHolds two people.');
+  expect(pole).toHaveTextContent(/^Pole$/);
+});

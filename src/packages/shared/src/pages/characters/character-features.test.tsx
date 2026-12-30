@@ -284,4 +284,47 @@ describe('features on the character sheet', () => {
       expect(row).not.toHaveTextContent('Book not available');
     }
   });
+
+  it('shows under a chosen entry the text of the rule system, and only the name without one', async () => {
+    setUp();
+    await pencil('Drilled tools');
+    const drills = await feature('Practised hands');
+
+    await waitFor(() => expect(drills).toHaveTextContent('Trick: drag the target one step towards you.'));
+    expect(drills).toHaveTextContent('Trick: the bead marks the target with soot.');
+    const trade = await feature('Second trade');
+    const knotLore = within(trade).getByRole('button', { name: 'Knot lore' });
+    expect(knotLore.closest('li')).toHaveTextContent(/^Knot lore$/);
+  });
+
+  it.each([
+    { locked: 'the chosen entry', id: 'cinder-watch:tool:fire-hook', type: 'tool', name: 'Fire hook' },
+    {
+      locked: 'the entry that asks for the choice',
+      id: 'cinder-watch:calling:warden',
+      type: 'calling',
+      name: 'Tower warden',
+    },
+    {
+      locked: 'the feature of the choice',
+      id: 'cinder-watch:feature:practised-hands',
+      type: 'feature',
+      name: 'Practised hands',
+    },
+  ])('never shows the text of the rule system when the book of $locked is closed', async ({ id, type, name }) => {
+    const trick = 'drag the target one step';
+    let wasShown = false;
+    const observer = new MutationObserver(() => {
+      wasShown ||= document.body.textContent?.includes(trick) === true;
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    const locked = entryFixture({ id, systemId: 'cinder-watch', type, name, restricted: true, data: null });
+    setUp({ compendium: [locked] });
+    await pencil('Drilled tools');
+    const drills = await feature('Practised hands');
+
+    await waitFor(() => expect(drills).toHaveTextContent('Book not available'));
+    observer.disconnect();
+    expect(wasShown).toBe(false);
+  });
 });

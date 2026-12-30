@@ -4,8 +4,12 @@ import type { ReactNode } from 'react';
 import { Spinner } from '@lorewyrm/design-system';
 
 import { EntryFacts } from '../compendium/entry-facts';
+import { useMarkTermLists } from '../compendium/use-term-lists';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { useAnsweredOptionDescriptions } from '../rule-engine/use-option-descriptions';
+import { LinkKind } from './link-kind';
+import { LinkScope } from './link-scope';
+import { PluginText } from './plugin-text';
 import { SummaryText } from './summary-text';
 
 type OpenEntryWithoutTextProps = { id: string; maximumFacts?: number; fallback?: ReactNode };
@@ -13,6 +17,8 @@ type OpenEntryWithoutTextProps = { id: string; maximumFacts?: number; fallback?:
 function PluginDescription({ id, pluginId, maximumFacts, fallback }: OpenEntryWithoutTextProps & { pluginId: string }) {
   const { t } = useLingui();
   const descriptions = useAnsweredOptionDescriptions(pluginId, [id]);
+  const markTermLists = useMarkTermLists();
+  const ruleEntries = useRuleEntries();
   const { subtitle, facts = [] } = descriptions?.[id] ?? {};
 
   if (!descriptions) {
@@ -21,11 +27,18 @@ function PluginDescription({ id, pluginId, maximumFacts, fallback }: OpenEntryWi
   if (!subtitle && facts.length === 0) {
     return fallback;
   }
+  const type = ruleEntries?.find(id)?.entry.type ?? '';
+  const shown = facts.slice(0, maximumFacts).map(({ label, text }) => ({ label, value: text }));
+
   return (
-    <>
-      {subtitle && <SummaryText>{subtitle}</SummaryText>}
-      <EntryFacts facts={facts.slice(0, maximumFacts).map(({ label, text }) => ({ label, value: text }))} />
-    </>
+    <LinkScope self={{ kind: LinkKind.Compendium, id }}>
+      {subtitle && (
+        <SummaryText>
+          <PluginText isTermList>{subtitle}</PluginText>
+        </SummaryText>
+      )}
+      <EntryFacts facts={markTermLists(type, ruleEntries?.pack.entryViews?.[type], shown)} />
+    </LinkScope>
   );
 }
 

@@ -107,7 +107,7 @@ export const DetailsCell = styled(TableCell)`
       min-height: calc(var(--space-12) - var(--space-1));
     }
 
-    &[data-column='before'] button {
+    &:is([data-column='before'], [data-column='hints']) button {
       min-width: 0;
       min-height: 0;
     }

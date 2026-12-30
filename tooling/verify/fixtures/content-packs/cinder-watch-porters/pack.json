@@ -1,0 +1,59 @@
+{
+  "manifest": {
+    "id": "cinder-watch-porters",
+    "system": "cinder-watch",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": { "en": "Watch porters (fixture)", "de": "Wachträger (Fixture)" },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "watch-porters",
+        "kind": "srd",
+        "name": { "en": "The Watch Porters", "de": "Die Wachträger" },
+        "license": "CC-BY-4.0",
+        "attribution": "Invented rules of the test plugin."
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "cinder-watch:trait:soaked",
+      "type": "trait",
+      "name": { "en": "Soaked through", "de": "Durchnässung" },
+      "description": {
+        "en": "It drips and puts out a small flame.",
+        "de": "Es tropft und löscht eine kleine Flamme."
+      },
+      "listForms": { "en": ["Wet"], "de": ["Nass"] },
+      "sources": [{ "source": "watch-porters" }]
+    },
+    {
+      "id": "cinder-watch:tool:drip-yoke",
+      "type": "tool",
+      "name": { "en": "Drip yoke", "de": "Tropfjoch" },
+      "description": {
+        "en": "**Handling:** Two hands\n\nTwo buckets hang from it.",
+        "de": "**Handhabung:** Nass, beidhändig\n\n**Farbe:** Nass\n\nNass hängen zwei Eimer daran."
+      },
+      "tags": ["hand"],
+      "sources": [{ "source": "watch-porters" }],
+      "data": {
+        "heft": 2,
+        "kind": "strike",
+        "die": "1d4",
+        "damageType": "bruise",
+        "handling": { "wet": true, "bothHands": true }
+      }
+    },
+    {
+      "id": "cinder-watch:tool:rain-ladle",
+      "type": "tool",
+      "name": { "en": "Rain ladle", "de": "Regenkelle" },
+      "description": { "en": "It throws a cup of water.", "de": "Sie wirft einen Becher Wasser." },
+      "sources": [{ "source": "watch-porters" }],
+      "data": { "heft": 1, "kind": "strike", "die": "1d4", "damageType": "bruise", "handling": { "wet": true } }
+    }
+  ]
+}

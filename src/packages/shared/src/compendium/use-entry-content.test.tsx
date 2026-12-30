@@ -148,6 +148,67 @@ describe('useEntryContent', () => {
     });
   });
 
+  describe('lists of terms', () => {
+    const view = JSON.stringify({
+      facts: [
+        { id: 'grip', label: { en: 'Grip', de: 'Griff' }, path: 'grip' },
+        {
+          id: 'traits',
+          label: { en: 'Traits (all)', de: 'Merkmale' },
+          path: 'traits',
+          format: 'flags',
+          flags: [{ key: 'wet', label: { en: 'Wet', de: 'Nass' } }],
+        },
+      ],
+    });
+    const data = JSON.stringify({ grip: 'Wet', traits: { wet: true } });
+    const listsOf = ({ facts }: { facts: readonly { label: string; isTermList?: boolean }[] }) =>
+      facts.filter(({ isTermList }) => isTermList).map(({ label: name }) => name);
+
+    it.each([
+      ['in the language of the reader', '**Grip:** Wet\n\n**Traits:** Wet, old'],
+      ['in another case', '**GRIP** Wet **TRAITS** Wet, old'],
+    ])('knows a fact of the description by the name in the view, %s', async (_, description) => {
+      const content = await contentOf({ view, data, description });
+
+      expect(content.facts).toHaveLength(2);
+      expect(listsOf(content)).toEqual([expect.stringMatching(/^traits$/i)]);
+    });
+
+    it('knows it in a text that is not translated for the reader', async () => {
+      const content = await contentOf({ view, data, description: '**Traits:** Wet', language: 'en' }, Locale.German);
+
+      expect(content.facts).toEqual([{ label: 'Traits', value: 'Wet', isTermList: true }]);
+    });
+
+    it('reads a value of the view in the language of the reader, also for an entry in another one', async () => {
+      const content = await contentOf({ view, data, language: 'en' }, Locale.German);
+
+      expect(content.facts).toMatchObject([
+        { label: 'Griff', value: 'Wet' },
+        { label: 'Merkmale', value: 'Nass', isTermList: true, language: 'de' },
+      ]);
+    });
+
+    it('takes the fact with the very name before one that only starts alike', async () => {
+      const alike = JSON.stringify({
+        facts: [
+          { id: 'traits', label: { en: 'Trait' }, path: 'traits', format: 'flags' },
+          { id: 'origin', label: { en: 'Trait origin' }, path: 'origin' },
+        ],
+      });
+
+      expect(listsOf(await contentOf({ view: alike, data, description: '**Trait origin** Wet' }))).toEqual([]);
+    });
+
+    it('knows the components of a spell without a view', async () => {
+      const description = '**Range:** Far\n\n**Components:** V, S';
+      const content = await contentOf({ type: 'spell', data: '{"level":1}', description });
+
+      expect(listsOf(content)).toEqual(['Components']);
+    });
+  });
+
   it('leaves out a fact with the label of a relationship, also one from the view', async () => {
     const factsWith = async (facet: string | null) =>
       (await contentOf({ view: cardView, data: cardData, relations: [{ facet, label: 'Reach' }] })).facts;

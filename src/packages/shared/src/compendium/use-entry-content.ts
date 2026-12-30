@@ -1,5 +1,6 @@
 import type { EntryView } from '@lorewyrm/plugin-api';
 
+import { useLocale } from '../i18n/locale-provider';
 import { useMeasures } from '../measures/use-measures';
 import type { EntryBadge } from './entry-badge';
 import { EntryContentKind } from './entry-content-kind';
@@ -8,6 +9,7 @@ import type { EntryScore } from './entry-score';
 import { isJsonObject, parseJson } from './parse-json';
 import { splitDescription } from './split-description';
 import { useEntryView } from './use-entry-view';
+import { useMarkTermLists } from './use-term-lists';
 
 export type EntryContentSource = {
   readonly type: string;
@@ -43,26 +45,33 @@ function facetFacts({ facets, relations }: EntryContentSource): EntryFact[] {
   return facetsBesideRelations(facets, relations).map(({ label, values }) => ({ label, value: values.join(', ') }));
 }
 
-function parseView(json: string | null | undefined): EntryView | null {
+export function parseView(json: string | null | undefined): EntryView | null {
   const view = parseJson(json);
   return isJsonObject(view) ? view : null;
 }
 
 export function useEntryContent() {
   const measures = useMeasures();
+  const { locale } = useLocale();
   const viewOf = useEntryView();
+  const markTermLists = useMarkTermLists();
 
   const contentOf = (entry: EntryContentSource): EntryContent => {
     const description = entry.description ?? '';
-    const values = viewOf(entry.type, parseView(entry.view), parseJson(entry.data));
+    const view = parseView(entry.view);
+    const values = viewOf(entry.type, view, parseJson(entry.data));
+    // Facets and the values of a view come in the language of the reader.
+    const inReaderLanguage = (fact: EntryFact) => (fact.isTermList ? { ...fact, language: locale } : fact);
+    const facets = markTermLists(entry.type, view, facetFacts(entry)).map(inReaderLanguage);
 
     if (!values) {
-      return { kind: EntryContentKind.Other, subtitle: null, facts: facetFacts(entry), body: description };
+      return { kind: EntryContentKind.Other, subtitle: null, facts: facets, body: description };
     }
-    const { subtitle, facts, body } = splitDescription(description, { dropTables: values.scores.length > 0 });
+    const { subtitle, facts: head, body } = splitDescription(description, { dropTables: values.scores.length > 0 });
+    const facts = markTermLists(entry.type, view, head);
     const ownFacts = values.facts
       .filter(({ isListOnly }) => !isListOnly)
-      .map(({ label, value, isVerbatim, isTermList }) => ({ label, value, isVerbatim, isTermList }));
+      .map(({ label, value, isVerbatim, isTermList }) => inReaderLanguage({ label, value, isVerbatim, isTermList }));
     const shared = {
       subtitle: subtitle ?? values.subtitle,
       body,
@@ -80,7 +89,7 @@ export function useEntryContent() {
     return {
       ...shared,
       kind: EntryContentKind.Card,
-      facts: facts.length > 0 ? facts : [...facetFacts(entry), ...ownFacts],
+      facts: facts.length > 0 ? facts : [...facets, ...ownFacts],
     };
   };
 
@@ -90,10 +99,9 @@ export function useEntryContent() {
     return {
       ...content,
       subtitle: content.subtitle && text(content.subtitle),
-      facts: factsBesideRelations(content.facts, entry.relations).map(({ label, value, isVerbatim, isTermList }) => ({
-        label,
-        value: isVerbatim ? value : text(value),
-        isTermList,
+      facts: factsBesideRelations(content.facts, entry.relations).map(({ isVerbatim, ...fact }) => ({
+        ...fact,
+        value: isVerbatim ? fact.value : text(fact.value),
       })),
       body: text(content.body),
     };

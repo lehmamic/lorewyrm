@@ -1,0 +1,39 @@
+{
+  "manifest": {
+    "id": "cinder-watch-porters-ledger",
+    "system": "cinder-watch",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": { "en": "Porters' ledger (fixture)", "de": "Trägerbuch (Fixture)" },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "porters-ledger",
+        "kind": "book",
+        "name": { "en": "The Porters' Ledger", "de": "Das Trägerbuch" },
+        "license": "proprietary"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "cinder-watch:trait:soaked",
+      "type": "trait",
+      "name": { "en": "Soaked through" },
+      "description": { "en": "The ledger counts every drop." },
+      "untranslated": ["de"],
+      "sources": [{ "source": "porters-ledger", "page": 3 }]
+    },
+    {
+      "id": "cinder-watch:tool:drip-yoke",
+      "type": "tool",
+      "name": { "en": "Drip yoke" },
+      "description": {
+        "en": "**Handling:** Wet, slow\n\n**Colour:** Wet\n\nWet buckets hang from the yoke of the ledger."
+      },
+      "untranslated": ["de"],
+      "sources": [{ "source": "porters-ledger", "page": 4 }]
+    }
+  ]
+}

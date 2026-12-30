@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 import { Text, TextColor } from '@lorewyrm/design-system';
-import { rarityOf } from '@lorewyrm/plugin-api';
+import { type Entry, rarityOf } from '@lorewyrm/plugin-api';
 
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { useLocale } from '../i18n/locale-provider';
@@ -10,8 +10,10 @@ import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { OpenEntryWithoutText } from '../links/open-entry-without-text';
 import { PeekFrame, PeekMessage } from '../links/peek-frame';
+import { PluginText } from '../links/plugin-text';
 import { MarkdownText } from '../markdown/markdown-text';
 import { useMeasures } from '../measures/use-measures';
+import { HeaderLineText } from '../plugin-display/header-line.styled';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { compendiumEntryPath } from '../routing/app-path';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
@@ -20,14 +22,40 @@ import type { compendiumPeekQuery } from './__generated__/compendiumPeekQuery.gr
 import { BookScope, useBookArguments, useBookScope } from './book-scope';
 import { CompendiumEntryView } from './compendium-entry-view';
 import { EntryCard } from './entry-card.styled';
+import { EntryFacts } from './entry-facts';
 import { EntryRarityBadge, EntryRarityName } from './entry-rarity';
+import { splitDescription } from './split-description';
+import { useMarkTermLists } from './use-term-lists';
+
+// The text of an entry that only the plugin has. Its facts stand apart when one of them is a list of terms.
+function PackedText({ entry, text }: { entry: Entry; text: string }) {
+  const measures = useMeasures();
+  const markTermLists = useMarkTermLists();
+  const views = useRuleEntries()?.pack.entryViews;
+  const { subtitle, facts: head, body } = splitDescription(measures.text(text), { dropTables: false });
+  const facts = markTermLists(entry.type, views?.[entry.type], head);
+
+  if (!facts.some(({ isTermList }) => isTermList)) {
+    return <MarkdownText>{measures.text(text)}</MarkdownText>;
+  }
+  return (
+    <EntryCard>
+      {subtitle && (
+        <HeaderLineText>
+          <PluginText>{subtitle}</PluginText>
+        </HeaderLineText>
+      )}
+      <EntryFacts facts={facts} isLinked />
+      {body && <MarkdownText>{body}</MarkdownText>}
+    </EntryCard>
+  );
+}
 
 export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: string | null }) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const isAdministrator = useIsAdministrator();
   const localize = useLocalize();
-  const measures = useMeasures();
   const books = useBookArguments();
   const bookScope = useBookScope();
   const data = useLazyLoadQuery<compendiumPeekQuery>(
@@ -89,7 +117,7 @@ export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: str
           <EntryRarityBadge rarity={rarity} />
           {packed.description ? (
             <LinkScope self={{ kind: LinkKind.Compendium, id: packed.id }}>
-              <MarkdownText>{measures.text(localize(packed.description))}</MarkdownText>
+              <PackedText entry={packed} text={localize(packed.description)} />
             </LinkScope>
           ) : (
             ruleEntry?.isOpen && (

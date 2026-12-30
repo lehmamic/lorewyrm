@@ -70,7 +70,8 @@ internal static class EntryReplacementsJson
                 In(rules.Prerequisites),
                 In(rules.Params),
                 In(rules.Capacity),
-                In(rules.Contents));
+                In(rules.Contents),
+                In(rules.RollTable));
 
         string? In(string? json) => json is null ? null : replacements.InJson(json);
     }

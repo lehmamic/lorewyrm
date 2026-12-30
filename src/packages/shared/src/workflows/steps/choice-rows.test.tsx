@@ -4,9 +4,11 @@ import { useReducer } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import { type Entry, openChoices, type PluginPack, type Workflow, type WorkflowStep } from '@lorewyrm/plugin-api';
+import type { Entry, PluginPack, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { offeredChoices } from '../../features/offered-choices';
+import { openChoices } from '../../rule-engine/character-entries';
+import { packFind } from '../../rule-engine/pack-find';
 import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
 import { Providers } from '../../test/render-app';
 import { createTestPluginHost } from '../../test/test-plugin-host';
@@ -55,7 +57,7 @@ const songs: WorkflowStep = { id: 'songs', kind: 'choices', label: { en: 'Songs'
 const workflow: Workflow = { id: 'create', kind: 'create', label: { en: 'Create' }, steps: [calling, songs] };
 const verseKey = 'demo:class:keeper#verse';
 
-const find = (id: string) => pack.entries.find((entry) => entry.id === id) ?? null;
+const find = packFind((id: string) => pack.entries.find((entry) => entry.id === id) ?? null, {});
 
 function setUp() {
   const openStep = vi.fn();

@@ -870,6 +870,14 @@
       ],
       "states": {
         "cinder-watch:calling:warden#drills": {
+          "options": {
+            "cinder-watch:tool:fire-hook": {
+              "description": "Trick: drag the target one step towards you."
+            },
+            "cinder-watch:tool:sling": {
+              "description": "Trick: the bead marks the target with soot."
+            }
+          },
           "limits": [
             {
               "options": ["cinder-watch:tool:ash-lance", "cinder-watch:tool:storm-lantern"],
@@ -3378,6 +3386,177 @@
           }
         }
       ]
+    }
+  },
+  {
+    "name": "answers a recipe for what the watch can make, with each requirement met or not",
+    "operation": "crafting",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "cinder-watch",
+        "level": 1,
+        "values": {
+          "might": 2,
+          "quickness": 1
+        },
+        "choices": {
+          "cinder-watch:calling:warden#drills": {
+            "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:sling"]
+          }
+        },
+        "entries": [
+          {
+            "id": "cinder-watch:calling:warden"
+          }
+        ]
+      },
+      "entries": [
+        "cinder-watch:supply:tar-rope",
+        "cinder-watch:gear:iron-wedge",
+        "cinder-watch:wear:brass-cap",
+        "cinder-watch:wear:soot-coat",
+        "cinder-watch:wear:oilskin-coat",
+        "cinder-watch:supply:lamp-wick"
+      ]
+    },
+    "expected": {
+      "cinder-watch:supply:tar-rope": {
+        "days": 5,
+        "cost": {
+          "amount": 3,
+          "currency": "crowns"
+        },
+        "helpers": {
+          "pace": [2, 3],
+          "note": "Anyone of the watch can turn the rope with you."
+        }
+      },
+      "cinder-watch:gear:iron-wedge": {
+        "days": 1,
+        "quantity": 4,
+        "cost": {
+          "amount": 12,
+          "currency": "bits"
+        },
+        "note": "One bar of scrap iron gives four wedges."
+      },
+      "cinder-watch:wear:brass-cap": {
+        "days": 3,
+        "cost": {
+          "amount": 20,
+          "currency": "bits"
+        },
+        "requirements": [
+          {
+            "text": "Drilled: Fire hook",
+            "met": true
+          },
+          {
+            "text": "At least level 2",
+            "met": false
+          }
+        ]
+      },
+      "cinder-watch:wear:soot-coat": {
+        "days": 10,
+        "cost": {
+          "amount": 20,
+          "currency": "crowns"
+        },
+        "requirements": [
+          {
+            "text": "Drilled: Ember sling",
+            "met": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "answers the recipes in German",
+    "operation": "crafting",
+    "seed": 0,
+    "locale": "de",
+    "input": {
+      "character": {
+        "systemId": "cinder-watch",
+        "level": 1,
+        "values": {
+          "might": 2,
+          "quickness": 1
+        },
+        "choices": {
+          "cinder-watch:calling:warden#drills": {
+            "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:sling"]
+          }
+        },
+        "entries": [
+          {
+            "id": "cinder-watch:calling:warden"
+          }
+        ]
+      },
+      "entries": [
+        "cinder-watch:supply:tar-rope",
+        "cinder-watch:gear:iron-wedge",
+        "cinder-watch:wear:brass-cap",
+        "cinder-watch:wear:soot-coat",
+        "cinder-watch:wear:oilskin-coat",
+        "cinder-watch:supply:lamp-wick"
+      ]
+    },
+    "expected": {
+      "cinder-watch:supply:tar-rope": {
+        "days": 5,
+        "cost": {
+          "amount": 3,
+          "currency": "crowns"
+        },
+        "helpers": {
+          "pace": [2, 3],
+          "note": "Wer zur Wacht gehört, kann das Seil mit dir drehen."
+        }
+      },
+      "cinder-watch:gear:iron-wedge": {
+        "days": 1,
+        "quantity": 4,
+        "cost": {
+          "amount": 12,
+          "currency": "bits"
+        },
+        "note": "Eine Stange Alteisen ergibt vier Keile."
+      },
+      "cinder-watch:wear:brass-cap": {
+        "days": 3,
+        "cost": {
+          "amount": 20,
+          "currency": "bits"
+        },
+        "requirements": [
+          {
+            "text": "Eingeübt: Feuerhaken",
+            "met": true
+          },
+          {
+            "text": "Mindestens Stufe 2",
+            "met": false
+          }
+        ]
+      },
+      "cinder-watch:wear:soot-coat": {
+        "days": 10,
+        "cost": {
+          "amount": 20,
+          "currency": "crowns"
+        },
+        "requirements": [
+          {
+            "text": "Eingeübt: Glutschleuder",
+            "met": true
+          }
+        ]
+      }
     }
   }
 ]

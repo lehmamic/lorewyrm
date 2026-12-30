@@ -1,13 +1,16 @@
 using DmTool.Application.Abstractions.Compendium;
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.RulePlugins;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
+using NodaTime;
 
 namespace DmTool.Application.Packages;
 
-public sealed class PluginCompendium(ContentPackImporter importer)
+public sealed class PluginCompendium(ContentPackImporter importer, IContentPackRepository contentPacks, IClock clock)
 {
     internal async Task<PluginCompendiumImport> PrepareAsync(
         IReadOnlyList<ContentPackBundle> packs, RuleSystemId? systemId, CancellationToken cancellationToken)
@@ -42,19 +45,19 @@ public sealed class PluginCompendium(ContentPackImporter importer)
         return new PluginCompendiumImport(imports, problems);
     }
 
-    internal async Task<ReplacementFindings> CheckReplacementsAsync(
+    internal async Task<PackFindings> CheckAcrossPacksAsync(
         PluginManifest manifest,
         string pluginPack,
         IReadOnlyList<ContentPackImport> prepared,
         bool bringsCompendium,
         CancellationToken cancellationToken)
     {
-        var fromPlugin = ReplacementEntry.Of(PluginPackEntrySource.Parse(pluginPack), manifest);
+        var fromPlugin = PackEntry.Of(PluginPackEntrySource.Parse(pluginPack), manifest);
         ContentPackImport[] packs = [.. prepared.Where(import => !import.IsOfRetiredPack)];
-        ReplacementEntry[] incoming = [.. fromPlugin, .. packs.SelectMany(import => import.ReplacementEntries)];
+        PackEntry[] incoming = [.. fromPlugin, .. packs.SelectMany(import => import.PackEntries)];
 
         return bringsCompendium
-            ? await importer.CheckReplacementsAsync(
+            ? await importer.CheckAcrossPacksAsync(
                 manifest.SystemId,
                 incoming,
                 packs.Select(import => import.Parsed.Pack.Id).ToHashSet(),
@@ -68,6 +71,22 @@ public sealed class PluginCompendium(ContentPackImporter importer)
         foreach (var import in imports)
         {
             await importer.ApplyAsync(import, cancellationToken);
+        }
+    }
+
+    internal async Task UpdateOwnershipAsync(
+        RuleSystemId systemId, IReadOnlyCollection<ContentPackImport> brought, CancellationToken cancellationToken)
+    {
+        var ids = brought.Select(import => import.Parsed.Pack.Id).ToHashSet();
+        var changed = (await contentPacks.ListAsync(cancellationToken))
+            .Where(pack => pack.SystemId == systemId && pack.Origin == PackOrigin.Plugin)
+            .Where(pack => pack.ComesWithPlugin != ids.Contains(pack.Id));
+
+        foreach (var pack in changed.ToArray())
+        {
+            await contentPacks.SaveAsync(
+                ids.Contains(pack.Id) ? pack.ReturnToPlugin() : pack.ReleaseFromPlugin(clock.GetCurrentInstant()),
+                cancellationToken);
         }
     }
 }

@@ -72,6 +72,17 @@ public sealed class ImportContentPackTests
     }
 
     [Fact]
+    public async Task TheStartImportsAPackThatAPluginBroughtBefore()
+    {
+        await _context.ContentPacks.SaveAsync(ContentPackFactory.Pack("0.9.0", origin: PackOrigin.Plugin), Token);
+
+        var response = await Import(Sample());
+
+        Assert.Equal(ImportStatus.Imported, response.Status);
+        Assert.Equal(PackOrigin.ContentPack, Assert.Single(await _context.ContentPacks.ListAsync(Token)).Origin);
+    }
+
+    [Fact]
     public async Task OtherContentUnderTheSameVersionIsAConflictThatTheStartOverrules()
     {
         await Import(Sample());
@@ -829,6 +840,77 @@ public sealed class ImportContentPackTests
 
         Assert.Contains(exception.Problems, candidate => candidate.Contains(problem, StringComparison.Ordinal));
         Assert.Empty(_context.BookContent.All);
+    }
+
+    [Theory]
+    [InlineData("open-flame", "offene-fl%C3%A4mme", null)]
+    [InlineData("open-flame", "open-flame", "#open-flame links to no heading of the 'de' text of the section")]
+    [InlineData("gone", "offene-flämme", "#gone links to no heading of the 'en' text of the section")]
+    [InlineData("", "offene-flämme", "# links to no heading of the 'en' text of the section")]
+    public async Task ChecksTheHeadingOfASectionLinkInTheLanguageOfTheLink(
+        string en, string de, string? problem)
+    {
+        var pack = Sample();
+        var magic = pack["books"]![1]!["chapters"]![0]!["sections"]!.AsArray();
+        magic[0]!["text"]!["en"] = $"[Schools](section:magic/schools#{en})";
+        magic[0]!["text"]!["de"] = $"[Schulen](section:magic/schools#{de})";
+        magic[1]!["text"]!["en"] = "## Open flame";
+        magic[1]!["text"]!["de"] = "## Offene Flämme";
+
+        if (problem is null)
+        {
+            Assert.Equal(5, (await Import(pack)).SectionsChanged);
+            return;
+        }
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+        Assert.Contains($"sample-book:magic/casting: section:magic/schools{problem}", exception.Problems);
+    }
+
+    [Fact]
+    public async Task ChecksAHeadingAgainstTheOriginalLanguageWhenTheTargetIsUntranslated()
+    {
+        var pack = Sample();
+        var magic = pack["books"]![1]!["chapters"]![0]!["sections"]!.AsArray();
+        magic[0]!["text"] = new JsonObject
+        {
+            ["en"] = "Schools.",
+            ["de"] = "[Schulen](section:magic/schools#open-flame) [Nichts](section:magic/schools#gone)",
+        };
+        magic[1]!["text"] = new JsonObject { ["en"] = "## Open flame" };
+        magic[1]!["untranslated"] = new JsonArray("de");
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+
+        Assert.Equal(
+            ["sample-book:magic/casting: section:magic/schools#gone links to no heading of the 'en' text of the section"],
+            exception.Problems);
+    }
+
+    [Fact]
+    public async Task KeepsTheNamesAPackGivesValues()
+    {
+        var pack = Sample();
+        pack["manifest"]!["values"] = JsonNode.Parse(
+            """{"lantern.charges":{"label":{"en":"Lantern charges","de":"Laternenladungen"}}}""");
+
+        await Import(pack);
+
+        var value = Assert.Single(Assert.Single(await _context.ContentPacks.ListAsync(Token)).Values);
+        Assert.Equal(("lantern.charges", "Laternenladungen"), (value.Key, value.Label.Texts["de"]));
+    }
+
+    [Theory]
+    [InlineData("""{"en":"Lantern charges"}""")]
+    [InlineData("""{"en":"Lantern charges","de":" "}""")]
+    public async Task RejectsANameOfAValueWithoutALanguageOfThePack(string label)
+    {
+        var pack = Sample();
+        pack["manifest"]!["values"] = JsonNode.Parse($$$"""{"lanternCharges":{"label":{{{label}}}}}""");
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+
+        Assert.Equal(["the value lanternCharges: the name has no 'de' text"], exception.Problems);
     }
 
     private IEnumerable<BookSection> BookSections() =>

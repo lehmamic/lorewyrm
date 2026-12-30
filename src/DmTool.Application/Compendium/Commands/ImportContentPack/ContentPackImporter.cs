@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Books;
 using DmTool.Application.Mail;
 using DmTool.Application.RulePlugins;
@@ -110,9 +111,9 @@ public sealed class ContentPackImporter(
             });
     }
 
-    internal async Task<ReplacementFindings> CheckReplacementsAsync(
+    internal async Task<PackFindings> CheckAcrossPacksAsync(
         RuleSystemId systemId,
-        IReadOnlyCollection<ReplacementEntry> incoming,
+        IReadOnlyCollection<PackEntry> incoming,
         IReadOnlySet<ContentPackId> replacedPacks,
         bool includeInstalledPlugin,
         CancellationToken cancellationToken)
@@ -120,23 +121,79 @@ public sealed class ContentPackImporter(
         var plugin = includeInstalledPlugin
             ? (await plugins.ResolveLatestForSystemAsync(systemId, cancellationToken)).Plugin
             : null;
-        ReplacementEntry[] pluginEntries = plugin is null
+        PackEntry[] pluginEntries = plugin is null
             ? []
-            : [.. ReplacementEntry.Of(PluginPackEntrySource.Of(plugin), plugin.Manifest)];
+            : [.. PackEntry.Of(PluginPackEntrySource.Of(plugin), plugin.Manifest)];
         var stored = await compendium.ListReplacementsAsync(systemId, [], cancellationToken);
 
-        return stored.Claims.Count == 0 && incoming.Concat(pluginEntries).All(entry => entry.Replaces.Count == 0)
-            ? ReplacementFindings.None
-            : ReplacementRules.Check(
-                incoming, [.. pluginEntries, .. await ListActiveAsync(systemId, replacedPacks, cancellationToken)]);
+        if (stored.Claims.Count == 0
+            && incoming.All(entry => entry.RollTable is null)
+            && incoming.Concat(pluginEntries).All(entry => entry.Replaces.Count == 0))
+        {
+            return PackFindings.None;
+        }
+
+        PackEntry[] installed = [.. pluginEntries, .. await ListActiveAsync(systemId, replacedPacks, cancellationToken)];
+        return ReplacementRules.Check(incoming, installed).And(RollTableRules.Check(incoming, installed));
     }
 
-    private async Task<IEnumerable<ReplacementEntry>> ListActiveAsync(
+    internal async Task<PackOverviewResponse> OverviewOfAsync(ContentPackImport import, CancellationToken cancellationToken)
+    {
+        var pack = import.Parsed.Pack;
+        var (plugin, _) = await plugins.ResolveLatestForSystemAsync(pack.SystemId, cancellationToken);
+        var comparison = await CompareAsync(pack.SystemId, plugin?.Pack ?? RulePluginBundle.EmptyPack, [import], cancellationToken);
+        return comparison.OverviewOf(pack);
+    }
+
+    internal async Task<IReadOnlyList<PackOverviewResponse>> OverviewsOfInstalledAsync(
+        RuleSystemId systemId,
+        string pluginPack,
+        IReadOnlyList<ContentPackImport> imports,
+        CancellationToken cancellationToken)
+    {
+        var brought = imports.Select(import => import.Parsed.Pack.Id).ToHashSet();
+        ContentPack[] installed =
+        [
+            .. (await packs.ListAsync(cancellationToken))
+                .Where(pack => pack.SystemId == systemId
+                    && pack is { Origin: PackOrigin.ContentPack, IsRetired: false }
+                    && !brought.Contains(pack.Id))
+                .OrderBy(pack => pack.Id.Value, StringComparer.Ordinal),
+        ];
+        if (installed.Length == 0)
+        {
+            return [];
+        }
+
+        var comparison = await CompareAsync(systemId, pluginPack, imports, cancellationToken);
+        return [.. installed.Select(comparison.OverviewOf)];
+    }
+
+    private async Task<PackComparison> CompareAsync(
+        RuleSystemId systemId,
+        string pluginPack,
+        IReadOnlyList<ContentPackImport> imports,
+        CancellationToken cancellationToken)
+    {
+        var entries = (await compendium.ListBySystemAsync(systemId, cancellationToken)).ToDictionary(entry => entry.Id);
+        foreach (var import in imports)
+        {
+            foreach (var id in import.Written.Keys.Concat(import.Removed.Keys))
+            {
+                entries[id] = import.LayerOnto(id, entries.GetValueOrDefault(id))!;
+            }
+        }
+
+        return new PackComparison(entries.Values, pluginPack);
+    }
+
+    private async Task<IEnumerable<PackEntry>> ListActiveAsync(
         RuleSystemId systemId, IReadOnlySet<ContentPackId> replacedPacks, CancellationToken cancellationToken) =>
         (await compendium.ListBySystemAsync(systemId, cancellationToken))
             .SelectMany(entry => entry.Layers
                 .Where(layer => !layer.IsRemoved && !replacedPacks.Contains(layer.PackId))
-                .Select(layer => new ReplacementEntry(entry.Id, $"the content pack {layer.PackId}", layer.Replaces)));
+                .Select(layer => new PackEntry(
+                    entry.Id, $"the content pack {layer.PackId}", layer.Replaces, layer.Rules.RollTable)));
 
     private async Task<IReadOnlyList<RuleConflictResponse>> FindRuleConflictsAsync(
         ContentPack pack,

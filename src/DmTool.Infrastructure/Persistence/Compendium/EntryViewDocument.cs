@@ -16,6 +16,7 @@ internal sealed record EntryViewDocument(
     [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? WordForms = null,
     [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? ListForms = null,
     [property: BsonIgnoreIfDefault] bool IsUnlisted = false,
+    [property: BsonIgnoreIfDefault] bool HasRollTable = false,
     [property: BsonIgnoreIfNull] string? CompletedData = null)
 {
     public static EntryViewDocument From(EntryView view)
@@ -34,6 +35,7 @@ internal sealed record EntryViewDocument(
             EntryFormsDocuments.ToDocument(view.Forms.WordForms),
             EntryFormsDocuments.ToDocument(view.Forms.ListForms),
             layer.IsUnlisted,
+            view.Rules.RollTable is not null,
             view.Rules.Data == layer.Rules.Data ? null : view.Rules.Data);
     }
 }

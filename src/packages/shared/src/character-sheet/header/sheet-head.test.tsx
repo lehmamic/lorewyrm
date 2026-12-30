@@ -4,7 +4,14 @@ import { createRef, type Ref, useImperativeHandle, useMemo, useRef, useState } f
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft, CharacterPlay, DerivedStats, PluginPack, SheetField } from '@lorewyrm/plugin-api';
+import type {
+  CharacterDraft,
+  CharacterPlay,
+  DerivedStats,
+  HeaderBlock,
+  PluginPack,
+  SheetField,
+} from '@lorewyrm/plugin-api';
 
 import { AppCommandsProvider, useAppCommands } from '../../app-commands/app-commands-context';
 import type { AppCommands } from '../../app-commands/create-app-commands';
@@ -15,7 +22,7 @@ import { Providers } from '../../test/render-app';
 import { createTestPluginHost } from '../../test/test-plugin-host';
 import { CharacterSheet } from '../character-sheet';
 import { mergePatch, type PatchOf, type PlayPatch } from '../merge-patch';
-import { SheetPlayProvider } from '../sheet-play';
+import { SheetPlayProvider, type UndoableChange } from '../sheet-play';
 import { type Head, HeadContext } from './head-context';
 
 const label = (en: string, de = en) => ({ en, de });
@@ -174,8 +181,8 @@ function Harness({
       saved.current = mergePatch(saved.current, patch);
       setPlay(saved.current);
     };
-    const changeWithUndo = ({ patch }: { patch: PlayPatch }) => {
-      change(patch);
+    const changeWithUndo = ({ patch }: UndoableChange) => {
+      change(typeof patch === 'function' ? patch(saved.current) : patch);
       return Promise.resolve(true);
     };
     const changeCurrent = (patchOf: PatchOf) => change(patchOf(saved.current));
@@ -852,5 +859,69 @@ describe('a toggle beside values', () => {
     const region = await screen.findByRole('region', { name: 'Powers' });
 
     expect(within(region).getByRole('button', { name: 'Spark' })).toHaveTextContent(/^Spark$/);
+  });
+});
+
+const guardedApart = (blocks: HeaderBlock[]): PluginPack => ({
+  ...guarded,
+  sheet: {
+    header: { layout: { rows: [{ columns: [{ id: 'guard', blocks }] }] } },
+    sections: [
+      { id: 'guard', label: label('Defenses'), fields: guarded.sheet!.sections[0]!.fields.slice(0, 2) },
+      { id: 'states', label: label('States'), fields: guarded.sheet!.sections[0]!.fields.slice(2) },
+      { id: 'powers', label: label('Powers'), fields: [{ id: 'might', widget: 'stat', bind: 'values.might' }] },
+    ],
+  },
+});
+
+describe('framed sections that follow each other in a column', () => {
+  const together: HeaderBlock[] = [{ section: 'guard' }, { section: 'states' }, { section: 'powers' }];
+  const withResistance = { overrides: { 'resist.cold': 1 } };
+  const boxOf = (name: string) => screen.getByRole('region', { name }).parentElement!;
+
+  it.each<[string, HeaderBlock[]]>([
+    ['a column', together],
+    ['a column with the avatar', [{ part: 'avatar' }, ...together]],
+  ])('share one box in %s, without what has no frame', async (_, blocks) => {
+    const { container } = renderHeader({ sheetPack: guardedApart(blocks), head: { parts }, play: withResistance });
+    await screen.findByRole('region', { name: 'Defenses' });
+
+    expect(boxOf('Defenses')).toBe(boxOf('States'));
+    expect(boxOf('Defenses')).not.toContainElement(screen.getByRole('region', { name: 'Powers' }));
+    expect([...boxOf('States').children]).toEqual([
+      screen.getByRole('region', { name: 'Defenses' }),
+      screen.getByRole('region', { name: 'States' }),
+    ]);
+    await expectNoAxeViolations(container);
+  });
+
+  it('keep boxes of their own when something else stands between them', async () => {
+    renderHeader({
+      sheetPack: guardedApart([{ section: 'guard' }, { section: 'powers' }, { section: 'states' }]),
+      head: { parts },
+      play: withResistance,
+    });
+    await screen.findByRole('region', { name: 'Defenses' });
+
+    expect(boxOf('Defenses')).not.toBe(boxOf('States'));
+  });
+
+  it.each<[string, HeaderBlock[]]>([
+    ['a column', together],
+    ['a column with the avatar', [{ part: 'avatar' }, ...together]],
+    ['a frame of its own', [{ section: 'guard' }, { section: 'powers' }, { section: 'states' }]],
+  ])('leave one alone in its box and keep its open dialog when the other appears in %s', async (_, blocks) => {
+    const user = userEvent.setup();
+    const { control } = renderHeader({ sheetPack: guardedApart(blocks), head: { parts } });
+    await screen.findByRole('region', { name: 'States' });
+    expect(screen.queryByRole('region', { name: 'Defenses' })).not.toBeInTheDocument();
+    expect(boxOf('States').children).toHaveLength(1);
+
+    await user.click(button('Add a condition'));
+    const dialog = await screen.findByRole('dialog');
+    act(() => control.current!.change(withResistance));
+
+    expect(await screen.findByText('Cold')).toBeInTheDocument();
+    expect(dialog).toBeInTheDocument();
   });
 });

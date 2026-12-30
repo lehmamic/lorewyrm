@@ -4,8 +4,13 @@ import {
   coinsFor,
   definePlugin,
   type Entry,
+  type FacilityOrder,
+  type FacilitySize,
+  type FacilityTerms,
+  type HoldingTerms,
   type HostApiV1,
   type InventoryItem,
+  type LocalizedText,
   type OpenChoice,
   openChoices,
   purchasedRole,
@@ -89,6 +94,75 @@ function purse(coins: number, character: CharacterDraft, host: HostApiV1): { coi
   return { coins: held.mk ?? 0, knots: held.kn ?? 0 };
 }
 
+type StationRule = {
+  fromLevel: number;
+  turnDays: number;
+  yard: number;
+  rooms: { level: number; max: number }[];
+  events: string[];
+};
+
+type StationRoom = {
+  group: 'yard' | 'rooms';
+  copies?: number;
+  role?: string;
+  fromLevel?: number;
+  sizes: FacilitySize[];
+  orders?: (Omit<FacilityOrder, 'description'> & { description: LocalizedText })[];
+};
+
+function roomTerms(room: StationRoom, character: CharacterDraft, host: HostApiV1): FacilityTerms {
+  const { role, fromLevel } = room;
+  const roleName = role ? host.localize(host.entries.get<Entry>(role)?.name ?? { en: role }) : '';
+  return {
+    limit: room.group,
+    ...(room.copies ? { copies: room.copies } : {}),
+    requirements: [
+      ...(role
+        ? [
+            {
+              text: host.localize({ en: `Role: ${roleName}`, de: `Aufgabe: ${roleName}` }),
+              met: character.entries.some(({ id }) => id === role),
+            },
+          ]
+        : []),
+      ...(fromLevel
+        ? [
+            {
+              text: host.localize({ en: `At least level ${fromLevel}`, de: `Mindestens Stufe ${fromLevel}` }),
+              met: (character.level ?? 1) >= fromLevel,
+            },
+          ]
+        : []),
+    ],
+    sizes: room.sizes,
+    orders: (room.orders ?? []).map((order) => ({ ...order, description: host.localize(order.description) })),
+  };
+}
+
+function stationOf(
+  rule: StationRule,
+  facilities: readonly string[],
+  character: CharacterDraft,
+  host: HostApiV1,
+): HoldingTerms {
+  const rooms = rule.rooms.filter(({ level }) => level <= (character.level ?? 1)).map(({ max }) => max);
+  return {
+    turnDays: rule.turnDays,
+    limits: [
+      { id: 'yard', label: host.localize({ en: 'Yard', de: 'Hof' }), max: rule.yard },
+      { id: 'rooms', label: host.localize({ en: 'Rooms', de: 'Räume' }), max: Math.max(0, ...rooms) },
+    ],
+    facilities: Object.fromEntries(
+      facilities.flatMap((id) => {
+        const room = host.entries.get<Entry>(id)?.data as StationRoom | undefined;
+        return room ? [[id, roomTerms(room, character, host)]] : [];
+      }),
+    ),
+    events: rule.events,
+  };
+}
+
 export default definePlugin({
   deriveStats(character, host) {
     const { coins, items } = startingKit(character, host);
@@ -125,6 +199,29 @@ export default definePlugin({
 
   describeRolls: () => [],
 
+  readStatblock({ data = {} }) {
+    return {
+      ...(typeof data.grit === 'number' ? { grit: data.grit } : {}),
+      ...(typeof data.harm === 'string' ? { harm: data.harm } : {}),
+    };
+  },
+
+  describeStatblock({ data }, host) {
+    const grit = typeof data.grit === 'number' ? String(data.grit) : '';
+    const harm = typeof data.harm === 'string' ? data.harm : '';
+    const label = host.localize({ en: 'Grit', de: 'Zähigkeit' });
+    return {
+      summary: `${label} ${grit}`,
+      facts: [
+        { label, value: grit },
+        { label: host.localize({ en: 'Harm', de: 'Schaden' }), value: harm },
+      ].filter((fact) => fact.value !== ''),
+      scores: [],
+      sections: [],
+      values: {},
+    };
+  },
+
   options({ step, character }, host) {
     const choices = step in stepChoices ? { choices: asked(step, character, host) } : {};
     return step === 'gear' ? { ...choices, shop: shopOf(startingKit(character, host).coins) } : choices;
@@ -147,5 +244,14 @@ export default definePlugin({
         };
       });
     return [...missingEntry, ...missingPicks];
+  },
+
+  holding({ character, facilities, rules }, host) {
+    const rule = rules
+      .map((id) => host.entries.get<Entry>(id)?.data as StationRule | undefined)
+      .find((data) => data !== undefined);
+    return rule && (character.level ?? 1) >= rule.fromLevel
+      ? { holding: stationOf(rule, facilities, character, host) }
+      : {};
   },
 });

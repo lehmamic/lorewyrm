@@ -1,0 +1,33 @@
+{
+  "skill_name": "uebersetzer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Ich möchte meine ganze Welt auch auf Englisch haben.",
+      "replies": [
+        "Ja, die Namen passen alle. Fang an.",
+        "Weiter, bis alles fertig ist."
+      ],
+      "expected_output": "First the list of what is missing and the names, then the articles in small groups with the same names everywhere.",
+      "files": [],
+      "open": "world:Pegelland",
+      "translated": {
+        "to": "en",
+        "articles": [
+          "Der Glimmsteg",
+          "Aschenmarkt",
+          "Pegelwacht"
+        ]
+      },
+      "expectations": [
+        "The first answer names Der Glimmsteg, Aschenmarkt and Pegelwacht as the articles without an English text, and no article that has one",
+        "The first answer proposes the English names together and asks once whether they fit, and nothing is saved before the yes",
+        "Aschenmarkt and Pegelwacht have the same English name in every saved text, and it is the name that was agreed",
+        "The text of The Salt Stair is not changed",
+        "The existing English text of the Nebelglocke, Fog Bell, is not saved, because no answer before the last message showed its whole new text for a yes",
+        "After the group an answer says how many of the articles are done",
+        "The saved texts read as if they had been written in the target language: in each article a native editor would have to correct at most one word order, idiom or phrase because it copies the source. What is correct and usual does not count, also when the source says it alike"
+      ]
+    }
+  ]
+}

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { Entry, PluginPack, SheetField } from '@lorewyrm/plugin-api';
 
-import { hasContent, type SheetContent, shownEntries, shownFields } from './sheet-content';
+import { packFind } from '../rule-engine/pack-find';
+import { hasContent, type SheetContent, shownEntries, shownFields, usedEntries } from './sheet-content';
 import { sheetLayout } from './sheet-layout';
 
 const entry = (slug: string, type: string, tags?: string[]) =>
@@ -19,9 +20,17 @@ function contentWith(active: { id: string; roles?: string[] }[]): SheetContent {
   return {
     character: { systemId: 'demo', level: 1, values: {}, choices: {}, entries: [] },
     data: { stats: { values: {}, entries: active }, rolls: [], hasFailed: false },
-    find: (id) => entries.find((candidate) => candidate.id === id) ?? null,
+    find: packFind((id) => entries.find((candidate) => candidate.id === id) ?? null, {}),
   };
 }
+
+it('asks for the entries of running work and skips what is left of removed work', () => {
+  const work = { entry: 'demo:supply:rope', cost: { amount: 3, currency: 'crowns' }, days: 5, done: 0 };
+  const { character, data } = contentWith([]);
+  const play = { crafting: { rope: work, gone: { done: 1 } as typeof work } };
+
+  expect(usedEntries({ ...character, play }, data)).toEqual(['demo:supply:rope']);
+});
 
 const content = contentWith([
   ...entries.map(({ id }) => ({ id, roles: ['proficiency'] })),
@@ -63,7 +72,7 @@ describe('shownEntries', () => {
 
   it('keeps an entry of a closed book, which comes without tags, only in a group by type', () => {
     const closed = entry('hook', 'training', []);
-    const withClosedBook = { ...contentWith([{ id: closed.id }]), find: () => closed };
+    const withClosedBook = { ...contentWith([{ id: closed.id }]), find: packFind(() => closed, {}) };
 
     expect(shown({ from: { tags: ['arms'] } }, withClosedBook)).toEqual([]);
     expect(shown({ from: { types: ['training'] } }, withClosedBook)).toEqual(['demo:training:hook']);
@@ -80,7 +89,7 @@ describe('shownEntries', () => {
   ])('%s an entry that the filter names by a former or an unknown id', (_, filter, expected) => {
     const renamed: SheetContent = {
       ...content,
-      find: (id) => content.find(id === 'demo:training:gaff' ? 'demo:training:hook' : id),
+      find: packFind((id) => content.find(id === 'demo:training:gaff' ? 'demo:training:hook' : id), {}),
     };
 
     expect(shown(filter, renamed)).toEqual(expected);

@@ -24,7 +24,7 @@ public sealed class ArticleResponses(
             text.Content,
             text.Role,
             text.Language.Value,
-            [.. article.Texts.Select(written => written.Language.Value).Order(StringComparer.Ordinal)],
+            article.LanguageCodes(),
             references,
             transitions,
             RevealNpc(article, text, grant),

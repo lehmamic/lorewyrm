@@ -1,0 +1,370 @@
+{
+  "manifest": {
+    "id": "drift-caravan-stations",
+    "system": "drift-caravan",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "drift-caravan-stations",
+        "kind": "book",
+        "name": {
+          "en": "Way stations (fixture)",
+          "de": "Wegstationen (Fixture)"
+        },
+        "license": "proprietary"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "drift-caravan:station-rule:keeping-a-station",
+      "type": "station-rule",
+      "name": {
+        "en": "Keeping a way station",
+        "de": "Eine Wegstation führen"
+      },
+      "summary": {
+        "en": "Who has travelled for a while may settle a way station.",
+        "de": "Wer eine Weile gereist ist, darf eine Wegstation gründen."
+      },
+      "description": {
+        "en": "Who has travelled for a while may settle a way station.",
+        "de": "Wer eine Weile gereist ist, darf eine Wegstation gründen."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-stations"
+        }
+      ],
+      "data": {
+        "fromLevel": 2,
+        "turnDays": 7,
+        "yard": 2,
+        "rooms": [
+          {
+            "level": 2,
+            "max": 2
+          },
+          {
+            "level": 4,
+            "max": 3
+          }
+        ],
+        "events": ["drift-caravan:chance-table:roadside-event"]
+      }
+    },
+    {
+      "id": "drift-caravan:station-room:water-trough",
+      "type": "station-room",
+      "name": {
+        "en": "Water trough",
+        "de": "Wassertrog"
+      },
+      "summary": {
+        "en": "Mules drink here before people do.",
+        "de": "Hier trinken die Maultiere vor den Menschen."
+      },
+      "description": {
+        "en": "Mules drink here before people do.",
+        "de": "Hier trinken die Maultiere vor den Menschen."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-stations"
+        }
+      ],
+      "data": {
+        "group": "yard",
+        "copies": 2,
+        "sizes": [
+          {
+            "id": "small",
+            "name": {
+              "en": "Small",
+              "de": "Klein"
+            },
+            "cost": {
+              "amount": 2,
+              "currency": "coins"
+            },
+            "days": 0
+          },
+          {
+            "id": "large",
+            "name": {
+              "en": "Large",
+              "de": "Gross"
+            },
+            "cost": {
+              "amount": 6,
+              "currency": "coins"
+            },
+            "days": 7,
+            "enlarge": {
+              "cost": {
+                "amount": 4,
+                "currency": "coins"
+              },
+              "days": 7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "drift-caravan:station-room:spice-mill",
+      "type": "station-room",
+      "name": {
+        "en": "Spice mill",
+        "de": "Gewürzmühle"
+      },
+      "summary": {
+        "en": "Grinds peel and black salt for the road.",
+        "de": "Mahlt Schale und schwarzes Salz für den Weg."
+      },
+      "description": {
+        "en": "Grinds peel and black salt for the road.",
+        "de": "Mahlt Schale und schwarzes Salz für den Weg."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-stations"
+        }
+      ],
+      "data": {
+        "group": "rooms",
+        "sizes": [
+          {
+            "id": "small",
+            "name": {
+              "en": "Small",
+              "de": "Klein"
+            },
+            "cost": {
+              "amount": 5,
+              "currency": "coins"
+            },
+            "days": 7
+          },
+          {
+            "id": "large",
+            "name": {
+              "en": "Large",
+              "de": "Gross"
+            },
+            "cost": {
+              "amount": 12,
+              "currency": "coins"
+            },
+            "days": 21,
+            "enlarge": {
+              "cost": {
+                "amount": 8,
+                "currency": "coins"
+              },
+              "days": 14
+            }
+          }
+        ],
+        "orders": [
+          {
+            "id": "grind",
+            "name": {
+              "en": "Grind spices",
+              "de": "Gewürze mahlen"
+            },
+            "description": {
+              "en": "Fills pouches for the next trip.",
+              "de": "Füllt Beutel für die nächste Reise."
+            },
+            "days": 7,
+            "cost": {
+              "amount": 1,
+              "currency": "coins"
+            },
+            "yields": [
+              {
+                "entry": "drift-caravan:goods:spice-pouch",
+                "count": "1d4"
+              }
+            ]
+          },
+          {
+            "id": "market",
+            "name": {
+              "en": "Sell at the market",
+              "de": "Am Markt verkaufen"
+            },
+            "description": {
+              "en": "A cart goes to the next market and back.",
+              "de": "Ein Karren fährt zum nächsten Markt und zurück."
+            },
+            "days": 14,
+            "yields": [
+              {
+                "money": "2d6",
+                "currency": "coins"
+              },
+              {
+                "text": {
+                  "en": "News from the market",
+                  "de": "Neuigkeiten vom Markt"
+                }
+              }
+            ]
+          },
+          {
+            "id": "blend",
+            "name": {
+              "en": "Blend a rare spice",
+              "de": "Ein seltenes Gewürz mischen"
+            },
+            "description": {
+              "en": "Needs room for the second millstone.",
+              "de": "Braucht Platz für den zweiten Mühlstein."
+            },
+            "days": 7,
+            "cost": {
+              "amount": 4,
+              "currency": "coins"
+            },
+            "yields": [
+              {
+                "money": "3d6",
+                "times": 2,
+                "currency": "coins"
+              }
+            ],
+            "sizes": ["large"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "drift-caravan:station-room:signal-tower",
+      "type": "station-room",
+      "name": {
+        "en": "Signal tower",
+        "de": "Signalturm"
+      },
+      "summary": {
+        "en": "Its fire is seen three camps away.",
+        "de": "Sein Feuer ist drei Lager weit zu sehen."
+      },
+      "description": {
+        "en": "Its fire is seen three camps away.",
+        "de": "Sein Feuer ist drei Lager weit zu sehen."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-stations"
+        }
+      ],
+      "data": {
+        "group": "rooms",
+        "role": "drift-caravan:role:scout",
+        "sizes": [
+          {
+            "id": "small",
+            "name": {
+              "en": "Small",
+              "de": "Klein"
+            },
+            "cost": {
+              "amount": 5,
+              "currency": "coins"
+            },
+            "days": 7
+          }
+        ],
+        "orders": [
+          {
+            "id": "watch",
+            "name": {
+              "en": "Watch the road",
+              "de": "Den Weg beobachten"
+            },
+            "description": {
+              "en": "Someone looks out day and night.",
+              "de": "Jemand hält Tag und Nacht Ausschau."
+            },
+            "days": 7,
+            "yields": [
+              {
+                "text": {
+                  "en": "Nobody comes near unseen.",
+                  "de": "Niemand kommt ungesehen näher."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "drift-caravan:station-room:bell-foundry",
+      "type": "station-room",
+      "name": {
+        "en": "Bell foundry",
+        "de": "Glockengiesserei"
+      },
+      "summary": {
+        "en": "Casts bells that count mules.",
+        "de": "Giesst Glocken, die Maultiere zählen."
+      },
+      "description": {
+        "en": "Casts bells that count mules.",
+        "de": "Giesst Glocken, die Maultiere zählen."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-stations"
+        }
+      ],
+      "data": {
+        "group": "rooms",
+        "fromLevel": 4,
+        "sizes": [
+          {
+            "id": "small",
+            "name": {
+              "en": "Small",
+              "de": "Klein"
+            },
+            "cost": {
+              "amount": 10,
+              "currency": "coins"
+            },
+            "days": 14
+          }
+        ],
+        "orders": [
+          {
+            "id": "cast",
+            "name": {
+              "en": "Cast a bell",
+              "de": "Eine Glocke giessen"
+            },
+            "description": {
+              "en": "Takes one bar of copper.",
+              "de": "Braucht einen Barren Kupfer."
+            },
+            "days": 7,
+            "cost": {
+              "amount": 2,
+              "currency": "coins"
+            },
+            "yields": [
+              {
+                "entry": "drift-caravan:goods:copper-bell"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

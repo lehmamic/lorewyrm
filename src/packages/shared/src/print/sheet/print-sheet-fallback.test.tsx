@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import type { CharacterPlay, LocalizedText, RollDescription, SheetSection } from '@lorewyrm/plugin-api';
 
 import { MeasurementSystem } from '../../measures/measurement-system';
+import { packFind } from '../../rule-engine/pack-find';
 import { Providers } from '../../test/render-app';
 import { testBundle } from '../../test/test-plugin-host';
 import { PrintSheetFallback } from './print-sheet-fallback';
@@ -25,7 +26,7 @@ function printSections(
       play,
     },
     data: { stats: { values: {} }, rolls, hasFailed: false },
-    find: (id: string) => pack.entries.find((entry) => entry.id === id) ?? null,
+    find: packFind((id: string) => pack.entries.find((entry) => entry.id === id) ?? null, {}),
     isLocked: () => false,
     pack,
     localize: (text: LocalizedText) => text.en ?? '',
@@ -98,4 +99,16 @@ it('prints the plain notes once and no note group', async () => {
 
   expect(within(sheet).getAllByText('Owes Vex')).toHaveLength(1);
   expect(within(sheet).queryByText('Mira')).not.toBeInTheDocument();
+});
+
+it('prints the sign of a number that asks for it', async () => {
+  const bind = 'values.nerve';
+  const fields = [
+    { id: 'signed', widget: 'number' as const, bind, label: { en: 'Bonus' }, signed: true },
+    { id: 'plain', widget: 'number' as const, bind, label: { en: 'Score' } },
+  ];
+
+  const sheet = await printSections([{ id: 'gifts', label: { en: 'Gifts' }, fields }], { nerve: 2 }, []);
+
+  expect(sheet).toHaveTextContent(/Bonus\+2Score2/);
 });

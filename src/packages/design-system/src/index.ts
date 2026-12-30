@@ -164,6 +164,7 @@ export {
 } from './components/forms/crop-area';
 export { Field, type FieldProps } from './components/forms/field';
 export { type FieldControlProps, useFieldControl, useFieldLabelId } from './components/forms/field-context';
+export { focusMarkdownEditor } from './components/forms/focus-markdown-editor';
 export { ImageCropper, type ImageCropperProps } from './components/forms/image-cropper';
 export { ImagePicker, type ImagePickerProps } from './components/forms/image-picker';
 export { Input, type InputProps } from './components/forms/input';

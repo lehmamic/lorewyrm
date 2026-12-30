@@ -1,17 +1,15 @@
 import { useEffect, useEffectEvent } from 'react';
 
-import { isApplePlatform } from '../platform/is-apple-platform';
+import { hasCommandModifier } from '../platform/shortcut';
 
 export function useRefreshShortcut(onShortcut: () => void) {
   const refresh = useEffectEvent(onShortcut);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const hasModifier = isApplePlatform() ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-
       if (
         event.defaultPrevented ||
-        !hasModifier ||
+        !hasCommandModifier(event) ||
         event.altKey ||
         event.shiftKey ||
         event.isComposing ||

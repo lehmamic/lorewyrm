@@ -8,6 +8,8 @@ A game master changes everything about a campaign later, and can delete it and t
 - `settings-party` changes the name of the party and the planned players.
 - `settings-rhythm` changes how often the group plays.
 - `settings-appearance` changes color and cover.
+- `overview-layout` shows the pitch with "At a glance" beside it, on a phone above it.
+- `overview-next-steps` shows "Next steps" on the overview only while one of them is open.
 - `campaign-delete-undo` deletes and restores the campaign.
 
 ## How to get to it (user POV)
@@ -64,6 +66,62 @@ see in region "Appearance" button "Replace image"
 shot settings
 ```
 
+- **Next steps.** Two are still open. Without a pitch "At a glance" has the whole width.
+
+```steps gm
+graphql { myCampaigns { id name } }
+keep garden myCampaigns "The Glass Garden" id
+goto /campaigns/<garden>
+see h1 "The Glass Garden"
+see list "Next steps"
+beside text ="Trees of glass sing at dusk." complementary "At a glance" 40
+shot overview
+size 375 800
+above complementary "At a glance" text ="Trees of glass sing at dusk."
+unscrolled main
+shot overview-phone
+size 1440 900
+graphql mutation { inviteToCampaign(input: { id: "<garden>", invitee: { name: "Wren" }, role: PLAYER }) { errors { ... on Error { message } } } }
+answer "\"errors\": null"
+graphql mutation { createSession(input: { campaignId: "<garden>", title: "First night" }) { errors { ... on Error { message } } } }
+answer "\"errors\": null"
+reload
+see complementary "At a glance"
+gone list "Next steps"
+min-width text ="Trees of glass sing at dusk." 700
+shot overview-done
+click link "Campaign settings"
+fill in region "Basics" textbox /^Pitch/ ""
+click button "Save basics"
+settle
+goto /campaigns/<garden>
+see list "Next steps"
+above complementary "At a glance" list "Next steps"
+min-width complementary "At a glance" 1000
+shot overview-without-pitch
+```
+
+- **By arrangement** is open in a new campaign and done once it was chosen.
+
+```steps gm
+mcp create_campaign {"worldId":"<veyra>","name":"The Loose Ends","ruleSystemId":"dnd-2024"}
+graphql { myCampaigns { id name } }
+keep loose myCampaigns "The Loose Ends" id
+goto /campaigns/<loose>
+text list "Next steps" /Set the rhythm of your sessions \(open\)/
+goto /campaigns/<loose>/settings
+click in region "Rhythm" button "Save rhythm"
+settle
+goto /campaigns/<loose>
+text list "Next steps" /Set the rhythm of your sessions \(done\)/
+graphql { campaign(id: "<loose>") { isRhythmChosen rhythm { kind } } }
+answer /"isRhythmChosen": true,\s+"rhythm": \{\s+"kind": "BY_ARRANGEMENT"/
+goto /campaigns/<garden>/settings
+fill in region "Basics" textbox /^Pitch/ "Trees of glass sing at dusk."
+click button "Save basics"
+settle
+```
+
 - **Stored.**
 
 ```steps gm
@@ -105,7 +163,8 @@ refused "Not found" mcp get_campaign {"campaignId":"<orchard>"}
 - Every section has its own button and says nothing after saving: `settle` before `reload`.
 - `Pitch` is an editor: check it with `text`, not with `value`.
 - `Undo` is there for 10 seconds.
-- Not driven: kind, rule system and start level, and the section `New version of the rules`, which is there only while a new major waits, see
+- The start level and what it means for a new character belong to `start-at-a-higher-level.md`.
+- Not driven: kind and rule system, and the section `New version of the rules`, which is there only while a new major waits, see
   `README.md`.
 - The section `Books` belongs to `unlock-books.md`, the section `Rule options` to `rule-options-and-additions.md`. It is only there when the
   rule system has options.

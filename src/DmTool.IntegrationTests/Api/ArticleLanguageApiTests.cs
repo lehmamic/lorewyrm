@@ -78,11 +78,18 @@ public sealed class ArticleLanguageApiTests(SharedApi factory)
             "update_article", new { articleId, name = "Zollhaus", category = "Building", language = "de" });
         var german = await client.CallToolAsync("get_article", new { articleId, language = "de" });
         var mine = await client.CallToolAsync("get_article", new { articleId });
+        await client.CallToolAsync("create_article", new { name = "Weir", category = "Building", worldId, language = "en" });
+        var listed = await client.CallToolAsync("list_articles", new { worldId });
         var (isError, message) = await client.TryCallToolAsync("assign_article_language", new { articleId, from = "de", to = "en" });
 
         Assert.Equal("en", assigned.GetProperty("language").GetString());
         Assert.Equal("Zollhaus", Name(german));
         Assert.Equal("Toll House", Name(mine));
+        Assert.Equal(
+            [("Toll House", "de,en"), ("Weir", "en")],
+            listed.EnumerateArray().Select(article => (
+                Name(article)!,
+                string.Join(",", article.GetProperty("languages").EnumerateArray().Select(language => language.GetString())))));
         Assert.True(isError);
         Assert.Contains("already", message, StringComparison.Ordinal);
     }

@@ -51,6 +51,8 @@ public sealed class GetCharacterWorkflowQueryHandler(
             new WorkflowSummaryResponse(
                 workflow.Id, PluginTexts.In(workflow.Label, query.Locale) ?? workflow.Id, workflow.Kind, IsAvailable: true),
             steps,
-            await WorkflowStepReader.ReadAsync(context, stepId, query.ChoiceKey, paging));
+            await WorkflowStepReader.ReadAsync(context, stepId, query.ChoiceKey, paging),
+            CharacterState.LevelOf(draft.State),
+            CharacterState.StartLevelOf(draft.State));
     }
 }

@@ -6,6 +6,8 @@ import { expectNoAxeViolations, typeInMarkdownEditor } from '@lorewyrm/design-sy
 import type { CharacterDraft, CharacterPlay, DerivedStats, RollDescription } from '@lorewyrm/plugin-api';
 
 import type { PlayPatch } from '../../character-sheet/merge-patch';
+import { Locale } from '../../i18n/locale';
+import type { PackValues } from '../../rule-engine/pack-values';
 import type { PluginHost } from '../../rule-engine/plugin-host';
 import {
   campaignFixture,
@@ -82,8 +84,9 @@ function setUp(
   search = '',
   compendium: EntryFixture[] = [],
   bundle = dnd,
+  { packValues, locale }: { packValues?: PackValues; locale?: Locale } = {},
 ) {
-  const rulePlugin = rulePluginFixture(bundle);
+  const rulePlugin = rulePluginFixture(bundle, packValues);
   const characters = [
     characterFixture({
       name: 'Aria',
@@ -104,6 +107,7 @@ function setUp(
   const { onMutation, calls, fail } = createCharacterMutations(characters, hero, rulePlugin);
   const app = renderApp({
     path: `${path}${search}`,
+    locale,
     createPluginHost: () => createTestPluginHost([], host),
     fetchGraphQL: createFixtureApi({
       compendium,
@@ -370,7 +374,7 @@ describe('Playing a character', () => {
       },
     },
   };
-  const setUpPartial = (play: CharacterPlay, derived = partial) =>
+  const setUpPartial = (play: CharacterPlay, derived = partial, bundle = dnd) =>
     setUp(
       {
         calculation: {
@@ -382,6 +386,9 @@ describe('Playing a character', () => {
       },
       play,
       { deriveStats: () => Promise.resolve(derived), describeRolls: () => Promise.resolve(rolls) },
+      '',
+      [],
+      bundle,
     );
   const returned = (dialog: HTMLElement, list = 'You get back') =>
     within(within(dialog).getByRole('region', { name: list }))
@@ -471,6 +478,62 @@ describe('Playing a character', () => {
 
     expect(within(dialog).getByRole('spinbutton')).toHaveValue('1');
     expect(within(dialog).queryByRole('region', { name: 'You get back' })).not.toBeInTheDocument();
+  });
+
+  describe('a rest that spends several kinds of dice', () => {
+    const kinds = ['d6', 'd8', 'd10'];
+    const [short, ...others] = dnd.pack.sheet!.rests!;
+    const { spend, ...withoutSpend } = short!;
+    const spends = kinds.map((die) => ({ ...spend!, resource: `hitDice.${die}`, sides: `hitDie.${die}` }));
+    const bundle = {
+      ...dnd,
+      pack: {
+        ...dnd.pack,
+        values: {
+          ...dnd.pack.values,
+          ...Object.fromEntries(kinds.map((die) => [`hitDice.${die}`, { label: { en: `Hit Dice ${die}` } }])),
+        },
+        sheet: { ...dnd.pack.sheet!, rests: [{ ...withoutSpend, spends }, ...others] },
+      },
+    };
+    const mixed: DerivedStats = {
+      ...stats,
+      values: { ...stats.values, 'hitDie.d8': 8, 'hitDie.d10': 10 },
+      resources: { hitPoints: { max: 40 }, 'hitDice.d8': { max: 3 }, 'hitDice.d10': { max: 2 } },
+    };
+
+    it('spends each kind on its own, names the rolls and takes all of it back with undo', async () => {
+      const before = { used: { hitPoints: 38, 'hitDice.d8': 1 } };
+      const { container, user, characters } = setUpPartial(before, mixed, bundle);
+      const stored = () => JSON.parse(characters[0]!.play!) as CharacterPlay;
+
+      await user.click(await screen.findByRole('button', { name: 'Short rest' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Short rest' });
+      expect(within(dialog).getAllByRole('spinbutton')).toHaveLength(2);
+      expect(within(dialog).getByRole('spinbutton', { name: 'Hit Dice d8 to spend' })).toHaveAccessibleDescription(
+        '2 left, d8 each',
+      );
+      expect(within(dialog).getByRole('button', { name: 'Rest' })).toBeInTheDocument();
+      await user.click(within(dialog).getByRole('button', { name: 'More: Hit Dice d8' }));
+      await user.type(within(dialog).getByRole('spinbutton', { name: 'Hit Dice d10 to spend' }), '{End}');
+      await expectNoAxeViolations(container);
+      await user.click(within(dialog).getByRole('button', { name: 'Roll and rest' }));
+
+      expect(await screen.findByText(/^Rolled d8: \d+ · d10: \d+, \d+, restored \d+\.$/)).toBeInTheDocument();
+      await waitFor(() => expect(stored().used).toMatchObject({ 'hitDice.d8': 2, 'hitDice.d10': 2 }));
+      await user.click(screen.getByRole('button', { name: /Undo/ }));
+      await waitFor(() => expect(stored()).toEqual(before));
+    });
+
+    it('takes the rest at once when the character has none of the dice', async () => {
+      const { user } = setUpPartial({}, { ...mixed, resources: { hitPoints: { max: 40 } } }, bundle);
+
+      await user.click(await screen.findByRole('button', { name: 'Short rest' }));
+
+      const undo = await screen.findByRole('button', { name: /Undo/ });
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      await user.click(undo);
+    });
   });
 
   it('focuses the button of the rest after its dialog, also when the command bar started it', async () => {
@@ -647,6 +710,44 @@ describe('The character of a fellow player', () => {
   });
 });
 
+describe('Uses that only a content pack names', () => {
+  const packValues: PackValues = {
+    'class.surge': { label: { en: 'Harbor Surge', de: 'Hafenwelle' } },
+    hitDice: { label: { en: 'Tide Dice', de: 'Gezeitenwürfel' } },
+  };
+
+  it.each([
+    [Locale.English, 'Harbor Surge', 'Hit Dice', 'use 1', 'Short rest', 'You get back'],
+    [Locale.German, 'Hafenwelle', 'Trefferwürfel', 'Anwendung 1', 'Kurze Rast', 'Du bekommst zurück'],
+  ])(
+    'shows their names on the sheet and in the rest dialog in %s, and the names of the plugin first',
+    async (locale, surge, hitDice, use, rest, returned) => {
+      const derived: DerivedStats = {
+        ...stats,
+        resources: { ...stats.resources, 'class.surge': { max: 2, recharges: [{ rest: 'short-rest', amount: 1 }] } },
+      };
+      const calculation = {
+        __typename: 'CharacterCalculation' as const,
+        pluginVersion: dnd.manifest.version,
+        stats: JSON.stringify(derived),
+        rolls: JSON.stringify(rolls),
+      };
+      const host = { deriveStats: () => Promise.resolve(derived), describeRolls: () => Promise.resolve(rolls) };
+      const { user } = setUp({ calculation }, { used: { 'class.surge': 2 } }, host, '', [], dnd, {
+        packValues,
+        locale,
+      });
+
+      expect(await screen.findByRole('checkbox', { name: `${surge}: ${use}` })).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: `${hitDice}: ${use}` })).toBeInTheDocument();
+      expect(screen.queryByText(/class\.surge|Tide Dice|Gezeitenwürfel/)).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: rest }));
+      const list = within(await screen.findByRole('dialog', { name: rest })).getByRole('region', { name: returned });
+      expect(within(list).getByRole('term')).toHaveTextContent(surge);
+    },
+  );
+});
+
 describe('A character whose rules the client cannot run', () => {
   const needsUpdate = { rulePlugin: null, rulePluginNeedsClientUpdate: true, isCalculationOutdated: true };
   const hint = 'Reload the page to use this rule system';
@@ -663,6 +764,38 @@ describe('A character whose rules the client cannot run', () => {
     expect(screen.queryByRole('button', { name: 'Level up' })).not.toBeInTheDocument();
     expect(calls).toEqual([]);
     await expectNoAxeViolations(container);
+  });
+
+  it('shows the names of content packs with the stored values', async () => {
+    const rulePlugin = rulePluginFixture(dnd, { 'class.surge': { label: { en: 'Harbor Surge' } } });
+    const app = createFixtureApi({
+      campaigns: [
+        campaignFixture({
+          ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'Rules' },
+          rulePlugin,
+          characters: [
+            characterFixture({
+              ...needsUpdate,
+              name: 'Aria',
+              status: 'ACTIVE',
+              state: JSON.stringify(hero),
+              draft: null,
+              calculation: {
+                __typename: 'CharacterCalculation',
+                pluginVersion: dnd.manifest.version,
+                stats: JSON.stringify(stats),
+                rolls: JSON.stringify(rolls),
+              },
+            }),
+          ],
+        }),
+      ],
+      onQuery: (name) => (name === 'usePluginSourceQuery' ? { rulePlugin } : {}),
+    });
+    renderApp({ path, fetchGraphQL: app });
+
+    const saved = await screen.findByRole('region', { name: 'Saved resources' });
+    await waitFor(() => expect(saved).toHaveTextContent(/Harbor Surge\s*1 of 1/));
   });
 
   it('shows the keys when the version of the calculation is gone', async () => {

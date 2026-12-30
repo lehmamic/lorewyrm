@@ -5,7 +5,7 @@ import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm }
 import { PluginText } from '../links/plugin-text';
 
 export type EntryFactsProps = {
-  facts: readonly { label: string; value: ReactNode; isTermList?: boolean }[];
+  facts: readonly { label: string; value: ReactNode; isTermList?: boolean; language?: string }[];
   language?: string;
   // Links the names in every fact, not only in a list of terms
   isLinked?: boolean;
@@ -23,7 +23,7 @@ export function EntryFacts({ facts, language, isLinked = false }: EntryFactsProp
           <DescriptionTerm>{fact.label}</DescriptionTerm>
           <DescriptionDetails>
             {(isLinked || fact.isTermList) && typeof fact.value === 'string' ? (
-              <PluginText isTermList={fact.isTermList} language={language}>
+              <PluginText isTermList={fact.isTermList} language={fact.language ?? language}>
                 {fact.value}
               </PluginText>
             ) : (

@@ -251,3 +251,114 @@ describe('Tree', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+const labels = { expandAll: 'Expand all', collapseAll: 'Collapse all' };
+
+const deep: TreeNode[] = [
+  { id: 'intro', label: 'Intro' },
+  {
+    id: 'coast',
+    label: 'Sword Coast',
+    children: [{ id: 'town', label: 'Town', children: [{ id: 'inn', label: 'Inn' }] }],
+  },
+  { id: 'gods', label: 'Gods', children: [{ id: 'sol', label: 'Sol' }] },
+];
+
+const expandAll = () => screen.getByRole('button', { name: 'Expand all' });
+const collapseAll = () => screen.getByRole('button', { name: 'Collapse all' });
+const item = (name: string) => screen.getByRole('treeitem', { name });
+const shown = () => screen.getAllByRole('treeitem').map((element) => element.getAttribute('aria-label'));
+
+function renderDeep(props: Partial<TreeProps> = {}) {
+  return render(<Tree nodes={deep} label="Wiki" expansionLabels={labels} {...props} />);
+}
+
+describe('Tree expand and collapse all', () => {
+  it('offers no buttons without labels', () => {
+    renderTree();
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('offers no buttons when no node has children', () => {
+    renderDeep({ nodes: [{ id: 'intro', label: 'Intro', children: [] }] });
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('closes and opens every level and marks the button that would change nothing', async () => {
+    const user = userEvent.setup();
+    renderDeep();
+    expect(expandAll()).toHaveAttribute('aria-disabled', 'true');
+    expect(collapseAll()).not.toHaveAttribute('aria-disabled');
+
+    await user.click(collapseAll());
+    expect(shown()).toEqual(['Intro', 'Sword Coast', 'Gods']);
+    expect(collapseAll()).toHaveAttribute('aria-disabled', 'true');
+    expect(expandAll()).not.toHaveAttribute('aria-disabled');
+
+    await user.click(screen.getByTestId('tree-toggle-coast'));
+    expect(shown()).toEqual(['Intro', 'Sword Coast', 'Town', 'Gods']);
+    expect(expandAll()).not.toHaveAttribute('aria-disabled');
+    expect(collapseAll()).not.toHaveAttribute('aria-disabled');
+
+    await user.click(expandAll());
+    expect(shown()).toEqual(['Intro', 'Sword Coast', 'Town', 'Inn', 'Gods', 'Sol']);
+    expect(expandAll()).toHaveFocus();
+    expect(expandAll()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('keeps an open node inside a closed root when collapse all would change nothing', async () => {
+    const user = userEvent.setup();
+    renderDeep({ defaultExpandedIds: ['town'] });
+    expect(collapseAll()).toHaveAttribute('aria-disabled', 'true');
+    expect(expandAll()).not.toHaveAttribute('aria-disabled');
+
+    await user.click(collapseAll());
+    expect(collapseAll()).toHaveFocus();
+    await user.click(screen.getByTestId('tree-toggle-coast'));
+
+    expect(item('Inn')).toBeInTheDocument();
+  });
+
+  it('changes nothing on a click on expand all when everything is open', async () => {
+    renderDeep();
+
+    await userEvent.click(expandAll());
+
+    expect(shown()).toEqual(['Intro', 'Sword Coast', 'Town', 'Inn', 'Gods', 'Sol']);
+    expect(expandAll()).toHaveFocus();
+  });
+
+  it('moves the focus to the first branch when everything is collapsed by keyboard', async () => {
+    const user = userEvent.setup();
+    renderDeep({ activeId: 'inn' });
+
+    await user.tab();
+    expect(expandAll()).toHaveFocus();
+    await user.tab();
+    expect(collapseAll()).toHaveFocus();
+    await user.keyboard('{Enter}');
+
+    expect(item('Sword Coast')).toHaveFocus();
+    expect(item('Sword Coast')).toHaveAttribute('tabindex', '0');
+  });
+
+  it('still opens a new branch by itself after collapse all', async () => {
+    const { rerender } = renderDeep();
+    await userEvent.click(collapseAll());
+
+    const intro = { id: 'intro', label: 'Intro', children: [{ id: 'hook', label: 'Hook' }] };
+    rerender(<Tree nodes={[intro, ...deep.slice(1)]} label="Wiki" expansionLabels={labels} />);
+
+    expect(item('Hook')).toBeInTheDocument();
+    expect(item('Sword Coast')).toHaveAttribute('aria-expanded', 'false');
+    expect(item('Gods')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = renderDeep();
+
+    await expectNoAxeViolations(container);
+  });
+});

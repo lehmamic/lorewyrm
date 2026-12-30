@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 
-import type { CharacterDraft, FindEntry, PluginPack } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, PluginPack } from '@lorewyrm/plugin-api';
 
 import { type ChosenList, chosenLists } from '../../features/chosen-lists';
 import { offeredChoices } from '../../features/offered-choices';
+import type { PackFind } from '../../rule-engine/pack-find';
 import { useChoiceChanges } from '../choice-changes-context';
 
-export function useSheetLists(pack: PluginPack, character: CharacterDraft, find: FindEntry): readonly ChosenList[] {
+export function useSheetLists(pack: PluginPack, character: CharacterDraft, find: PackFind): readonly ChosenList[] {
   const { lists } = useChoiceChanges();
 
   return useMemo(() => {

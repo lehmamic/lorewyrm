@@ -9,6 +9,10 @@ import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
 import { labelledLoot } from '../loot/loot-item';
 import { useQueuedValue } from '../relay/use-queued-value';
+import { lootItemsOfHanded, withoutLoot } from '../roll-tables/loot-changes';
+import type { LootTarget, LootTargets } from '../roll-tables/loot-target';
+import { RollControls } from '../roll-tables/roll-table.styled';
+import { RollTableButton } from '../roll-tables/roll-table-button';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import { useRulePack } from '../rule-engine/use-rule-pack';
 import type { encounterCombatants_campaign$key } from './__generated__/encounterCombatants_campaign.graphql';
@@ -16,9 +20,10 @@ import type { encounterCombatants_encounter$key } from './__generated__/encounte
 import type { encounterCombatantsQuery } from './__generated__/encounterCombatantsQuery.graphql';
 import { AddCombatant } from './add-combatant';
 import { CombatantItem } from './combatant-item';
-import { CombatantItems } from './combatant-item.styled';
+import { CombatantCards } from './combatant-item.styled';
 import { combatantInputOf, type CombatantRow, combatantRowsOf, newCombatantRow, withStableKeys } from './combatant-row';
 import { EncounterHint, EncounterSection } from './encounter-builder.styled';
+import { useEncounterQueue } from './encounter-queue';
 import { useChangeEncounterCombatantsMutation } from './use-change-encounter-combatants-mutation';
 
 const everyType: readonly string[] = [];
@@ -87,7 +92,10 @@ export function EncounterCombatants({ encounter: encounterRef, campaign, npcs }:
     const data = await fetchQuery<encounterCombatantsQuery>(environment, query, { id }).toPromise();
     return combatantRowsOf(data?.encounter?.combatants ?? []);
   }, [environment, id]);
-  const { value: rows, change } = useQueuedValue<readonly CombatantRow[]>(saved, save, load);
+  const { value: rows, change } = useQueuedValue<readonly CombatantRow[]>(saved, save, load, {
+    loadsBeforeChange: true,
+    queue: useEncounterQueue(),
+  });
 
   return <EncounterCombatantsFields campaign={campaign} npcs={npcs} rows={rows} change={change} />;
 }
@@ -148,6 +156,31 @@ export function EncounterCombatantsFields({
     change((current) => current.map((row, position) => (position === index ? { ...row, ...patch } : row)));
   };
 
+  // A new row has no id yet, so its place among the rows of its source tells it apart.
+  const changeLootOf = (
+    rowKey: string,
+    rowId: string | null,
+    to: (loot: CombatantRow['loot']) => CombatantRow['loot'],
+  ) =>
+    change((current) =>
+      withStableKeys(current).map(({ key, row }) =>
+        (rowId === null ? key === rowKey : row.id === rowId) ? { ...row, loot: to(row.loot) } : row,
+      ),
+    );
+  const combatantTarget = ({ key, row }: { key: string; row: CombatantRow }): LootTarget => ({
+    id: key,
+    name: row.name,
+    add: (items) => {
+      const added = lootItemsOfHanded(items, 1);
+      changeLootOf(key, row.id, (loot) => [...loot, ...added]);
+      return Promise.resolve(() => Promise.resolve(changeLootOf(key, row.id, (loot) => withoutLoot(loot, added))));
+    },
+  });
+  const rollTargets = (): LootTargets => ({
+    kind: 'groups',
+    groups: [{ label: t`Opponents and allies`, targets: withStableKeys(rows).map(combatantTarget) }],
+  });
+
   const remove = (index: number, removed: CombatantRow) => {
     change((current) => current.filter((_, position) => position !== index));
     addRef.current?.focus();
@@ -168,7 +201,7 @@ export function EncounterCombatantsFields({
         {t`Opponents and allies`}
       </Heading>
       {rows.length > 0 ? (
-        <CombatantItems aria-labelledby="combatants-heading">
+        <CombatantCards aria-labelledby="combatants-heading">
           {withStableKeys(rows).map(({ key, row }, index) => (
             <CombatantItem
               key={key}
@@ -179,7 +212,7 @@ export function EncounterCombatantsFields({
               onRemove={() => remove(index, row)}
             />
           ))}
-        </CombatantItems>
+        </CombatantCards>
       ) : (
         <EncounterHint>{t`Nobody here yet. Add monsters, own stat blocks or NPCs.`}</EncounterHint>
       )}
@@ -198,6 +231,14 @@ export function EncounterCombatantsFields({
           )
         }
       </RulesBoundary>
+      <RollControls>
+        <RollTableButton
+          commandId="encounter.rollTable"
+          campaignId={campaign.id}
+          systemId={campaign.ruleSystem.id}
+          targets={rollTargets()}
+        />
+      </RollControls>
     </EncounterSection>
   );
 }

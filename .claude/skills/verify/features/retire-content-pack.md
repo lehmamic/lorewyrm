@@ -11,7 +11,7 @@ An administrator takes a content pack out of use that others replace. Other pack
 - `pack-replacement` starts the rewriting of references once the pack that still had an old id is gone.
 - `pack-no-revival` keeps it retired when it is uploaded again.
 - `pack-book-gone` takes a book out of every list when no active pack brings it.
-- `pack-of-plugin` keeps a pack that came with a plugin.
+- `pack-of-plugin` keeps a pack that came with a plugin: it cannot be retired or uploaded on its own.
 - `pack-retire-rights` refuses everybody who is no administrator.
 
 ## How to get to it (user POV)
@@ -95,7 +95,7 @@ reload
 text row /dnd-2024-sample/ "Active"
 ```
 
-- **A pack that came with a plugin** has no way to retire it, and the server refuses it.
+- **A pack that came with a plugin** has no way to retire it, and the server refuses it. It also refuses an upload of the pack on its own.
 
 ```steps admin
 text row /mausritter-srd/ "Comes with the plugin"
@@ -105,6 +105,9 @@ keep bundled contentPacks "mausritter-srd" id
 graphql { contentPackRetirement(id: "<bundled>") { entryCount } }
 answer "\"contentPackRetirement\": null"
 refused "came with a plugin" graphql mutation { retireContentPack(input: { id: "<bundled>" }) { contentPack { id } errors { ... on Error { message } } } }
+refused "comes with the rule plugin mausritter" http POST /admin/content-packs @src/packages/plugin-api/fixtures/plugins/mausritter/compendium/mausritter-srd
+refused "comes with the rule plugin mausritter" http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/mausritter/compendium/mausritter-srd
+refused "comes with the rule plugin mausritter" http POST /admin/packages?dryRun=true @src/packages/plugin-api/fixtures/plugins/mausritter/compendium/mausritter-srd
 ```
 
 - **Retire, and take it back with the notice.**

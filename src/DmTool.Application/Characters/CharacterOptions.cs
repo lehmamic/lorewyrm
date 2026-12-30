@@ -124,7 +124,7 @@ public sealed class CharacterOptions(
         Character character, JsonElement state, RulePlugin plugin, SourceAccess access, CancellationToken cancellationToken)
     {
         var ids = CharacterEntryReferences.Of(state);
-        ids.ExceptWith(ChosenIn(character));
+        ids.ExceptWith(ReferencesIn(character, character.WorkflowBase));
 
         await EnsureAllOpenAsync(ids, character.RuleSystemId, plugin, access, cancellationToken);
     }
@@ -180,8 +180,10 @@ public sealed class CharacterOptions(
             ? [.. tags.EnumerateArray().Select(tag => tag.GetString()!)]
             : [];
 
-    private static HashSet<string> ChosenIn(Character character) =>
-        character.State is { } finished
+    private static HashSet<string> ChosenIn(Character character) => ReferencesIn(character, character.State);
+
+    private static HashSet<string> ReferencesIn(Character character, string? state) =>
+        state is { } finished
             ? CharacterEntryReferences.Of(CharacterState.Read(finished, character.RuleSystemId))
             : [];
 

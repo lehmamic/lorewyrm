@@ -16,7 +16,8 @@ public sealed record SearchCompendiumQuery(
     IReadOnlyList<string>? Tags = null,
     IReadOnlyList<string>? AnyTags = null,
     SourceScope Scope = SourceScope.Reader,
-    bool HideUnlisted = false)
+    bool HideUnlisted = false,
+    bool OnlyRollTables = false)
     : IQuery<CompendiumPageResponse>
 {
     public const int DefaultLimit = 50;

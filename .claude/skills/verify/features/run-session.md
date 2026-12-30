@@ -7,10 +7,17 @@ reload, and start the session log.
 
 - `session-create` plans a session on the next date of the rhythm.
 - `encounter-build` adds opponents and links the encounter to the session.
-- `encounter-loot` says for a loot item of a row of several opponents whether each has it or only some.
+- `encounter-page` shows difficulty, characters, opponents and links in one column. Each opponent is a card with its controls below the name.
+- `encounter-loot` folds the loot of a row into one line that opens, and says for a loot item of a row of several opponents whether each has it or only some.
 - `encounter-scenes` links one encounter to several scenes.
-- `scene-run` starts with a scene, goes on to the next one and keeps the path and the live notes.
+- `scene-run` starts with a scene, goes on to the next one and keeps the path.
+- `live-notes` writes the notes of the session in the tool `Live notes` beside every tab, saves by itself, and keeps text and cursor while another
+  tool is shown or the panel is closed. Only the page of the running session has the tool, and leaving it closes the panel.
 - `scene-npcs` shows the NPCs of the running scene and adds one, for this session only or for good.
+- `scene-side` keeps the NPCs, the present characters and the encounters at the top of the columns beside the scene. From 1024 px of the main
+  area "Where from" is left and "Where to" right of it, from 640 px both are right of it, below that they follow the scene.
+- `npc-panel` opens every NPC and character of the running session beside the page, from the scene, the tabs and the order of initiative. The stat
+  block of an NPC stands on top there, with the hit points and conditions of its page and of the fight, and only the game master sees it.
 - `log-draft` fills a new log with the scenes and the live notes.
 - `fight-run` rolls initiative, starts rounds and records damage.
 - `fight-temporary` gives, changes and removes temporary hit points of a monster and of a character. A lower value is
@@ -43,11 +50,13 @@ reload, and start the session log.
 - Tab `Scene`: the keys `1` to `9` open a scene under `Where to`, `Backspace` steps back.
 - Tab `Encounter`: `Start the fight` and, after the end, `Start again` with the choice of who takes part. In a running fight `Add combatants`,
   `Remove … from the fight` at a fighter and `Remove all: …` at a group.
-- Encounter, `Loot` at a row: `Each` or `Only some`, from two opponents in the row.
+- Encounter, `Loot` at a row: `Each` or `Only some`, from two opponents in the row. The line `Loot: …` in the card opens the list with the dice.
 - Tab `Encounter` in a running fight: `Loot` in the bar. After the end the loot stands below `This fight has ended`.
+- `Run from here` on the page of a scene or a plot, see [Run the session from a scene or a plot](run-from-a-scene.md).
 - `Run session` on the page of the session. An encounter linked to it offers `Run initiative`.
-- A running session, tab `Scene`: `Other scene`, a scene under `Where to`, `Live notes`, and in `NPCs` the field `Add an NPC` with
-  `This session` or `Always in this scene`.
+- A running session, tab `Scene`: `Other scene`, a scene under `Where to`. In `NPCs` the button `Add an NPC` opens the field
+  `NPC` with `This session` or `Always in this scene`. `Characters` and `Encounters` stand beside the scene.
+- A running session, any tab: the tool `Live notes` in the navigation `Tools`, ⌘J or Ctrl J, or `Open tool: Live notes` in the command bar.
 - A running session, tabs `NPCs` and `Characters`: a card opens the NPC or the sheet beside the page, `Here in this session` says who is there.
 - Page of the encounter: `Add a scene` under `Scenes`.
 - Page of the session, region `Session log`, `Write log`.
@@ -99,7 +108,7 @@ see in list "Scenes" link "The cellar door"
 shot encounter
 ```
 
-- **Run the scenes.** The group starts at the pier and follows the wax. The path and the live notes are there again after a reload.
+- **Run the scenes.** The group starts at the pier and follows the wax. The path is there again after a reload.
 
 ```steps gm
 click link "Open Session 1"
@@ -113,23 +122,97 @@ see button "Run initiative: Encounter 1"
 click in region "Where to" button /The cellar door.*if they follow the wax/
 see h2 "The cellar door"
 text list "Scenes that lead here" "Came from here"
-fill in region "Live notes" textbox "Notes of this session" "The miller lied about the keys."
-text in region "Live notes" status "Saving…"
-text in region "Live notes" status "Saved"
+gone switch "Live notes"
+settle
 reload
 see h2 "The cellar door"
 text list "Path so far" /Fog on the pier.*The cellar door/
-text in region "Live notes" textbox "Notes of this session" "The miller lied about the keys."
 shot scenes
+```
+
+- **Live notes beside the page.** They save by themselves, also when another tool is opened at once. One click leads back to the same place in the
+  text: what is typed next lands in the middle, where the cursor was.
+
+```steps gm
+click in navigation "Tools" button "Live notes"
+focused in complementary "Tool: Live notes" textbox "Notes of this session"
+type "The miller about the keys."
+text in complementary "Tool: Live notes" status "Saving…"
+text in complementary "Tool: Live notes" status "Saved"
+press "Home"
+press "ControlOrMeta+ArrowRight"
+press "ControlOrMeta+ArrowRight"
+type " lied"
+click in navigation "Tools" button "Compendium"
+see in complementary "Tool: Compendium" searchbox "Search the compendium"
+click in navigation "Tools" button "Live notes"
+focused in complementary "Tool: Live notes" textbox "Notes of this session"
+text in complementary "Tool: Live notes" textbox "Notes of this session" "The miller lied about the keys."
+type "!!"
+text in complementary "Tool: Live notes" textbox "Notes of this session" "The miller lied!! about the keys."
+click in complementary "Tool: Live notes" button "Close"
+gone complementary "Tool: Live notes"
+press "ControlOrMeta+j"
+focused in complementary "Tool: Live notes" textbox "Notes of this session"
+press "Backspace"
+press "Backspace"
+text in complementary "Tool: Live notes" textbox "Notes of this session" "The miller lied about the keys."
+text in complementary "Tool: Live notes" status "Saved"
+unscrolled complementary "Tool: Live notes"
+axe complementary "Tool: Live notes"
+shot live-notes
+settle
+reload
+text in complementary "Tool: Live notes" textbox "Notes of this session" "The miller lied about the keys."
+```
+
+- **Only while leading.** Leaving the page saves what was typed last and closes the panel. The page of the session has no such tool, and coming back
+  opens nothing by itself.
+
+```steps gm
+press "ControlOrMeta+j"
+press "ControlOrMeta+End"
+type " Ask twice."
+click link "Back to the session"
+see h2 "Session 1"
+gone complementary "Tool: Live notes"
+gone in navigation "Tools" button "Live notes"
+see in navigation "Tools" button "Details"
+click link "Run session"
+see h2 "The cellar door"
+see in navigation "Tools" button "Live notes"
+gone complementary "Tool: Live notes"
+press "ControlOrMeta+p"
+see dialog "Command bar"
+type ">Live notes"
+click in dialog "Command bar" option "Open tool: Live notes"
+focused in complementary "Tool: Live notes" textbox "Notes of this session"
+text in complementary "Tool: Live notes" textbox "Notes of this session" "The miller lied about the keys. Ask twice."
+click in complementary "Tool: Live notes" button "Close"
+```
+
+- **On a phone** the tool comes from below, like the others.
+
+```steps gm on web
+size 390 844
+click button ="Tools"
+click in dialog button "Live notes"
+text in dialog "Live notes" textbox "Notes of this session" "The miller lied about the keys. Ask twice."
+unscrolled dialog "Live notes"
+shot live-notes-phone
+press Escape
+gone dialog "Live notes"
+size 1440 900
 ```
 
 - **NPCs while leading.** The scene has no NPC yet. One joins for this session only and is still there after a reload. Then the same one is
   added for good. Taking it out of the scene again leaves the one of this session, and `Undo` brings it back.
 
 ```steps gm
-see in region "NPCs" text "No NPC in this scene yet."
-checked in region "NPCs" radio "This session"
+see in region "NPCs" button "Add an NPC"
 click in region "NPCs" button "Add an NPC"
+checked in region "NPCs" radio "This session"
+click in region "NPCs" button ="NPC"
 click option /^Tallow/
 see in region "NPCs" text "Only this session"
 settle
@@ -138,9 +221,9 @@ see h2 "The cellar door"
 see in region "NPCs" link "Tallow"
 see in region "NPCs" text "Only this session"
 see in region "NPCs" button "Remove Tallow from this session"
-text in region "Live notes" textbox "Notes of this session" "The miller lied about the keys."
-click in region "NPCs" radio "Always in this scene"
 click in region "NPCs" button "Add an NPC"
+click in region "NPCs" radio "Always in this scene"
+click in region "NPCs" button ="NPC"
 click option /^Tallow/
 see in region "NPCs" button "Remove Tallow from this scene"
 gone in region "NPCs" text "Only this session"
@@ -158,8 +241,8 @@ graphql { node(id: "<gcellar>") { ... on Article { name assignedNpcs { name } } 
 answer /"The cellar door",\s+"assignedNpcs": \[\s+\{\s+"name": "Tallow"/
 ```
 
-- **The NPCs beside the scene.** `Tallow` has the stat block of the seed. The card shows its values, a click opens the text and the stat
-  block without leaving the page, and an improvised note that is not saved yet stays.
+- **The NPCs beside the scene.** `Tallow` has the stat block of the seed. The card shows its values, a click opens the stat block and below it
+  the text without leaving the page, and an improvised note that is not saved yet stays.
 
 ```steps gm
 fill textbox "Improvised…" "The bell rings"
@@ -168,13 +251,79 @@ see h2 "NPCs in The cellar door"
 text listitem "Tallow" /Hit Points\s*13\s*Armor Class/
 click in listitem "Tallow" link "Tallow"
 see in complementary "Tool: Details" h2 "Tallow"
-see in complementary "Tool: Details" h4 "Stat block"
+see in complementary "Tool: Details" in region ="Stat block" text "Game masters only"
+fits in complementary "Tool: Details" progressbar "Hit points of Tallow"
+fits in complementary "Tool: Details" button "Add a condition"
+above in complementary "Tool: Details" region ="Stat block" in complementary "Tool: Details" text "Buys candle ends"
+above in complementary "Tool: Details" region ="Stat block" in complementary "Tool: Details" region "Behind the screen"
+unscrolled complementary "Tool: Details"
+axe in complementary "Tool: Details" region ="Stat block"
 see h2 "NPCs in The cellar door"
 shot run-npcs
 click tab "Scene"
 see in complementary "Tool: Details" h2 "Tallow"
 value textbox "Improvised…" "The bell rings"
+click in complementary "Tool: Details" button "Close"
+```
+
+- **The columns beside the scene.** Three columns, with the lists of the scene on top. With `Tallow` open the scene stays left and all lists stand
+  right of it. On a phone they follow the scene. What is typed stays, and closing the panel gives the keyboard back to the link.
+
+```steps gm
+gone complementary "Tool: Details"
+beside region "NPCs" region "The cellar door" 40
+beside region "The cellar door" region ="Encounters" 40
+above region "NPCs" region "Where from"
+above region ="Encounters" region "Where to"
+click in region "NPCs" link "Tallow"
+see in complementary "Tool: Details" h2 "Tallow"
+beside region "The cellar door" region "NPCs" 40
+flush region "NPCs" region ="Encounters"
+above region "NPCs" region ="Encounters"
+above region "Where to" region "Where from"
+value textbox "Improvised…" "The bell rings"
+unscrolled main
+axe main
+shot scene-columns-open
+click in complementary "Tool: Details" button "Close"
+focused in region "NPCs" link "Tallow"
+size 688 900
+beside region "The cellar door" region "NPCs" 40
+click in region "NPCs" button "Add an NPC"
+unscrolled main
+shot scene-columns-narrow
+size 390 844
+above region "The cellar door" region "NPCs"
+above region "NPCs" region ="Encounters"
+above region ="Encounters" region "Where to"
+above region "Where to" region "Where from"
+unscrolled region "NPCs"
+unscrolled region ="Encounters"
+shot scene-columns-phone
+size 1440 900
 fill textbox "Improvised…" ""
+```
+
+- **Hit points and conditions in the panel** are there again after a reload, and a reset takes them away.
+
+```steps gm
+click in region "NPCs" link "Tallow"
+see in complementary "Tool: Details" h2 "Tallow"
+fill spinbutton "Damage or healing for Tallow" "4"
+click button "Damage Tallow"
+text in complementary "Tool: Details" region ="Stat block" /9\s*\/\s*13/
+click in complementary "Tool: Details" button "Add a condition"
+click button ="Prone"
+press "Escape"
+settle
+reload
+text in complementary "Tool: Details" region ="Stat block" /9\s*\/\s*13/
+see in list "Conditions of Tallow" button "Details of Prone"
+shot run-npc-harmed
+click in complementary "Tool: Details" button "Reset hit points and conditions"
+text in complementary "Tool: Details" region ="Stat block" /13\s*\/\s*13/
+gone list "Conditions of Tallow"
+settle
 click in complementary "Tool: Details" button "Close"
 ```
 
@@ -198,6 +347,17 @@ text listitem "Wax Guard 1" /9\s*\/\s*13/
 text listitem "Wax Guard 2" /13\s*\/\s*13/
 click button "Next turn"
 see text /^Round 2/
+```
+
+- **The live notes during the fight** are the same, and the fight stays beside them.
+
+```steps gm
+press "ControlOrMeta+j"
+text in complementary "Tool: Live notes" textbox "Notes of this session" "The miller lied about the keys. Ask twice."
+see text /^Round 2/
+unscrolled main
+shot fight-live-notes
+click in complementary "Tool: Live notes" button "Close"
 ```
 
 - **Conditions of a monster.** Several in one opening, a level up and down, and what one does. They are there again after a reload, and the
@@ -353,10 +513,22 @@ see in listitem "Nils Tallow" progressbar "Hit Points"
 text listitem "Nils Tallow" /Armor Class.*Passive Perception/
 click in listitem "Nils Tallow" link "Nils Tallow"
 see in complementary "Tool: Details" h2 "Nils Tallow"
+see h2 "Characters in this session"
+unscrolled complementary "Tool: Details"
 shot run-characters
 click in complementary "Tool: Details" button "Close"
+click tab "Scene"
+click in region ="Characters" link "Nils Tallow"
+see in complementary "Tool: Details" h2 "Nils Tallow"
+see h2 "The cellar door"
+click in complementary "Tool: Details" button "Close"
+click tab "Characters"
 click in toolbar "Here in this session" button "Nils Tallow"
 see text "Nobody is here in this session."
+click tab "Scene"
+see region "NPCs"
+gone region ="Characters"
+click tab "Characters"
 settle
 reload
 see text "Nobody is here in this session."
@@ -411,7 +583,7 @@ see in article "Game master log" in region "Secret part" text /miller lied/
 shot log
 graphql { mySessions { title logs { text secret } } }
 answer /"text": "## Scenes\\n\\n- Fog on the pier\\n- The cellar door"/
-answer /"secret": "## Live notes\\n\\nThe miller lied about the keys."/
+answer /"secret": "## Live notes\\n\\nThe miller lied about the keys. Ask twice."/
 ```
 
 - **The scenes of a played session are marked,** and a later session says where they were played. The second session is deleted again and the
@@ -613,12 +785,45 @@ size 320 700
 unscrolled dialog "Loot of Wax Guard"
 size 1440 900
 press "Escape"
+click button "Loot: 2d6 gold pieces, Amulet of Health"
 see in list "Loot" text "1 of 3"
 settle
 reload
+gone list "Loot"
+focus button "Loot: 2d6 gold pieces, Amulet of Health"
+press "Enter"
 see in list "Loot" text "1 of 3"
+beside in list "Loot" text "Average 7" button "Roll 2d6 gold pieces" 16
+click button "Roll 2d6 gold pieces"
+text in list "Loot" status /\d/
 graphql { myCampaigns { name encounters { id title } } }
 keep looted myCampaigns "The Dimming Lamps" encounters "Encounter 2" id
+```
+
+- **One column.** The order is the same in every width, and the explanation of the difficulty stands behind the hint.
+
+```steps gm
+above region "Difficulty" region "Characters taking part"
+above region "Characters taking part" region "Opponents and allies"
+above region "Opponents and allies" region "Scenes and session"
+flush region "Difficulty" region "Scenes and session"
+focus button "How the difficulty is rated"
+press "Enter"
+see dialog "How the difficulty is rated"
+press "Escape"
+axe article "Encounter 2"
+shot encounter-page
+size 1920 1080
+flush region "Difficulty" region "Scenes and session"
+shot encounter-page-wide
+size 375 800
+touch on
+unscrolled article "Encounter 2"
+shot encounter-page-phone
+click button ="Loot: Wax Guard"
+tappable button "Loot: 2d6 gold pieces"
+touch off
+size 1440 900
 ```
 
 - **Loot during the fight.** The first guard falls, so its loot stands first. The view is kept in the address.

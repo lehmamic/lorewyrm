@@ -1,6 +1,9 @@
 import { fixedOptions } from './character-entries.ts';
+import { craftingErrors } from './crafting.ts';
 import { changesOf } from './helpers.ts';
+import { holdingErrors } from './holding.ts';
 import { isIconPath } from './icon-path.ts';
+import { rollTableErrors } from './roll-table.ts';
 import type {
   Choice,
   Entry,
@@ -40,10 +43,15 @@ function duplicates(ids: readonly string[]): string[] {
   return [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
 }
 
-function declarationErrors({ ruleOptions = [], additionKinds = [] }: PluginPack): string[] {
+function declarationErrors({ ruleOptions = [], additionKinds = [], crafting, holding }: PluginPack): string[] {
   const declaredTwice = (what: string, items: readonly { id: string }[]) =>
     duplicates(items.map((item) => item.id)).map((id) => `${what} '${id}' is declared twice`);
-  return [...declaredTwice('rule option', ruleOptions), ...declaredTwice('addition kind', additionKinds)];
+  return [
+    ...declaredTwice('rule option', ruleOptions),
+    ...declaredTwice('addition kind', additionKinds),
+    ...(crafting ? craftingErrors(crafting) : []),
+    ...(holding ? holdingErrors(holding) : []),
+  ];
 }
 
 function itemStateErrors(sections: readonly SheetSection[], values: readonly string[]): string[] {
@@ -225,6 +233,28 @@ function changeErrors(pack: PluginPack): string[] {
   });
 }
 
+function entryLevelErrors({ workflows = [] }: PluginPack): string[] {
+  const leveled = workflows.flatMap(({ entryLevels, ...workflow }) =>
+    entryLevels ? [{ ...workflow, choice: entryLevels.choice }] : [],
+  );
+  return leveled.flatMap(({ id, kind, steps, choice: rising }, index) => [
+    ...(kind === 'advance' ? [] : [`workflow '${id}' has entryLevels, which needs the kind advance`]),
+    ...(index > 0 ? [`workflow '${id}' is another workflow with entryLevels, keep it on only one`] : []),
+    ...steps.flatMap((step) =>
+      (step.choices ?? [])
+        .filter((choice) => choice.id === rising && !picksOneEntry(choice))
+        .map(
+          () =>
+            `choice '${rising}' of step '${step.id}' of workflow '${id}' decides which entry rises, so it must be of the type pick with count 1 and from`,
+        ),
+    ),
+  ]);
+}
+
+function picksOneEntry(choice: Choice): boolean {
+  return choice.type === 'pick' && choice.count === 1 && choice.from !== undefined;
+}
+
 function featureErrors(pack: PluginPack): string[] {
   const entries = new Set(pack.entries.map((entry) => entry.id));
   return declaredChoices(pack).flatMap((declared) => {
@@ -233,38 +263,6 @@ function featureErrors(pack: PluginPack): string[] {
     return [...new Set(features)]
       .filter((feature) => feature !== undefined && !entries.has(feature))
       .map((feature) => `${describeChoice(declared)} names the feature '${feature}', which the pack does not have`);
-  });
-}
-
-function offerOf(choice: Choice): string {
-  if (choice.type !== 'pick') {
-    return choice.type;
-  }
-  const sorted = (items: readonly string[] | undefined) => (items ? [...items].sort() : null);
-  const { types, tags, anyTags, ids, exceptIds } = choice.from ?? {};
-  return JSON.stringify([
-    sorted(choice.options?.map((option) => option.id)),
-    choice.from ? [types, tags, anyTags, ids, exceptIds].map(sorted) : null,
-  ]);
-}
-
-function listErrors(pack: PluginPack): string[] {
-  const firstOfList = new Map<string, DeclaredChoice>();
-  return declaredChoices(pack).flatMap((declared) => {
-    const { choice } = declared;
-    if (choice.type !== 'pick' || choice.list === undefined) {
-      return [];
-    }
-    const first = firstOfList.get(choice.list);
-    if (!first) {
-      firstOfList.set(choice.list, declared);
-      return [];
-    }
-    return offerOf(first.choice) === offerOf(choice)
-      ? []
-      : [
-          `choices of the list '${choice.list}' offer different options: ${describeChoice(first)} and ${describeChoice(declared)}`,
-        ];
   });
 }
 
@@ -563,8 +561,14 @@ export function packReferenceErrors(pack: PluginPack): string[] {
 
   const rests = pack.sheet?.rests ?? [];
   requireUnique('rest', rests);
-  for (const { id, clears = [], spend } of rests) {
-    requireValues(`rest '${id}'`, [...clears, ...Object.values(spend ?? {})]);
+  for (const { id, clears = [], spend, spends = [] } of rests) {
+    const spent = [...(spend ? [spend] : []), ...spends];
+    requireValues(`rest '${id}'`, [...clears, ...spent.flatMap((kind) => Object.values(kind))]);
+    errors.push(
+      ...duplicates(spent.map(({ resource }) => resource)).map(
+        (resource) => `rest '${id}' spends the resource '${resource}' twice, name it once in spends`,
+      ),
+    );
   }
 
   const workflows = pack.workflows ?? [];
@@ -634,13 +638,14 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     ...errors,
     ...declarationErrors(pack),
     ...changeErrors(pack),
+    ...entryLevelErrors(pack),
     ...featureErrors(pack),
-    ...listErrors(pack),
     ...detailErrors(pack),
     ...previewSectionErrors(pack),
     ...aliasesErrors(pack),
     ...tableErrors(pack),
     ...contentsErrors(pack.entries),
+    ...rollTableErrors(pack.entries),
   ];
 }
 

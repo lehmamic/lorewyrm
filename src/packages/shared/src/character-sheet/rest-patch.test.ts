@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { DerivedStats, SheetRest } from '@lorewyrm/plugin-api';
 
-import { diceLeft, restPatch } from './rest-patch';
+import { restPatch } from './rest-patch';
+import { diceLeft, rollableDice, shownSpends } from './rest-spends';
 
 const stats: DerivedStats = {
   values: { 'hitDie.sides': 10, conModifier: -2 },
@@ -31,22 +32,22 @@ describe('restPatch', () => {
   it('spends dice, each for at least one point, and gives back what recharges', () => {
     const play = { used: { hitPoints: 20, hitDice: 1, surge: 1, relic: 1 } };
 
-    expect(diceLeft(short, stats, play)).toBe(2);
-    expect(restPatch(short, stats, play, [7, 1])).toEqual({
+    expect(diceLeft(short.spend!, stats, play)).toBe(2);
+    expect(restPatch(short, stats, play, { hitDice: [7, 1] })).toEqual({
       restored: 6,
       patch: { used: { hitPoints: 14, hitDice: 3, surge: null } },
     });
   });
 
   it('never restores more than is missing', () => {
-    expect(restPatch(short, stats, { used: { hitPoints: 3 } }, [9])).toEqual({
+    expect(restPatch(short, stats, { used: { hitPoints: 3 } }, { hitDice: [9] })).toEqual({
       restored: 3,
       patch: { used: { hitPoints: null, hitDice: 1 } },
     });
   });
 
   it('heals from zero when more damage is stored than the maximum allows', () => {
-    expect(restPatch(short, stats, { used: { hitPoints: 45 } }, [10])).toEqual({
+    expect(restPatch(short, stats, { used: { hitPoints: 45 } }, { hitDice: [10] })).toEqual({
       restored: 8,
       patch: { used: { hitPoints: 22, hitDice: 1 } },
     });
@@ -103,18 +104,67 @@ describe('restPatch', () => {
       },
     };
 
-    expect(restPatch(short, limited, { used: { hitPoints: 20 } }, [5, 5])).toEqual({
+    expect(restPatch(short, limited, { used: { hitPoints: 20 } }, { hitDice: [5, 5] })).toEqual({
       restored: 6,
       patch: { used: { hitPoints: 12, hitDice: 1 } },
     });
-    expect(restPatch(short, limited, { used: { hitPoints: 2 } }, [8]).patch).toEqual({
+    expect(restPatch(short, limited, { used: { hitPoints: 2 } }, { hitDice: [8] }).patch).toEqual({
       used: { hitPoints: null, hitDice: null },
     });
   });
 
   it('leaves dice spent by a rest that gives all of them back when none was used before', () => {
-    expect(restPatch({ ...short, recharge: ['long-rest'] }, stats, { used: { hitPoints: 20 } }, [5]).patch).toEqual({
+    expect(
+      restPatch({ ...short, recharge: ['long-rest'] }, stats, { used: { hitPoints: 20 } }, { hitDice: [5] }).patch,
+    ).toEqual({
       used: { hitPoints: null, hitDice: 1 },
+    });
+  });
+
+  describe('with several kinds of dice', () => {
+    const kind = (die: string) => ({
+      resource: `dice.${die}`,
+      restores: 'hitPoints',
+      sides: `sides.${die}`,
+      bonus: 'conModifier',
+    });
+    const breather: SheetRest = {
+      id: 'breather',
+      label: { en: 'Breather' },
+      recharge: ['short-rest'],
+      spends: [kind('d6'), kind('d8'), kind('d10')],
+    };
+    const mixed: DerivedStats = {
+      values: { 'sides.d8': 8, 'sides.d10': 10, conModifier: 1 },
+      resources: { hitPoints: { max: 40 }, 'dice.d6': { max: 0 }, 'dice.d8': { max: 3 }, 'dice.d10': { max: 2 } },
+    };
+
+    it('counts each kind on its own and adds up what they restore', () => {
+      const play = { used: { hitPoints: 30, 'dice.d8': 1 } };
+
+      expect(restPatch(breather, mixed, play, { 'dice.d8': [5, 3], 'dice.d10': [7] })).toEqual({
+        restored: 18,
+        patch: { used: { hitPoints: 12, 'dice.d8': 3, 'dice.d10': 1 } },
+      });
+      expect(restPatch(breather, mixed, play, { 'dice.d8': [], 'dice.d10': [7] }).patch).toEqual({
+        used: { hitPoints: 22, 'dice.d10': 1 },
+      });
+    });
+
+    it('never restores more than is missing over all kinds', () => {
+      const play = { used: { hitPoints: 8 } };
+
+      expect(restPatch(breather, mixed, play, { 'dice.d8': [5], 'dice.d10': [7] })).toEqual({
+        restored: 8,
+        patch: { used: { hitPoints: null, 'dice.d8': 1, 'dice.d10': 1 } },
+      });
+    });
+
+    it('shows the kinds the character has and rolls those with sides', () => {
+      expect(shownSpends(breather, mixed).map(({ resource }) => resource)).toEqual(['dice.d8', 'dice.d10']);
+      expect(rollableDice(breather, { ...mixed, values: { 'sides.d8': 8 } }, { 'dice.d8': 2, 'dice.d10': 1 })).toEqual({
+        'dice.d8': 2,
+      });
     });
   });
 });

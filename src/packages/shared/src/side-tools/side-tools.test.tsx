@@ -95,7 +95,7 @@ describe('tool panel', () => {
     expect(params().get('tool')).toBe('compendium');
 
     await user.click(await railButton('Compendium'));
-    await waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: /^Tool:/ })).not.toBeInTheDocument());
     expect(params().has('tool')).toBe(false);
     expect(window.localStorage.getItem(sideToolStorageKey)).toBe('');
   });
@@ -147,7 +147,7 @@ describe('tool panel', () => {
     const { user, params } = open(`/campaigns?q=tide&tool=${tool}`);
     await screen.findByRole('heading', { level: 1 });
     await rail();
-    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    expect(screen.queryByRole('complementary', { name: /^Tool:/ })).not.toBeInTheDocument();
 
     await user.click(await railButton('Details'));
     await screen.findByText('Nothing chosen yet');
@@ -254,13 +254,13 @@ describe('tool of a host app', () => {
 
     await user.click(await railButton('Compendium'));
     await findCompendium();
-    expect(widthHandle()).toHaveAttribute('aria-valuenow', '400');
+    expect(widthHandle()).toHaveAttribute('aria-valuenow', '480');
     fireEvent.keyDown(widthHandle(), { key: 'ArrowRight' });
     await user.click(await railButton('Workbench'));
 
     expect(widthHandle()).toHaveAttribute('aria-valuenow', '684');
     expect(window.localStorage.getItem('workbench-width')).toBe('684');
-    expect(window.localStorage.getItem(sideToolWidth.storageKey)).toBe('376');
+    expect(window.localStorage.getItem(sideToolWidth.storageKey)).toBe('456');
   });
 
   it.each([
@@ -269,15 +269,15 @@ describe('tool of a host app', () => {
   ])('stays open on Escape only where an element keeps it, %s', async (_, queries, role) => {
     useScreen(...queries);
     const { user } = open(`${campaign}?tool=workbench`, withWorkbench);
-    const panel = within(await screen.findByRole(role));
+    const panel = within(await screen.findByRole(role, { name: /Workbench$/ }));
 
     act(() => panel.getByRole('button', { name: 'Program' }).focus());
     await user.keyboard('{Escape}');
-    expect(screen.getByRole(role)).toBeInTheDocument();
+    expect(screen.getByRole(role, { name: /Workbench$/ })).toBeInTheDocument();
 
     act(() => panel.getByRole('button', { name: 'Count 0' }).focus());
     await user.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole(role)).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole(role, { name: /Workbench$/ })).not.toBeInTheDocument());
   });
 
   it.each([

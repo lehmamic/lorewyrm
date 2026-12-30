@@ -124,6 +124,45 @@ server refuses the package otherwise.
 A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
 a result must check `options`, not only that the selection exists.
 
+## Entries that a choice offers
+
+A pick with `from` also offers entries of content packs, which your plugin cannot name. To lock or suggest them, ask for their ids
+(API `1.55`): name `1.55` in `manifest.json` and set `"offeredEntries": true` there. An older server refuses the package otherwise.
+
+`request.offered` of `options` and `validateStep` then has, per choice key, the ids of the entries that the app offers. Load what you need
+with `host.entries.get`:
+
+```ts
+import type { Entry, OptionLimit, PluginV1 } from '@lorewyrm/plugin-api';
+
+export const options: NonNullable<PluginV1['options']> = ({ character, offered = {} }, host) => {
+  const reachOf = new Map<string, unknown>();
+  const locksOf = (ids: readonly string[]) =>
+    ids.flatMap((id): OptionLimit[] => {
+      if (!reachOf.has(id)) {
+        reachOf.set(id, host.entries.get<Entry>(id)?.data?.reach ?? 0);
+      }
+      const reach = Number(reachOf.get(id));
+      return reach > (character.values.reach ?? 0) ? [{ options: [id], max: 0, reason: `Needs a reach of ${reach}.` }] : [];
+    });
+  return { states: Object.fromEntries(Object.entries(offered).map(([key, ids]) => [key, { limits: locksOf(ids) }])) };
+};
+```
+
+- **Which choices.** Every pick with `from` that the step declares or that an entry of the character opens, with its key. `select-entry` and
+  `equipment` steps offer entries without a choice, so they get no list.
+- **Which entries.** Those that match `from`, of your pack and of all content packs that the character may use. Entries of a closed book are
+  left out, also where the book has its own version of an entry of your pack. What the character already has is still in the list.
+- **Order.** Sorted by id, so that app and server send the same list.
+- **Choices you build yourself.** The app learns about a pick in the `choices` of your answer only from the answer. When its key is new or its
+  `from` differs, it calls `options` once more with the list for it and uses the second answer. There is no third call. `validateStep` gets the lists of the last call.
+- **In tests.** A golden case can pass `offered` in its input. `plugin test` fills it for the characters of `migrations/fixtures/`, as if
+  every book was open.
+
+A plugin without `offeredEntries` gets no list, and nothing is searched for it. With it, load each entry only once per call, as above:
+`host.entries.get` reads it anew each time, and the server stops a call at 32 MB of allocations. Lists of 20 choices with the same 500 entries are 391 KB. On a
+development machine the server took 60 ms for a call that loads them all, and 25 ms to check the request.
+
 ## Suggest a choice
 
 Since API `1.42` `states` can suggest what to choose, so name `1.42` in `manifest.json`. An older server refuses the package otherwise.
@@ -222,7 +261,8 @@ name, a list of strings per language:
   case, also with the endings `s es e en n`. A form has at least four characters, a stop word never links. A name or an alias
   of the same language always wins over a word form.
 - `listForms`: short names, without a comma, a `·` or parentheses, that only count in a list of terms, such as the `properties` of an action, the `notes` of an
-  attack, the `subtitle` of a described option or a fact with the format `flags`. A list form wins over an entry with this name. The text is split at commas and `·`, an item without its trailing parentheses has to equal the form. Stop words and
+  attack, the `subtitle` of a described option or a fact with the format `flags`.
+  A line such as `**Components:** V, S` at the head of a description counts too when the entry view has a fact with the format `flags` and that label. A list form wins over an entry with this name. The text is split at commas and `·`, an item without its trailing parentheses has to equal the form. Stop words and
   the four characters do not count there. In running text they never link.
 - A form has no white space at its ends and no comma, at most 100 characters and at most 200 forms per language.
 - A language without forms has none. There is no fallback to another language: a German form is no form of an English text.
@@ -255,7 +295,7 @@ A rule option is a switch that a game master sets per campaign. When the pack de
 `validateStep` has `ruleOptions`: every declared id with the value of the campaign, or its default. A character without a campaign gets the
 defaults. `deriveStats` never sees the options, so switching one never changes the sheet of a finished character.
 
-The request of a character that was finished before also has `kept`, with or without `ruleOptions`: the `choices` it had when the open workflow began, and `entries`, the ids
+The request of a character that was finished before, or that is on level 2 or above of its creation, also has `kept`, with or without `ruleOptions`: the `choices` it had when the open workflow began, and `entries`, the ids
 of the top-level entries it has when the workflow starts, including its earlier picks of the workflow's own choices. In a workflow of the kind
 `advance`, `kept.choices` leaves out the choices of that workflow's own steps, because they belong to the former level.
 
@@ -427,6 +467,40 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 - No more comes back than was used. The sheet names the amounts beside the uses, and a rest with a fixed amount shows what comes back
   before the player confirms it.
 
+A resource is named by `values.<key>.label` of your pack, or by the label of the sheet field that is bound to it. A resource that only a
+content pack knows, such as one that `deriveStats` reads from the `data` of its entries, gets its name from `manifest.values` of that
+pack (API `1.58`):
+
+```json
+{ "values": { "lanternCharges": { "label": { "en": "Lantern charges", "de": "Laternenladungen" } } } }
+```
+
+Your name wins over the one of a pack. Your script sees neither, it only gets the keys. See
+[content packs](https://github.com/lehmamic/lorewyrm/blob/main/docs/03-content-packs.md#name-values-and-uses).
+
+## Dice that a rest spends
+
+`spend` of a rest in `sheet.rests` lets the player roll dice of one resource to restore another. `spends` (API `1.50`) lists several kinds,
+each with a resource of its own, such as d8 and d10. `spend` is its short form for one kind, so a rest has one of the two.
+
+```json
+{
+  "id": "breather",
+  "label": { "en": "Breather" },
+  "recharge": ["breather"],
+  "spends": [
+    { "resource": "tradeDice.d8", "restores": "vitality", "sides": "dieSides.d8", "bonus": "vigour" },
+    { "resource": "tradeDice.d10", "restores": "vitality", "sides": "dieSides.d10", "bonus": "vigour" }
+  ]
+}
+```
+
+- Each die restores its roll plus the value `bonus`, at least 1.
+- `sides` is the key of a value, so `deriveStats` returns the number of sides.
+- The dialog asks for each kind on its own. It leaves out a kind in `spends` whose resource is missing or has the maximum 0, so list all kinds that
+  a character can have.
+- `plugin test` and the upload refuse the same resource twice in one rest.
+
 ## Rolls from the sheet
 
 A value of the sheet has a button that rolls it when its field names one of the character's own rolls of `describeRolls`:
@@ -451,6 +525,17 @@ A value of the sheet has a button that rolls it when its field names one of the 
   `label` of the roll, a card by its own label.
 - `describeRolls` has to respect `play.overrides`. The app puts a value changed by hand only into the result of `deriveStats`, so a roll that is
   computed from the unchanged value rolls the old bonus.
+
+## Numbers with a sign
+
+`signed` of a field of the widget `number`, `stat`, `resource` or `text` (API `1.51`) shows its number with a sign, such as `+2` for a proficiency bonus. Zero reads `+0`. It counts on the sheet, in the
+overviews of a character and on a printed sheet without a layout, also after the player has changed the value. A text stays as it is.
+
+```json
+{ "id": "mastery", "widget": "number", "bind": "values.mastery", "edit": "override", "signed": true }
+```
+
+A part of a print layout has a `signed` of its own.
 
 ## Print
 
@@ -569,7 +654,7 @@ Generated variants of one item, such as a sword with each bonus, would bury ever
 ## Parts that come from the SRD
 
 The compendium pack in `compendium/` whose main source has the kind `srd` completes the entries of books with the same id. What a book
-lacks, such as a picture, a language of a text, `choices` or a key of `data`, comes from your pack as a whole. Your plugin always gets the
+lacks, such as a picture, a language of a text, `choices`, a `rollTable` or a key of `data`, comes from your pack as a whole. Your plugin always gets the
 completed entry and has nothing to do for it.
 
 - An empty list or object counts as missing. An entry names in `omits` (API 1.49) what it leaves out on purpose:
@@ -663,6 +748,140 @@ Who checks what:
 - Choices, level-ups and migrations check nothing.
 - `plugin test` and the upload refuse `itemState` on another widget, a second field with it and a `limit.resource` that `values` does not declare.
 
+## Crafting
+
+Players make items of the compendium while playing. API `1.52` adds it, so name it in `manifest.json`. The app knows no rule for it: without
+`crafting` in the pack it shows nothing.
+
+The pack declares which entries the app asks about and which coins pay for the material:
+
+```json
+"crafting": {
+  "entries": { "types": ["wear", "gear"] },
+  "currencies": [
+    { "key": "crowns", "label": { "en": "cr" }, "value": 10 },
+    { "key": "bits", "label": { "en": "bits" }, "value": 1 }
+  ]
+}
+```
+
+`key` is the value of the character that counts these coins, tracked while playing. `deriveStats` returns it in `values`. `value` is the worth in the smallest unit, as in a shop.
+
+The hook `crafting` gets the character and some of these entries. It answers a recipe for each entry the character can make at all. Leave an
+entry out when nobody can make it.
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+export const crafting: NonNullable<PluginV1['crafting']> = ({ character, entries }, host) =>
+  Object.fromEntries(
+    entries
+      .filter((id) => id === 'my-system:gear:rope')
+      .map((id) => [
+        id,
+        {
+          requirements: [{ text: host.localize({ en: 'At least level 2' }), met: (character.level ?? 1) >= 2 }],
+          cost: { amount: 3, currency: 'crowns' },
+          days: 5,
+          helpers: { pace: [2, 3], note: host.localize({ en: 'Anyone of your party.' }) },
+        },
+      ]),
+  );
+```
+
+- `days` is the time of one person alone. `quantity` is the number of pieces the work gives, 1 without it.
+- `requirements` are shown with what is met and what is missing. Localize their texts and `note` yourself.
+- `cost.currency` is a `key` of `crafting.currencies`.
+
+With `helpers`, others shorten the work. `pace[n-1]` is what one entered day counts with `n` helpers, in days of one person. The length of `pace`
+is the most helpers. With `[2, 3]`, one helper doubles the work of a day and two triple it.
+
+Started work is kept in `play.crafting`. It is a snapshot of the recipe: it goes on by its own terms when your rules answer differently later.
+The app takes the money, counts the days and puts the item into the inventory. The server does not check the price, players edit play values
+freely.
+
+Add a golden case of `crafting`, `plugin test` asks for it.
+
+## Holdings
+
+Characters own a holding with facilities, such as a stronghold or a way station. Facilities take orders, and time passes in turns that the game
+master calls. API `1.56` adds it, so name it in `manifest.json`. The app has no name and no rule for it: without `holding` in the pack it shows
+nothing.
+
+```json
+"holding": {
+  "name": { "en": "Way station" },
+  "plural": { "en": "Way stations" },
+  "facilities": { "types": ["station-room"] },
+  "rules": { "types": ["station-rule"] },
+  "currencies": [
+    { "key": "coins", "label": { "en": "MK" }, "value": 10 },
+    { "key": "knots", "label": { "en": "kn" }, "value": 1 }
+  ]
+}
+```
+
+- `facilities` selects the entries a holding can have, `rules` the entries that hold its rules. Both may come from a content pack.
+- `currencies` are the values of the character that pay, as in [Crafting](#crafting).
+
+The hook `holding` gets the character and the ids of the `facilities` and `rules` it may use. A rule entry from a book without a license is not
+among them. Answer `{}` when the character may not have a holding, so it stays hidden until then.
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+export const holding: NonNullable<PluginV1['holding']> = ({ character, facilities, rules }, host) => {
+  if (rules.length === 0 || (character.level ?? 1) < 2) {
+    return {};
+  }
+  return {
+    holding: {
+      turnDays: 7,
+      limits: [{ id: 'rooms', label: host.localize({ en: 'Rooms' }), max: 2 }],
+      facilities: Object.fromEntries(
+        facilities.map((id) => [
+          id,
+          {
+            limit: 'rooms',
+            requirements: [{ text: host.localize({ en: 'At least level 2' }), met: true }],
+            sizes: [
+              { id: 'small', name: { en: 'Small' }, cost: { amount: 5, currency: 'coins' }, days: 7 },
+            ],
+            orders: [
+              {
+                id: 'market',
+                name: { en: 'Sell at the market' },
+                days: 14,
+                yields: [{ money: '2d6', currency: 'coins' }],
+              },
+            ],
+          },
+        ]),
+      ),
+      events: ['my-system:table:road-news'],
+    },
+  };
+};
+```
+
+- `limits` say how many facilities the holding may have. A facility names the one it counts for in `limit`. `copies` is how often a holding may
+  have the same facility, 1 without it.
+- `requirements` of a facility or an order are shown with what is met and what is missing. Localize them, every `label`, `description` and `note`
+  yourself. The `name` of a size or an order and a `text` it yields are saved with the character, so give them in every language.
+- `sizes` go from the smallest to the largest. `days` is the time to build one, 0 when it is there at once. `enlarge` is what it takes from the
+  size before. While that runs, the facility works in its old size.
+- An order takes `days` and is done with the turn that reaches them. `sizes` limits it to some sizes of the facility. `cost` is paid when it
+  starts.
+- `yields` go to the character when the order is done: an `entry` into the inventory, `money` into the purse and a `text` into the history. The
+  app rolls the dice of `count` and `money`.
+- `events` are entries with a [random table](#random-tables). The game master or the player rolls on them once per turn.
+
+Everything is kept in `play.holding`. A running order is a snapshot: it goes on by its own terms when your rules answer differently later. A
+facility your hook no longer answers stays, but takes no new orders. In a campaign only a game master calls the next turn, the server checks that.
+It does not check prices or limits, players edit play values freely.
+
+Add a golden case of `holding`, `plugin test` asks for it.
+
 ## Choices that change at a rest
 
 `changeAt` (API `1.23`) on a choice of the type `pick` names ids of `sheet.rests`. After such a rest the sheet offers to change the choice of a
@@ -696,16 +915,20 @@ without `count` and `feature`, so a choice has one of the two.
 
 - `at` is the id of a rest of the sheet, or of a workflow of the kind `advance` for a change that happens at a level-up. The same id must not
   be both. Only rests are offered on the sheet, so a choice that changes only at a level-up cannot be changed there.
-- `count` is the most new picks on that occasion, counted per list. Without it, all of them may change. The server checks neither the rest nor
-  the amount.
+- `count` is the most new picks on that occasion, shared by all choices of the `list`. When they name different amounts, the most generous one
+  counts, and without `count` all picks may change. The server checks neither the rest nor the amount.
 - `feature` on the choice says at which entry of the pack the sheet shows it. Without it, that is the entry that offers the choice. Name it when
   a class stores what one of its features is about.
-- Choices with the same `list` are one list for the player, such as cantrips that two entries give. The name counts within a character, and
-  the choices offer the same `options` or `from`. In a step of the kind `choices` of a workflow and in `Change choices` they are one field
-  with the name and the text of the first one, the sum of their counts and where each part comes from. Choices of the same entry with other
-  names, such as one per level, are all named. When the choice also names a `feature`, entries of its type that the character gets in a role
-  without a choice stand below the choices of the step, not at each of them. The `limits` of each choice count for the whole list. Every pick
+- Choices with the same `list` are one list for the player, such as cantrips that two entries give. The name counts within a character. The
+  ones that offer the same `options` or `from` are one field in a step of the kind `choices` of a workflow and in `Change choices`, with the
+  name and the text of the first one, the sum of their counts and where each part comes from. Choices of the same entry with other names, such
+  as one per level, are all named. When the choice also names a `feature`, entries of its type that the character gets in a role
+  without a choice stand below the choices of the step, not at each of them. The `limits` of each choice count for the whole field. Every pick
   stays stored under its own choice, and goes when the source of that choice goes.
+- Since API `1.53` choices of one `list` may offer different `options` or `from`, such as one small and one great knot. Each stays a field of
+  its own with only its own options. They share the amount of the list and are changed together in one dialog. New picks are counted per
+  field, so an entry that moves to another field is a new pick there. Name `1.53` in `manifest.json`, because an older server refuses the
+  package.
 - Put `changeAt` or `changes` on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A
   choice that only another workflow offers cannot be changed.
 - An optional choice that the player left empty at creation is not offered later and cannot be changed.
@@ -721,7 +944,122 @@ without `count` and `feature`, so a choice has one of the two.
 - `changesOf(choice)` returns both forms as one list.
 
 `plugin test`, `plugin release` and the upload also refuse an action group that is declared twice, an unknown `at`, the same `at` twice, a
-`feature` that the pack does not have, `changes` together with `changeAt`, and choices of one `list` with different options.
+`feature` that the pack does not have, and `changes` together with `changeAt`.
+
+## Entries with a level of their own
+
+Since API `1.50` a level-up can decide which entry rises, for rules in which a character has levels in several classes. Declare it on the
+workflow of the kind `advance`, and name `1.50` in `manifest.json`. An older server refuses the package otherwise.
+
+```json
+{
+  "id": "level-up",
+  "kind": "advance",
+  "label": { "en": "Level up" },
+  "entryLevels": {
+    "choice": "trade",
+    "entries": { "types": ["trade"] },
+    "later": { "withoutRoles": ["proficiency"], "withoutChoices": ["kit"], "data": "secondTrade" }
+  },
+  "steps": [
+    {
+      "id": "trade",
+      "kind": "choices",
+      "label": { "en": "Trade" },
+      "choices": [{ "id": "trade", "type": "pick", "count": 1, "from": { "types": ["trade"] } }]
+    }
+  ]
+}
+```
+
+- `choice` is the id of a `pick` of exactly one entry. The step declares it, or the hook `options` returns it.
+- `entries` says which entries have a level of their own. It counts how often the entry was picked. The first one also has every level without
+  a pick, such as level 1 and the level-ups of a character from before the declaration. An entry that the game master added is the first one
+  only while the character has no other.
+- `level` of the character stays the level of all of them together. No level of an entry is stored.
+- What comes through such an entry follows its level: grants, choices, `progression` on the track `level`, and entries of entries, such as a
+  subclass. Everything else follows the level of the character, such as the species or a feat of the background. An entry that comes both ways
+  has the higher level.
+- An entry without a level gives nothing, such as a class whose only level was given to another one.
+- Picking an entry that the character already has raises it. The character still has it once.
+
+`later` is for each of these entries but the first one, when it gives less or something else:
+
+- `withoutRoles` drops the grants with one of these roles in `as`, and the choices with one in `grantAs`.
+- `withoutChoices` drops the choices with these ids.
+- `data` names a field in the `data` of the entry, such as `secondTrade` or `levels.later`. Its `grants` and `choices` come in addition, in the
+  same form as in an entry. No import checks them, so test them with a golden case. An element without a field that its type requires is left out.
+
+Both lists reach the entry and the steps of its `progression`, not what a chosen option opens. Give a choice in `data` an id of its own: the key of its
+answer is `<entry>#<choice>` as well.
+
+In the code, give `traceEntries`, `openChoices` and `characterEntryIds` the declaration as the third argument. Without it, every entry has the level of the character.
+
+```ts
+import { type Entry, type EntryLevels, type PluginV1, traceEntries } from '@lorewyrm/plugin-api';
+
+const levels: EntryLevels = {
+  workflow: 'level-up',
+  choice: 'trade',
+  entries: { types: ['trade'] },
+  later: { withoutRoles: ['proficiency'], withoutChoices: ['kit'], data: 'secondTrade' },
+};
+
+export const deriveStats: PluginV1['deriveStats'] = (character, host) => {
+  const traced = traceEntries(character, (id) => host.entries.get<Entry>(id), levels);
+  const smith = traced.find(({ id }) => id === 'demo:trade:smith');
+  return { values: { ...character.values, 'level.smith': smith?.level ?? 0 } };
+};
+```
+
+- `level` of a traced entry is the level it counts with. `entryLevelsOf(pack)` reads the declaration from a pack.
+- Before the player has picked an entry, the new level counts for the first one. So let `options` return no choices of the level until
+  `level-up#trade` is answered.
+- In a running level-up `openChoices` also returns the choices of the picked entry. Another pick closes them again and gives back what they wrote.
+- The server checks what it checks for any workflow. Whether a character may take another entry is up to `options` and `validateStep`.
+
+`plugin test`, `plugin release` and the upload refuse `entryLevels` on a workflow of another kind, on two workflows, and with a choice that is no `pick` of one
+entry with `from`.
+
+## Start at a higher level
+
+A game master sets the start level of a campaign, and a player without a campaign chooses one. Say up to which level your plugin can create a
+character (API `1.57`): name `1.57` in `manifest.json` and set `"maxStartLevel": 10` there. An older server refuses the package otherwise.
+
+The creation then goes through the workflow of the kind `create` and through one of the kind `advance` per level, without a stop. These are
+the same level-ups that a finished character makes: same steps, same `level`, same keys such as `level-up@2#trick`, and `kept` in the request.
+
+`character.startLevel` tells `options`, `validateStep` and `deriveStats` the level that the creation goes up to. Use it for what a higher start
+gives, such as more starting money or another choice in the equipment step:
+
+```ts
+import type { CharacterDraft, PluginV1 } from '@lorewyrm/plugin-api';
+
+const moneyOf = ({ startLevel = 1 }: CharacterDraft) => 10 + 15 * (startLevel - 1);
+
+export const options: NonNullable<PluginV1['options']> = ({ step, character }) =>
+  step !== 'gear'
+    ? {}
+    : {
+        shop: {
+          entries: { types: ['gear'] },
+          price: 'cost',
+          currencies: [{ key: 'tk', label: { en: 'tk' }, value: 1 }],
+          budget: [{ currency: 'tk', amount: moneyOf(character) }],
+        },
+      };
+```
+
+- **When it is there.** From the first step on, and only above 1. It stays in the finished character and does not change when the character
+  rises later, so what depends on it stays the same. The app also keeps it when `migrate` leaves it out.
+- **`level` is not `startLevel`.** `level` is the level of the open step, 1 in the workflow `create`.
+- **Which level-up.** The app takes the first workflow of the kind `advance` whose `when` fits. When none fits, the creation ends there.
+- **Going back.** The player can go back to a lower level and change it. What was chosen above stays, as far as it still fits, and each level is
+  checked again.
+- **Campaigns above your limit.** The creation goes up to `maxStartLevel`, the rest are level-ups of the finished character.
+
+Without `maxStartLevel` nothing changes: a character of a campaign gets the start level as its `level` in the first draft, and there is no
+`startLevel`. `plugin test`, `plugin release` and the upload refuse `maxStartLevel` above 1 without a workflow of the kind `advance`.
 
 ## Groups of entries
 
@@ -910,6 +1248,37 @@ Your plugin has to do the rest:
 
 The test kit reports a shop that cannot give change, as `shopErrors` does.
 
+## Random tables
+
+Since API `1.54` an entry can carry a `rollTable`, which the game master rolls in the compendium. Only the game master rolls, and the app
+puts the result into the loot of a fight or an NPC.
+
+```json
+{
+  "id": "demo:table:drawer",
+  "type": "table",
+  "name": { "en": "Drawer", "de": "Schublade" },
+  "rollTable": {
+    "dice": "1d100",
+    "rows": [
+      { "when": { "min": 1, "max": 60 }, "results": [{ "money": "2d6", "times": 10, "currency": { "en": "buttons", "de": "Knöpfe" } }] },
+      { "when": { "min": 61, "max": 99 }, "results": [{ "entry": "demo:goods:twine", "count": "1d4" }] },
+      { "when": 100, "results": [{ "table": "demo:table:keepsakes", "count": 2 }, { "text": { "en": "A key without a lock" } }] }
+    ]
+  }
+}
+```
+
+- `dice` is rolled once, and `when` of a row is a total or a range `{ "min", "max" }` of totals. A row gives all of its `results`.
+- A result is a `text`, an `entry` with an optional `count`, `money` or a `table` to roll on, `count` times. A count is a number or dice.
+- `money` is dice, `times` multiplies the roll. `currency` is the name as shown, and the money becomes a text in the loot.
+- An entry that the reader has not unlocked, or that no installed pack has, shows only its name or its id.
+- `plugin build`, `pack validate` and the server refuse rows that leave a total out, give one twice or lie outside the dice, dice above
+  100 dice or 1000 sides, a `table` of the same pack that has no `rollTable`, and tables that form a circle. An entry that another pack
+  brings only warns.
+
+Name `1.54` in `manifest.json` when you use it, an older server refuses the package otherwise.
+
 ## Notes in groups
 
 Since API `1.34` a player can split the notes of a character by topic. The plugin says which groups there are and what they are called: every group
@@ -1017,6 +1386,8 @@ with the bar. Name both as `{ "section": … }` and the card as `{ "part": "hitP
 
 What the layout does not name is missing. Name and menu are always there; without the part `name` they stand on top.
 
+Sections with a `conditions` or `value-list` field have a frame. Those that follow each other in a column share one, with a line between them.
+
 An `avatar` with other blocks in its column stands to their left. When the head has one column, as on a phone, it stands beside the first
 of them only, and the others take the full width. It must be the first block there. Alone in a column it stands alone.
 
@@ -1105,7 +1476,7 @@ A value can name the entry with its rule in `entry` (API 1.25). The sheet shows 
 click. Without such an entry, or while the sources of the character do not have it, the name is plain text.
 
 In a section with `"layout": "list"`, a `value-list` shows one value per row, and a unit in brackets at the end of its label moves
-to the value: "Dusk sight (ft.)" with 60 reads "Dusk sight 60 ft.".
+to the value: "Dusk sight (ft.)" with 60 reads "Dusk sight 60 ft.". The value follows the name directly.
 
 ```json
 {
@@ -1227,6 +1598,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.49.x` describes API `1.49`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.59.x` describes API `1.59`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

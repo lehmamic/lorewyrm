@@ -31,6 +31,7 @@ These parts of `pack.json` are optional:
   app draws a cover with the name of the book. This needs plugin API 1.47.
 - `manifest.facets`: labels for filter values that the plugin does not name. A key that the plugin does not declare as a filter works only for the
   entries of this pack.
+- `manifest.values`: [names for values and uses](#name-values-and-uses) that the plugin does not name. This needs plugin API 1.58.
 - `books`: the text of a source, as chapters with sections in GitHub Markdown without HTML.
 - `entries`: leave them out for a pack that is only a book.
 
@@ -39,6 +40,12 @@ These parts of `pack.json` are optional:
 | `![alt](images/<file>)` | Image of the pack |
 | `[Ember Dart](entry:<system>:<type>:<slug>)` | Opens the entry |
 | `[Resting](section:<chapter>/<section>)` | Another section of the same book |
+| `[Naps](section:<chapter>/<section>#<slug>)` | A heading in a section of the same book, also of the same section |
+
+The slug is the one GitHub gives the heading: lower case, without punctuation, spaces as `-`, and `-1`, `-2` for a heading that is there again.
+`## 30 feet down` is `30-feet-down`, also for a reader who sees metres. It is per language: a link in the `de` text names the `de` heading of
+the target section, or the heading of the original language when the section has no `de` text. The import and `pack validate` report a heading
+that does not exist. This needs plugin API 1.59.
 
 A source of the kind `srd` is open for everyone. With chapters in `books` it is on the shelf as a readable book, with its `license` and
 `attribution`.
@@ -53,6 +60,22 @@ A choice and each of its fixed options take a `description` next to the `label`,
 ```
 
 This needs plugin API 1.19. Locks and texts that depend on the character come from a rule plugin, not from a pack.
+
+### Name values and uses
+
+A use or value that only your pack knows shows under its key, such as `lanternCharges`, until the pack names it. The keys are the
+ones the plugin gets from your entries. Name them in the manifest, like the plugin does in its `values`:
+
+```json
+{ "manifest": { "values": { "lanternCharges": { "label": { "en": "Lantern charges", "de": "Laternenladungen" } } } } }
+```
+
+- Each name needs every language of the pack. It has only a `label`: limits, defaults and the rule entry stay with the plugin.
+- The sheet, the rest dialog, print, the preview and MCP show it in the language of the reader.
+- A name of the plugin wins, so a pack cannot rename a value of the plugin.
+- When several packs name a key, an active pack wins over a retired one, then the first by id.
+
+This needs plugin API 1.58.
 
 ### Short descriptions
 
@@ -131,7 +154,7 @@ comes from the SRD, for everyone who has the book open:
 | Part | Name in `omits` |
 |---|---|
 | Picture, tags, word forms, list forms | `image`, `tags`, `wordForms`, `listForms` |
-| Rule parts | `choices`, `grants`, `rolls`, `progression`, `prerequisites`, `params`, `capacity`, `contents` |
+| Rule parts | `choices`, `grants`, `rolls`, `progression`, `prerequisites`, `params`, `capacity`, `contents`, `rollTable` |
 | Each top-level key of `data`, with its facet | `data.<key>`, or `data` for all |
 | Each language of a text | `name.<language>`, `description.<language>`, `summary.<language>`, or without a language for all |
 
@@ -151,6 +174,19 @@ comes from the SRD, for everyone who has the book open:
 - Characters are calculated again when a part from the SRD changes.
 
 `lorewyrm plugin preview --with <pack>` and `lorewyrm pack check-options` complete the entries in the same way. `omits` needs plugin API 1.49.
+
+### Random tables
+
+An entry with a `rollTable` is a table that the game master rolls in the compendium, and the result goes into loot. The shape and an example
+are in the [plugin API](../src/packages/plugin-api/README.md#random-tables). This needs plugin API 1.54.
+
+`pack validate` and the server refuse a table whose rows do not cover the dice exactly once, dice above the limits and tables that form a
+circle. A table may name entries of another pack:
+
+- `pack validate` warns about an entry that the pack does not have. With `--plugin <folder>` it knows the entries of the plugin, and it
+  refuses a circle or a wrong target across both.
+- The server compares with the installed packs. An entry that none has, or a `table` target without a `rollTable`, is a warning of the
+  upload, and a circle across packs is refused.
 
 ### Rename an entry
 
@@ -183,6 +219,7 @@ package alone shows.
 
 ```bash
 npm run packs:validate -- <folder>
+npm run packs:validate -- <folder> --plugin src/systems/dnd-2024/dist --details
 ```
 
 `inspect` writes an HTML report of what a pack contains, what is missing and what differs from another version:
@@ -195,6 +232,32 @@ node tooling/lorewyrm.ts inspect <folder> --compare production
 The report of a book pack holds names from the book. Never publish it. All options are in the
 [README of the CLI](../src/packages/cli/README.md#inspect-a-package).
 
+### What a pack overrides and what comes from the SRD
+
+With `--plugin <folder>` the command compares the pack with the free rules of the plugin and counts per [part](#what-a-book-does-not-have):
+
+```
+frost-ledger 1.0.0: 3 entries of a book also in the free rules of the plugin
+  field        overridden  omitted  from the plugin
+  data.season           1        1                1
+  image                 1        0                1
+```
+
+| Column | Entries where the free rules have the part and |
+|---|---|
+| `overridden` | the book has it itself, also with the same content |
+| `omitted` | the pack names it in `omits` |
+| `from the plugin` | the book gets it from the free rules |
+
+- `--details` adds the ids. The command names the pack, ids, parts and tags, never a value.
+- A part that the free rules do not have is not listed, and entries that only the pack has are not counted.
+- An entry with texts of several books counts in each column that holds for one of them.
+- An `omits` that keeps nothing out is an error: the free rules do not have the part, the book has it itself, or a wider name covers it.
+- **Lost tags:** the `tags` of a pack replace those of the plugin. When an entry thereby drops out of a choice that filters by such a tag, a
+  warning names the entry and the tag. Add the tag to the pack, or name `tags` in `omits` to drop all on purpose. The check knows the
+  `pick` choices in entries and workflows, not those that the code of a plugin builds. A pack with other tags on purpose keeps the warning.
+- `--strict` makes every warning an error, for a build that has to stop.
+
 ## 4. Upload
 
 Raise `manifest.version` for every change, also for a small one. Finish a sign-in in the Studio first, because both use the port 47813.
@@ -206,7 +269,8 @@ npm run packs:upload -- <folder> --target production
 ```
 
 The command checks the pack, opens the browser for the sign-in and uploads the pack. It also takes a zip or a rule plugin. With `--dry-run` the
-server checks everything and writes nothing.
+server checks everything and writes nothing. `--details` adds the ids to the overview. `--strict` ends with exit code 1 after a warning. The
+server has written the package by then, so use it together with `--dry-run`.
 
 Do not upload while a new version of the server is being deployed. Uploads wait for each other only within one server, and two servers run
 during a deploy. If two uploads met, upload the packs again one after the other, each with a new version.
@@ -226,6 +290,13 @@ A pack never changes the content of another one. The result lists where they mee
 - `extendedIds`: entries of other packs for which this pack brings its own version.
 - `ruleConflicts`: entries for which another book has other rule data, and which book wins by date. A game master can change the order of
   the books in a campaign.
+- `overview`: [what the pack overrides, omits and gets](#what-a-pack-overrides-and-what-comes-from-the-srd) from the installed version of its
+  plugin, with the ids per part, the lost tags and the `omits` without an effect. The last one is a warning here, not an error, so that a pack
+  the server took before stays valid when a new version of the plugin drops a part. A retired pack has no overview.
+
+A dry run of a rule plugin gives the same overview for every installed pack of the system that is not retired, as `installedPacks`, compared
+with the free rules in the uploaded package, also when a real upload would not import them, as for a prerelease or a lower version. So you see
+before a release which packs lose a tag or get other parts.
 
 A dry run of a rule plugin also tries to migrate every character and stat block of the system with an older `stateVersion`, with the code
 of the real run. The command prints how many are ok, failed and, for characters, waiting for a locked book, then each failed id with its
@@ -244,6 +315,9 @@ A book that several packs bring is shown with the chapters of the pack that was 
 | 413 | The archive is larger than 90 MB. Split the pack |
 | 422 | The pack is invalid. Every problem is listed and nothing was written |
 | 504, 524 or a lost connection | The import may still be running. Run the command again later, it should report `unchanged` |
+
+A pack that comes with a [rule plugin](#rule-plugins) cannot be uploaded on its own, also not as a dry run: the answer is 422. Upload a new
+version of the plugin instead. Once the highest version of the plugin is installed without the pack, you can upload it as a content pack.
 
 A pack may have at most 5,000 files and 256 MB unpacked. If the server stops during an import, run the same upload again. It completes the rest.
 
@@ -338,7 +412,7 @@ pack has.
 - Nothing is deleted. **Restore** brings the pack back. It is refused when its `replaces` conflicts with a pack uploaded since
   ([Rename an entry](#rename-an-entry)).
 - Uploading a retired pack writes nothing and answers `unchanged` with a warning. Restore it first.
-- A pack that came with a plugin cannot be retired.
+- A pack that came with a plugin cannot be retired. When the plugin no longer brings it, [upload it on its own](#5-read-the-result) first.
 - An upload only replaces plugin versions of the same major. Everything else is deleted by hand under **Administration > Clean up**:
 
   - What nothing uses goes at once: removed entries, removed layers, retired packs, plugin versions whose major no campaign stands on, and images

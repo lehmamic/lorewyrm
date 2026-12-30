@@ -294,6 +294,7 @@ describe('CampaignEncountersPage', () => {
     );
     await user.keyboard('{Escape}');
     expect(await screen.findByRole('button', { name: 'Loot (2): Harbour Guard' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Loot: Toad Idol, 2d6 gold: Harbour Guard' }));
     const loot = screen.getByRole('list', { name: 'Loot' });
     expect(within(loot).getByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
     expect(within(loot).getByRole('button', { name: 'Roll 2d6 gold: 2d6' })).toBeInTheDocument();
@@ -325,6 +326,7 @@ describe('CampaignEncountersPage', () => {
       }),
     );
     await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Loot: 3 × Toad Idol: Harbour Guard' }));
     const loot = screen.getByRole('list', { name: 'Loot' });
     expect(within(loot).getByRole('listitem')).toHaveTextContent('3 × Toad Idol');
     expect(within(loot).getByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
@@ -363,6 +365,7 @@ describe('CampaignEncountersPage', () => {
     await expectNoAxeViolations(screen.getByRole('dialog', { name: 'Loot of Harbour Guard' }));
 
     await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Loot: Silver key, Worn boots: Harbour Guard' }));
     expect(listed().map((item) => item.textContent)).toEqual(['Silver key2 of 4', 'Worn boots4 of 4']);
 
     await user.click(screen.getByRole('button', { name: 'Loot (2): Harbour Guard' }));
@@ -386,7 +389,7 @@ describe('CampaignEncountersPage', () => {
   });
 
   it('shows the names of saved loot', async () => {
-    openEncounters([
+    const { user } = openEncounters([
       encounterFixture({
         combatants: [
           combatantFixture({ loot: [{ __typename: 'LootItem', entryId: toadIdol.id, text: null, carriers: null }] }),
@@ -394,8 +397,49 @@ describe('CampaignEncountersPage', () => {
       }),
     ]);
 
-    expect(await screen.findByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Loot: Toad Idol: Harbour Guard' }));
+    expect(screen.getByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
     expect(screen.getByText('Legendary')).toBeInTheDocument();
+  });
+
+  it('folds the loot into one line, opens it with the keyboard and keeps what was rolled', async () => {
+    const loot = [{ __typename: 'LootItem', entryId: null, text: '2d6 gold', carriers: null }];
+    const { user, container } = openEncounters([encounterFixture({ combatants: [combatantFixture({ loot })] })]);
+
+    const line = await screen.findByRole('button', { name: 'Loot: 2d6 gold: Harbour Guard' });
+    expect(line).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('list', { name: 'Loot' })).not.toBeInTheDocument();
+
+    line.focus();
+    await user.keyboard('{Enter}');
+    expect(line).toHaveAttribute('aria-expanded', 'true');
+    await user.click(screen.getByRole('button', { name: 'Roll 2d6 gold: 2d6' }));
+    const rolled = screen.getByText('2d6 gold: rolled').parentElement!.textContent;
+    await expectNoAxeViolations(container);
+
+    line.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('list', { name: 'Loot' })).not.toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    expect(screen.getByText('2d6 gold: rolled').parentElement).toHaveTextContent(rolled!, {
+      normalizeWhitespace: false,
+    });
+  });
+
+  it('orders the sections from the difficulty to the links and explains the rating behind a hint', async () => {
+    const { user } = openEncounters([encounterFixture()]);
+
+    const encounter = within(await screen.findByRole('article', { name: 'Ambush at the docks' }));
+    expect(encounter.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      'Difficulty',
+      'Characters taking part',
+      'Opponents and allies',
+      'Scenes and session',
+    ]);
+    const hint = encounter.getByRole('button', { name: /^How the difficulty is rated: The XP of all enemies/ });
+    hint.focus();
+    await user.keyboard('{Enter}');
+    expect(await screen.findByRole('dialog', { name: 'How the difficulty is rated' })).toBeInTheDocument();
   });
 
   it('takes every active character until some are chosen', async () => {

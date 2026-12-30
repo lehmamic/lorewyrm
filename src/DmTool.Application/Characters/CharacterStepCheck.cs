@@ -17,12 +17,15 @@ internal sealed class CharacterStepCheck
 
     private readonly CharacterRuleSession _session;
     private readonly PluginWorkflow _workflow;
+    private readonly EntryLevels? _levels;
+    private readonly OfferedEntries? _offers;
     private readonly IReadOnlyDictionary<string, bool> _ruleOptions;
     private readonly string? _kept;
     private readonly string _locale;
     private readonly string? _finished;
     private readonly IReadOnlyList<JsonElement> _purchasesBefore;
-    private readonly Dictionary<(string Operation, string Step, string Character), JsonElement> _answers = [];
+    private readonly Dictionary<(string Step, string Character), StepAnswer> _options = [];
+    private readonly Dictionary<(string Step, string Character), JsonElement> _issues = [];
 
     public CharacterStepCheck(
         CharacterRuleSession session,
@@ -30,15 +33,18 @@ internal sealed class CharacterStepCheck
         Campaign? campaign,
         RulePlugin plugin,
         PluginWorkflow workflow,
+        OfferedEntries offers,
         string locale)
     {
         _session = session;
         _workflow = workflow;
+        _levels = EntryLevels.Of(plugin.Pack);
+        _offers = WantsOffers(plugin) ? offers : null;
         _locale = locale;
         _ruleOptions = PluginRuleOptions.Of(plugin.Pack, character, campaign);
-        _kept = character.State is { } finished ? CharacterState.KeptOf(finished, workflow) : null;
-        _finished = character.State is { } earlier ? CharacterAdditions.AddTo(earlier, character.Additions) : null;
-        _purchasesBefore = character.State is { } former
+        _kept = character.WorkflowBase is { } finished ? CharacterState.KeptOf(finished, workflow) : null;
+        _finished = character.WorkflowBase is { } earlier ? CharacterAdditions.AddTo(earlier, character.Additions) : null;
+        _purchasesBefore = character.WorkflowBase is { } former
             ? CharacterShop.PurchasesOf(CharacterState.Read(former, character.RuleSystemId))
             : [];
     }
@@ -74,8 +80,7 @@ internal sealed class CharacterStepCheck
         var (problems, sells) = await ShopProblemsAsync(step, ruled, state, cancellationToken);
         found.AddRange(problems.Select(problem => new StepIssue(problem)));
 
-        var issues = await InvokeAsync(
-            PluginOperation.ValidateStep, step, ruled, RulePluginSchemas.StepIssues, cancellationToken);
+        var issues = await PluginIssuesAsync(step, ruled, cancellationToken);
         found.AddRange(issues.EnumerateArray().Select(issue => new StepIssue(
             issue.GetProperty("message").GetString()!,
             issue.TryGetProperty("choice", out var choice) ? choice.GetString() : null)));
@@ -99,8 +104,8 @@ internal sealed class CharacterStepCheck
         return (isJudged ? [.. await ProblemsOfAsync(shop, purchases, cancellationToken)] : [], true);
     }
 
-    public Task<JsonElement> OptionsAsync(PluginWorkflowStep step, string ruled, CancellationToken cancellationToken) =>
-        InvokeAsync(PluginOperation.Options, step, ruled, RulePluginSchemas.StepOptions, cancellationToken);
+    public async Task<JsonElement> OptionsAsync(PluginWorkflowStep step, string ruled, CancellationToken cancellationToken) =>
+        (await AnswerAsync(step, ruled, cancellationToken)).Options;
 
     public async Task<IReadOnlyList<(string Key, JsonElement Choice)>> ChoicesOfAsync(
         PluginWorkflowStep step, JsonElement options, JsonElement state, CancellationToken cancellationToken) =>
@@ -116,13 +121,21 @@ internal sealed class CharacterStepCheck
             return [.. offered.EnumerateArray().Select(open => (open.GetProperty("key").GetString()!, open.GetProperty("choice")))];
         }
 
-        return step.Choices is { } declared
-            ? [.. declared.EnumerateArray().Select(choice => ($"{_workflow.Id}#{IdOf(choice)}", choice))]
-            : await CharacterTrace.OpenChoicesAsync(
-                state,
-                id => _session.FindEntryAsync(id, cancellationToken),
-                ids => _session.LoadAllAsync(ids, cancellationToken));
+        return step.Choices is null ? await OpenChoicesAsync(state, cancellationToken) : DeclaredIn(step);
     }
+
+    private IReadOnlyList<(string Key, JsonElement Choice)> DeclaredIn(PluginWorkflowStep step) =>
+        step.Choices is { } declared
+            ? [.. declared.EnumerateArray().Select(choice => ($"{_workflow.Id}#{IdOf(choice)}", choice))]
+            : [];
+
+    private Task<IReadOnlyList<(string Key, JsonElement Choice)>> OpenChoicesAsync(
+        JsonElement state, CancellationToken cancellationToken) =>
+        CharacterTrace.OpenChoicesAsync(
+            state,
+            id => _session.FindEntryAsync(id, cancellationToken),
+            _levels,
+            ids => _session.LoadAllAsync(ids, cancellationToken));
 
     private static bool IsSame(IReadOnlyList<JsonElement> purchases, IReadOnlyList<JsonElement> before) =>
         purchases.Count == before.Count
@@ -137,8 +150,7 @@ internal sealed class CharacterStepCheck
     private async Task<CharacterShop?> ShopOfAsync(
         PluginWorkflowStep step, string character, CancellationToken cancellationToken)
     {
-        var options = await InvokeAsync(
-            PluginOperation.Options, step, character, RulePluginSchemas.StepOptions, cancellationToken);
+        var options = await OptionsAsync(step, character, cancellationToken);
         return options.TryGetProperty("shop", out var shop) ? new CharacterShop(shop) : null;
     }
 
@@ -191,19 +203,96 @@ internal sealed class CharacterStepCheck
 
     private static string IdOf(JsonElement element) => element.GetProperty("id").GetString()!;
 
+    // The hooks are pure, the same draft gets the same answer
+    private async Task<JsonElement> PluginIssuesAsync(
+        PluginWorkflowStep step, string ruled, CancellationToken cancellationToken)
+    {
+        if (!_issues.TryGetValue((step.Id, ruled), out var issues))
+        {
+            var offered = _offers is null ? null : (await AnswerAsync(step, ruled, cancellationToken)).Offered;
+            _issues[(step.Id, ruled)] = issues = await InvokeAsync(
+                PluginOperation.ValidateStep, step, ruled, offered, RulePluginSchemas.StepIssues, cancellationToken);
+        }
+
+        return issues;
+    }
+
+    private async Task<StepAnswer> AnswerAsync(PluginWorkflowStep step, string ruled, CancellationToken cancellationToken)
+    {
+        if (!_options.TryGetValue((step.Id, ruled), out var answer))
+        {
+            _options[(step.Id, ruled)] = answer = _offers is null
+                ? await AskOptionsAsync(step, ruled, null, cancellationToken)
+                : await AskWithOffersAsync(_offers, step, ruled, cancellationToken);
+        }
+
+        return answer;
+    }
+
+    // Twin of askWithOfferedEntries of the app, both run fixtures/offered-entries-cases.json
+    private async Task<StepAnswer> AskWithOffersAsync(
+        OfferedEntries offers, PluginWorkflowStep step, string ruled, CancellationToken cancellationToken)
+    {
+        using var character = JsonDocument.Parse(ruled);
+        var filters = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        AddFilters(filters, await OpenChoicesAsync(character.RootElement, cancellationToken));
+        AddFilters(filters, DeclaredIn(step));
+
+        var answer = await AskOptionsAsync(step, ruled, await IdsOfAsync(offers, filters, cancellationToken), cancellationToken);
+        if (answer.Options.TryGetProperty("choices", out _)
+            && AddFilters(filters, await ChoicesOfAnyStepAsync(step, answer.Options, character.RootElement, cancellationToken)))
+        {
+            answer = await AskOptionsAsync(step, ruled, await IdsOfAsync(offers, filters, cancellationToken), cancellationToken);
+        }
+
+        return answer;
+    }
+
+    private static bool AddFilters(
+        Dictionary<string, JsonElement> filters, IReadOnlyList<(string Key, JsonElement Choice)> choices)
+    {
+        var isChanged = false;
+        foreach (var (key, choice) in choices)
+        {
+            if (PluginTexts.Field(choice, "from") is { } from)
+            {
+                isChanged |= !filters.TryGetValue(key, out var known) || !JsonElement.DeepEquals(known, from);
+                filters[key] = from;
+            }
+        }
+
+        return isChanged;
+    }
+
+    private static async Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> IdsOfAsync(
+        OfferedEntries offers, Dictionary<string, JsonElement> filters, CancellationToken cancellationToken)
+    {
+        var offered = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+        foreach (var (key, from) in filters)
+        {
+            offered[key] = await offers.IdsAsync(from, cancellationToken);
+        }
+
+        return offered;
+    }
+
+    private async Task<StepAnswer> AskOptionsAsync(
+        PluginWorkflowStep step,
+        string ruled,
+        IReadOnlyDictionary<string, IReadOnlyList<string>>? offered,
+        CancellationToken cancellationToken) =>
+        new(
+            await InvokeAsync(PluginOperation.Options, step, ruled, offered, RulePluginSchemas.StepOptions, cancellationToken),
+            offered);
+
     private async Task<JsonElement> InvokeAsync(
         string operation,
         PluginWorkflowStep step,
         string ruled,
+        IReadOnlyDictionary<string, IReadOnlyList<string>>? offered,
         string outputDefinition,
         CancellationToken cancellationToken)
     {
-        // The hooks are pure, the same draft gets the same answer
-        if (_answers.TryGetValue((operation, step.Id, ruled), out var known))
-        {
-            return known;
-        }
-
         var request = new JsonObject
         {
             ["workflow"] = _workflow.Id,
@@ -221,6 +310,11 @@ internal sealed class CharacterStepCheck
             request["kept"] = JsonNode.Parse(_kept);
         }
 
+        if (offered is not null)
+        {
+            request["offered"] = JsonSerializer.SerializeToNode(offered);
+        }
+
         var response = await _session.InvokeAsync(
             operation,
             (RulePluginSchemas.StepRequest, JsonSerializer.SerializeToElement(request)),
@@ -228,6 +322,14 @@ internal sealed class CharacterStepCheck
             0,
             _locale,
             cancellationToken);
-        return _answers[(operation, step.Id, ruled)] = response.Result;
+        return response.Result;
     }
+
+    private static bool WantsOffers(RulePlugin plugin)
+    {
+        using var manifest = JsonDocument.Parse(plugin.ManifestJson);
+        return PluginTexts.Flag(manifest.RootElement, "offeredEntries");
+    }
+
+    private sealed record StepAnswer(JsonElement Options, IReadOnlyDictionary<string, IReadOnlyList<string>>? Offered);
 }

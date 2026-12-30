@@ -93,6 +93,7 @@ export type AppCommand = {
   section: AppCommandSection;
   effect: AppCommandEffect;
   icon?: ReactNode;
+  shortcut?: string;
   parameters: AppCommandParameters;
   isAvailable: boolean;
   run: (parameters: AppCommandValues, origin: AppCommandOrigin) => void | Promise<void>;

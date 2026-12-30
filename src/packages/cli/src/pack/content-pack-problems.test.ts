@@ -12,7 +12,11 @@ const copies: string[] = [];
 
 type Section = { id: string; title: Record<string, string>; text: Record<string, string>; untranslated?: string[] };
 type Pack = {
-  manifest: { facets: Record<string, unknown>[]; sources: { id: string; published?: string; cover?: string }[] };
+  manifest: {
+    facets: Record<string, unknown>[];
+    values?: Record<string, unknown>;
+    sources: { id: string; published?: string; cover?: string }[];
+  };
   entries: Record<string, unknown>[];
   books: { source: string; chapters: { id: string; sections: Section[] }[] }[];
 };
@@ -127,8 +131,9 @@ describe('content packs', () => {
         '[Nowhere](section:magic/unknown)',
         '[Spell](entry:ember-dart)',
       ].join(' ');
+      casting!.text['de'] = 'Zauber.';
       schools!.id = casting!.id;
-      delete schools!.text['de'];
+      schools!.text = { en: 'Schools.' };
     });
 
     expect(contentPackProblems(directory)).toEqual([
@@ -152,12 +157,62 @@ describe('content packs', () => {
     ]);
   });
 
+  it('checks the heading of a section link against the text of the language of the link', () => {
+    const linking = (slugs: { en: string; de: string }, untranslated: boolean) =>
+      contentPackProblems(
+        copyOf('dnd-2024-sample', (pack) => {
+          const [casting, schools] = pack.books.find(({ source }) => source === 'sample-book')!.chapters[0]!.sections;
+          casting!.text = {
+            en: `[Schools](section:magic/schools#${slugs.en})`,
+            de: `[Schulen](section:magic/schools#${slugs.de})`,
+          };
+          schools!.text = { en: '## Open flame\n\n## ![](images/cave-toad.png)', de: '## Offene Flämme' };
+          if (untranslated) {
+            delete schools!.text['de'];
+            schools!.untranslated = ['de'];
+          }
+        }),
+      );
+    const problem = (slug: string, language: string) =>
+      `sample-book:magic/casting: section:magic/schools#${slug} links to no heading of the '${language}' text of the section`;
+
+    expect(linking({ en: 'open-flame', de: 'offene-fl%C3%A4mme' }, false)).toEqual([]);
+    expect(linking({ en: 'open-flame', de: 'open-flame' }, true)).toEqual([]);
+    expect(linking({ en: 'open-flame', de: 'open-flame' }, false)).toEqual([problem('open-flame', 'de')]);
+    expect(linking({ en: 'gone', de: 'offene-flämme' }, true)).toEqual([
+      problem('gone', 'en'),
+      problem('offene-flämme', 'en'),
+    ]);
+    expect(linking({ en: '', de: '%zz' }, false)).toEqual([problem('', 'en'), problem('%zz', 'de')]);
+  });
+
   it('rejects a facet that is declared twice', () => {
     const directory = copyOf('dnd-2024-sample', (pack) => {
       pack.manifest.facets.push({ ...pack.manifest.facets[0]! });
     });
 
     expect(contentPackProblems(directory)).toEqual(['the facet spell.level is declared twice']);
+  });
+
+  it('takes a name for a value of the pack in every language of the pack', () => {
+    const named = (values: Record<string, unknown>) =>
+      contentPackProblems(
+        copyOf('dnd-2024-sample', (pack) => {
+          pack.manifest.values = values;
+        }),
+      );
+
+    expect(named({ 'lantern.charges': { label: { en: 'Lantern charges', de: 'Laternenladungen' } } })).toEqual([]);
+    expect(named({ lanternCharges: { label: { en: 'Lantern charges' } } })).toEqual([
+      'the value lanternCharges: the name has no de text',
+    ]);
+    expect(named({ lanternCharges: { label: { en: 'Lantern charges', de: ' ' } } })).toEqual([
+      'the value lanternCharges: the name has no de text',
+    ]);
+    expect(named({ lanternCharges: { label: { en: 'Charges', de: 'Ladungen' }, max: 3 } })).toEqual([
+      expect.stringContaining('/manifest/values/lanternCharges'),
+    ]);
+    expect(named({ 'Lantern Charges': { label: { en: 'Charges', de: 'Ladungen' } } })).not.toEqual([]);
   });
 
   it('rejects a facet with values and entryType', () => {

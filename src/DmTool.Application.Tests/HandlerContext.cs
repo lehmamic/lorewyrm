@@ -19,6 +19,7 @@ using DmTool.Application.Images;
 using DmTool.Application.Invitations;
 using DmTool.Application.Mail;
 using DmTool.Application.Migrations;
+using DmTool.Application.Notifications;
 using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.RuleSystems;
@@ -146,7 +147,7 @@ internal sealed class HandlerContext
     public ContentPackRetirements ContentPackRetirements =>
         new(Compendium, BookContent, ContentPacks, RuleSystems, RulePluginSelection, WriteLock, ContentPackImporter, MigrationRuns, Clock);
 
-    public PluginCompendium PluginCompendium => new(ContentPackImporter);
+    public PluginCompendium PluginCompendium => new(ContentPackImporter, ContentPacks, Clock);
 
     public RecordingLogger<RulePluginInstaller> InstallerLog { get; } = new();
 
@@ -227,6 +228,10 @@ internal sealed class HandlerContext
 
     public InMemorySessionMailQueue SessionMails { get; }
 
+    public NotificationResponses NotificationResponses => NotificationResponsesWith(Sessions);
+
+    public RetractedNotifications RetractedNotifications => RetractedNotificationsWith(Sessions);
+
     public RecordingLogger<SessionNotifier> NotifierLog { get; } = new();
 
     public SessionNotifier SessionNotifier =>
@@ -237,6 +242,14 @@ internal sealed class HandlerContext
             CurrentUser,
             Clock,
             NotifierLog);
+
+    public NotificationResponses NotificationResponsesWith(ISessionRepository sessions) =>
+        new(
+            Notifications, Campaigns, sessions, Characters, CharacterSecrets, RetractedNotificationsWith(sessions), Users,
+            CurrentUser, Policy);
+
+    public RetractedNotifications RetractedNotificationsWith(ISessionRepository sessions) =>
+        new(Notifications, sessions, new SessionMailOptions(SessionMailOptions.DefaultQuietPeriod), CurrentUser);
 
     public SessionEditor SessionEditor(ISessionRepository sessions) =>
         new(
@@ -289,7 +302,7 @@ internal sealed class HandlerContext
     public CharacterOptions CharacterOptions =>
         new(CompendiumEntryLookup, EntryReplacementCatalog, EngineSourceAccess, CharacterAccess, Compendium, Policy);
 
-    public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, CompendiumEntryLookup, EngineSourceAccess);
+    public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, CompendiumEntryLookup, EngineSourceAccess, new ValueNameCatalog(ContentPacks));
 
     public CharacterCalculator CharacterCalculator(IRuleEngine engine) =>
         new(CharacterRuleEngine(engine), ContentPacks, Clock, NullLogger<CharacterCalculator>.Instance);

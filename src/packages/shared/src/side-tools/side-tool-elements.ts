@@ -1,3 +1,5 @@
+import { focusMarkdownEditor } from '@lorewyrm/design-system';
+
 export const sideToolPanelId = 'side-tool-panel';
 export const sideToolPanelSelector = '[data-side-tools]';
 
@@ -8,9 +10,18 @@ export function isKeepingEscape(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest('[data-keeps-escape]') !== null;
 }
 
+// The panel focuses itself after it opens a place, so the element that has the focus there says so.
+export function holdToolFocus(element: HTMLElement): void {
+  element.setAttribute('data-takes-focus', '');
+  element.addEventListener('blur', () => element.removeAttribute('data-takes-focus'), { once: true });
+}
+
 export function focusShownTool(content: HTMLElement | null): void {
   const target = content?.querySelector<HTMLElement>(':scope > [data-side-tool]:not([hidden]) [data-takes-focus]');
-  (target ?? content)?.focus({ preventScroll: true });
+
+  if (!target || !focusMarkdownEditor(target)) {
+    (target ?? content)?.focus({ preventScroll: true });
+  }
 }
 
 export function isInSideTool(element: Element, toolId: string): boolean {

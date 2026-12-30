@@ -3,6 +3,11 @@ import {
   type CharacterDraft,
   type ChoiceSelection,
   type ChoiceState,
+  type CraftingHelpers,
+  type CraftingPrice,
+  type CraftingRecipe,
+  type CraftingRecipes,
+  type CraftingRequest,
   definePlugin,
   type DerivedStats,
   type Entry,
@@ -35,7 +40,18 @@ type Tool = { entry: Entry; data: ToolData; slug: string; isDrilled: boolean };
 
 type Bond = { drilled?: string; bondedTo?: string };
 
-type ItemData = { slot?: string; cover?: number; givesAction?: boolean; bond?: Bond };
+type Need = { drilled: string } | { level: number };
+
+type Craft = {
+  days: number;
+  cost: CraftingPrice;
+  quantity?: number;
+  requires?: Need[];
+  helpers?: { pace: CraftingHelpers['pace']; note?: LocalizedText };
+  note?: LocalizedText;
+};
+
+type ItemData = { slot?: string; cover?: number; givesAction?: boolean; bond?: Bond; craft?: Craft };
 
 const equippableTypes = ['wear', 'gear'];
 
@@ -490,6 +506,15 @@ function picksOf(selection: ChoiceSelection | undefined): string[] {
   return [...(selection?.options ?? []), ...(selection?.entries ?? [])];
 }
 
+function drillTexts({ character }: StepRequest, key: string, host: HostApiV1): NonNullable<ChoiceState['options']> {
+  return Object.fromEntries(
+    (character.choices[key]?.entries ?? []).flatMap((id) => {
+      const trick = (host.entries.get<Entry>(id)?.data as Partial<ToolData> | undefined)?.trick;
+      return trick ? [[id, { description: host.localize(trick) }]] : [];
+    }),
+  );
+}
+
 function issuesOf({ step, character }: StepRequest, host: HostApiV1): StepIssue[] {
   const issue = (code: string, en: string, de: string, choice?: string): StepIssue => ({
     code,
@@ -559,6 +584,43 @@ function issuesOf({ step, character }: StepRequest, host: HostApiV1): StepIssue[
     });
   }
   return [];
+}
+
+function requirementOf(need: Need, character: CharacterDraft, host: HostApiV1) {
+  if ('level' in need) {
+    return {
+      text: host.localize({ en: `At least level ${need.level}`, de: `Mindestens Stufe ${need.level}` }),
+      met: (character.level ?? 1) >= need.level,
+    };
+  }
+  const name = host.localize(host.entries.get<Entry>(need.drilled)!.name);
+  return {
+    text: host.localize({ en: `Drilled: ${name}`, de: `Eingeübt: ${name}` }),
+    met: toolsOf(character, host).some(({ entry, isDrilled }) => isDrilled && entry.id === need.drilled),
+  };
+}
+
+function recipeOf(craft: Craft, character: CharacterDraft, host: HostApiV1): CraftingRecipe {
+  const { days, cost, quantity, requires, helpers, note } = craft;
+  return {
+    ...(requires ? { requirements: requires.map((need) => requirementOf(need, character, host)) } : {}),
+    cost,
+    days,
+    ...(helpers
+      ? { helpers: { pace: helpers.pace, ...(helpers.note ? { note: host.localize(helpers.note) } : {}) } }
+      : {}),
+    ...(quantity ? { quantity } : {}),
+    ...(note ? { note: host.localize(note) } : {}),
+  };
+}
+
+function recipesOf({ character, entries }: CraftingRequest, host: HostApiV1): CraftingRecipes {
+  return Object.fromEntries(
+    entries.flatMap((id) => {
+      const craft = (host.entries.get<Entry>(id)?.data as ItemData | undefined)?.craft;
+      return craft ? [[id, recipeOf(craft, character, host)]] : [];
+    }),
+  );
 }
 
 export default definePlugin({
@@ -634,10 +696,17 @@ export default definePlugin({
     const choices = openChoices(request.character, (id) => host.entries.get<Entry>(id));
     const state = drillState(request, host);
     const drills = choices.filter(({ choice }) => choice.id === 'drills');
-    return { choices, states: Object.fromEntries(drills.map(({ key }) => [key, state])) };
+    return {
+      choices,
+      states: Object.fromEntries(drills.map(({ key }) => [key, { ...state, options: drillTexts(request, key, host) }])),
+    };
   },
 
   validateStep(request, host) {
     return issuesOf(request, host);
+  },
+
+  crafting(request, host) {
+    return recipesOf(request, host);
   },
 });

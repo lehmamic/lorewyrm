@@ -22,6 +22,8 @@ const outputDefinition = {
   describeOptions: 'OptionDescriptions',
   migrateStatblock: 'StatblockData',
   statblockChoices: 'StatblockChoices',
+  crafting: 'CraftingRecipes',
+  holding: 'HoldingAnswer',
 } as const;
 
 const inputDefinition = {
@@ -39,6 +41,8 @@ const inputDefinition = {
   describeOptions: 'OptionDescriptionRequest',
   migrateStatblock: 'MigrateStatblockRequest',
   statblockChoices: 'StatblockReadRequest',
+  crafting: 'CraftingRequest',
+  holding: 'HoldingRequest',
 } as const;
 
 function readBuilt(directory: string, file: string): unknown {
@@ -85,6 +89,56 @@ describe('the v1 schema', () => {
   )('accepts the character snapshots of %s, their migrated state, issues and stats', (_, plugin) => {
     const { bundle, compendium, snapshots } = plugin;
     expect(verifyPluginMigrations(bundle, snapshots, { compendium, schemaErrors }).failures).toEqual([]);
+  });
+
+  it('accepts running crafting work and refuses work that cannot go on', () => {
+    const work = { entry: 'test:gear:rope', cost: { amount: 3, currency: 'bits' }, days: 5, done: 0 };
+    const play = (one: object, id = 'rope-1') => ({ crafting: { [id]: one } });
+
+    expect(schemaErrors('CharacterPlay', play(work))).toEqual([]);
+    expect(schemaErrors('CharacterPlay', play({ ...work, quantity: 4, helpers: 2, pace: [2, 3] }))).toEqual([]);
+    expect(schemaErrors('CharacterPlay', play({ ...work, days: 0 }))).not.toEqual([]);
+    expect(schemaErrors('CharacterPlay', play({ ...work, done: -1 }))).not.toEqual([]);
+    expect(schemaErrors('CharacterPlay', play({ ...work, pace: [] }))).not.toEqual([]);
+    expect(schemaErrors('CharacterPlay', play({ entry: work.entry, days: 5, done: 0 }))).not.toEqual([]);
+    expect(schemaErrors('CharacterPlay', play(work, 'Rope 1'))).not.toEqual([]);
+  });
+
+  it('accepts a running holding and refuses a facility or a turn that makes no sense', () => {
+    const small = { id: 'small', name: { en: 'Small' } };
+    const facility = { entry: 'test:room:forge', size: small };
+    const name = { en: 'Smelt' };
+    const order = { facility: 'forge-1', entry: 'test:room:forge', name, left: 0 };
+    const play = (holding: object) => schemaErrors('CharacterPlay', { holding });
+
+    expect(
+      play({
+        called: 2,
+        facilities: {
+          'forge-1': {
+            ...facility,
+            build: { size: { ...small, id: 'large' }, days: 20, done: 7 },
+            order: { id: 'smelt', name, days: 7, done: 0, yields: [{ money: '2d6', times: 10, currency: 'bits' }] },
+          },
+        },
+        turns: {
+          1: {
+            days: 7,
+            orders: [
+              { ...order, cost: { amount: 3, currency: 'bits' }, results: [{ entry: 'test:gear:bar', count: 2 }] },
+            ],
+            built: [facility],
+            event: { table: 'test:table:news', results: [{ text: { en: 'Rain' } }] },
+          },
+        },
+        partners: { 'Q2hhcmFjdGVyOjE=': true },
+      }),
+    ).toEqual([]);
+    expect(play({ called: -1 })).not.toEqual([]);
+    expect(play({ facilities: { 'forge-1': { entry: 'test:room:forge' } } })).not.toEqual([]);
+    expect(play({ turns: { 0: { days: 7 } } })).not.toEqual([]);
+    expect(play({ turns: { 1: {} } })).not.toEqual([]);
+    expect(play({ partners: { 'Q2hhcmFjdGVyOjE=': false } })).not.toEqual([]);
   });
 
   it('rejects a choice written as text', () => {

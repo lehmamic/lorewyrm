@@ -79,6 +79,29 @@ public sealed class ChangeCharacterStepTests
     }
 
     [Fact]
+    public async Task AnAdditionCanRiseInTheChoiceOfTheLevelAndNowhereElse()
+    {
+        var state = State();
+        var character = _fixture.Start(state, stepId: "story");
+        character.CompleteWorkflow(WorldFactory.CreatedAt);
+        character.AddAddition(CompendiumEntryId.From(Tree), null, null, true, WorldFactory.CreatedAt);
+        character.StartWorkflow("grow", "traits", state, WorldFactory.CreatedAt);
+        _fixture.OptionsByStep["traits"] =
+            """
+            {"choices":[
+              {"key":"grow#rise","choice":{"id":"rise","type":"pick","count":1,"from":{"types":["kind"]}}},
+              {"key":"grow#other","choice":{"id":"other","type":"pick","count":1,"from":{"types":["kind"]}}}]}
+            """;
+
+        await _fixture.ChooseAsync(character, "traits", new StepChoiceChange("grow#rise", Entries: [Tree]));
+
+        Assert.Equal($"""["{Tree}"]""", DraftOf(character)["choices"]!["grow#rise"]!["entries"]!.ToJsonString());
+        var refused = await Assert.ThrowsAnyAsync<Exception>(() =>
+            _fixture.ChooseAsync(character, "traits", new StepChoiceChange("grow#other", Entries: [Tree])));
+        Assert.Contains("already have this", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task APickOpensANestedChoiceThatTheSameCallFills()
     {
         var character = _fixture.Start(Planted());
@@ -212,6 +235,18 @@ public sealed class ChangeCharacterStepTests
 
         Assert.Equal([line], changed.Changed);
         Assert.Equal(options, DraftOf(character)["choices"]![Lot]!["options"]!.ToJsonString());
+    }
+
+    [Fact]
+    public async Task ALaterLevelOfACreationChangesAlthoughABookOfALowerLevelIsLockedNow()
+    {
+        var chosen = Planted($$"""{"{{Tool}}":{"entries":["{{Lantern}}"] } }""");
+        var character = _fixture.Start(chosen);
+        character.ContinueCreation("grow", "traits", chosen, WorldFactory.CreatedAt);
+
+        await _fixture.ChooseAsync(character, "traits", new StepChoiceChange(Herb, Options: ["sage"]));
+
+        Assert.Equal("sage", DraftOf(character)["choices"]![Herb]!["options"]![0]!.GetValue<string>());
     }
 
     [Fact]

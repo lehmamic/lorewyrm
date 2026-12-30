@@ -8,7 +8,7 @@ import type { CharacterDraft } from '@lorewyrm/plugin-api';
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
 import { type ChoiceChangeRequest, ChoiceChangesProvider } from '../character-sheet/choice-changes-context';
-import { type ChosenList, chosenLists, listAtRest } from '../features/chosen-lists';
+import { type ChosenList, chosenLists, listAtRest, withSharers } from '../features/chosen-lists';
 import { reversedChanges, type SelectionChange } from '../features/list-selection';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
@@ -19,7 +19,7 @@ import { type RuleOptionSettings, useStepInputsOf } from '../workflows/step-inpu
 import { ChangeChoiceDialog } from './change-choice-dialog';
 import { type AddedEntry, characterDraftOf } from './character-draft-of';
 import type { ChoiceSaving } from './choice-saving';
-import { marksChoices, useOfferedChoices } from './use-changeable-choices';
+import { marksChoices, type Offered, useOfferedChoices } from './use-changeable-choices';
 import { useListsName } from './use-lists-name';
 
 type ChoiceChangesProps = Pick<LoadedRules, 'pack' | 'pluginId' | 'api'> & {
@@ -38,6 +38,7 @@ type Asked = ChoiceChangeRequest & { lists: readonly ChosenList[]; openedAt: num
 const choicesOf = (state: string | null | undefined) => (state ? (JSON.parse(state) as CharacterDraft).choices : {});
 
 const none: readonly ChosenList[] = [];
+const noStates: Offered['states'] = {};
 
 function returnFocus({ origin, fallbackFocus }: Asked) {
   const isThere = origin instanceof HTMLElement && origin.isConnected && origin !== document.body;
@@ -87,14 +88,21 @@ export function ChoiceChanges({
     latestState.current = state;
   }, [state]);
 
-  const change = useCallback((edited: readonly ChosenList[], request: ChoiceChangeRequest = {}) => {
-    openings.current += 1;
-    openedDialog.current = openings.current;
-    const { rest } = request;
-    const lists = rest ? edited.map((list) => listAtRest(list, rest)) : edited;
-    setAsked({ ...request, lists, openedAt: openings.current, origin: document.activeElement });
-  }, []);
-  const changes = useMemo(() => ({ lists, changeable, change }), [change, changeable, lists]);
+  const change = useCallback(
+    (edited: readonly ChosenList[], request: ChoiceChangeRequest = {}) => {
+      openings.current += 1;
+      openedDialog.current = openings.current;
+      const { rest } = request;
+      const all = withSharers(edited, changeable);
+      const lists = rest
+        ? all.map((list) => listAtRest(list, rest)).filter(({ changing }) => changing.length > 0)
+        : all;
+      setAsked({ ...request, lists, openedAt: openings.current, origin: document.activeElement });
+    },
+    [changeable],
+  );
+  const states = (lists && offered?.states) || noStates;
+  const changes = useMemo(() => ({ lists, changeable, change, states }), [change, changeable, lists, states]);
 
   const commands = useMemo(
     (): AppCommand[] =>

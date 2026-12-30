@@ -1,5 +1,4 @@
 using System.Text.Json;
-using DmTool.Application.RulePlugins;
 
 namespace DmTool.Application.Characters.Workflows;
 
@@ -12,8 +11,10 @@ internal static class CharacterTrace
     public static async Task<IReadOnlyList<TracedEntry>> OfAsync(
         JsonElement character,
         Func<string, Task<JsonElement?>> find,
+        EntryLevels? levels,
         Func<IReadOnlyCollection<string>, Task>? load = null)
     {
+        var contributorOf = await ContributorsAsync(character, find, levels, load);
         var found = new Dictionary<string, TracedEntry>(StringComparer.Ordinal);
         var order = new List<TracedEntry>();
         var pending = new Queue<(string Id, EntryOrigin Source)>(Roots(character));
@@ -35,26 +36,14 @@ internal static class CharacterTrace
             }
 
             var entry = await find(id);
-            IReadOnlyList<(string Key, JsonElement Choice)> choices =
-                entry is { } open ? [.. PluginPackReferences.OpenEntryChoices(open, character)] : [];
-            var traced = new TracedEntry(id, entry, [source], choices);
+            var contributor = contributorOf(id, entry);
+            var traced = new TracedEntry(id, entry, contributor.Level, [source], contributor.Choices);
             found[id] = traced;
             order.Add(traced);
 
-            foreach (var grant in GrantsOf(traced, character).Where(grant => Text(grant, "type") == "entry"))
+            foreach (var (given, from, role) in contributor.Entries(id, character))
             {
-                pending.Enqueue((
-                    grant.GetProperty("entry").GetString()!,
-                    new EntryOrigin(id, source.Root, Text(grant, "as"))));
-            }
-
-            foreach (var (key, choice) in choices)
-            {
-                var role = Text(choice, "type") == "pick" ? Text(choice, "grantAs") : null;
-                foreach (var picked in PickedEntries(character, key))
-                {
-                    pending.Enqueue((picked, new EntryOrigin(key, source.Root, role)));
-                }
+                pending.Enqueue((given, new EntryOrigin(from, source.Root, role)));
             }
         }
 
@@ -64,21 +53,100 @@ internal static class CharacterTrace
     public static async Task<IReadOnlyList<(string Key, JsonElement Choice)>> OpenChoicesAsync(
         JsonElement character,
         Func<string, Task<JsonElement?>> find,
-        Func<IReadOnlyCollection<string>, Task> load)
+        EntryLevels? levels,
+        Func<IReadOnlyCollection<string>, Task>? load = null)
     {
-        var open = new List<(string, JsonElement)>();
         string[] owned = [.. OwnedIn(character, "entries").Select(entry => entry.Id).Distinct(StringComparer.Ordinal)];
-        await load(owned);
+        var running = levels is null
+            ? []
+            : PluginTexts.Strings(PluginTexts.Field(character.GetProperty("choices"), levels.RunningKey), "entries");
+        if (load is not null)
+        {
+            await load([.. owned, .. running]);
+        }
+
+        var contributorOf = await ContributorsAsync(character, find, levels, load);
+        var open = new List<(string, JsonElement)>();
+        var known = new HashSet<string>(StringComparer.Ordinal);
         foreach (var id in owned)
         {
-            if (await find(id) is { } entry)
+            var entry = await find(id);
+            known.Add(RisingEntries.CurrentIdOf(id, entry));
+            open.AddRange(contributorOf(id, entry).Choices);
+        }
+
+        foreach (var id in running)
+        {
+            var entry = await find(id);
+            if (!known.Contains(RisingEntries.CurrentIdOf(id, entry)))
             {
-                open.AddRange(PluginPackReferences.OpenEntryChoices(entry, character));
+                open.AddRange(contributorOf(id, entry).Choices);
             }
         }
 
         return open;
     }
+
+    public static IEnumerable<(string Id, string? Role)> OwnedIn(JsonElement owner, string property) =>
+        PluginTexts.Items(owner, property).SelectMany(entry =>
+            OwnedIn(entry, "children").Prepend((entry.GetProperty("id").GetString()!, PluginTexts.String(entry, "as"))));
+
+    private static async Task<Func<string, JsonElement?, Contributor>> ContributorsAsync(
+        JsonElement character,
+        Func<string, Task<JsonElement?>> find,
+        EntryLevels? levels,
+        Func<IReadOnlyCollection<string>, Task>? load)
+    {
+        var full = PluginTexts.Number(character, "level") ?? 1;
+        if (levels is null)
+        {
+            return (_, entry) => Contributor.Of(entry, character, full);
+        }
+
+        string[] wave = [.. Roots(character).Select(root => root.Id)];
+        if (load is not null)
+        {
+            await load(wave);
+        }
+
+        var rising = await RisingEntries.OfAsync(character, full, find, levels);
+        var reached = new Dictionary<string, Contributor>(StringComparer.Ordinal);
+        var pending = new Queue<(string Id, int Level)>(wave.Select(id => (id, full)));
+        var loaded = pending.Count;
+        while (pending.TryDequeue(out var next))
+        {
+            if (load is not null && loaded == 0)
+            {
+                loaded = pending.Count + 1;
+                await load([next.Id, .. pending.Select(queued => queued.Id)]);
+            }
+
+            loaded--;
+            var entry = await find(next.Id);
+            var own = rising.Find(next.Id, entry);
+            var level = own?.Level ?? next.Level;
+            var current = RisingEntries.CurrentIdOf(next.Id, entry);
+            // What an entry gives only grows with its level, so the highest one is found once nothing rises any more
+            if (reached.TryGetValue(current, out var known) && known.Level >= level)
+            {
+                continue;
+            }
+
+            var contributor = Contributor.Of(GivingOf(entry, own, levels), character, level);
+            reached[current] = contributor;
+            foreach (var (id, _, _) in contributor.Entries(next.Id, character))
+            {
+                pending.Enqueue((id, level));
+            }
+        }
+
+        return (id, entry) => reached[RisingEntries.CurrentIdOf(id, entry)];
+    }
+
+    private static JsonElement? GivingOf(JsonElement? entry, RisingEntry? own, EntryLevels levels) =>
+        entry is not { } found || own is { Level: 0 } ? null
+        : own is { IsFirst: false } ? levels.AsLater(found)
+        : found;
 
     private static IEnumerable<(string Id, EntryOrigin Source)> Roots(JsonElement character)
     {
@@ -96,52 +164,11 @@ internal static class CharacterTrace
         {
             if (!choice.Name.Contains(':', StringComparison.Ordinal))
             {
-                foreach (var id in EntriesOf(choice.Value))
+                foreach (var id in PluginTexts.Strings(choice.Value, "entries"))
                 {
                     yield return (id, new EntryOrigin(choice.Name, choice.Name, null));
                 }
             }
         }
     }
-
-    private static IEnumerable<JsonElement> GrantsOf(TracedEntry traced, JsonElement character)
-    {
-        if (traced.Entry is not { } entry)
-        {
-            return [];
-        }
-
-        var (_, steps) = PluginPackReferences.ReachedSteps(entry, character);
-        var chosen = traced.Choices.SelectMany(open => ChosenOptions(character, open.Key, open.Choice));
-        return Items(entry, "grants")
-            .Concat(steps.SelectMany(step => Items(step, "grants")))
-            .Concat(chosen.SelectMany(option => Items(option, "grants")));
-    }
-
-    private static IEnumerable<JsonElement> ChosenOptions(JsonElement character, string key, JsonElement choice)
-    {
-        var picked = character.GetProperty("choices").TryGetProperty(key, out var selection)
-            ? Items(selection, "options").Select(option => option.GetString()).ToHashSet(StringComparer.Ordinal)
-            : [];
-        var offered = Text(choice, "type") == "table"
-            ? Items(choice, "rows").Select(row => row.GetProperty("result"))
-            : Items(choice, "options");
-        return offered.Where(option => picked.Contains(Text(option, "id")));
-    }
-
-    private static IEnumerable<string> PickedEntries(JsonElement character, string key) =>
-        character.GetProperty("choices").TryGetProperty(key, out var selection) ? EntriesOf(selection) : [];
-
-    private static IEnumerable<string> EntriesOf(JsonElement selection) =>
-        Items(selection, "entries").Select(id => id.GetString()!);
-
-    private static IEnumerable<(string Id, string? Role)> OwnedIn(JsonElement owner, string property) =>
-        Items(owner, property).SelectMany(entry =>
-            OwnedIn(entry, "children").Prepend((entry.GetProperty("id").GetString()!, Text(entry, "as"))));
-
-    private static IEnumerable<JsonElement> Items(JsonElement owner, string property) =>
-        owner.TryGetProperty(property, out var items) ? items.EnumerateArray() : Enumerable.Empty<JsonElement>();
-
-    private static string? Text(JsonElement owner, string property) =>
-        owner.TryGetProperty(property, out var value) ? value.GetString() : null;
 }

@@ -3,15 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import {
-  type CharacterDraft,
-  type Choice,
-  type ChoiceOption,
-  type Grant,
-  openChoices,
-  type PluginBundle,
-} from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Choice, ChoiceOption, Grant, PluginBundle } from '@lorewyrm/plugin-api';
 
+import { openChoices } from '../../rule-engine/character-entries';
+import { packFind } from '../../rule-engine/pack-find';
 import type { PluginHost } from '../../rule-engine/plugin-host';
 import { characterFixture, createFixtureApi, workflowDraftFixture } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
@@ -84,7 +79,7 @@ function campWith(kit: Choice): SetUp {
   const entries = caravan.pack.entries.map((entry) =>
     entry.id === 'drift-caravan:home:dune' ? { ...entry, choices: [kit] } : entry,
   );
-  const find = (id: string) => entries.find((entry) => entry.id === id) ?? null;
+  const find = packFind((id: string) => entries.find((entry) => entry.id === id) ?? null, {});
   return {
     bundle: { ...caravan, pack: { ...caravan.pack, entries } },
     hooks: () => ({

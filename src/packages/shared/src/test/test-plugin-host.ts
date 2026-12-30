@@ -1,10 +1,19 @@
 import { join } from 'node:path';
 
-import { type Entry, type PluginBundle, pluginKey, type PluginOperation } from '@lorewyrm/plugin-api';
+import {
+  type Entry,
+  type PluginBundle,
+  pluginKey,
+  type PluginOperation,
+  type StepOptions,
+  type StepRequest,
+} from '@lorewyrm/plugin-api';
 import { createFakeHost, readPluginDirectory } from '@lorewyrm/plugin-api/testing';
 import { repositoryRoot } from '@lorewyrm/plugin-api/testing/repository';
 
 import { migrateChoices } from '../rule-engine/migrate-choices';
+import { askWithOfferedEntries } from '../rule-engine/offered-entries';
+import type { PackValues } from '../rule-engine/pack-values';
 import { PluginError } from '../rule-engine/plugin-error';
 import { PluginErrorKind } from '../rule-engine/plugin-error-kind';
 import type { PluginCallOptions, PluginHost } from '../rule-engine/plugin-host';
@@ -21,6 +30,9 @@ const directories = {
   'drift-caravan': 'src/packages/plugin-api/fixtures/plugins/drift-caravan',
   'ember-choir': 'src/packages/plugin-api/fixtures/plugins/ember-choir',
   'kite-yard': 'src/packages/plugin-api/fixtures/plugins/kite-yard',
+  'knot-loft': 'src/packages/plugin-api/fixtures/plugins/knot-loft',
+  'moss-courier': 'src/packages/plugin-api/fixtures/plugins/moss-courier',
+  'twin-trades': 'src/packages/plugin-api/fixtures/plugins/twin-trades',
 };
 
 type TestPluginId = keyof typeof directories;
@@ -57,7 +69,7 @@ function withCompendium(bundle: PluginBundle): PluginBundle {
   return { ...bundle, pack: { ...bundle.pack, entries: [...bundle.pack.entries, ...added] } };
 }
 
-export function rulePluginFixture(bundle: PluginBundle) {
+export function rulePluginFixture(bundle: PluginBundle, packValues: PackValues = {}) {
   const { manifest, pack, script } = bundle;
 
   return {
@@ -69,6 +81,7 @@ export function rulePluginFixture(bundle: PluginBundle) {
     script,
     pack: JSON.stringify(pack),
     theme: pack.theme ? JSON.stringify(pack.theme) : null,
+    packValues: JSON.stringify(packValues),
     replacedEntries: [],
   };
 }
@@ -80,10 +93,11 @@ export function createTestPluginHost(
   const bundles = Array.isArray(bundlesOrOverrides) ? bundlesOrOverrides : [];
   const overrides = Array.isArray(bundlesOrOverrides) ? moreOverrides : bundlesOrOverrides;
   const host = createFakeHost();
-  const manifests = new Map<string, PluginBundle['manifest']>();
+  const loaded = new Map<string, PluginBundle>();
   const load = (bundle: PluginBundle) => {
-    manifests.set(bundle.manifest.id, bundle.manifest);
-    host.load(withCompendium(bundle));
+    const complete = withCompendium(bundle);
+    loaded.set(bundle.manifest.id, complete);
+    host.load(complete);
   };
   bundles.forEach(load);
   const call = async <T>(
@@ -116,7 +130,7 @@ export function createTestPluginHost(
       }
       if (!entries || missing.size === 0) {
         if (failure !== undefined) {
-          const plugin = manifests.get(pluginId.split('@')[0]!);
+          const plugin = loaded.get(pluginId.split('@')[0]!)?.manifest;
           throw new PluginError(PluginErrorKind.ScriptError, pluginId, operation, String(failure), [], plugin);
         }
         return result as T;
@@ -128,6 +142,16 @@ export function createTestPluginHost(
     }
   };
 
+  const askStep = async (id: string, request: StepRequest, options?: PluginCallOptions) => {
+    const bundle = loaded.get(id.split('@')[0]!);
+    return (
+      bundle &&
+      askWithOfferedEntries(bundle, request, options?.entries, (asked) =>
+        call<StepOptions>(id, 'options', asked, options),
+      )
+    );
+  };
+
   return {
     load: (bundle) =>
       Array.isArray(bundlesOrOverrides) ? Promise.resolve().then(() => load(bundle)) : Promise.resolve(),
@@ -136,12 +160,16 @@ export function createTestPluginHost(
     validateChoices: (id, draft, options) => call(id, 'validateChoices', draft, options),
     describeRolls: (id, request, options) => call(id, 'describeRolls', request, options),
     difficulty: (id, request, options) => call(id, 'difficulty', request, options),
-    options: (id, request, options) => call(id, 'options', request, options),
-    validateStep: (id, request, options) => call(id, 'validateStep', request, options),
+    options: async (id, request, options) =>
+      (await askStep(id, request, options))?.options ?? call(id, 'options', request, options),
+    validateStep: async (id, request, options) =>
+      call(id, 'validateStep', (await askStep(id, request, options))?.request ?? request, options),
     readStatblock: (id, request, options) => call(id, 'readStatblock', request, options),
     statblockChoices: (id, request, options) => call(id, 'statblockChoices', request, options),
     describeStatblock: (id, request, options) => call(id, 'describeStatblock', request, options),
     describeOptions: (id, request, options) => call(id, 'describeOptions', request, options),
+    crafting: (id, request, options) => call(id, 'crafting', request, options),
+    holding: (id, request, options) => call(id, 'holding', request, options),
     migrate: (id, request, options) => migrateChoices(request, (choices) => call(id, 'migrate', choices, options)),
     dispose: () => undefined,
     ...overrides,

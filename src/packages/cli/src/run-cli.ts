@@ -7,32 +7,49 @@ import type { ContentPack } from '@lorewyrm/plugin-api';
 
 import { inspectPackage } from './inspect/inspect-package.ts';
 import { checkOptions } from './pack/check-options.ts';
-import { requireValidContentPack } from './pack/content-pack-problems.ts';
+import { invalidContentPack, requireValidContentPack } from './pack/content-pack-problems.ts';
 import { entryTypeWarnings } from './pack/entry-type-warnings.ts';
+import { lostTagWarnings, omitProblems, overviewLines } from './pack/overview-lines.ts';
+import { packOverview } from './pack/pack-overview.ts';
+import { requireValidRollTables, rollTableWarnings } from './pack/roll-table-warnings.ts';
 import { textWarnings } from './pack/text-warnings.ts';
-import { buildPlugin, pluginEntries } from './plugin/build-plugin.ts';
+import { buildPlugin, pluginEntries, srdEntries } from './plugin/build-plugin.ts';
 import { devPlugin } from './plugin/dev-plugin.ts';
 import { readNamedPlugin } from './plugin/read-plugin-pack.ts';
 import { releasePlugin } from './plugin/release-plugin.ts';
 import { testPlugin } from './plugin/test-plugin.ts';
 import { previewPlugin, screenshotOptions } from './preview/preview-plugin.ts';
 import { displayPath, readJson } from './read-json.ts';
+import { strictFailure } from './strict-failure.ts';
 import { uploadPackage } from './upload/upload-package.ts';
 import { UsageError } from './usage-error.ts';
 
 type Command = { parameters: string; summary: string; run: (args: string[]) => Promise<number | void> };
 
+const strictOption = { strict: { type: 'boolean', default: false } } as const;
+
 const commands: Record<string, Command> = {
   upload: {
-    parameters: '<folder|zip> [--target local|production] [--dry-run]',
-    summary: 'Checks a rule plugin or content pack and uploads it to a server',
+    parameters: '<folder|zip> [--target local|production] [--dry-run] [--details] [--strict]',
+    summary:
+      'Checks a rule plugin or content pack and uploads it to a server. --details names the ids of the overview, --strict ends with an error after warnings',
     run: async (args) => {
       const { positionals, values } = parse(
         args,
-        { target: { type: 'string', default: 'local' }, 'dry-run': { type: 'boolean', default: false } },
+        {
+          target: { type: 'string', default: 'local' },
+          'dry-run': { type: 'boolean', default: false },
+          details: { type: 'boolean', default: false },
+          ...strictOption,
+        },
         { min: 1, max: 1 },
       );
-      await uploadPackage(resolve(positionals[0]!), { target: values.target, isDryRun: values['dry-run'] });
+      await uploadPackage(resolve(positionals[0]!), {
+        target: values.target,
+        isDryRun: values['dry-run'],
+        withIds: values.details,
+        isStrict: values.strict,
+      });
     },
   },
   inspect: {
@@ -54,16 +71,22 @@ const commands: Record<string, Command> = {
     },
   },
   'plugin build': {
-    parameters: '<folder…>',
-    summary: 'Checks a rule plugin and builds it into its dist folder',
+    parameters: '<folder…> [--strict]',
+    summary: 'Checks a rule plugin and builds it into its dist folder, --strict makes warnings errors',
     run: async (args) => {
-      for (const folder of parse(args, {}, { min: 1 }).positionals) {
+      const { positionals, values } = parse(args, strictOption, { min: 1 });
+      let warnings = 0;
+      for (const folder of positionals) {
         const { id, version } = await buildPlugin(resolve(folder));
         console.log(`built ${id} ${version} in ${displayPath(resolve(folder, 'dist'))}`);
         const entries = pluginEntries(resolve(folder));
-        warn(textWarnings(entries, resolve(folder)));
-        warn(entryTypeWarnings(readNamedPlugin(resolve(folder)), entries));
+        warnings += warn([
+          ...textWarnings(entries, resolve(folder)),
+          ...entryTypeWarnings(readNamedPlugin(resolve(folder)), entries),
+          ...rollTableWarnings(entries, [], 'the plugin'),
+        ]);
       }
+      requireNoWarnings(warnings, values.strict);
     },
   },
   'plugin test': {
@@ -145,23 +168,53 @@ const commands: Record<string, Command> = {
     },
   },
   'pack validate': {
-    parameters: '<folder> [--plugin <folder>]',
+    parameters: '<folder> [--plugin <folder> [--details]] [--strict]',
     summary:
-      'Checks a content pack against the schema and the import rules, with --plugin also against its rule plugin',
+      'Checks a content pack against the schema and the import rules, with --plugin also against its rule plugin, and shows which fields the pack overrides, omits and gets from it. --details names the ids, --strict makes warnings errors',
     run: (args) => {
-      const { positionals, values } = parse(args, { plugin: { type: 'string' } }, { min: 1, max: 1 });
+      const { positionals, values } = parse(
+        args,
+        { plugin: { type: 'string' }, details: { type: 'boolean', default: false }, ...strictOption },
+        { min: 1, max: 1 },
+      );
+      if (values.details && values.plugin === undefined) {
+        throw new UsageError('--details works only with --plugin <folder>.');
+      }
       const directory = resolve(positionals[0]!);
       requireValidContentPack(directory);
-      const { manifest, entries } = readJson<ContentPack>(join(directory, 'pack.json'));
+      const pack = readJson<ContentPack>(join(directory, 'pack.json'));
+      const { manifest, entries } = pack;
       const plugin = values.plugin === undefined ? undefined : readNamedPlugin(resolve(values.plugin));
       if (plugin && plugin.manifest.id !== manifest.system) {
         throw new Error(
           `${displayPath(directory)}: the pack belongs to ${manifest.system}, the plugin is ${plugin.manifest.id}.`,
         );
       }
+      const ofPlugin = values.plugin === undefined ? [] : pluginEntries(resolve(values.plugin));
+      requireValidRollTables(directory, entries, ofPlugin);
+      const overview = plugin && packOverview(pack, { pack: plugin.pack, srd: srdEntries(resolve(values.plugin!)) });
+      const problems = overview ? omitProblems(overview) : [];
+      if (problems.length > 0) {
+        throw invalidContentPack(directory, problems);
+      }
       console.log(`The content pack in ${displayPath(directory)} is valid.`);
-      warn(textWarnings(entries, directory));
-      warn(plugin ? entryTypeWarnings(plugin, entries) : []);
+      if (overview) {
+        console.log(overviewLines(overview, values.details).join('\n'));
+      }
+      const warnings = warn([
+        ...textWarnings(entries, directory),
+        ...(plugin ? entryTypeWarnings(plugin, entries) : []),
+        ...(plugin
+          ? rollTableWarnings(entries, ofPlugin, 'this pack or the plugin')
+          : rollTableWarnings(
+              entries,
+              [],
+              'this pack',
+              ' Check with --plugin <folder> for the entries of the plugin.',
+            )),
+        ...(overview ? lostTagWarnings(overview) : []),
+      ]);
+      requireNoWarnings(warnings, values.strict);
       return Promise.resolve();
     },
   },
@@ -211,9 +264,16 @@ function checkPreviewOptions(values: PreviewValues): void {
   }
 }
 
-function warn(warnings: string[]): void {
+function warn(warnings: string[]): number {
   for (const warning of warnings) {
     console.error(warning);
+  }
+  return warnings.length;
+}
+
+function requireNoWarnings(count: number, isStrict: boolean): void {
+  if (isStrict && count > 0) {
+    throw new Error(strictFailure(count));
   }
 }
 

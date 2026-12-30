@@ -30,6 +30,51 @@ export type EntryId = string;
  */
 export type Slug = string;
 /**
+ * Dice in the notation NdS with an optional keep (khN, klN) and a modifier, such as 1d20, 2d20kh1 or 3d6+2.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "DiceExpression".
+ */
+export type DiceExpression = string;
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollTableTotal".
+ */
+export type RollTableTotal = number;
+/**
+ * One thing a row gives: a text, an entry, money or a roll on another table.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollTableResult".
+ */
+export type RollTableResult =
+  | {
+      text: LocalizedText;
+    }
+  | {
+      entry: EntryId;
+      count?: RollTableCount;
+    }
+  | {
+      money: DiceExpression;
+      /**
+       * Multiplies the roll of money, such as 2d6 times 100.
+       */
+      times?: number;
+      currency: LocalizedText;
+    }
+  | {
+      table: EntryId;
+      count?: RollTableCount;
+    };
+/**
+ * How many, a fixed number or dice to roll for it.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollTableCount".
+ */
+export type RollTableCount = number | DiceExpression;
+/**
  * A decision the player makes. Never a text such as 'choose A or B'.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -71,7 +116,7 @@ export type PickChoice = ChoiceBase & {
    */
   changes?: ChoiceChange[];
   /**
-   * Choices of the same name within a character are shown and changed as one list. They offer the same options. Since API 1.28.
+   * Choices of the same name within a character are one list and share the amount of `changes`. The ones that offer the same options are one field. Since API 1.28. Since API 1.53 they may offer different options, each choice then keeps its own field.
    */
   list?: string;
 } & PickChoice1;
@@ -141,13 +186,6 @@ export type RollChoice = ChoiceBase & {
   targets: ValueKey[];
   arrange?: 'in-order' | 'free';
 };
-/**
- * Dice in the notation NdS with an optional keep (khN, klN) and a modifier, such as 1d20, 2d20kh1 or 3d6+2.
- *
- * This interface was referenced by `SystemApiV1`'s JSON-Schema
- * via the `definition` "DiceExpression".
- */
-export type DiceExpression = string;
 /**
  * Roll one or more dice and look the result up in a table. Each row matches every die.
  *
@@ -474,6 +512,48 @@ export type InventoryItem =
       note?: string;
     };
 /**
+ * One thing an order gives: a text, an entry for the inventory or money for the purse. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingYield".
+ */
+export type HoldingYield =
+  | {
+      text: LocalizedText;
+    }
+  | {
+      entry: EntryId;
+      count?: RollTableCount;
+    }
+  | {
+      money: RollTableCount;
+      /**
+       * Multiplies the money, such as 2d6 times 100.
+       */
+      times?: number;
+      /**
+       * Key of a numeric value of a character, such as an attribute or a resource.
+       */
+      currency: string;
+    };
+/**
+ * What an order or an event gave, already rolled. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "TurnResult".
+ */
+export type TurnResult =
+  | {
+      text: LocalizedText;
+    }
+  | {
+      entry: EntryId;
+      count: number;
+    }
+  | {
+      money: CraftingPrice;
+    };
+/**
  * A named mark of an action with either an entry or a text that explains it. Since API 1.27.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -532,7 +612,9 @@ export type PluginOperation =
   | 'describeStatblock'
   | 'describeOptions'
   | 'migrateStatblock'
-  | 'statblockChoices';
+  | 'statblockChoices'
+  | 'crafting'
+  | 'holding';
 export type GoldenCase1 = unknown;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -580,6 +662,13 @@ export type StatblockRows = StatblockRow[];
  * via the `definition` "ImageFile".
  */
 export type ImageFile = string;
+/**
+ * Days of building, 0 when it is there at once.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingDays".
+ */
+export type HoldingDays = number;
 
 /**
  * Contract of the rule system plugin API v1. Every type is a definition in $defs.
@@ -631,6 +720,14 @@ export interface PluginManifest {
   license: string;
   authors?: string[];
   homepage?: string;
+  /**
+   * The plugin gets the ids of the entries that a choice offers, in StepRequest.offered. Since API 1.55.
+   */
+  offeredEntries?: boolean;
+  /**
+   * Up to this level the app creates a character: it goes through the workflow of the kind create and then through one of the kind advance per level. Without it the creation has no level-ups. Since API 1.57.
+   */
+  maxStartLevel?: number;
 }
 /**
  * Text per locale. English is required, it is the fallback.
@@ -668,6 +765,8 @@ export interface PluginPack {
   theme?: Theme;
   statblock?: Statblock;
   loot?: Loot;
+  crafting?: Crafting;
+  holding?: Holding;
   attribution?: LocalizedText2;
   initiative?: Initiative;
   rarity?: Rarity;
@@ -718,6 +817,7 @@ export interface Entry {
    * @minItems 1
    */
   contents?: ContentsPart[];
+  rollTable?: RollTable;
   choices?: Choice[];
   grants?: Grant[];
   progression?: Progression;
@@ -861,6 +961,39 @@ export interface EntryFilter {
 export interface ContentsPart {
   entry: EntryId;
   quantity: number;
+}
+/**
+ * A random table of an entry: the game master rolls the dice and the app reads the row of the total. Since API 1.54.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollTable".
+ */
+export interface RollTable {
+  dice: DiceExpression;
+  /**
+   * @minItems 1
+   * @maxItems 1000
+   */
+  rows: RollTableRow[];
+}
+/**
+ * The results of one total or a range of totals of the dice.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RollTableRow".
+ */
+export interface RollTableRow {
+  when:
+    | RollTableTotal
+    | {
+        min: RollTableTotal;
+        max: RollTableTotal;
+      };
+  /**
+   * @minItems 1
+   * @maxItems 50
+   */
+  results: RollTableResult[];
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1270,6 +1403,10 @@ export interface SheetField {
    * How the value can be changed: as an override of the calculation, or as a value tracked while playing.
    */
   edit?: 'override' | 'play';
+  /**
+   * Widgets number, stat, resource and text: writes the sign of a number, such as +2, on the sheet, in its overviews and in print. Since API 1.51.
+   */
+  signed?: boolean;
   action?: Roll;
   itemState?: ItemState;
 }
@@ -1493,15 +1630,25 @@ export interface SheetRest {
    * @minItems 1
    */
   lowersConditions?: EntryId[];
+  spend?: RestSpend;
   /**
-   * Dice the player can spend: each die of the resource restores its roll plus the bonus, at least 1.
+   * Kinds of dice the player can spend, each with a resource of its own. Never together with spend, which is the short form for one kind. Since API 1.50.
+   *
+   * @minItems 1
    */
-  spend?: {
-    resource: ValueKey;
-    restores: ValueKey;
-    sides: ValueKey;
-    bonus: ValueKey;
-  };
+  spends?: RestSpend[];
+}
+/**
+ * Dice of one kind that the player can spend: each die of the resource restores its roll plus the bonus, at least 1.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RestSpend".
+ */
+export interface RestSpend {
+  resource: ValueKey;
+  restores: ValueKey;
+  sides: ValueKey;
+  bonus: ValueKey;
 }
 /**
  * Places sections of this sheet in the header above all others. Each place names the id of a section. A section in the header ignores its area, cannot be on a tab and takes one place only. API 1.20.
@@ -1616,6 +1763,37 @@ export interface Workflow {
    * @minItems 1
    */
   preview?: Slug[];
+  /**
+   * Gives some entries, such as classes, a level of their own. A choice of this workflow decides which of them rises. The level is counted from the choices and never stored, the first entry also has every level without a pick. What an entry gives has the level of that entry. Only on one workflow of the kind advance. Since API 1.50.
+   */
+  entryLevels?: {
+    /**
+     * Id of the choice of this workflow that picks exactly one entry, the one that rises.
+     */
+    choice: string;
+    entries: EntryFilter;
+    /**
+     * What every such entry except the first one leaves out, also in the steps of its progression, and gives instead.
+     */
+    later?: {
+      /**
+       * Roles whose granted entries and whose picks are left out.
+       *
+       * @minItems 1
+       */
+      withoutRoles?: Slug[];
+      /**
+       * Ids of choices that are left out.
+       *
+       * @minItems 1
+       */
+      withoutChoices?: Slug[];
+      /**
+       * Field in the data of the entry with the grants and choices that it gives instead.
+       */
+      data?: string;
+    };
+  };
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1861,6 +2039,80 @@ export interface Loot {
    * @minItems 1
    */
   entryTypes: Slug[];
+}
+/**
+ * Lets characters make items of the compendium while playing. Without it the app shows nothing about crafting. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Crafting".
+ */
+export interface Crafting {
+  entries: EntryFilter;
+  /**
+   * The coins that pay for material. The smallest has the value 1 and every value divides the next larger one.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  currencies: CraftingCurrency[];
+}
+/**
+ * A coin that pays for material. Its key is the value of the character that counts these coins, tracked while playing. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingCurrency".
+ */
+export interface CraftingCurrency {
+  key: ValueKey;
+  label: LocalizedText;
+  /**
+   * Worth in the smallest unit.
+   */
+  value: number;
+}
+/**
+ * Lets characters own a holding with facilities that take orders turn by turn. The plugin names it. Without it the app shows nothing about holdings. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Holding".
+ */
+export interface Holding {
+  name: LocalizedText;
+  plural: LocalizedText;
+  facilities: EntryFilter;
+  rules?: EntryFilter2;
+  /**
+   * The coins that pay for facilities and orders. The smallest has the value 1 and every value divides the next larger one.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  currencies: CraftingCurrency[];
+}
+/**
+ * Selects entries. All given conditions must match. Of anyTags one is enough, exceptIds are left out.
+ */
+export interface EntryFilter2 {
+  /**
+   * @minItems 1
+   */
+  types?: Slug[];
+  /**
+   * @minItems 1
+   */
+  tags?: Slug[];
+  /**
+   * @minItems 1
+   */
+  anyTags?: Slug[];
+  /**
+   * @minItems 1
+   */
+  ids?: EntryId[];
+  /**
+   * @minItems 1
+   */
+  exceptIds?: EntryId[];
 }
 /**
  * Text per locale. English is required, it is the fallback.
@@ -2139,6 +2391,10 @@ export interface FacetDefinition {
 export interface CharacterDraft {
   systemId: Slug;
   level?: number;
+  /**
+   * The level the character is created up to, from the first draft on and kept for good. Only for a plugin with maxStartLevel, and only above 1. Since API 1.57.
+   */
+  startLevel?: number;
   values: {
     [k: string]: number;
   };
@@ -2230,6 +2486,13 @@ export interface CharacterPlay {
    */
   notes?: string;
   /**
+   * Work on items that is running, by an id that is unique within the character. Since API 1.52.
+   */
+  crafting?: {
+    [k: string]: CraftingWork;
+  };
+  holding?: HoldingState;
+  /**
    * Further notes, one Markdown text per group, bound on the sheet as notes.<id>. Since API 1.34.
    */
   noteGroups?: {
@@ -2244,6 +2507,165 @@ export interface CharacterPlay {
  */
 export interface Inventory {
   [k: string]: InventoryItem;
+}
+/**
+ * Work on one item, a snapshot of its recipe: it goes on by its own terms when the rules answer differently later. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingWork".
+ */
+export interface CraftingWork {
+  entry: EntryId;
+  quantity?: number;
+  cost: CraftingPrice;
+  days: number;
+  /**
+   * Days of one person that are done.
+   */
+  done: number;
+  helpers?: number;
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  pace?: number[];
+}
+/**
+ * Coins of one currency of the crafting or the holding. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingPrice".
+ */
+export interface CraftingPrice {
+  amount: number;
+  currency: ValueKey;
+}
+/**
+ * The holding of a character while playing. Running works are snapshots of their terms. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingState".
+ */
+export interface HoldingState {
+  /**
+   * The number of the last turn the game master called.
+   */
+  called?: number;
+  /**
+   * By an id that is unique within the holding.
+   */
+  facilities?: {
+    [k: string]: HeldFacility;
+  };
+  /**
+   * The turns that were taken, by their number.
+   */
+  turns?: {
+    [k: string]: HoldingTurn;
+  };
+  /**
+   * The characters whose holdings this one wants to be connected with, by the id the app gives them. Connected are two that name each other.
+   */
+  partners?: {
+    [k: string]: true;
+  };
+}
+/**
+ * A facility of a holding. It is not usable yet while the work on its own size runs. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HeldFacility".
+ */
+export interface HeldFacility {
+  entry: EntryId;
+  size: HeldSize;
+  /**
+   * The work on a size that is not finished.
+   */
+  build?: {
+    size: HeldSize;
+    days: number;
+    done: number;
+  };
+  /**
+   * The order that is running.
+   */
+  order?: {
+    id: Slug;
+    name: LocalizedText;
+    days: number;
+    done: number;
+    /**
+     * @maxItems 20
+     */
+    yields?: HoldingYield[];
+  };
+}
+/**
+ * A size with the name it had when it was built. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HeldSize".
+ */
+export interface HeldSize {
+  id: Slug;
+  name: LocalizedText;
+}
+/**
+ * What happened in one turn. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingTurn".
+ */
+export interface HoldingTurn {
+  days: number;
+  /**
+   * @maxItems 200
+   */
+  orders?: TurnOrder[];
+  /**
+   * The facilities that were finished.
+   *
+   * @maxItems 200
+   */
+  built?: {
+    entry: EntryId;
+    size: HeldSize;
+  }[];
+  event?: {
+    table: EntryId;
+    /**
+     * @maxItems 100
+     */
+    results: TurnResult[];
+  };
+}
+/**
+ * An order in one turn. Without results it is not done yet. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "TurnOrder".
+ */
+export interface TurnOrder {
+  facility: string;
+  entry: EntryId;
+  name: LocalizedText;
+  /**
+   * Days that are left after the turn.
+   */
+  left: number;
+  cost?: CraftingPrice1;
+  /**
+   * @maxItems 20
+   */
+  results?: TurnResult[];
+}
+/**
+ * Coins of one currency of the crafting or the holding. Since API 1.52.
+ */
+export interface CraftingPrice1 {
+  amount: number;
+  currency: ValueKey;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -2485,6 +2907,12 @@ export interface ContentPackManifest {
    * @maxItems 100
    */
   facets?: FacetDefinition[];
+  /**
+   * Names for values and uses that the plugin does not name, such as a resource only this pack knows. The name of the plugin wins. Since API 1.58.
+   */
+  values?: {
+    [k: string]: PackValueDefinition;
+  };
 }
 /**
  * A source of compendium text: the SRD (open) or a book (must be unlocked).
@@ -2512,6 +2940,15 @@ export interface ContentSource {
    * The cover picture of the source, a file in the images folder, best portrait 3:4. Only who may read the source sees it. Since API 1.47.
    */
   cover?: string;
+}
+/**
+ * The name a content pack gives a value. Limits, default and entry stay with the plugin. Since API 1.58.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "PackValueDefinition".
+ */
+export interface PackValueDefinition {
+  label: LocalizedText;
 }
 /**
  * The readable text of one source, in reading order.
@@ -2556,7 +2993,7 @@ export interface BookSection {
   untranslated?: Locale[];
 }
 /**
- * Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>.
+ * Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>, with #<heading> to a heading of it, the GitHub slug of its text in that locale. Since API 1.59.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "BookText".
@@ -2696,15 +3133,25 @@ export interface StepRequest {
     [k: string]: boolean;
   };
   kept?: KeptChoices;
+  offered?: OfferedEntries;
 }
 /**
- * Only for a character that was finished before. Since API 1.21.
+ * What the character had when the open workflow began. Not in the first workflow of a creation. Since API 1.21.
  */
 export interface KeptChoices {
   choices: {
     [k: string]: ChoiceSelection;
   };
   entries: EntryId[];
+}
+/**
+ * The ids of the entries that each pick with from offers, sorted, without those of closed books, by the key of the choice. Only for a plugin whose manifest sets offeredEntries. Since API 1.55.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "OfferedEntries".
+ */
+export interface OfferedEntries {
+  [k: string]: EntryId[];
 }
 /**
  * What a step offers. Without entries or choices the host offers what the workflow and the entries declare.
@@ -3146,4 +3593,252 @@ export interface OptionGroup1 {
  */
 export interface OptionDescriptions {
   [k: string]: OptionDescription;
+}
+/**
+ * The entries the app wants to know about for one character. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingRequest".
+ */
+export interface CraftingRequest {
+  character: CharacterDraft;
+  /**
+   * @minItems 1
+   * @maxItems 100
+   */
+  entries: EntryId[];
+}
+/**
+ * How the character makes the asked entries. An entry that is missing cannot be crafted. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingRecipes".
+ */
+export interface CraftingRecipes {
+  [k: string]: CraftingRecipe;
+}
+/**
+ * What it takes to make one entry. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingRecipe".
+ */
+export interface CraftingRecipe {
+  /**
+   * What the character needs, each met or not. The plugin localizes every text.
+   *
+   * @maxItems 50
+   */
+  requirements?: CraftingRequirement[];
+  cost: CraftingPrice;
+  /**
+   * How long one person alone takes.
+   */
+  days: number;
+  helpers?: CraftingHelpers;
+  /**
+   * Pieces the work gives, 1 without it.
+   */
+  quantity?: number;
+  /**
+   * The plugin localizes it.
+   */
+  note?: string;
+}
+/**
+ * One thing a recipe asks for. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingRequirement".
+ */
+export interface CraftingRequirement {
+  text: string;
+  met: boolean;
+}
+/**
+ * How others shorten the work. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingHelpers".
+ */
+export interface CraftingHelpers {
+  /**
+   * pace[n-1] is what one entered day counts with n helpers, in days of one person. Its length is the most helpers.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  pace: number[];
+  /**
+   * Who can help. The plugin localizes it.
+   */
+  note?: string;
+}
+/**
+ * Asks what the holding of a character may have. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingRequest".
+ */
+export interface HoldingRequest {
+  character: CharacterDraft;
+  /**
+   * The facilities the character may use and those the holding has.
+   *
+   * @maxItems 1000
+   */
+  facilities: EntryId[];
+  /**
+   * The entries of holding.rules the character may use.
+   *
+   * @maxItems 1000
+   */
+  rules: EntryId[];
+}
+/**
+ * Without a holding the character may not have one. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingAnswer".
+ */
+export interface HoldingAnswer {
+  holding?: HoldingTerms;
+}
+/**
+ * What the holding of one character may have. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingTerms".
+ */
+export interface HoldingTerms {
+  /**
+   * The days that pass with one turn.
+   */
+  turnDays: number;
+  /**
+   * How many facilities the holding may have, per group of facilities.
+   *
+   * @maxItems 20
+   */
+  limits?: HoldingLimit[];
+  /**
+   * A facility that is missing cannot be built and takes no orders.
+   */
+  facilities: {
+    [k: string]: FacilityTerms;
+  };
+  /**
+   * Entries with a random table that gives the events of a turn.
+   *
+   * @maxItems 20
+   */
+  events?: EntryId[];
+  /**
+   * The plugin localizes it.
+   */
+  note?: string;
+}
+/**
+ * The most facilities of one group. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingLimit".
+ */
+export interface HoldingLimit {
+  id: Slug;
+  /**
+   * The plugin localizes it.
+   */
+  label: string;
+  max: number;
+}
+/**
+ * What one facility needs, costs and does. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "FacilityTerms".
+ */
+export interface FacilityTerms {
+  /**
+   * The id of the limit it counts for.
+   */
+  limit?: string;
+  /**
+   * How often the holding may have it, 1 without it.
+   */
+  copies?: number;
+  /**
+   * What the character needs, each met or not. The plugin localizes every text.
+   *
+   * @maxItems 50
+   */
+  requirements?: CraftingRequirement[];
+  /**
+   * From the smallest to the largest.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  sizes: FacilitySize[];
+  /**
+   * @maxItems 50
+   */
+  orders?: FacilityOrder[];
+}
+/**
+ * One size of a facility and what it takes to build it. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "FacilitySize".
+ */
+export interface FacilitySize {
+  id: Slug;
+  name: LocalizedText;
+  cost: CraftingPrice;
+  days: HoldingDays;
+  /**
+   * What it takes to get here from the size before. Without it the facility cannot be enlarged to this size.
+   */
+  enlarge?: {
+    cost: CraftingPrice;
+    days: HoldingDays;
+  };
+}
+/**
+ * Something a facility does when it is told to. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "FacilityOrder".
+ */
+export interface FacilityOrder {
+  id: Slug;
+  name: LocalizedText;
+  /**
+   * The plugin localizes it.
+   */
+  description?: string;
+  /**
+   * How long it takes. It is done with the turn that reaches these days.
+   */
+  days: number;
+  cost?: CraftingPrice;
+  /**
+   * What it gives when it is done.
+   *
+   * @maxItems 20
+   */
+  yields?: HoldingYield[];
+  /**
+   * What it needs, each met or not. The plugin localizes every text.
+   *
+   * @maxItems 50
+   */
+  requirements?: CraftingRequirement[];
+  /**
+   * The sizes that can do it, every size without it.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  sizes?: Slug[];
 }

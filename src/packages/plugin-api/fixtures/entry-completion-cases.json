@@ -93,6 +93,10 @@
         "size": 2,
         "slots": []
       },
+      "rollTable": {
+        "dice": "1d2",
+        "rows": [{ "when": { "min": 1, "max": 2 }, "results": [{ "text": { "en": "Sand" } }] }]
+      },
       "contents": [
         {
           "entry": "dnd-2024:gear:reed-pipe",
@@ -184,6 +188,10 @@
         "size": 2,
         "slots": []
       },
+      "rollTable": {
+        "dice": "1d2",
+        "rows": [{ "when": { "min": 1, "max": 2 }, "results": [{ "text": { "en": "Sand" } }] }]
+      },
       "contents": [
         {
           "entry": "dnd-2024:gear:reed-pipe",
@@ -205,6 +213,7 @@
       "params",
       "prerequisites",
       "progression",
+      "rollTable",
       "rolls",
       "summary.de",
       "summary.en",

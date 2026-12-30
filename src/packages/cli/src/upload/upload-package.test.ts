@@ -72,7 +72,7 @@ describe('uploadArchive', () => {
   it('asks for a dry run and says that nothing was written', async () => {
     const fetchMock = answer(200, packAnswer(pack));
 
-    const outcome = await uploadArchive(apiUrl, 'secret', archive, true);
+    const outcome = await uploadArchive(apiUrl, 'secret', archive, { isDryRun: true });
 
     expect((fetchMock.mock.calls[0]![0] as URL).href).toBe('https://api.example.com/admin/packages?dryRun=true');
     expect(outcome.message).toMatch(/\nDry run: nothing was written\.$/);
@@ -166,7 +166,9 @@ describe('uploadArchive', () => {
   it('does not say that the import goes on after a dry run', async () => {
     answer(524, '');
 
-    expect((await uploadArchive(apiUrl, 'secret', archive, true)).message).toContain('A dry run writes nothing');
+    expect((await uploadArchive(apiUrl, 'secret', archive, { isDryRun: true })).message).toContain(
+      'A dry run writes nothing',
+    );
   });
 
   it('lists the problems of a rejected pack', async () => {
@@ -207,6 +209,122 @@ describe('uploadArchive', () => {
   });
 });
 
+describe('uploadArchive with an overview', () => {
+  const archive = new Uint8Array([1]);
+  const overview = (packId: string, changes: object = {}) => ({
+    packId,
+    version: '1.0.0',
+    entries: 2,
+    fields: [{ field: 'data.price', overridden: ['x:item:lamp'], omitted: [], fromPlugin: ['x:item:oil'] }],
+    lostTags: [],
+    omitsWithoutEffect: [],
+    ...changes,
+  });
+  const counts = { status: 'updated', added: 0, changed: 1, unchanged: 0, removed: 0 };
+  const answerOfPack = (item: object) =>
+    answer(
+      200,
+      JSON.stringify({
+        kind: 'contentPack',
+        id: 'guide',
+        version: '1.0.0',
+        status: 'updated',
+        warnings: [],
+        details: { goldenCases: 0, contentPacks: [{ packId: 'guide', version: '1.0.0', ...counts, overview: item }] },
+      }),
+    );
+  const table = [
+    'guide 1.0.0: 2 entries of a book also in the free rules of the plugin',
+    '  field       overridden  omitted  from the plugin',
+    '  data.price           1        0                1',
+  ];
+
+  it('shows the overview of a pack, with ids only when asked', async () => {
+    answerOfPack(overview('guide'));
+    expect((await uploadArchive(apiUrl, 'secret', archive)).message.split('\n').slice(1)).toEqual(table);
+
+    answerOfPack(overview('guide'));
+    expect((await uploadArchive(apiUrl, 'secret', archive, { withIds: true })).message.split('\n').slice(1)).toEqual([
+      ...table,
+      '    overridden: x:item:lamp',
+      '    from the plugin: x:item:oil',
+    ]);
+  });
+
+  it('shows only the title for a pack that shares nothing with the free rules', async () => {
+    answerOfPack(overview('guide', { entries: 0, fields: [] }));
+
+    expect((await uploadArchive(apiUrl, 'secret', archive)).message.split('\n').slice(1)).toEqual([
+      'guide 1.0.0: 0 entries of a book also in the free rules of the plugin',
+    ]);
+  });
+
+  const withWarnings = overview('guide', {
+    lostTags: [{ entryId: 'x:item:lamp', tag: 'glow' }],
+    omitsWithoutEffect: [{ entryId: 'x:item:oil', field: 'data.co\u001b[31m\nlour' }],
+  });
+
+  it('warns about lost tags and omits without an effect, without control characters', async () => {
+    answerOfPack(withWarnings);
+
+    const { ok, message } = await uploadArchive(apiUrl, 'secret', archive);
+
+    expect(ok).toBe(true);
+    expect(message.split('\n').slice(-2)).toEqual([
+      expect.stringContaining('Warning: guide: x:item:oil: data.co [31m lour in omits has no effect.'),
+      expect.stringContaining('Warning: guide: x:item:lamp has no tag glow, which it has in the plugin'),
+    ]);
+  });
+
+  it('fails after warnings with --strict, and says that a real upload was written', async () => {
+    answerOfPack(withWarnings);
+    const uploaded = await uploadArchive(apiUrl, 'secret', archive, { isStrict: true });
+    expect(uploaded.ok).toBe(false);
+    expect(uploaded.message).toMatch(
+      /\n2 warnings are errors because of --strict\.\nThe package was uploaded all the same\.$/,
+    );
+
+    answerOfPack(withWarnings);
+    const checked = await uploadArchive(apiUrl, 'secret', archive, { isStrict: true, isDryRun: true });
+    expect(checked.ok).toBe(false);
+    expect(checked.message).toMatch(/because of --strict\.\nDry run: nothing was written\.$/);
+
+    answerOfPack(overview('guide'));
+    expect((await uploadArchive(apiUrl, 'secret', archive, { isStrict: true })).ok).toBe(true);
+  });
+
+  it('shows every installed pack after the dry run of a plugin', async () => {
+    const migration = {
+      characters: { ok: 0, failed: 0, waitingForBook: 0 },
+      statblocks: { ok: 0, failed: 0 },
+      failures: [],
+    };
+    answer(
+      200,
+      JSON.stringify({
+        kind: 'plugin',
+        id: 'x',
+        version: '2.0.0',
+        status: 'updated',
+        warnings: [],
+        details: {
+          goldenCases: 1,
+          contentPacks: [],
+          migration,
+          installedPacks: [overview('atlas', { entries: 1 }), withWarnings],
+        },
+      }),
+    );
+
+    const { ok, message } = await uploadArchive(apiUrl, 'secret', archive, { isDryRun: true });
+
+    expect(ok).toBe(true);
+    expect(message).toContain('\natlas 1.0.0: 1 entry of a book also in the free rules of the plugin\n');
+    expect(message).toContain(`\n${table.join('\n')}\n`);
+    expect(message).toContain('\nWarning: guide: x:item:lamp has no tag glow');
+  });
+});
+
 describe('uploadArchive with a trial migration', () => {
   const archive = new Uint8Array([1, 2, 3]);
   const nobody = {
@@ -226,7 +344,7 @@ describe('uploadArchive with a trial migration', () => {
         details: { goldenCases: 2, contentPacks: [], migration },
       }),
     );
-  const dryRun = () => uploadArchive(apiUrl, 'secret', archive, true);
+  const dryRun = () => uploadArchive(apiUrl, 'secret', archive, { isDryRun: true });
   const failure = (number: number, kind = 'character', message = 'Refused.') => ({
     kind,
     id: `id-${number}`,

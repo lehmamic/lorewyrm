@@ -12,15 +12,16 @@ export type SpellCardProps = {
   facts: readonly EntryFact[];
   badges?: readonly EntryBadge[];
   language?: string;
+  isLinked?: boolean;
   children?: ReactNode;
 };
 
-export function SpellCard({ subtitle, facts, badges = [], language, children }: SpellCardProps) {
+export function SpellCard({ subtitle, facts, badges = [], language, isLinked, children }: SpellCardProps) {
   return (
     <EntryCard>
       {subtitle && <HeaderLineText>{subtitle}</HeaderLineText>}
       <EntryViewBadges badges={badges} />
-      <EntryFacts facts={facts} language={language} />
+      <EntryFacts facts={facts} language={language} isLinked={isLinked} />
       {children}
     </EntryCard>
   );

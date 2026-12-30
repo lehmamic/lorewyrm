@@ -9,6 +9,13 @@ describe('the key of a place in a book', () => {
     expect(parseBookPlaceKey(bookPlaceKey(place))).toEqual(place);
   });
 
+  it('carries a heading', () => {
+    const position = { chapterId: 'magic', sectionId: 'casting', heading: 'über-die-höhle' };
+    const place = { bookId: 'dnd-2024:sample-book', position };
+
+    expect(parseBookPlaceKey(bookPlaceKey(place))).toEqual(place);
+  });
+
   it.each(['', 'dnd-2024:sample-book', 'book/magic', 'book//casting', 'book/magic/casting/more'])(
     'does not accept %j',
     (key) => expect(parseBookPlaceKey(key)).toBeNull(),

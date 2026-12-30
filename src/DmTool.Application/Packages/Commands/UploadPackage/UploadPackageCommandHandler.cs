@@ -107,16 +107,24 @@ public sealed class UploadPackageCommandHandler(
             throw new PackageRejectedException(exception.Problems);
         }
 
+        if (import.Installed is { ComesWithPlugin: true } bundled)
+        {
+            throw Rejected(
+                $"the content pack {bundled.Id} comes with the rule plugin {bundled.SystemId}, so it cannot be uploaded on its own. "
+                + "Upload a new version of the plugin instead");
+        }
+
         var findings = import.IsOfRetiredPack
-            ? ReplacementFindings.None
-            : await importer.CheckReplacementsAsync(
+            ? PackFindings.None
+            : await importer.CheckAcrossPacksAsync(
                 import.Parsed.Pack.SystemId,
-                [.. import.ReplacementEntries],
+                [.. import.PackEntries],
                 new HashSet<ContentPackId> { import.Parsed.Pack.Id },
                 includeInstalledPlugin: true,
                 cancellationToken);
         EnsureAccepted(findings);
         EnsureNoConflicts([import.Conflict]);
+        var overview = import.IsOfRetiredPack ? null : await importer.OverviewOfAsync(import, cancellationToken);
 
         if (!dryRun)
         {
@@ -127,7 +135,7 @@ public sealed class UploadPackageCommandHandler(
                 cancellationToken);
         }
 
-        var response = import.Response.Warned(findings.Warnings);
+        var response = import.Response.Warned(findings.Warnings) with { Overview = overview };
         return new UploadPackageResponse(
             PackageKind.ContentPack,
             response.PackId,
@@ -168,7 +176,7 @@ public sealed class UploadPackageCommandHandler(
         var installed = await plugins.ListBySystemAsync(manifest.SystemId, cancellationToken);
         var bringsCompendium = updates.BringsCompendium(manifest.Version, installed);
         IReadOnlyList<ContentPackImport> imports = bringsCompendium ? prepared : [];
-        var findings = await compendium.CheckReplacementsAsync(
+        var findings = await compendium.CheckAcrossPacksAsync(
             manifest, install.Pack, prepared, bringsCompendium, cancellationToken);
         EnsureAccepted(findings);
         EnsureNoConflicts([plugin.Conflict, .. imports.Select(import => import.Conflict)]);
@@ -176,16 +184,22 @@ public sealed class UploadPackageCommandHandler(
         var warnings = Warnings(manifest, installed, golden.Cases, skippedPacks: prepared.Count - imports.Count);
 
         MigrationTrialResponse? migration = null;
+        IReadOnlyList<PackOverviewResponse>? installedPacks = null;
         if (dryRun)
         {
             var uploaded = RulePlugin.Install(
                 manifest, install.Manifest, install.Script, install.Pack, clock.GetCurrentInstant());
             migration = await trial.RunAsync(uploaded, imports, cancellationToken);
+            installedPacks = await importer.OverviewsOfInstalledAsync(manifest.SystemId, install.Pack, prepared, cancellationToken);
         }
         else
         {
             await compendium.ApplyAsync(imports, cancellationToken);
             await sender.Send(install, cancellationToken);
+            if (bringsCompendium)
+            {
+                await compendium.UpdateOwnershipAsync(manifest.SystemId, prepared, cancellationToken);
+            }
         }
 
         return new UploadPackageResponse(
@@ -194,7 +208,7 @@ public sealed class UploadPackageCommandHandler(
             manifest.Version.Value,
             StatusOf(plugin, imports),
             [.. warnings, .. imports.SelectMany(import => import.Response.Warnings), .. findings.Warnings],
-            new UploadPackageDetails(golden.Cases, [.. imports.Select(import => import.Response)], migration));
+            new UploadPackageDetails(golden.Cases, [.. imports.Select(import => import.Response)], migration, installedPacks));
     }
 
     private static string ReplacedWarning(RemovedRulePlugin removed, PackageContent content)
@@ -273,7 +287,7 @@ public sealed class UploadPackageCommandHandler(
             : ImportStatus.Updated;
     }
 
-    private static void EnsureAccepted(ReplacementFindings findings)
+    private static void EnsureAccepted(PackFindings findings)
     {
         if (findings.Problems.Count > 0)
         {

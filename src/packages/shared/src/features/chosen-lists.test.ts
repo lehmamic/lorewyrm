@@ -2,7 +2,19 @@ import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft, SheetRest } from '@lorewyrm/plugin-api';
 
-import { amountOf, chosenLists, chosenPicks, listAtRest, listsOfFeature } from './chosen-lists';
+import {
+  amountOf,
+  type ChosenList,
+  chosenLists,
+  chosenPicks,
+  listAtRest,
+  listsOfFeature,
+  offeredRows,
+  settledBy,
+  sharedOccasions,
+  sharersOf,
+  withSharers,
+} from './chosen-lists';
 import type { OfferedChoice } from './offered-choices';
 
 const step = { id: 'drills', kind: 'choices' as const, label: { en: 'Drills' } };
@@ -179,8 +191,102 @@ describe('The chosen lists of a character', () => {
     expect(chosenPicks(list('list:calls'), character.choices).options.map(({ id }) => id)).toEqual(['a', 'b']);
   });
 
+  it('keeps with every chosen entry the choice that holds it', () => {
+    const choices = {
+      'x:calling:one#calls': { entries: ['x:tool:rope'] },
+      'x:calling:one#spare': { entries: ['x:tool:rope'] },
+    };
+    const members = offered.slice(0, 2);
+
+    expect(chosenPicks({ members }, choices).entries).toEqual([
+      { id: 'x:tool:rope', key: 'x:calling:one#calls' },
+      { id: 'x:tool:rope', key: 'x:calling:one#spare' },
+    ]);
+  });
+
   it('keeps a list without a feature alone', () => {
     expect(listsOfFeature(lists, list('create#word'))).toEqual([list('create#word')]);
     expect(listsOfFeature(lists, list('list:calls'))).toEqual([list('list:calls')]);
+  });
+});
+
+describe('Lists with the same name and other offers', () => {
+  type Knot = { id: string; offers: string; count?: number; feature?: string; list?: string; at?: string };
+  const listsOf = (knots: Knot[], made: string[] = knots.map(({ id }) => id)) => {
+    const members = knots.map(({ id, offers, count, feature, list = 'knots', at = 'long' }): OfferedChoice => ({
+      key: `x:calling:one#${id}`,
+      step,
+      choice: {
+        id,
+        type: 'pick',
+        count: 1,
+        list: list || undefined,
+        feature,
+        options: [{ id: offers }],
+        changes: [{ at, count }],
+      },
+    }));
+    const choices = Object.fromEntries(made.map((id) => [`x:calling:one#${id}`, { options: ['a'] }]));
+    return chosenLists(members, { ...character, choices }, [short, long], nothingReplaced);
+  };
+  const namesOf = (found: readonly ChosenList[]) => found.map(({ members }) => members[0]!.choice.id);
+  const small = { id: 'small', offers: 'a', count: 1, feature: 'x:feature:hands' };
+  const great = { id: 'great', offers: 'b', count: 1, feature: 'x:feature:arms' };
+  const rope = { id: 'rope', offers: 'a', list: '', feature: 'x:feature:arms' };
+
+  it('come with the ones that are changed', () => {
+    const all = listsOf([rope, small, great]);
+    const [, smalls, greats] = all;
+
+    expect(all.map(({ list }) => list)).toEqual([null, 'knots', 'knots']);
+    expect(withSharers([greats!], all)).toEqual([greats, smalls]);
+    expect(sharersOf(all, greats!)).toEqual([smalls, greats]);
+  });
+
+  it('leave everything else as it is', () => {
+    const all = listsOf([rope, small, great]);
+    const alone = [all[0]!];
+    const both = [all[1]!, all[2]!];
+
+    expect(withSharers(alone, all)).toBe(alone);
+    expect(withSharers(both, all)).toBe(both);
+  });
+
+  it('share nothing with a gap', () => {
+    const all = listsOf([small, great], ['small']);
+    const [smalls, gap] = all;
+
+    expect(gap!.isGap).toBe(true);
+    expect(withSharers([smalls!], all)).toEqual([smalls]);
+    expect(withSharers([gap!], all)).toEqual([gap]);
+  });
+
+  it('have the most generous amount of all of them at each rest', () => {
+    const amounts = (...knots: Knot[]) => sharedOccasions(listsOf(knots)).map(({ rest, count }) => [rest.id, count]);
+
+    expect(amounts(small, { ...great, count: 2 })).toEqual([['long', 2]]);
+    expect(amounts(small, { ...great, count: undefined })).toEqual([['long', null]]);
+    expect(amounts(small, { ...great, at: 'short', count: 3 })).toEqual([
+      ['long', 1],
+      ['short', 3],
+    ]);
+  });
+
+  it('stand in one row after a rest, whatever their features and their order', () => {
+    const rows = (...knots: Knot[]) => offeredRows(listsOf(knots)).map(({ lists: found }) => namesOf(found));
+
+    expect(rows(small, rope, great)).toEqual([['small', 'great'], ['rope']]);
+    expect(rows(rope, great, small)).toEqual([['rope', 'great', 'small']]);
+    expect(rows(rope, small, great)).toEqual([['rope'], ['small', 'great']]);
+    expect(rows({ ...small, feature: undefined }, great)).toEqual([['small', 'great']]);
+    expect(rows(small, { ...great, list: 'others' })).toEqual([['small'], ['great']]);
+  });
+
+  it('are not offered again after a rest when another choice of the list comes or goes', () => {
+    const own = { ...great, feature: 'x:feature:own' };
+    const settled = settledBy(offeredRows(listsOf([small]))[0]!);
+
+    expect(offeredRows(listsOf([own, small]), settled)).toEqual([]);
+    expect(offeredRows(listsOf([own, rope]), settled).map(({ lists: found }) => namesOf(found))).toEqual([['rope']]);
   });
 });

@@ -14,6 +14,12 @@ export const BannerMeta = styled.div`
   gap: var(--space-2);
 `;
 
+export const WorldText = styled.div`
+  --measure-prose: 100%;
+
+  min-width: 0;
+`;
+
 export const OverviewActions = styled.div`
   display: flex;
   flex-wrap: wrap;

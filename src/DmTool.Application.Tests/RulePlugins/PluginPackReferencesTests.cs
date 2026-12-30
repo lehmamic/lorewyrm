@@ -24,6 +24,33 @@ public sealed class PluginPackReferencesTests
     [InlineData("""{"layout":{"rows":[{"columns":[{"id":"face","blocks":[{"part":"avatar"}]}]}]}}""")]
     public void AcceptsAHeaderWithALayout(string header) => Assert.Empty(Errors(header));
 
+    [Theory]
+    [InlineData("""[["bits",1],["crowns",10]]""")]
+    [InlineData("""[["bits",1],["bits",1]]""", "crafting.currencies: the key 'bits' is used twice, give each coin its own key.")]
+    [InlineData("""[["crowns",10]]""", "crafting.currencies: no coin has the value 1, give the values in the smallest unit.")]
+    [InlineData(
+        """[["bits",1],["mark",4],["crowns",10]]""",
+        "crafting.currencies: the value 4 does not divide 10, change cannot be given.")]
+    public void ChecksTheCoinsOfTheCrafting(string coins, params string[] expected)
+    {
+        var currencies = JsonSerializer.Deserialize<JsonElement[][]>(coins)!
+            .Select(coin => new { key = coin[0].GetString(), label = new { en = "Coin" }, value = coin[1].GetInt32() });
+        var pack = JsonSerializer.SerializeToElement(new { entries = Array.Empty<object>(), crafting = new { currencies } });
+
+        Assert.Equal(expected, PluginPackReferences.Errors(pack));
+    }
+
+    [Fact]
+    public void ChecksTheCoinsOfTheHolding()
+    {
+        var currencies = new[] { new { key = "crowns", label = new { en = "Coin" }, value = 10 } };
+        var pack = JsonSerializer.SerializeToElement(new { entries = Array.Empty<object>(), holding = new { currencies } });
+
+        Assert.Equal(
+            ["holding.currencies: no coin has the value 1, give the values in the smallest unit."],
+            PluginPackReferences.Errors(pack));
+    }
+
     [Fact]
     public void NamesASectionThatTheLayoutPlacesTwice() =>
         Assert.Equal(
@@ -173,6 +200,58 @@ public sealed class PluginPackReferencesTests
             ["action group 'deed' is declared twice"],
             ErrorsOf("""{"sheet":{"actionGroups":[{"id":"deed"},{"id":"deed"}]}}"""));
 
+    [Theory]
+    [InlineData("oak", "ash", "con", new string[0])]
+    [InlineData(
+        "oak",
+        "oak",
+        "gone",
+        new[] { "rest 'short' uses the unknown value 'gone'", "rest 'short' spends the resource 'oak' twice, name it once in spends" })]
+    public void ChecksTheSpendsOfARest(string first, string second, string bonus, string[] errors)
+    {
+        string Kind(string resource, string added) =>
+            $$"""{"resource":"{{resource}}","restores":"hp","sides":"die","bonus":"{{added}}"}""";
+
+        Assert.Equal(
+            errors,
+            ErrorsOf(
+                $$$"""
+                {"values":{"oak":{},"ash":{},"hp":{},"die":{},"con":{}},
+                "sheet":{"rests":[{"id":"short","spends":[{{{Kind(first, "con")}}},{{{Kind(second, bonus)}}}]}]}}
+                """));
+    }
+
+    private const string Rising = """{"id":"class","type":"pick","count":1,"from":{"types":["class"]}}""";
+
+    [Theory]
+    [InlineData(Rising)]
+    [InlineData("")]
+    public void AcceptsOneWorkflowWithEntryLevels(string choice) =>
+        Assert.Empty(ChangeErrors("", LevelUp("grow", "advance", choice)));
+
+    [Fact]
+    public void NamesAWorkflowWithEntryLevelsOfAnotherKindAndASecondOne() =>
+        Assert.Equal(
+            [
+                "workflow 'free' has entryLevels, which needs the kind advance",
+                "workflow 'free' is another workflow with entryLevels, keep it on only one",
+            ],
+            ChangeErrors("", $"{LevelUp("grow", "advance", "")},{LevelUp("free", "custom", "")}"));
+
+    [Theory]
+    [InlineData("""{"id":"class","type":"roll","dice":"1d6","targets":["might"]}""")]
+    [InlineData("""{"id":"class","type":"pick","count":2,"from":{"types":["class"]}}""")]
+    [InlineData("""{"id":"class","type":"pick","count":1,"options":[{"id":"oar"}]}""")]
+    public void NamesAChoiceThatCannotDecideWhichEntryRises(string choice) =>
+        Assert.Equal(
+            [
+                "choice 'class' of step 'gear' of workflow 'grow' decides which entry rises, so it must be of the type pick with count 1 and from",
+            ],
+            ChangeErrors("", LevelUp("grow", "advance", choice)));
+
+    private static string LevelUp(string id, string kind, string choice) =>
+        Workflow(id, kind, choice)[..^1] + ""","entryLevels":{"choice":"class","entries":{"types":["class"]}}}""";
+
     [Fact]
     public void AcceptsAChoiceOfAnEntryAndOfCreationThatChangesAtARestOfTheSheet() =>
         Assert.Empty(ChangeErrors(Entry($"\"choices\":[{Marked("style")}]"), Workflow("create", "create", Marked("style"))));
@@ -255,15 +334,14 @@ public sealed class PluginPackReferencesTests
                 ""));
 
     [Fact]
-    public void AcceptsChoicesOfOneListWithTheSameOptionsAndNamesDifferentOnes()
+    public void AcceptsChoicesOfOneListWithTheSameAndWithDifferentOptions()
     {
         var first = Listed("first", """["oar","pole"]""");
         var second = Listed("second", """["pole","oar"]""");
 
-        Assert.Empty(ChangeErrors(Entry(Choices($"{first},{second}")), ""));
-        Assert.Equal(
-            ["choices of the list 'calls' offer different options: choice 'first' of entry 'x:crew:a' and choice 'third' of entry 'x:crew:a'"],
-            ChangeErrors(Entry(Choices($"{first},{second},{Listed("third", """["oar"]""")}")), ""));
+        var third = Listed("third", """["oar"]""");
+
+        Assert.Empty(ChangeErrors(Entry(Choices($"{first},{second},{third}")), ""));
     }
 
     [Fact]

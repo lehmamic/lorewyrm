@@ -2,17 +2,22 @@ import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft, ArrowRight, BookLock } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+import { NavigationType, useNavigationType } from 'react-router';
 
 import { Badge, Button, EmptyState, Heading } from '@lorewyrm/design-system';
+import { headingSlugs } from '@lorewyrm/markdown-headings';
 
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { useLocale } from '../i18n/locale-provider';
 import { useImageUrl } from '../images/image-url-context';
+import { LinkedEntriesContext, useLinkedEntries } from '../links/linked-entries';
 import { MarkdownText } from '../markdown/markdown-text';
 import { useMeasures } from '../measures/use-measures';
+import { LinkedRollTables } from '../roll-tables/linked-roll-tables';
+import { holdToolFocus } from '../side-tools/side-tool-elements';
 import type { bookSectionViewQuery } from './__generated__/bookSectionViewQuery.graphql';
 import { BookLink } from './book-link';
-import { useBookPositions } from './book-position';
+import { type BookPosition, useBookPositions } from './book-position';
 import {
   SectionArticle,
   SectionHeader,
@@ -32,6 +37,7 @@ export type BookSectionViewProps = {
   bookId: string;
   chapterId: string;
   sectionId: string;
+  heading?: string;
   back: ReactNode;
   moveFocus?: boolean;
   linkSearch?: string;
@@ -46,6 +52,7 @@ export function BookSectionView({
   bookId,
   chapterId,
   sectionId,
+  heading,
   back,
   moveFocus = false,
   linkSearch,
@@ -56,10 +63,13 @@ export function BookSectionView({
   const measures = useMeasures();
   const imageUrl = useImageUrl();
   const isAdministrator = useIsAdministrator();
+  const navigationType = useNavigationType();
   const { savePosition } = useBookPositions(campaignId);
   const title = useRef<HTMLHeadingElement>(null);
   const text = useRef<HTMLDivElement>(null);
   const savedPosition = useRef<string | null>(null);
+  const shownSpot = useRef<{ place: string; heading: string | undefined } | null>(null);
+  const linked = useLinkedEntries();
   const [headings, setHeadings] = useState<readonly SectionHeading[]>([]);
   const readText = useCallback((node: HTMLDivElement | null) => {
     text.current = node;
@@ -107,8 +117,38 @@ export function BookSectionView({
     { campaignId, bookId, chapterId, sectionId, locale },
     { fetchPolicy: 'store-or-network' },
   );
-  const book = useMemo(() => ({ campaignId, bookId, linkSearch }), [campaignId, bookId, linkSearch]);
   const exists = section != null;
+  const rawText = section?.text;
+  const headingElement = useCallback(
+    (slug: string) => {
+      const index = headingSlugs(rawText ?? '').indexOf(slug);
+      return text.current ? headingElements(text.current)[index] : undefined;
+    },
+    [rawText],
+  );
+  const jumpTo = useCallback(
+    (target: HTMLElement, options?: Parameters<typeof jumpToHeading>[1]) => {
+      if (isInPanel) {
+        holdToolFocus(target);
+      }
+      jumpToHeading(target, options);
+    },
+    [isInPanel],
+  );
+  // Why: a click on the link of the shown heading leaves the URL as it is, so no effect runs.
+  const onFollow = useCallback(
+    (next: BookPosition) => {
+      if (next.chapterId === chapterId && next.sectionId === sectionId && next.heading && next.heading === heading) {
+        const target = headingElement(next.heading);
+        if (target) {
+          jumpTo(target);
+        }
+      }
+    },
+    [chapterId, sectionId, heading, headingElement, jumpTo],
+  );
+  const linkProps = useMemo(() => ({ campaignId, bookId, linkSearch }), [campaignId, bookId, linkSearch]);
+  const book = useMemo(() => ({ ...linkProps, onFollow }), [linkProps, onFollow]);
   const shownText = useMemo(() => (section ? measures.text(section.text, section.language) : ''), [measures, section]);
 
   useEffect(() => {
@@ -123,11 +163,38 @@ export function BookSectionView({
       savePosition(bookId, { chapterId, sectionId });
     }
 
-    if (moveFocus) {
+    const last = shownSpot.current;
+    const isWithin = last?.place === place;
+    const isNew = !isWithin || last.heading !== heading;
+    shownSpot.current = { place, heading };
+    const target = heading ? headingElement(heading) : undefined;
+
+    // Why: on Back within a section the browser restores the place of the page, but not that of the panel.
+    if (!isNew || (isWithin && !isInPanel && navigationType === NavigationType.Pop)) {
+      return;
+    }
+
+    if (target) {
+      jumpTo(target, { isInstant: !isWithin });
+    } else if (isWithin && isInPanel && title.current) {
+      jumpTo(title.current);
+    } else if (!isWithin && moveFocus) {
       document.documentElement.scrollTop = 0;
       title.current?.focus({ preventScroll: true });
     }
-  }, [exists, bookId, chapterId, sectionId, savePosition, moveFocus]);
+  }, [
+    exists,
+    bookId,
+    chapterId,
+    sectionId,
+    heading,
+    headingElement,
+    jumpTo,
+    savePosition,
+    moveFocus,
+    isInPanel,
+    navigationType,
+  ]);
 
   if (!section) {
     return (
@@ -161,28 +228,39 @@ export function BookSectionView({
             {section.title}
           </Heading>
         </SectionHeader>
-        <SectionText key={`${section.language}-${measures.system}`} ref={readText}>
+        <SectionText
+          key={`${section.language}-${measures.system}`}
+          ref={readText}
+          data-in-panel={isInPanel ? '' : undefined}
+        >
           <BookOfTextContext value={book}>
-            <MarkdownText
-              language={section.language}
-              components={isInPanel ? panelComponents : pageComponents}
-              urlTransform={(url) => transformBookUrl(url, { images, imageUrl })}
-            >
-              {shownText}
-            </MarkdownText>
+            <LinkedEntriesContext value={linked.report}>
+              <MarkdownText
+                language={section.language}
+                components={isInPanel ? panelComponents : pageComponents}
+                urlTransform={(url) => transformBookUrl(url, { images, imageUrl })}
+              >
+                {shownText}
+              </MarkdownText>
+            </LinkedEntriesContext>
           </BookOfTextContext>
         </SectionText>
+        <LinkedRollTables
+          key={`${bookId}/${chapterId}/${sectionId}`}
+          entryIds={linked.entryIds}
+          campaignId={campaignId}
+        />
         <SectionNavigation aria-label={t`Sections`}>
           {previous && (
             <Button asChild iconStart={<ArrowLeft aria-hidden />}>
-              <BookLink {...book} position={previous} aria-label={t`Previous: ${previous.title}`}>
+              <BookLink {...linkProps} position={previous} aria-label={t`Previous: ${previous.title}`}>
                 {previous.title}
               </BookLink>
             </Button>
           )}
           {next && (
             <Button asChild iconEnd={<ArrowRight aria-hidden />}>
-              <BookLink {...book} position={next} aria-label={t`Next: ${next.title}`}>
+              <BookLink {...linkProps} position={next} aria-label={t`Next: ${next.title}`}>
                 {next.title}
               </BookLink>
             </Button>

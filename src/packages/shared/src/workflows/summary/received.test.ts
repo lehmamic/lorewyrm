@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 
 import type { CharacterDraft, Entry, PluginPack } from '@lorewyrm/plugin-api';
 
+import { packFind } from '../../rule-engine/pack-find';
 import { received } from './received';
 
 const gear = (id: string, contents?: Entry['contents']): Entry => ({
@@ -28,7 +29,7 @@ const pack: PluginPack = {
     ],
   },
 };
-const find = (id: string) => pack.entries.find((entry) => entry.id === id) ?? null;
+const find = packFind((id: string) => pack.entries.find((entry) => entry.id === id) ?? null, {});
 const character: CharacterDraft = {
   systemId: 'demo',
   values: {},

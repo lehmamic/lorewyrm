@@ -48,6 +48,7 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
             .ThenBy(entry => entry.Id.Value, StringComparer.Ordinal)
             .Select(entry => _entries[entry.Id])
             .Where(entry => !search.HideUnlisted || !IsUnlisted(entry, search.Access))
+            .Where(entry => !search.OnlyRollTables || HasRollTable(entry, search.Access))
             .ToArray();
 
         if (search.Order is { } order)
@@ -181,6 +182,9 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
 
         return Task.CompletedTask;
     }
+
+    private static bool HasRollTable(CompendiumEntry entry, SourceAccess access) =>
+        access.Choose(entry.SystemId, entry.Views, view => (view.Source, view.Kind))!.Layer.Rules.RollTable is not null;
 
     private static bool IsUnlisted(CompendiumEntry entry, SourceAccess access) =>
         access.Choose(entry.SystemId, entry.Views, view => (view.Source, view.Kind))!.Layer.IsUnlisted;

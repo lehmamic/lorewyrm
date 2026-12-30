@@ -1,5 +1,7 @@
 import {
   type CharacterDraft,
+  type CharacterPlay,
+  type CraftingWork,
   type DerivedStats,
   type Entry,
   type EntryFilter,
@@ -10,11 +12,13 @@ import {
   type PluginPack,
   type RollDescription,
   type SheetField,
-  traceEntries,
 } from '@lorewyrm/plugin-api';
 
+import { traceEntries } from '../rule-engine/character-entries';
+import type { PackFind } from '../rule-engine/pack-find';
 import type { Localize } from '../rule-engine/use-localize';
 import { bindValue, boundKey } from './bind-value';
+import { entriesOfHolding } from './holding/holding-state';
 import { inOrder } from './inventory-order';
 import { statesOn } from './item-states';
 import type { Resource } from './resource-recharge';
@@ -30,12 +34,13 @@ export type ShownDetails = {
 export type SheetContent = {
   character: CharacterDraft;
   data: CharacterSheetData;
-  find: FindEntry;
+  find: PackFind;
   details?: ShownDetails;
   groupedKeys?: ReadonlySet<string>;
 };
 
-export type ItemsContent = Pick<SheetContent, 'find'> & {
+export type ItemsContent = {
+  find: FindEntry;
   character: Pick<CharacterDraft, 'play'>;
   data: Pick<CharacterSheetData, 'stats'>;
 };
@@ -163,6 +168,11 @@ function badgeEntries(entryIds: readonly string[], views: PluginPack['entryViews
   return [...types].flatMap((type) => views?.[type]?.badges?.flatMap(({ entry }) => entry ?? []) ?? []);
 }
 
+// Why: a queued change can outlive its work when an undo fails, what is left of it is no work.
+export function worksOf(play: CharacterPlay | undefined): [string, CraftingWork][] {
+  return Object.entries(play?.crafting ?? {}).filter(([, work]) => 'entry' in work && 'cost' in work);
+}
+
 export function usedEntries(
   character: CharacterDraft,
   data: CharacterSheetData | null,
@@ -181,6 +191,8 @@ export function usedEntries(
     ),
     ...(character.additions ?? []).map(({ id }) => id),
     ...items.flatMap((item) => ('entry' in item ? [item.entry] : [])),
+    ...worksOf(character.play).map(([, { entry }]) => entry),
+    ...entriesOfHolding(character.play),
     ...Object.keys(character.play?.conditions ?? {}),
   ];
 }

@@ -12,18 +12,29 @@ npx lorewyrm --help
 
 | Command | What it does |
 |---|---|
-| `lorewyrm plugin build <folder…>` | Checks manifest, pack and golden cases and writes the package to `dist/` |
+| `lorewyrm plugin build <folder…> [--strict]` | Checks manifest, pack and golden cases and writes the package to `dist/` |
 | `lorewyrm plugin test <folder…>` | Builds, runs the cases in `golden.json` and migrates the characters in `migrations/fixtures/`. It knows the entries of `compendium/` and fails when the plugin asks for an id that is no entry id |
 | `lorewyrm plugin release <folder…>` | Tests and writes the character snapshots of the version in `manifest.json`. Uploads nothing |
 | `lorewyrm plugin dev [folder] [--target local] [--inspect]` | Builds and tests again after every change. With `--target local` it also uploads each green build to the local server, with `--inspect` it writes the report of `inspect` |
 | `lorewyrm plugin preview [folder] [options]` | Shows the [character sheet and the workflows](#preview-the-character-sheet-and-the-workflows) of the plugin in the browser, plays them with a script or writes pictures |
-| `lorewyrm pack validate <folder> [--plugin <folder>]` | Checks `pack.json` and `images/` against the schema and the import rules |
+| `lorewyrm pack validate <folder> [--plugin <folder> [--details]] [--strict]` | Checks `pack.json` and `images/` against the schema and the import rules, with `--plugin` also against the plugin |
 | `lorewyrm pack check-options <folder> --plugin <folder>` | Runs the npm script `check-options` of the plugin with the pack |
 | `lorewyrm inspect <folder\|zip> [options]` | Writes an HTML report of what a plugin or a pack contains and what is missing |
-| `lorewyrm upload <folder\|zip> [--target local\|production] [--dry-run]` | Checks a plugin or a pack and uploads it. `local` is the default target, a dry run writes nothing |
+| `lorewyrm upload <folder\|zip> [--target local\|production] [--dry-run] [--details] [--strict]` | Checks a plugin or a pack and uploads it. `local` is the default target, a dry run writes nothing |
 
 `plugin build` and `pack validate` warn on stderr about entries without a description and about entries without a `summary`, the short text of
-popovers, lists and print. Warnings do not change the exit code.
+popovers, lists and print. Warnings do not change the exit code, except with `--strict`: then the command ends with exit code 1 after it has
+printed them. `plugin build` has written `dist/` and `upload` without `--dry-run` has uploaded the package by then.
+
+With `--plugin <folder>`, `pack validate` also shows per field how many entries of a book override it, leave it out with `omits` and get it
+from the free rules of the plugin, with `--details` also their ids. An `omits` without an effect is an error. An entry that loses a tag of the
+plugin and so drops out of a choice is a warning. `upload` prints the same overview from the answer of the server, for a dry run of a plugin
+one per installed pack. There an `omits` without an effect is only a warning. Details are in
+[content packs](https://github.com/lehmamic/lorewyrm/blob/main/docs/03-content-packs.md#what-a-pack-overrides-and-what-comes-from-the-srd).
+
+Both commands also check the [random tables](https://github.com/lehmamic/lorewyrm/blob/main/src/packages/plugin-api/README.md#random-tables) and
+warn about an entry that a table names and they do not have, since another pack can bring it. With `--plugin <folder>`, `pack validate`
+knows the entries of the plugin, its `compendium/` included, and fails for a circle or a wrong target across both.
 
 `plugin build` also warns about an entry type of the plugin's entries, `compendium/` included, that
 [`entryTypes`](https://github.com/lehmamic/lorewyrm/blob/main/src/packages/plugin-api/README.md#names-and-icons-of-entry-types)
@@ -125,7 +136,7 @@ see "Brina Tallow"
 is the entry under the heading of the choice, `From …`, or in an equipment step the heading it stands under: `choose "Cantrips" from "Magic Initiate" "Light"`.
 `select`, `choose` and `locked` open a collapsed list and the options that are not available yet by themselves. `choose`, `assign`,
 `dice`, `locked` and `gone` open the closed rows of a step, `see`, `type` and `click` do so only when they miss something.
-Choices with the same `list` are one field: it has the name of the first one, and `from` takes any entry that the field counts
+Choices with the same `list` that offer the same options are one field: it has the name of the first one, and `from` takes any entry that the field counts
 (`Choose 3: 2 from …`), also with the option that opened the choice, such as `from "Calling: Seer"` or `from "Calling"`.
 
 A bonus that is handed out on the tiles of the scores, such as the one of a background, is written like any other: `assign "Ability scores"
@@ -171,7 +182,7 @@ usual place. Chrome takes no picture higher than 16,384 pixels, the command then
 The preview shows the app of **this version of the CLI**, which can differ from the one of the server.
 
 - It runs none of the checks of the server: locked books, permissions, the second check of the steps and the limits of sizes.
-- A new character starts at level 1, the server takes the start level of the campaign.
+- A new character starts at level 1, the server takes the start level of the campaign. The preview does not go through the level-ups of `maxStartLevel`.
 - Rule options have their defaults, there is no campaign that switches them.
 - Personal details cannot be changed on the sheet of the preview.
 - Names of characters are not in a finished file.

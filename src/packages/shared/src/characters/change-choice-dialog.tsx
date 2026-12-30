@@ -12,22 +12,17 @@ import {
   Spinner,
   Tone,
 } from '@lorewyrm/design-system';
-import {
-  changesOf,
-  type CharacterDraft,
-  countRange,
-  type SheetRest,
-  type StepIssue,
-  traceEntries,
-} from '@lorewyrm/plugin-api';
+import { changesOf, type CharacterDraft, countRange, type SheetRest, type StepIssue, sum } from '@lorewyrm/plugin-api';
 
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { type ChangeDraftAction, reduceChange } from '../features/change-draft';
-import { amountOf, type ChosenList } from '../features/chosen-lists';
+import { type ChosenList, sharedOccasions, sharersOf } from '../features/chosen-lists';
 import {
   changesBetween,
   joinedPick,
   joinedPicks,
+  type NewPicksBudget,
+  newPicksBudget,
   picksOf,
   type SelectionChange,
   type ShownList,
@@ -38,6 +33,7 @@ import { useErrorMessage } from '../feedback/use-error-message';
 import { useLocale } from '../i18n/locale-provider';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { PluginDisplaySurface } from '../plugin-display/plugin-display-surface';
+import { traceEntries } from '../rule-engine/character-entries';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import type { LoadedRules } from '../rule-engine/rules-boundary';
@@ -54,7 +50,7 @@ import { ChoiceDialogFrame } from './choice-dialog-frame';
 import type { ChoiceSaving } from './choice-saving';
 import { DialogDetails } from './dialog-details';
 import { type Offered, useOfferedChoices } from './use-changeable-choices';
-import { useListsName } from './use-lists-name';
+import { useListLabels, useListsName } from './use-lists-name';
 
 type ChangeChoiceDialogProps = Pick<LoadedRules, 'pack' | 'pluginId'> & {
   keptChoices: ChoiceSaving['keptChoices'];
@@ -71,6 +67,7 @@ type ChangeChoiceDialogProps = Pick<LoadedRules, 'pack' | 'pluginId'> & {
 
 type ListFieldProps = ChangeChoiceDialogProps & {
   shown: ShownList;
+  allShown: readonly ShownList[];
   offered: Offered;
   opened: CharacterDraft;
   draft: CharacterDraft;
@@ -79,20 +76,32 @@ type ListFieldProps = ChangeChoiceDialogProps & {
   dispatch: (action: ChangeDraftAction) => void;
 };
 
-function ListField({ shown, offered, opened, draft, issues, sheet, dispatch, ...props }: ListFieldProps) {
-  const { list, members, followUps } = shown;
+function ListField({ shown, allShown, offered, opened, draft, issues, sheet, dispatch, ...props }: ListFieldProps) {
+  const { members, followUps } = shown;
+  const listLabels = useListLabels();
   const localize = useLocalize();
   const { t } = useLingui();
   const find = useFindEntry(props.pack);
   const former = joinedPicks(members, opened.choices);
-  const max = amountOf(list, props.rest);
-  const reason =
-    max === null
-      ? null
-      : t`${plural(max, {
-          one: 'Only # new pick is possible on this occasion.',
-          other: 'Only # new picks are possible on this occasion.',
-        })}`;
+  const budget = newPicksBudget(allShown, shown, props.rest, { choices: draft.choices, former: opened.choices });
+  const reasonOf = ({ max, sharers }: NewPicksBudget) => {
+    const names = listLabels(sharers.map((sharer) => sharer.list));
+    if (names === listLabels([shown.list])) {
+      return t`${plural(max, {
+        one: 'Only # new pick is possible on this occasion.',
+        other: 'Only # new picks are possible on this occasion.',
+      })}`;
+    }
+    return t`${plural(max, {
+      one: `Only # new pick is possible on this occasion for ${names} together.`,
+      other: `Only # new picks are possible on this occasion for ${names} together.`,
+    })}`;
+  };
+  const reason = budget && reasonOf(budget);
+  const isHinted =
+    budget !== null &&
+    budget.sharers[0] === shown &&
+    sum(budget.sharers.map((sharer) => countRange(joinedPick(sharer.members).count).max)) > 1;
   const errorOf = (keys: readonly string[]) =>
     issues.find((issue) => issue.choice !== undefined && keys.includes(issue.choice))?.message;
   const { states } = offered;
@@ -100,7 +109,7 @@ function ListField({ shown, offered, opened, draft, issues, sheet, dispatch, ...
 
   return (
     <ChangeChoiceList>
-      {reason && countRange(joinedPick(members).count).max > 1 && <ChoiceHint>{reason}</ChoiceHint>}
+      {isHinted && <ChoiceHint>{reason}</ChoiceHint>}
       <JoinedChoiceField
         {...field}
         members={members}
@@ -108,7 +117,7 @@ function ListField({ shown, offered, opened, draft, issues, sheet, dispatch, ...
         offered={offered.choices}
         startsOpen
         dispatch={(action) => dispatch({ action, members })}
-        newPicks={max === null ? undefined : { former, max, reason: reason! }}
+        newPicks={budget ? { former, max: budget.left, reason: reason! } : undefined}
         error={errorOf(members.map((member) => member.key))}
       />
       {followUps.map(({ open, opener, pick }) => {
@@ -241,6 +250,7 @@ function ChangeChoiceForm(props: ChangeChoiceDialogProps) {
                     {...props}
                     key={one.list.id}
                     shown={one}
+                    allShown={shown}
                     offered={offered}
                     opened={opened}
                     draft={state.character}
@@ -280,7 +290,8 @@ function useDescription({ pack, lists, rest }: ChangeChoiceDialogProps): string 
   const localize = useLocalize();
   const find = useFindEntry(pack);
   const restIds = (pack.sheet?.rests ?? []).map(({ id }) => id);
-  const occasions = lists.flatMap((list) => list.occasions);
+  const isOneBudget = sharersOf(lists, lists[0]!).length === lists.length;
+  const occasions = isOneBudget ? sharedOccasions(lists) : lists.flatMap((list) => list.occasions);
   const rests = [...new Map(occasions.map((occasion) => [occasion.rest.id, occasion])).values()];
 
   // The server refuses a second change of a filled gap, unless a rest allows it.
@@ -296,7 +307,7 @@ function useDescription({ pack, lists, rest }: ChangeChoiceDialogProps): string 
   }
   const names = rests.map(({ rest: { label }, count, feature }) => {
     const name = localize(label);
-    if (lists.length > 1 || count === null) {
+    if (!isOneBudget || count === null) {
       return name;
     }
     const amount = t`${plural(count, { one: '# new pick', other: '# new picks' })}`;

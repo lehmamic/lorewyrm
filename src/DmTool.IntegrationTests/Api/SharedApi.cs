@@ -1,7 +1,5 @@
 using System.Collections.Concurrent;
-using System.Net;
 using DmTool.IntegrationTests.Api;
-using DmTool.IntegrationTests.Compendium;
 using DmTool.IntegrationTests.Packages;
 using DmTool.Testing;
 
@@ -27,17 +25,6 @@ public sealed class SharedApi : ApiFactory
     public Task InstallFixturePluginAsync(string name) =>
         _installs.GetOrAdd(name, plugin => new Lazy<Task>(() => InstallAsync(plugin))).Value;
 
-    private async Task InstallAsync(string name)
-    {
-        var dist = Path.Combine(FixturePlugins, name, "dist");
-        var files = new List<(string, byte[])>();
-        foreach (var file in (string[])["manifest.json", "system.js", "pack.json"])
-        {
-            files.Add((file, await File.ReadAllBytesAsync(Path.Combine(dist, file))));
-        }
-
-        using var administrator = this.CreateAdministratorClient();
-        var (status, body) = await administrator.UploadPackageAsync(ContentPackArchive.Of([.. files]));
-        Assert.True(status == HttpStatusCode.OK, body.ToString());
-    }
+    private Task InstallAsync(string name) =>
+        this.InstallFolderAsync(Path.Combine(FixturePlugins, name, "dist"), "manifest.json", "system.js", "pack.json");
 }

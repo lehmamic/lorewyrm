@@ -9,7 +9,7 @@ import { isViewContext, lookUpCampaignName } from './agent-context';
 import { describeContext, jobInstructions, sessionInstructions } from './agent-instructions';
 import { noAccess } from './agent-settings';
 import { McpProxy } from './mcp-proxy';
-import { styleRules } from './style-rules';
+import { styleCheck, styleRules } from './style-rules';
 import { type Pty, TerminalHost } from './terminal-host';
 import { type SelectedAgent, TerminalSessions, type TerminalSessionsOptions } from './terminal-sessions';
 import { fullAccess, sessionFolders, temporaryFolder } from './test-dependencies';
@@ -78,6 +78,17 @@ describe('sessionInstructions', () => {
     expect(jobInstructions('en')).not.toContain(workRules);
     expect(instructions(noAccess)).toContain(styleRules);
     expect(jobInstructions('en')).toContain(styleRules);
+  });
+
+  it('check the style of every text, in a session and in a small job', () => {
+    expect(instructions(noAccess)).toContain(`- ${styleCheck}\n`);
+    expect(jobInstructions('en')).toContain(styleCheck);
+  });
+
+  it('keep the rules for the style short, because every session sends them', () => {
+    const { length } = styleRules + styleCheck;
+
+    expect(length, 'Shorten or merge a rule in style-rules.ts before you add one').toBeLessThanOrEqual(3_948);
   });
 });
 

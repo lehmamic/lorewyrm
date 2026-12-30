@@ -9,9 +9,12 @@ public sealed record WorkflowDraftModel(
     string StepId,
     string State,
     Instant UpdatedAt,
-    [property: GraphQLDescription("JSON, KeptChoices of the plugin API. Null while the character is created.")]
-    string? Kept)
+    [property: GraphQLDescription("JSON, KeptChoices of the plugin API. Null on the first level of a creation.")]
+    string? Kept,
+    [property: GraphQLDescription(
+        "JSON, the character on the level below. Set while a creation goes through the level-ups to its start level.")]
+    string? PreviousLevel)
 {
     public static WorkflowDraftModel From(WorkflowDraftResponse draft) =>
-        new(draft.WorkflowId, draft.StepId, draft.State, draft.UpdatedAt, draft.Kept);
+        new(draft.WorkflowId, draft.StepId, draft.State, draft.UpdatedAt, draft.Kept, draft.PreviousLevel);
 }

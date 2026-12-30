@@ -11,16 +11,22 @@ import { NpcStatblockSection } from './npc-statblock-section';
 import { npcSecretFields, npcTextFields } from './npc-text-field';
 import { NpcTexts } from './npc-texts';
 
-type NpcSectionsProps = { campaignId: string; articleId: string; npc: NpcData; language: string | null | undefined };
+type NpcSectionsProps = {
+  campaignId: string;
+  articleId: string;
+  npc: NpcData;
+  language: string | null | undefined;
+  showStatblock: boolean;
+};
 
-export function NpcSections({ campaignId, articleId, npc, language }: NpcSectionsProps) {
+export function NpcSections({ campaignId, articleId, npc, language, showStatblock }: NpcSectionsProps) {
   const { t } = useLingui();
-  const statblock = useMemo(() => statblockChoiceOf(npc), [npc]);
+  const statblock = useMemo(() => (showStatblock ? statblockChoiceOf(npc) : null), [npc, showStatblock]);
 
   return (
     <>
       <NpcTexts npc={npc} language={language} />
-      {hasNpcSecrets(npc) && (
+      {hasNpcSecrets(npc, statblock !== null) && (
         <NpcSecretsGroup level={3}>
           <NpcSecretTexts npc={npc} language={language} />
           {statblock && (
@@ -43,10 +49,10 @@ export function NpcSections({ campaignId, articleId, npc, language }: NpcSection
   );
 }
 
-function hasNpcSecrets(npc: NpcData): boolean {
-  return npcSecretFields.some((field) => npc[field]) || statblockChoiceOf(npc) !== null || lootOf(npc).length > 0;
+function hasNpcSecrets(npc: NpcData, hasStatblock: boolean): boolean {
+  return npcSecretFields.some((field) => npc[field]) || hasStatblock || lootOf(npc).length > 0;
 }
 
 export function hasNpcContent(npc: NpcData): boolean {
-  return npcTextFields.some((field) => npc[field]) || hasNpcSecrets(npc);
+  return npcTextFields.some((field) => npc[field]) || hasNpcSecrets(npc, statblockChoiceOf(npc) !== null);
 }

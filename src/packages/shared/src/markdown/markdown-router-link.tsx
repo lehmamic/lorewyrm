@@ -6,6 +6,8 @@ import { isExternalHref, MarkdownLink, type MarkdownLinkProps } from '@lorewyrm/
 import { entryIdOfHref } from '../compendium/entry-link';
 import { isEntryRefHref, parseEntryRef } from '../links/entry-ref';
 import { CompendiumTextLink, EntryRefLink } from '../links/entry-ref-link';
+import { LinkKind } from '../links/link-kind';
+import { useReportLinkedEntry } from '../links/linked-entries';
 
 function scrollToAnchor(event: MouseEvent<HTMLAnchorElement>, href: string) {
   event.preventDefault();
@@ -16,14 +18,14 @@ export function MarkdownRouterLink(props: MarkdownLinkProps) {
   const { node: _node, href, children, ...rest } = props;
 
   const entryId = entryIdOfHref(href);
+  const reference = parseEntryRef(href);
+  useReportLinkedEntry(reference?.kind === LinkKind.Compendium ? reference.id : null);
 
   if (entryId) {
     return <CompendiumTextLink entryId={entryId}>{children}</CompendiumTextLink>;
   }
 
   if (isEntryRefHref(href)) {
-    const reference = parseEntryRef(href);
-
     return reference ? (
       <EntryRefLink reference={reference} isQuiet={'data-quiet' in props}>
         {children}

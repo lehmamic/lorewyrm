@@ -29,7 +29,7 @@ __shims['1'] = (function () {
   }
 
   var host = Object.freeze({
-    apiVersion: '1.49',
+    apiVersion: '1.59',
     get locale() {
       return __primitives.locale();
     },
@@ -56,6 +56,8 @@ __shims['1'] = (function () {
     'describeOptions',
     'migrateStatblock',
     'statblockChoices',
+    'crafting',
+    'holding',
   ];
 
   function validate(pluginId, plugin) {
@@ -186,7 +188,7 @@ __shims['1'] = (function () {
   }
 
   return {
-    minor: 49,
+    minor: 59,
     host: host,
     validate: validate,
     operations: {
@@ -245,6 +247,12 @@ __shims['1'] = (function () {
       },
       statblockChoices: function (plugin, request) {
         return plugin.statblockChoices ? requireArray(plugin.statblockChoices(request, host), 'statblockChoices') : [];
+      },
+      crafting: function (plugin, request) {
+        return plugin.crafting ? requireData(plugin.crafting(request, host), 'crafting') : {};
+      },
+      holding: function (plugin, request) {
+        return plugin.holding ? requireData(plugin.holding(request, host), 'holding') : {};
       },
     },
   };

@@ -20,8 +20,10 @@ public sealed class OpenEntryChoicesTests
     {
         var openCase = Cases.Single(candidate => candidate.GetProperty("name").GetString() == name);
 
-        var open = PluginPackReferences.OpenEntryChoices(
-            openCase.GetProperty("entry"), openCase.GetProperty("character"));
+        var character = openCase.GetProperty("character");
+        var level = character.TryGetProperty("level", out var sent) ? sent.GetInt32() : 1;
+
+        var open = PluginPackReferences.OpenEntryChoices(openCase.GetProperty("entry"), character, level);
 
         Assert.Equal(
             openCase.GetProperty("expected").EnumerateArray().Select(key => key.GetString()!),

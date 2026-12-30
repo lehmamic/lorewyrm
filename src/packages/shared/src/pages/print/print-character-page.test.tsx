@@ -15,6 +15,7 @@ import type {
 } from '@lorewyrm/plugin-api';
 
 import { Locale } from '../../i18n/locale';
+import type { PackValues } from '../../rule-engine/pack-values';
 import type { PluginHost } from '../../rule-engine/plugin-host';
 import { campaignFixture, type CharacterFixture, characterFixture, createFixtureApi } from '../../test/api-fixtures';
 import { type EntryFixture, entryFixture } from '../../test/compendium-fixtures';
@@ -101,6 +102,7 @@ type SetUpOptions = {
   character?: Partial<CharacterFixture>;
   compendium?: EntryFixture[];
   host?: Partial<PluginHost>;
+  packValues?: PackValues;
 };
 
 function setUp({
@@ -111,12 +113,13 @@ function setUp({
   character = {},
   compendium = [singer, ...tides],
   bundles = [],
+  packValues,
   host = {
     deriveStats: vi.fn(() => Promise.resolve(stats)),
     describeRolls: vi.fn(() => Promise.resolve(rolls)),
   },
 }: SetUpOptions = {}) {
-  const rulePlugin = rulePluginFixture(bundle);
+  const rulePlugin = rulePluginFixture(bundle, packValues);
   const ruleSystem = { __typename: 'RuleSystem', id: bundle.manifest.id, name: 'Rules' };
   const onMutation = vi.fn(() => ({}));
   const characters = [
@@ -822,6 +825,31 @@ describe('Printing the actions of a character', () => {
 
     const row = (await screen.findByText('Rally', { selector: 'li strong' })).closest('li');
     expect(row).toHaveTextContent(printed);
+  });
+
+  it.each([
+    ['en' as const, 'Harbor calls'],
+    ['de' as const, 'Hafenrufe'],
+  ])('prints the name a content pack gives a use, in %s', async (language, name) => {
+    const actions = [{ id: 'rally', label: { en: 'Rally' }, resource: 'harborCalls' }];
+    setUp({
+      at: `${path}?lang=${language}`,
+      bundle: watch,
+      bundles: [watch],
+      compendium: [],
+      packValues: { harborCalls: { label: { en: 'Harbor calls', de: 'Hafenrufe' } } },
+      host: {
+        deriveStats: vi.fn(() =>
+          Promise.resolve({ values: {}, resources: { harborCalls: { max: 3, recharge: 'breather' } }, actions }),
+        ),
+        describeRolls: vi.fn(() => Promise.resolve([])),
+      },
+      character: { state: JSON.stringify(warden), calculation: null },
+    });
+
+    const row = (await screen.findByText('Rally', { selector: 'li strong' })).closest('li');
+    await waitFor(() => expect(row).toHaveTextContent(name));
+    expect(row).not.toHaveTextContent('harborCalls');
   });
 
   it.each([

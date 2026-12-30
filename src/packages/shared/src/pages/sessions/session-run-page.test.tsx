@@ -1,8 +1,8 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { expectNoAxeViolations, typeInMarkdownEditor } from '@lorewyrm/design-system/testing';
+import { expectNoAxeViolations, markdownEditorView, typeInMarkdownEditor } from '@lorewyrm/design-system/testing';
 import type { CharacterPlay, DerivedStats } from '@lorewyrm/plugin-api';
 
 import {
@@ -30,6 +30,7 @@ import { clickOutsideAct } from '../../test/click-outside-act';
 import { findDetails } from '../../test/find-details';
 import { renderApp } from '../../test/render-app';
 import { createSessionMutations } from '../../test/session-api';
+import { stubElementWidth } from '../../test/stub-element-width';
 import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
 import { createUnsavedInputProbe } from '../../test/unsaved-input-probe';
 import * as dice from '../../workflows/roll-dice';
@@ -201,6 +202,15 @@ const undo = async (title: string) => {
   return within(toast).getByRole('button', { name: 'Undo' });
 };
 const region = (name: string) => screen.getByRole('region', { name });
+const notesField = () => screen.findByRole('textbox', { name: 'Notes of this session' });
+const notesPanel = () => screen.getByRole('complementary', { name: 'Tool: Live notes' });
+const notesStatus = () => within(notesPanel()).getByRole('status');
+const railButton = async (name: string) =>
+  within(await screen.findByRole('navigation', { name: 'Tools' })).findByRole('button', { name });
+const openNotes = async (user: UserEvent) => {
+  await user.click(await railButton('Live notes'));
+  return notesField();
+};
 const openInitiative = () => act(async () => void fireEvent.mouseDown(screen.getByRole('tab', { name: 'Encounter' })));
 const runInitiative = async (user: UserEvent) => {
   const button = await screen.findByRole('button', { name: 'Run initiative: Ambush at the docks' });
@@ -356,10 +366,11 @@ describe('SessionRunPage, scene', () => {
     const { user, calls } = openRun();
     await current('The gate');
     const note = screen.getByRole('textbox', { name: 'Improvised…' });
+    const notes = await openNotes(user);
 
     await user.type(note, '12{Backspace}');
     fireEvent.keyDown(document.body, { key: '1', ctrlKey: true });
-    fireEvent.keyDown(document.querySelector('[contenteditable]')!, { key: '1' });
+    fireEvent.keyDown(notes, { key: '1' });
     expect(note).toHaveValue('1');
     expect(calls).toEqual([]);
 
@@ -376,10 +387,10 @@ describe('SessionRunPage, scene', () => {
   });
 
   it('saves the live notes without a button and at once when the page closes', async () => {
-    const { calls, router } = openRun({}, { notes: 'Late' });
-    const notes = await screen.findByRole('textbox', { name: 'Notes of this session' });
+    const { user, calls, router } = openRun({}, { notes: 'Late' });
+    const notes = await openNotes(user);
     expect(notes).toHaveTextContent('Late');
-    const status = within(region('Live notes')).getByRole('status');
+    const status = notesStatus();
     expect(status).toHaveTextContent('Saved');
 
     typeInMarkdownEditor(notes, ' start');
@@ -396,8 +407,8 @@ describe('SessionRunPage, scene', () => {
 
   it('does not save older notes over newer ones after a failed save', async () => {
     const { user, calls, failures, hold, started } = openRun();
-    const notes = await screen.findByRole('textbox', { name: 'Notes of this session' });
-    const status = within(region('Live notes')).getByRole('status');
+    const notes = await openNotes(user);
+    const status = notesStatus();
     const releaseFirst = hold('useChangeSessionNotesMutation');
 
     typeInMarkdownEditor(notes, 'A deal');
@@ -423,7 +434,7 @@ describe('SessionRunPage, scene', () => {
 
   it('announces notes and an improvised note as unsaved input until they are saved', async () => {
     const { user, failures, hasUnsavedInput } = openRun();
-    const notes = await screen.findByRole('textbox', { name: 'Notes of this session' });
+    const notes = await openNotes(user);
     expect(hasUnsavedInput()).toBe(false);
 
     typeInMarkdownEditor(notes, 'A deal');
@@ -434,7 +445,7 @@ describe('SessionRunPage, scene', () => {
     failures.set('changeSessionNotes', 'No connection');
     typeInMarkdownEditor(notes, ' and a betrayal');
     fireEvent.blur(notes);
-    await waitFor(() => expect(within(region('Live notes')).getByRole('status')).toHaveTextContent('Not saved'));
+    await waitFor(() => expect(notesStatus()).toHaveTextContent('Not saved'));
     expect(hasUnsavedInput()).toBe(true);
     failures.clear();
     typeInMarkdownEditor(notes, '!');
@@ -448,30 +459,20 @@ describe('SessionRunPage, scene', () => {
   });
 
   it('keeps notes that could not be saved and sends them again', async () => {
-    const { calls, failures } = openRun();
+    const { user, calls, failures } = openRun();
     failures.set('changeSessionNotes', 'No connection');
-    const notes = await screen.findByRole('textbox', { name: 'Notes of this session' });
+    const notes = await openNotes(user);
 
     typeInMarkdownEditor(notes, 'A deal');
     fireEvent.blur(notes);
 
-    await waitFor(() => expect(within(region('Live notes')).getByRole('status')).toHaveTextContent('Not saved'));
+    await waitFor(() => expect(notesStatus()).toHaveTextContent('Not saved'));
     expect(notes).toHaveTextContent('A deal');
 
     failures.clear();
     await openInitiative();
     await waitFor(() => expect(calls).toHaveLength(2));
     expect(calls[1]).toEqual(calls[0]);
-  });
-
-  it('hides the live notes and remembers it', async () => {
-    const { user, unmount } = openRun();
-    await user.click(await screen.findByRole('switch', { name: 'Live notes' }));
-    expect(screen.queryByRole('region', { name: 'Live notes' })).not.toBeInTheDocument();
-    unmount();
-
-    openRun();
-    expect(await screen.findByRole('switch', { name: 'Live notes' })).not.toBeChecked();
   });
 
   it('does not hear the keys of the tool panel', async () => {
@@ -513,6 +514,206 @@ describe('SessionRunPage, scene', () => {
   });
 });
 
+describe('SessionRunPage, live notes', () => {
+  const noNotes = () => {
+    expect(screen.queryByRole('button', { name: 'Live notes' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Notes of this session' })).not.toBeInTheDocument();
+  };
+  const selectionOf = async () => {
+    const { from, to } = markdownEditorView(await notesField()).state.selection.main;
+    return [from, to];
+  };
+
+  it('is not offered on other pages, also not by its address', async () => {
+    const { router } = openRun();
+    await current('The gate');
+    await act(() => router.navigate('/campaigns/campaign-1?tool=notes'));
+
+    await screen.findByRole('button', { name: 'Details' });
+    await waitFor(noNotes);
+    expect(screen.queryByRole('complementary', { name: /^Tool:/ })).not.toBeInTheDocument();
+    expect(fireEvent.keyDown(document.body, { key: 'j', ctrlKey: true })).toBe(true);
+  });
+
+  it('is not offered to players', async () => {
+    openRun({ viewerCanEdit: false }, {}, { search: '?tool=notes' });
+
+    await screen.findByText('This does not exist or you have no access');
+    noNotes();
+  });
+
+  it('is reachable from the encounter tab and shows no violations', async () => {
+    const { user, container } = openRun({}, { notes: 'Late' });
+    await current('The gate');
+    await openInitiative();
+
+    expect(await openNotes(user)).toHaveTextContent('Late');
+    expect(await railButton('Live notes')).toHaveAttribute('aria-keyshortcuts', 'Control+J');
+    await expectNoAxeViolations(container);
+  });
+
+  it('opens again after a reload, whatever the notes column of before was set to', async () => {
+    window.localStorage.setItem('dm-tool-session-notes', 'hidden');
+    openRun({}, { notes: 'Late' }, { search: '?tool=notes' });
+
+    expect(await notesField()).toHaveTextContent('Late');
+  });
+
+  it('closes when the page is left and does not open again on the way back', async () => {
+    const { user, router } = openRun();
+    await openNotes(user);
+
+    await act(() => router.navigate('/campaigns/campaign-1'));
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: /^Tool:/ })).not.toBeInTheDocument());
+    expect(router.state.location.search).toBe('');
+    await act(() => router.navigate(path));
+
+    await current('The gate');
+    await railButton('Live notes');
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+  });
+
+  it('stays open on the run of another session', async () => {
+    const sessions = ['session-1', 'session-2'].map((id) =>
+      sessionFixture({ id, run: sessionRunFixture({ notes: `Notes of ${id}` }) }),
+    );
+    const { user, router } = openRun({ sessions });
+    await openNotes(user);
+
+    await act(() => router.navigate(path.replace('session-1', 'session-2') + '?tool=notes'));
+    await waitFor(async () => expect(await notesField()).toHaveTextContent('Notes of session-2'));
+    await act(() => router.navigate(path));
+    await waitFor(async () => expect(await notesField()).toHaveTextContent('Notes of session-1'));
+  });
+
+  it('keeps the text and the cursor beside another tool and after closing', async () => {
+    const { user } = openRun({}, { notes: 'Ask about the keys.' });
+    const notes = await openNotes(user);
+    act(() => markdownEditorView(notes).dispatch({ selection: { anchor: 4, head: 9 } }));
+
+    await user.click(await railButton('Details'));
+    await screen.findByText('Nothing chosen yet');
+    await user.click(await railButton('Live notes'));
+    expect(await selectionOf()).toEqual([4, 9]);
+
+    await user.click(await railButton('Live notes'));
+    await waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument());
+    await user.click(await railButton('Live notes'));
+    expect(await notesField()).toHaveTextContent('Ask about the keys.');
+    expect(await selectionOf()).toEqual([4, 9]);
+  });
+
+  it('keeps the cursor when the save ends while the panel is closed', async () => {
+    const { user, calls, hold } = openRun({}, { notes: 'The miller about the keys.' });
+    const release = hold('useChangeSessionNotesMutation');
+    const notes = await openNotes(user);
+    act(() =>
+      markdownEditorView(notes).dispatch({
+        changes: { from: 10, insert: ' lied' },
+        selection: { anchor: 15 },
+        userEvent: 'input.type',
+      }),
+    );
+
+    await user.click(await railButton('Live notes'));
+    await waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument());
+    await act(async () => release());
+    await waitFor(() => expect(calls).toHaveLength(1));
+
+    expect(await openNotes(user)).toHaveTextContent('The miller lied about the keys.');
+    expect(await selectionOf()).toEqual([15, 15]);
+    expect(notesStatus()).toHaveTextContent('Saved');
+  });
+
+  it.each(['Details', 'Live notes'])('saves what was typed when %s is pressed right after', async (button) => {
+    const { user, calls } = openRun();
+    typeInMarkdownEditor(await openNotes(user), 'A deal');
+
+    await user.click(await railButton(button));
+
+    await waitFor(() => expect(lastInput(calls, 'changeSessionNotes')?.notes).toBe('A deal'), { timeout: 3_000 });
+  });
+
+  it('keeps notes that failed to save after the page was left and sends them again on return', async () => {
+    const { user, router, calls, failures, hold, hasUnsavedInput } = openRun();
+    const release = hold('useChangeSessionNotesMutation');
+    typeInMarkdownEditor(await openNotes(user), 'A deal');
+    failures.set('changeSessionNotes', 'No connection');
+
+    await act(() => router.navigate('/campaigns/campaign-1'));
+    await act(async () => release());
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(hasUnsavedInput()).toBe(true);
+
+    await act(() => router.navigate(path));
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(await openNotes(user)).toHaveTextContent('A deal');
+    await waitFor(() => expect(notesStatus()).toHaveTextContent('Not saved'));
+
+    failures.clear();
+    await openInitiative();
+    await waitFor(() => expect(notesStatus()).toHaveTextContent('Saved'));
+    expect(calls.at(-1)).toEqual(calls[0]);
+    expect(hasUnsavedInput()).toBe(false);
+  });
+
+  it('opens with Ctrl J and the cursor in the field, also from another field and from the preview', async () => {
+    const { user } = openRun();
+    await current('The gate');
+    const improvised = screen.getByRole('textbox', { name: 'Improvised…' });
+
+    await user.click(improvised);
+    await user.keyboard('{Control>}j{/Control}');
+    await waitFor(async () => expect(await notesField()).toHaveFocus());
+
+    await user.click(within(notesPanel()).getByRole('radio', { name: 'Preview' }));
+    await user.click(improvised);
+    await user.keyboard('{Control>}j{/Control}');
+    const notes = await notesField();
+    await waitFor(() => expect(notes).toHaveFocus());
+    expect(notes).toBeVisible();
+  });
+
+  it('opens with Ctrl J from the search of an open popover', async () => {
+    const { user } = openRun();
+    await current('The gate');
+    await user.click(screen.getByRole('button', { name: 'Other scene' }));
+    expect(await screen.findByPlaceholderText('Search scenes')).toHaveFocus();
+
+    await user.keyboard('{Control>}j{/Control}');
+
+    await waitFor(async () => expect(await notesField()).toHaveFocus());
+  });
+
+  it('leaves Ctrl J to a terminal, and opens nothing over a dialog', async () => {
+    const { user } = openRun();
+    await current('The gate');
+    const terminal = document.body.appendChild(document.createElement('div'));
+    terminal.setAttribute('data-keeps-escape', '');
+
+    expect(fireEvent.keyDown(terminal, { key: 'j', ctrlKey: true })).toBe(true);
+    terminal.remove();
+    await user.keyboard('{Control>}p{/Control}');
+    const bar = await screen.findByRole('dialog', { name: 'Command bar' });
+    expect(fireEvent.keyDown(bar, { key: 'j', ctrlKey: true })).toBe(false);
+
+    expect(screen.queryByRole('textbox', { name: 'Notes of this session' })).not.toBeInTheDocument();
+  });
+
+  it('opens from the command bar, which names the shortcut', async () => {
+    const { user } = openRun();
+    await current('The gate');
+
+    await user.keyboard('{Control>}p{/Control}');
+    await user.type(await screen.findByRole('combobox'), 'Open tool: Live notes');
+    const option = await screen.findByRole('option', { name: /Open tool: Live notes/ });
+    expect(option).toHaveTextContent('Ctrl J');
+    await user.click(option);
+
+    await waitFor(async () => expect(await notesField()).toHaveFocus());
+  });
+});
+
 describe('SessionRunPage, NPCs of the scene', () => {
   const person = (id: string, name: string, role: string) =>
     articleFixture({ id, name, role, category: 'PERSON', isCampaignArticle: true });
@@ -530,17 +731,29 @@ describe('SessionRunPage, NPCs of the scene', () => {
     return app;
   }
 
-  const npcs = () => screen.findByRole('region', { name: 'NPCs' });
+  const npcs = async () => {
+    const block = await screen.findByRole('region', { name: 'NPCs' });
+    await within(block).findByRole('button', { name: 'Add an NPC' });
+    return block;
+  };
   const rows = async () =>
     within(await npcs())
       .queryAllByRole('listitem')
       .map(({ textContent }) => textContent);
+  const openForm = async (user: UserEvent) => {
+    const add = within(await npcs()).getByRole('button', { name: 'Add an NPC' });
+    if (add.getAttribute('aria-expanded') !== 'true') {
+      await user.click(add);
+    }
+  };
   const pick = async (user: UserEvent, name: RegExp) => {
-    await user.click(within(await npcs()).getByRole('button', { name: 'Add an NPC' }));
+    await openForm(user);
+    await user.click(within(await npcs()).getByRole('button', { name: 'NPC' }));
     await user.click(await screen.findByRole('option', { name }));
   };
   const options = async (user: UserEvent) => {
-    await user.click(within(await npcs()).getByRole('button', { name: 'Add an NPC' }));
+    await openForm(user);
+    await user.click(within(await npcs()).getByRole('button', { name: 'NPC' }));
     await screen.findByPlaceholderText('Search NPCs');
     const names = screen.queryAllByRole('option').map(({ textContent }) => textContent);
     await user.keyboard('{Escape}');
@@ -548,7 +761,7 @@ describe('SessionRunPage, NPCs of the scene', () => {
   };
 
   it('shows one row for each NPC with its role and where it comes from', async () => {
-    const { container } = openGate({ assigned: true, run: { npcs: [odaTonight] } });
+    const { container, user } = openGate({ assigned: true, run: { npcs: [odaTonight] } });
 
     await waitFor(async () =>
       expect(await rows()).toEqual([
@@ -563,6 +776,8 @@ describe('SessionRunPage, NPCs of the scene', () => {
     expect(within(block).getByRole('button', { name: 'Remove Bram from this scene' })).toBeInTheDocument();
     expect(within(block).getByRole('button', { name: 'Remove Oda from this session' })).toBeInTheDocument();
     expect(within(block).queryByRole('button', { name: /Remove (Mira|Captain Vex)/ })).not.toBeInTheDocument();
+    expect(within(block).queryByRole('radio')).not.toBeInTheDocument();
+    await openForm(user);
     expect(within(block).getByRole('radio', { name: 'This session' })).toBeChecked();
     await expectNoAxeViolations(container);
   });
@@ -574,7 +789,8 @@ describe('SessionRunPage, NPCs of the scene', () => {
       { people },
     );
 
-    expect(await within(await npcs()).findByText('No NPC in this scene yet.')).toBeInTheDocument();
+    await within(await npcs()).findByRole('button', { name: 'Add an NPC' });
+    expect(within(await npcs()).queryByRole('list')).not.toBeInTheDocument();
     expect(screen.getByText('This scene has no text yet.')).toBeInTheDocument();
     await pick(user, /Bram.*Cook/);
 
@@ -586,7 +802,7 @@ describe('SessionRunPage, NPCs of the scene', () => {
       isPresent: true,
     });
     expect(sceneNpcCalls).toEqual([]);
-    expect(screen.getByRole('textbox', { name: 'Notes of this session' })).toBeInTheDocument();
+    expect(await openNotes(user)).toHaveTextContent('');
   });
 
   it('adds an NPC for good, also one that was there for this session only', async () => {
@@ -594,6 +810,7 @@ describe('SessionRunPage, NPCs of the scene', () => {
     await waitFor(async () => expect(await rows()).toHaveLength(4));
     expect(await options(user)).toEqual([]);
 
+    await openForm(user);
     await user.click(within(await npcs()).getByRole('radio', { name: 'Always in this scene' }));
     expect(await options(user)).toEqual(['Captain Vex', 'Oda Scribe']);
     await pick(user, /Oda/);
@@ -649,12 +866,13 @@ describe('SessionRunPage, NPCs of the scene', () => {
   it('never replaces the notes or the path when an NPC is added', async () => {
     const { user, campaign } = openGate({ run: { notes: 'Ask about the keys.' } });
     await npcs();
+    await openNotes(user);
     campaign.sessions[0]!.run = sessionRunFixture({ notes: 'Changed somewhere else.' });
 
     await pick(user, /Bram/);
     await waitFor(async () => expect(await rows()).toContain('BramCookOnly this session'));
 
-    expect(screen.getByRole('textbox', { name: 'Notes of this session' })).toHaveTextContent('Ask about the keys.');
+    expect(await notesField()).toHaveTextContent('Ask about the keys.');
   });
 
   it('says when an NPC could not be added', async () => {
@@ -664,6 +882,7 @@ describe('SessionRunPage, NPCs of the scene', () => {
 
     await pick(user, /Bram/);
     expect(await screen.findByText('This NPC does not exist any more.')).toBeInTheDocument();
+    await openForm(user);
     await user.click(within(await npcs()).getByRole('radio', { name: 'Always in this scene' }));
     await pick(user, /Bram/);
     expect(await screen.findByText('This scene holds as many NPCs as it can.')).toBeInTheDocument();
@@ -686,6 +905,102 @@ describe('SessionRunPage, NPCs of the scene', () => {
     await openInitiative();
     await user.click(await screen.findByRole('button', { name: 'Encounter' }));
     expect(await screen.findByRole('group', { name: 'In this scene' })).toHaveTextContent('Ambush at the docks');
+  });
+});
+
+describe('SessionRunPage, side columns', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const headings = () => screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent);
+  const inOrder = async (width: number) => {
+    const size = stubElementWidth(width);
+    const app = openRun();
+    await current('The gate');
+    await screen.findByRole('region', { name: 'Characters' });
+    return { ...app, size };
+  };
+  const wide = ['NPCs', 'Characters', 'Where from', 'The gate', 'Encounters', 'Where to'];
+  const narrow = ['The gate', 'NPCs', 'Characters', 'Encounters', 'Where to', 'Where from'];
+
+  it('keeps the visible order in the document, beside the scene and below it', async () => {
+    const { size } = await inOrder(1200);
+    expect(headings()).toEqual(wide);
+
+    size.resize(800);
+    expect(headings()).toEqual(narrow);
+
+    size.resize(1200);
+    expect(headings()).toEqual(wide);
+  });
+
+  it('keeps the typed note, the open form and the focus when the width changes', async () => {
+    const { size, user } = await inOrder(1200);
+    const note = screen.getByRole('textbox', { name: 'Improvised…' });
+    await user.type(note, 'A bribe');
+    await user.click(within(region('NPCs')).getByRole('button', { name: 'Add an NPC' }));
+    const form = within(region('NPCs')).getByRole('radiogroup', { name: 'How long the NPC stays' });
+    const link = within(region('NPCs')).getByRole('link', { name: 'Captain Vex' });
+    act(() => link.focus());
+
+    for (const width of [800, 1200]) {
+      size.resize(width);
+
+      expect(screen.getByRole('textbox', { name: 'Improvised…' })).toBe(note);
+      expect(note).toHaveValue('A bribe');
+      expect(within(region('NPCs')).getByRole('radiogroup', { name: 'How long the NPC stays' })).toBe(form);
+      expect(within(region('NPCs')).getByRole('link', { name: 'Captain Vex' })).toBe(link);
+      expect(link).toHaveFocus();
+    }
+  });
+
+  it('lists who is here and opens a character beside the scene', async () => {
+    const characters = [
+      characterFixture({ name: 'Aria', status: 'ACTIVE' }),
+      characterFixture({ id: 'character-2', name: 'Bram', status: 'ACTIVE' }),
+      characterFixture({ id: 'character-3', name: 'Dorn', status: 'ACTIVE', owner: null, isCompanion: true }),
+    ];
+    const { user } = openRun({ characters }, { absentCharacterIds: ['character-2'] });
+    await current('The gate');
+
+    const here = await screen.findByRole('region', { name: 'Characters' });
+    expect(
+      within(here)
+        .getAllByRole('listitem')
+        .map(({ textContent }) => textContent),
+    ).toEqual([expect.stringMatching(/^AriaPlayed by /), 'DornAccompanies the group']);
+    await user.click(within(here).getByRole('link', { name: 'Aria' }));
+
+    await findDetails('Aria');
+    expect(screen.getByRole('heading', { level: 2, name: 'The gate' })).toBeInTheDocument();
+  });
+
+  it('shows the encounters of the session without a scene, and no empty lists', async () => {
+    openRun({
+      characters: [],
+      sessions: [sessionFixture({ plan: sessionPlanFixture(), run: sessionRunFixture() })],
+      encounters: [encounterFixture({ session: { __typename: 'Session', sessionId: 'session-1', title: 'One' } })],
+    });
+    await current('No scene yet');
+
+    expect(
+      within(await screen.findByRole('region', { name: 'More encounters of this session' })).getByText(/Ambush/),
+    ).toBeInTheDocument();
+    for (const name of ['NPCs', 'Characters', 'Encounters']) {
+      expect(screen.queryByRole('region', { name })).not.toBeInTheDocument();
+    }
+  });
+
+  it('leaves the text about its NPCs in the scene', async () => {
+    const { articles } = openRun();
+    articles[0]!.content = `${gate.content}\n\n## NPCs\nThe winch crew is tired.`;
+    await current('The gate');
+
+    const text = await screen.findByRole('region', { name: 'About the NPCs' });
+    expect(within(text).getByText('The winch crew is tired.')).toBeInTheDocument();
+    expect(within(region('NPCs')).queryByText('The winch crew is tired.')).not.toBeInTheDocument();
   });
 });
 
@@ -836,6 +1151,17 @@ describe('SessionRunPage, initiative', () => {
 
     const details = await findDetails('Blinded');
     expect(within(details).queryByText('Entry not found')).not.toBeInTheDocument();
+  });
+
+  it.each(['Captain Vex', 'Aria'])('opens %s from the order of initiative beside the fight', async (name) => {
+    const { user, router } = await startFight();
+    const rows = await screen.findAllByRole('listitem', { name });
+    const fighter = within(rows.find((row) => row.id.startsWith('fighter-'))!);
+
+    await act(() => user.click(fighter.getByRole('link', { name })));
+
+    await findDetails(name);
+    expect(router.state.location.pathname).toBe(path);
   });
 
   it('keeps hit points and conditions of a character on the sheet', async () => {

@@ -1,10 +1,15 @@
 import type {
   CharacterDraft,
   ChoiceIssue,
+  CraftingRecipes,
+  CraftingRequest,
   DerivedStats,
   DifficultyRequest,
   DifficultyResult,
   Entry,
+  EntryFilter,
+  HoldingAnswer,
+  HoldingRequest,
   MigrateRequest,
   OptionDescriptionRequest,
   OptionDescriptions,
@@ -26,10 +31,14 @@ import type {
 export type {
   CharacterDraft,
   ChoiceIssue,
+  CraftingRecipes,
+  CraftingRequest,
   DerivedStats,
   DifficultyRequest,
   DifficultyResult,
   Entry,
+  HoldingAnswer,
+  HoldingRequest,
   MigrateRequest,
   OptionDescriptionRequest,
   OptionDescriptions,
@@ -50,6 +59,8 @@ export type {
 
 export type RuleEntrySource = {
   resolve: (ids: readonly string[]) => Promise<Record<string, Entry | null>>;
+  // Without it only the entries of the plugin are offered.
+  search?: (filter: EntryFilter) => Promise<{ entry: Entry }[]>;
 };
 
 export type PluginCallOptions = {
@@ -97,6 +108,8 @@ export type PluginHost = {
     request: OptionDescriptionRequest,
     options?: PluginCallOptions,
   ) => Promise<OptionDescriptions>;
+  crafting: (pluginId: string, request: CraftingRequest, options?: PluginCallOptions) => Promise<CraftingRecipes>;
+  holding: (pluginId: string, request: HoldingRequest, options?: PluginCallOptions) => Promise<HoldingAnswer>;
   migrate: (pluginId: string, request: MigrateRequest, options?: PluginCallOptions) => Promise<CharacterDraft>;
   dispose: () => void;
 };

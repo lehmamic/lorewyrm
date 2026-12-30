@@ -71,8 +71,8 @@ internal static partial class PluginPackReferences
         CheckDeclarations(pack, errors);
         var declared = DeclaredChoices(pack);
         CheckChanges(pack, declared, errors);
+        CheckEntryLevels(workflows, errors);
         CheckFeatures(pack, declared, errors);
-        CheckLists(declared, errors);
         CheckDetails(pack, errors);
         CheckPreviewSections(pack, errors);
         CheckAliases(pack, errors);
@@ -80,6 +80,7 @@ internal static partial class PluginPackReferences
         CheckNoteGroups(pack, errors);
         CheckTables(pack, errors);
         CheckContents(pack, errors);
+        RollTableChecks.Check(pack, errors);
 
         return errors;
     }
@@ -471,6 +472,30 @@ internal static partial class PluginPackReferences
     {
         RequireUnique("rule option", Items(pack, "ruleOptions"), errors);
         RequireUnique("addition kind", Items(pack, "additionKinds"), errors);
+        if (pack.TryGetProperty("crafting", out var crafting))
+        {
+            CheckCurrencies("crafting.currencies", Items(crafting, "currencies"), errors);
+        }
+
+        if (pack.TryGetProperty("holding", out var holding))
+        {
+            CheckCurrencies("holding.currencies", Items(holding, "currencies"), errors);
+        }
+    }
+
+    private static void CheckCurrencies(string where, IReadOnlyList<JsonElement> currencies, List<string> errors)
+    {
+        errors.AddRange(Duplicates(currencies.Select(currency => Text(currency, "key")!))
+            .Select(key => $"{where}: the key '{key}' is used twice, give each coin its own key."));
+        var values = currencies.Select(currency => currency.GetProperty("value").GetInt32()).Order().ToArray();
+        if (values.FirstOrDefault() != 1)
+        {
+            errors.Add($"{where}: no coin has the value 1, give the values in the smallest unit.");
+        }
+
+        errors.AddRange(values.Zip(values.Skip(1))
+            .Where(pair => pair.Second % pair.First != 0)
+            .Select(pair => $"{where}: the value {pair.First} does not divide {pair.Second}, change cannot be given."));
     }
 
     private sealed record DeclaredChoice(JsonElement Choice, string Owner, bool IsOfCreation)
@@ -554,6 +579,43 @@ internal static partial class PluginPackReferences
         }
     }
 
+    private static void CheckEntryLevels(IEnumerable<JsonElement> workflows, List<string> errors)
+    {
+        var isDeclared = false;
+        foreach (var workflow in workflows)
+        {
+            if (!workflow.TryGetProperty("entryLevels", out var levels))
+            {
+                continue;
+            }
+
+            var what = $"workflow '{Id(workflow)}'";
+            if (Text(workflow, "kind") != "advance")
+            {
+                errors.Add($"{what} has entryLevels, which needs the kind advance");
+            }
+
+            if (isDeclared)
+            {
+                errors.Add($"{what} is another workflow with entryLevels, keep it on only one");
+            }
+
+            isDeclared = true;
+            var rising = Text(levels, "choice");
+            errors.AddRange(Items(workflow, "steps").SelectMany(step => Items(step, "choices")
+                .Where(choice => Id(choice) == rising && !PicksOneEntry(choice))
+                .Select(_ =>
+                    $"choice '{rising}' of step '{Id(step)}' of {what} decides which entry rises, so it must be of the type pick with count 1 and from")));
+        }
+    }
+
+    private static bool PicksOneEntry(JsonElement choice) =>
+        Text(choice, "type") == "pick"
+        && choice.TryGetProperty("count", out var count)
+        && count.ValueKind == JsonValueKind.Number
+        && count.GetInt32() == 1
+        && choice.TryGetProperty("from", out _);
+
     private static void CheckFeatures(JsonElement pack, IReadOnlyList<DeclaredChoice> declared, List<string> errors)
     {
         var entries = Items(pack, "entries").Select(Id).ToHashSet(StringComparer.Ordinal);
@@ -569,42 +631,6 @@ internal static partial class PluginPackReferences
         }
     }
 
-    private static void CheckLists(IReadOnlyList<DeclaredChoice> declared, List<string> errors)
-    {
-        var firstOfList = new Dictionary<string, DeclaredChoice>(StringComparer.Ordinal);
-        foreach (var item in declared)
-        {
-            if (Text(item.Choice, "type") != "pick" || Text(item.Choice, "list") is not { } list)
-            {
-                continue;
-            }
-
-            if (!firstOfList.TryGetValue(list, out var first))
-            {
-                firstOfList.Add(list, item);
-            }
-            else if (OfferOf(first.Choice) != OfferOf(item.Choice))
-            {
-                errors.Add($"choices of the list '{list}' offer different options: {first.What} and {item.What}");
-            }
-        }
-    }
-
-    private static string OfferOf(JsonElement choice)
-    {
-        static string[]? Sorted(IEnumerable<string>? items) => items?.Order(StringComparer.Ordinal).ToArray();
-        var options = choice.TryGetProperty("options", out _) ? Sorted(Items(choice, "options").Select(Id)) : null;
-        var from = choice.TryGetProperty("from", out var filter)
-            ? new[] { "types", "tags", "anyTags", "ids", "exceptIds" }
-                .Select(name => filter.TryGetProperty(name, out _)
-                    ? Sorted(Items(filter, name).Select(item => item.GetString()!))
-                    : null)
-                .ToArray()
-            : null;
-
-        return JsonSerializer.Serialize(new { options, from });
-    }
-
     internal static IEnumerable<JsonElement> EntryChoices(JsonElement entry)
     {
         var steps = entry.TryGetProperty("progression", out var progression) ? Items(progression, "steps") : [];
@@ -616,9 +642,9 @@ internal static partial class PluginPackReferences
         ]);
     }
 
-    internal static (int Progress, IReadOnlyList<JsonElement> Steps) ReachedSteps(JsonElement entry, JsonElement character)
+    internal static (int Progress, IReadOnlyList<JsonElement> Steps) ReachedSteps(
+        JsonElement entry, JsonElement character, int level)
     {
-        var level = character.TryGetProperty("level", out var sent) ? sent.GetInt32() : 1;
         if (!entry.TryGetProperty("progression", out var progression))
         {
             return (level, []);
@@ -631,9 +657,9 @@ internal static partial class PluginPackReferences
     }
 
     internal static IEnumerable<(string Key, JsonElement Choice)> OpenEntryChoices(
-        JsonElement entry, JsonElement character)
+        JsonElement entry, JsonElement character, int level)
     {
-        var (progress, steps) = ReachedSteps(entry, character);
+        var (progress, steps) = ReachedSteps(entry, character, level);
         var pending = new Queue<JsonElement>(
         [
             .. Items(entry, "choices")
@@ -717,14 +743,21 @@ internal static partial class PluginPackReferences
         RequireUnique("rest", rests, errors);
         foreach (var rest in rests)
         {
-            var spent = rest.TryGetProperty("spend", out var spend)
-                ? spend.EnumerateObject().Select(part => part.Value.GetString()!)
-                : [];
+            JsonElement[] spent =
+            [
+                .. rest.TryGetProperty("spend", out var spend) ? [spend] : Array.Empty<JsonElement>(),
+                .. Items(rest, "spends"),
+            ];
             RequireValues(
                 $"rest '{Id(rest)}'",
-                [.. Items(rest, "clears").Select(key => key.GetString()!), .. spent],
+                [
+                    .. Items(rest, "clears").Select(key => key.GetString()!),
+                    .. spent.SelectMany(kind => kind.EnumerateObject()).Select(part => part.Value.GetString()!),
+                ],
                 values,
                 errors);
+            errors.AddRange(Duplicates(spent.Select(kind => Text(kind, "resource")!))
+                .Select(resource => $"rest '{Id(rest)}' spends the resource '{resource}' twice, name it once in spends"));
         }
     }
 

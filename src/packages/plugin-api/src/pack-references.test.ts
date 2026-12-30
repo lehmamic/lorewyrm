@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { pluginKey } from './helpers.ts';
 import { changeConflictErrors, packReferenceErrors } from './pack-references.ts';
 import { findPluginDirectories } from './testing/repository.ts';
 import type {
@@ -14,6 +13,7 @@ import type {
   HeaderColumn,
   PickChoice,
   PluginPack,
+  RestSpend,
   SheetField,
   SheetHeader,
   SheetSection,
@@ -25,23 +25,29 @@ const field: SheetField = { id: 'str', widget: 'stat', bind: 'values.str' };
 const section: SheetSection = { id: 'main', label, fields: [field] };
 const workflow: Workflow = { id: 'create', label, kind: 'create', steps: [{ id: 'review', label, kind: 'review' }] };
 
-// Why: a published release cannot be fixed here. The key has the version, so the next pin has to be right or be looked at again.
-const errorsOfReleases: Readonly<Record<string, readonly string[]>> = {
-  // From level 10 on, a bard also prepares spells of other classes, in the same list.
-  'dnd-2024@1.29.0': [10, 11, 13, 15, 17, 18, 19, 20].map(
-    (level) =>
-      "choices of the list 'bard-prepared-spells' offer different options: choice 'prepared-spells-1' of entry " +
-      `'dnd-2024:class:bard' and choice 'prepared-spells-${level}' of entry 'dnd-2024:class:bard'`,
-  ),
-};
-
 describe('packReferenceErrors', () => {
-  it.each(findPluginDirectories().map((plugin) => [pluginKey(plugin.bundle.manifest), plugin] as const))(
+  it.each(findPluginDirectories().map((plugin) => [plugin.bundle.manifest.id, plugin] as const))(
     'accepts the pack of %s',
-    (key, plugin) => {
-      expect(packReferenceErrors(plugin.bundle.pack)).toEqual(errorsOfReleases[key] ?? []);
+    (_, plugin) => {
+      expect(packReferenceErrors(plugin.bundle.pack)).toEqual([]);
     },
   );
+
+  it('names a coin of the crafting that cannot give change', () => {
+    const currencies = [{ key: 'crowns', label, value: 10 }];
+
+    expect(packReferenceErrors({ entries: [], crafting: { entries: {}, currencies } })).toEqual([
+      'crafting.currencies: no coin has the value 1, give the values in the smallest unit.',
+    ]);
+  });
+
+  it('names a coin of the holding that cannot give change', () => {
+    const currencies = [{ key: 'crowns', label, value: 10 }];
+
+    expect(
+      packReferenceErrors({ entries: [], holding: { name: label, plural: label, facilities: {}, currencies } }),
+    ).toEqual(['holding.currencies: no coin has the value 1, give the values in the smallest unit.']);
+  });
 
   it('names an entry type that is declared twice and one whose icon is no path data', () => {
     const type = { name: label, plural: label };
@@ -398,6 +404,57 @@ describe('packReferenceErrors', () => {
     ]);
   });
 
+  it('names unknown values and a repeated resource in the spends of a rest', () => {
+    const kind = (resource: string, sides = 'hitDie') => ({ resource, restores: 'hitPoints', sides, bonus: 'con' });
+    const errorsOf = (...spends: RestSpend[]) =>
+      packReferenceErrors({
+        entries: [],
+        values: Object.fromEntries(['oak', 'ash', 'hitPoints', 'hitDie', 'con'].map((key) => [key, { label }])),
+        sheet: { sections: [section], rests: [{ id: 'short', label, recharge: ['short'], spends }] },
+      });
+
+    expect(errorsOf(kind('oak'), kind('ash'))).toEqual([]);
+    expect(errorsOf(kind('oak'), kind('oak', 'gone'))).toEqual([
+      "rest 'short' uses the unknown value 'gone'",
+      "rest 'short' spends the resource 'oak' twice, name it once in spends",
+    ]);
+  });
+
+  describe('of entryLevels', () => {
+    const entryLevels = { choice: 'class', entries: { types: ['class'] } };
+    const levelUp = (id: string, choices: Choice[] = [], kind: Workflow['kind'] = 'advance'): Workflow => ({
+      id,
+      label,
+      kind,
+      steps: [{ id: 'gear', label, kind: 'choices', choices }],
+      entryLevels,
+    });
+    const rising: PickChoice & { id: string } = { id: 'class', type: 'pick', count: 1, from: { types: ['class'] } };
+    const errorsOf = (...workflows: Workflow[]) => packReferenceErrors({ entries: [], workflows });
+
+    it('accepts one workflow whose steps declare the choice or leave it to the plugin', () => {
+      expect(errorsOf(levelUp('grow', [rising]))).toEqual([]);
+      expect(errorsOf(levelUp('grow'))).toEqual([]);
+    });
+
+    it('names a workflow of another kind and a second one', () => {
+      expect(errorsOf(levelUp('grow'), levelUp('free', [], 'custom'))).toEqual([
+        "workflow 'free' has entryLevels, which needs the kind advance",
+        "workflow 'free' is another workflow with entryLevels, keep it on only one",
+      ]);
+    });
+
+    it.each<[string, Choice]>([
+      ['of another type', { id: 'class', type: 'roll', dice: '1d6', targets: ['might'] }],
+      ['with another count', { ...rising, count: 2 }],
+      ['without from', { id: 'class', type: 'pick', count: 1, options: [{ id: 'oar' }] }],
+    ])('names a choice %s', (_, choice) => {
+      expect(errorsOf(levelUp('grow', [choice]))).toEqual([
+        "choice 'class' of step 'gear' of workflow 'grow' decides which entry rises, so it must be of the type pick with count 1 and from",
+      ]);
+    });
+  });
+
   it('names stat block fields that cannot work', () => {
     const option = { id: 'a', label };
 
@@ -650,13 +707,10 @@ describe('packReferenceErrors', () => {
     ]);
   });
 
-  it('accepts choices of one list with the same options and names different ones', () => {
-    const same = [listed('first', ['oar', 'pole']), listed('second', ['pole', 'oar'], { count: 2 })];
+  it('accepts choices of one list with the same and with different options', () => {
+    const choices = [listed('first', ['oar', 'pole']), listed('second', ['pole', 'oar']), listed('third', ['oar'])];
 
-    expect(changeErrorsOf([{ ...entry, choices: same }])).toEqual([]);
-    expect(changeErrorsOf([{ ...entry, choices: [...same, listed('third', ['oar'])] }])).toEqual([
-      "choices of the list 'calls' offer different options: choice 'first' of entry 'x:crew:a' and choice 'third' of entry 'x:crew:a'",
-    ]);
+    expect(changeErrorsOf([{ ...entry, choices }])).toEqual([]);
   });
 
   it('explains changes together with changeAt, wherever the choice stands', () => {

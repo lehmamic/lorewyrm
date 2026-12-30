@@ -92,6 +92,39 @@ public sealed class RulePluginSchemasTests
                 RulePluginSchemas.PluginPack,
                 ParseJson($$$$"""{"entries":[],"values":{"ward":{"label":{"en":"Ward"},"entry":{{{{entry}}}}}}}""")).Count == 0);
 
+    [Theory]
+    [InlineData("\"spend\":$", true)]
+    [InlineData("\"spends\":[$,$]", true)]
+    [InlineData("\"spends\":[]", false)]
+    [InlineData("\"spend\":$,\"spends\":[$]", false)]
+    public void LetsARestSpendOneKindOfDiceOrAList(string spending, bool valid)
+    {
+        var spent = spending.Replace(
+            "$", """{"resource":"dice","restores":"hp","sides":"die","bonus":"con"}""", StringComparison.Ordinal);
+
+        Assert.Equal(
+            valid,
+            RulePluginSchemas.Errors(
+                RulePluginSchemas.PluginPack,
+                ParseJson(
+                    $$$$"""{"entries":[],"sheet":{"sections":[{"id":"main","label":{"en":"Main"},"fields":[{"id":"con","widget":"stat","bind":"values.con"}]}],"rests":[{"id":"short","label":{"en":"Short"},"recharge":["short"],{{{{spent}}}}}]}}""")).Count == 0);
+    }
+
+    [Theory]
+    [InlineData("""{"choice":"class","entries":{"types":["class"]}}""", true)]
+    [InlineData(
+        """{"choice":"class","entries":{"types":["class"]},"later":{"withoutRoles":["trained"],"withoutChoices":["kit"],"data":"start.later"}}""",
+        true)]
+    [InlineData("""{"choice":"class"}""", false)]
+    [InlineData("""{"choice":"class","entries":{"types":["class"]},"later":{"withoutRoles":[]}}""", false)]
+    public void LetsAWorkflowNameTheEntriesWithALevelOfTheirOwn(string levels, bool valid) =>
+        Assert.Equal(
+            valid,
+            RulePluginSchemas.Errors(
+                RulePluginSchemas.PluginPack,
+                ParseJson(
+                    $$$$"""{"entries":[],"workflows":[{"id":"grow","label":{"en":"Grow"},"kind":"advance","steps":[{"id":"gear","label":{"en":"Gear"},"kind":"choices"}],"entryLevels":{{{{levels}}}}}]}""")).Count == 0);
+
     private static IReadOnlyList<string> DescriptionWith(string circumstance) =>
         RulePluginSchemas.Errors(
             RulePluginSchemas.RollDescriptions,

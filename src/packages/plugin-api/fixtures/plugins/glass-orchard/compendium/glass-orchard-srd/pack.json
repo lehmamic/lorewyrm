@@ -2,7 +2,7 @@
   "manifest": {
     "id": "glass-orchard-srd",
     "system": "glass-orchard",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "schemaVersion": 1,
     "originalLanguage": "en",
     "languages": ["en", "de"],
@@ -57,6 +57,25 @@
       "data": { "craft": "glass-orchard:craft:beekeeper" }
     },
     {
+      "id": "glass-orchard:rule:breath-part",
+      "type": "rule",
+      "name": { "en": "Breath part", "de": "Atemanteil" },
+      "description": {
+        "en": "Whoever works the charm breathes on it.",
+        "de": "Wer das Zauberwerk wirkt, haucht es an."
+      },
+      "listForms": { "en": ["B"], "de": ["A"] },
+      "sources": [{ "source": "glass-orchard-srd" }]
+    },
+    {
+      "id": "glass-orchard:rule:hand-part",
+      "type": "rule",
+      "name": { "en": "Hand part", "de": "Handanteil" },
+      "description": { "en": "The charm needs a free hand.", "de": "Das Zauberwerk braucht eine freie Hand." },
+      "listForms": { "en": ["H"], "de": ["H"] },
+      "sources": [{ "source": "glass-orchard-srd" }]
+    },
+    {
       "id": "glass-orchard:spell:amber-seal",
       "type": "spell",
       "name": { "en": "Amber Seal", "de": "Bernsteinsiegel" },
@@ -89,7 +108,7 @@
       "type": "spell",
       "name": { "en": "Dew Glass", "de": "Tauglas" },
       "sources": [{ "source": "glass-orchard-srd" }],
-      "data": { "crafts": ["grafter"], "season": "spring", "ring": 1 }
+      "data": { "crafts": ["grafter"], "season": "spring", "ring": 1, "parts": { "breath": true, "hand": true } }
     },
     {
       "id": "glass-orchard:spell:frost-guard",

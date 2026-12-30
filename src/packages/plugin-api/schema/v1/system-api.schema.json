@@ -140,7 +140,17 @@
           "maxLength": 100
         },
         "authors": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
-        "homepage": { "type": "string", "format": "uri", "maxLength": 500 }
+        "homepage": { "type": "string", "format": "uri", "maxLength": 500 },
+        "offeredEntries": {
+          "description": "The plugin gets the ids of the entries that a choice offers, in StepRequest.offered. Since API 1.55.",
+          "type": "boolean"
+        },
+        "maxStartLevel": {
+          "description": "Up to this level the app creates a character: it goes through the workflow of the kind create and then through one of the kind advance per level. Without it the creation has no level-ups. Since API 1.57.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
       }
     },
     "PluginPack": {
@@ -171,6 +181,8 @@
         "theme": { "$ref": "#/$defs/Theme" },
         "statblock": { "$ref": "#/$defs/Statblock" },
         "loot": { "$ref": "#/$defs/Loot" },
+        "crafting": { "$ref": "#/$defs/Crafting" },
+        "holding": { "$ref": "#/$defs/Holding" },
         "attribution": {
           "$ref": "#/$defs/LocalizedText",
           "description": "Markdown. Names the source and the license of the entries, shown with the character."
@@ -237,6 +249,7 @@
           "items": { "$ref": "#/$defs/ContentsPart" },
           "minItems": 1
         },
+        "rollTable": { "$ref": "#/$defs/RollTable" },
         "choices": { "type": "array", "items": { "$ref": "#/$defs/Choice" } },
         "grants": { "type": "array", "items": { "$ref": "#/$defs/Grant" } },
         "progression": { "$ref": "#/$defs/Progression" },
@@ -278,7 +291,7 @@
     "EntryPart": {
       "description": "A part of an entry that applies as a whole: a field, a key at the top of data or one language of a text. Since API 1.49.",
       "type": "string",
-      "pattern": "^(image|tags|wordForms|listForms|choices|grants|rolls|progression|prerequisites|params|capacity|contents|data(\\.[^.]+)?|(name|description|summary)(\\.[a-z]{2}(-[A-Z]{2})?)?)$"
+      "pattern": "^(image|tags|wordForms|listForms|choices|grants|rolls|progression|prerequisites|params|capacity|contents|rollTable|data(\\.[^.]+)?|(name|description|summary)(\\.[a-z]{2}(-[A-Z]{2})?)?)$"
     },
     "ContentsPart": {
       "type": "object",
@@ -288,6 +301,85 @@
         "entry": { "$ref": "#/$defs/EntryId" },
         "quantity": { "type": "integer", "minimum": 1, "maximum": 1000000 }
       }
+    },
+    "RollTable": {
+      "description": "A random table of an entry: the game master rolls the dice and the app reads the row of the total. Since API 1.54.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dice", "rows"],
+      "properties": {
+        "dice": { "$ref": "#/$defs/DiceExpression" },
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/RollTableRow" }, "minItems": 1, "maxItems": 1000 }
+      }
+    },
+    "RollTableRow": {
+      "description": "The results of one total or a range of totals of the dice.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["when", "results"],
+      "properties": {
+        "when": {
+          "oneOf": [
+            { "$ref": "#/$defs/RollTableTotal" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["min", "max"],
+              "properties": {
+                "min": { "$ref": "#/$defs/RollTableTotal" },
+                "max": { "$ref": "#/$defs/RollTableTotal" }
+              }
+            }
+          ]
+        },
+        "results": { "type": "array", "items": { "$ref": "#/$defs/RollTableResult" }, "minItems": 1, "maxItems": 50 }
+      }
+    },
+    "RollTableTotal": { "type": "integer", "minimum": -1000000000, "maximum": 1000000000 },
+    "RollTableResult": {
+      "description": "One thing a row gives: a text, an entry, money or a roll on another table.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": { "text": { "$ref": "#/$defs/LocalizedText" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entry"],
+          "properties": { "entry": { "$ref": "#/$defs/EntryId" }, "count": { "$ref": "#/$defs/RollTableCount" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["money", "currency"],
+          "properties": {
+            "money": { "$ref": "#/$defs/DiceExpression" },
+            "times": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "description": "Multiplies the roll of money, such as 2d6 times 100."
+            },
+            "currency": { "$ref": "#/$defs/LocalizedText" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["table"],
+          "properties": {
+            "table": { "$ref": "#/$defs/EntryId" },
+            "count": { "$ref": "#/$defs/RollTableCount" }
+          }
+        }
+      ]
+    },
+    "RollTableCount": {
+      "description": "How many, a fixed number or dice to roll for it.",
+      "oneOf": [{ "type": "integer", "minimum": 1, "maximum": 10000 }, { "$ref": "#/$defs/DiceExpression" }]
     },
     "EntrySource": {
       "type": "object",
@@ -411,7 +503,23 @@
           "type": "array",
           "items": { "$ref": "#/$defs/FacetDefinition" },
           "maxItems": 100
+        },
+        "values": {
+          "description": "Names for values and uses that the plugin does not name, such as a resource only this pack knows. The name of the plugin wins. Since API 1.58.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "$ref": "#/$defs/PackValueDefinition" },
+          "maxProperties": 1000
         }
+      }
+    },
+    "PackValueDefinition": {
+      "description": "The name a content pack gives a value. Limits, default and entry stay with the plugin. Since API 1.58.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "properties": {
+        "label": { "$ref": "#/$defs/LocalizedText" }
       }
     },
     "FacetDefinition": {
@@ -440,7 +548,7 @@
       }
     },
     "BookText": {
-      "description": "Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>.",
+      "description": "Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>, with #<heading> to a heading of it, the GitHub slug of its text in that locale. Since API 1.59.",
       "type": "object",
       "required": ["en"],
       "propertyNames": { "$ref": "#/$defs/Locale" },
@@ -619,7 +727,7 @@
         },
         "list": {
           "$ref": "#/$defs/Slug",
-          "description": "Choices of the same name within a character are shown and changed as one list. They offer the same options. Since API 1.28."
+          "description": "Choices of the same name within a character are one list and share the amount of `changes`. The ones that offer the same options are one field. Since API 1.28. Since API 1.53 they may offer different options, each choice then keeps its own field."
         }
       },
       "oneOf": [{ "required": ["options"] }, { "required": ["from"] }],
@@ -1008,6 +1116,12 @@
       "properties": {
         "systemId": { "$ref": "#/$defs/Slug" },
         "level": { "type": "integer", "minimum": 0 },
+        "startLevel": {
+          "description": "The level the character is created up to, from the first draft on and kept for good. Only for a plugin with maxStartLevel, and only above 1. Since API 1.57.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
         "values": {
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/ValueKey" },
@@ -1065,6 +1179,14 @@
           "uniqueItems": true
         },
         "notes": { "description": "Markdown.", "type": "string", "maxLength": 50000 },
+        "crafting": {
+          "description": "Work on items that is running, by an id that is unique within the character. Since API 1.52.",
+          "type": "object",
+          "propertyNames": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 200 },
+          "additionalProperties": { "$ref": "#/$defs/CraftingWork" },
+          "maxProperties": 100
+        },
+        "holding": { "$ref": "#/$defs/HoldingState" },
         "noteGroups": {
           "description": "Further notes, one Markdown text per group, bound on the sheet as notes.<id>. Since API 1.34.",
           "type": "object",
@@ -1529,7 +1651,23 @@
         },
         "kept": {
           "$ref": "#/$defs/KeptChoices",
-          "description": "Only for a character that was finished before. Since API 1.21."
+          "description": "What the character had when the open workflow began. Not in the first workflow of a creation. Since API 1.21."
+        },
+        "offered": {
+          "$ref": "#/$defs/OfferedEntries"
+        }
+      }
+    },
+    "OfferedEntries": {
+      "description": "The ids of the entries that each pick with from offers, sorted, without those of closed books, by the key of the choice. Only for a plugin whose manifest sets offeredEntries. Since API 1.55.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/ChoiceKey"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/EntryId"
         }
       }
     },
@@ -1946,18 +2084,26 @@
           "minItems": 1,
           "description": "Conditions that lose one level."
         },
-        "spend": {
-          "description": "Dice the player can spend: each die of the resource restores its roll plus the bonus, at least 1.",
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["resource", "restores", "sides", "bonus"],
-          "properties": {
-            "resource": { "$ref": "#/$defs/ValueKey" },
-            "restores": { "$ref": "#/$defs/ValueKey" },
-            "sides": { "$ref": "#/$defs/ValueKey" },
-            "bonus": { "$ref": "#/$defs/ValueKey" }
-          }
+        "spend": { "$ref": "#/$defs/RestSpend" },
+        "spends": {
+          "description": "Kinds of dice the player can spend, each with a resource of its own. Never together with spend, which is the short form for one kind. Since API 1.50.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/RestSpend" },
+          "minItems": 1
         }
+      },
+      "not": { "required": ["spend", "spends"] }
+    },
+    "RestSpend": {
+      "description": "Dice of one kind that the player can spend: each die of the resource restores its roll plus the bonus, at least 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resource", "restores", "sides", "bonus"],
+      "properties": {
+        "resource": { "$ref": "#/$defs/ValueKey" },
+        "restores": { "$ref": "#/$defs/ValueKey" },
+        "sides": { "$ref": "#/$defs/ValueKey" },
+        "bonus": { "$ref": "#/$defs/ValueKey" }
       }
     },
     "SheetTab": {
@@ -2181,6 +2327,10 @@
           "description": "How the value can be changed: as an override of the calculation, or as a value tracked while playing.",
           "enum": ["override", "play"]
         },
+        "signed": {
+          "description": "Widgets number, stat, resource and text: writes the sign of a number, such as +2, on the sheet, in its overviews and in print. Since API 1.51.",
+          "type": "boolean"
+        },
         "action": { "$ref": "#/$defs/Roll" },
         "itemState": { "$ref": "#/$defs/ItemState" }
       }
@@ -2382,6 +2532,43 @@
           "items": { "$ref": "#/$defs/Slug" },
           "minItems": 1,
           "uniqueItems": true
+        },
+        "entryLevels": {
+          "description": "Gives some entries, such as classes, a level of their own. A choice of this workflow decides which of them rises. The level is counted from the choices and never stored, the first entry also has every level without a pick. What an entry gives has the level of that entry. Only on one workflow of the kind advance. Since API 1.50.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["choice", "entries"],
+          "properties": {
+            "choice": {
+              "$ref": "#/$defs/Slug",
+              "description": "Id of the choice of this workflow that picks exactly one entry, the one that rises."
+            },
+            "entries": { "$ref": "#/$defs/EntryFilter" },
+            "later": {
+              "description": "What every such entry except the first one leaves out, also in the steps of its progression, and gives instead.",
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "withoutRoles": {
+                  "description": "Roles whose granted entries and whose picks are left out.",
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/Slug" },
+                  "minItems": 1
+                },
+                "withoutChoices": {
+                  "description": "Ids of choices that are left out.",
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/Slug" },
+                  "minItems": 1
+                },
+                "data": {
+                  "$ref": "#/$defs/DataPath",
+                  "description": "Field in the data of the entry with the grants and choices that it gives instead."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -3017,6 +3204,533 @@
       "propertyNames": { "$ref": "#/$defs/EntryId" },
       "additionalProperties": { "$ref": "#/$defs/OptionDescription" }
     },
+    "Crafting": {
+      "description": "Lets characters make items of the compendium while playing. Without it the app shows nothing about crafting. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entries", "currencies"],
+      "properties": {
+        "entries": { "$ref": "#/$defs/EntryFilter" },
+        "currencies": {
+          "description": "The coins that pay for material. The smallest has the value 1 and every value divides the next larger one.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/CraftingCurrency" },
+          "minItems": 1,
+          "maxItems": 20
+        }
+      }
+    },
+    "CraftingCurrency": {
+      "description": "A coin that pays for material. Its key is the value of the character that counts these coins, tracked while playing. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "value"],
+      "properties": {
+        "key": { "$ref": "#/$defs/ValueKey" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "value": {
+          "description": "Worth in the smallest unit.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        }
+      }
+    },
+    "CraftingPrice": {
+      "description": "Coins of one currency of the crafting or the holding. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+        "currency": { "$ref": "#/$defs/ValueKey" }
+      }
+    },
+    "CraftingRequest": {
+      "description": "The entries the app wants to know about for one character. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["character", "entries"],
+      "properties": {
+        "character": { "$ref": "#/$defs/CharacterDraft" },
+        "entries": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryId" },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 100
+        }
+      }
+    },
+    "CraftingRecipes": {
+      "description": "How the character makes the asked entries. An entry that is missing cannot be crafted. Since API 1.52.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/EntryId" },
+      "additionalProperties": { "$ref": "#/$defs/CraftingRecipe" }
+    },
+    "CraftingRecipe": {
+      "description": "What it takes to make one entry. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cost", "days"],
+      "properties": {
+        "requirements": {
+          "description": "What the character needs, each met or not. The plugin localizes every text.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/CraftingRequirement" },
+          "maxItems": 50
+        },
+        "cost": { "$ref": "#/$defs/CraftingPrice" },
+        "days": {
+          "description": "How long one person alone takes.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "helpers": { "$ref": "#/$defs/CraftingHelpers" },
+        "quantity": {
+          "description": "Pieces the work gives, 1 without it.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "note": { "description": "The plugin localizes it.", "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    },
+    "CraftingRequirement": {
+      "description": "One thing a recipe asks for. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "met"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "met": { "type": "boolean" }
+      }
+    },
+    "CraftingHelpers": {
+      "description": "How others shorten the work. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pace"],
+      "properties": {
+        "pace": {
+          "description": "pace[n-1] is what one entered day counts with n helpers, in days of one person. Its length is the most helpers.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 1000 },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "note": {
+          "description": "Who can help. The plugin localizes it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "CraftingWork": {
+      "description": "Work on one item, a snapshot of its recipe: it goes on by its own terms when the rules answer differently later. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entry", "cost", "days", "done"],
+      "properties": {
+        "entry": { "$ref": "#/$defs/EntryId" },
+        "quantity": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "cost": { "$ref": "#/$defs/CraftingPrice" },
+        "days": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "done": {
+          "description": "Days of one person that are done.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "helpers": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "pace": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 1000 },
+          "minItems": 1,
+          "maxItems": 20
+        }
+      }
+    },
+    "Holding": {
+      "description": "Lets characters own a holding with facilities that take orders turn by turn. The plugin names it. Without it the app shows nothing about holdings. Since API 1.56.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "plural", "facilities", "currencies"],
+      "properties": {
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "plural": { "$ref": "#/$defs/LocalizedText" },
+        "facilities": { "$ref": "#/$defs/EntryFilter" },
+        "rules": {
+          "description": "Entries with the rules of the holding. The app hands the ids of those the character may use to the hook, also when a content pack ships them.",
+          "$ref": "#/$defs/EntryFilter"
+        },
+        "currencies": {
+          "description": "The coins that pay for facilities and orders. The smallest has the value 1 and every value divides the next larger one.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/CraftingCurrency" },
+          "minItems": 1,
+          "maxItems": 20
+        }
+      }
+    },
+    "HoldingRequest": {
+      "description": "Asks what the holding of a character may have. Since API 1.56.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["character", "facilities", "rules"],
+      "properties": {
+        "character": { "$ref": "#/$defs/CharacterDraft" },
+        "facilities": {
+          "description": "The facilities the character may use and those the holding has.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryId" },
+          "uniqueItems": true,
+          "maxItems": 1000
+        },
+        "rules": {
+          "description": "The entries of holding.rules the character may use.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryId" },
+          "uniqueItems": true,
+          "maxItems": 1000
+        }
+      }
+    },
+    "HoldingAnswer": {
+      "description": "Without a holding the character may not have one. Since API 1.56.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "holding": { "$ref": "#/$defs/HoldingTerms" } }
+    },
+    "HoldingTerms": {
+      "description": "What the holding of one character may have. Since API 1.56.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["turnDays", "facilities"],
+      "properties": {
+        "turnDays": {
+          "description": "The days that pass with one turn.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "limits": {
+          "description": "How many facilities the holding may have, per group of facilities.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/HoldingLimit" },
+          "maxItems": 20
+        },
+        "facilities": {
+          "description": "A facility that is missing cannot be built and takes no orders.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/EntryId" },
+          "additionalProperties": { "$ref": "#/$defs/FacilityTerms" }
+        },
+        "events": {
+          "description": "Entries with a random table that gives the events of a turn.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryId" },
+          "uniqueItems": true,
+          "maxItems": 20
+        },
+        "note": { "description": "The plugin localizes it.", "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    },
+    "HoldingLimit": {
+      "description": "The most facilities of one group. Since API 1.56.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "max"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "label": { "description": "The plugin localizes it.", "type": "string", "minLength": 1, "maxLength": 200 },
+        "max": { "type": "integer", "minimum": 0, "maximum": 1000 }
+      }
+    },
+    "FacilityTerms": {
+      "description": "What one facility needs, costs and does. Since API 1.56.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sizes"],
+      "properties": {
+        "limit": { "$ref": "#/$defs/Slug", "description": "The id of the limit it counts for." },
+        "copies": {
+          "description": "How often the holding may have it, 1 without it.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "requirements": {
+          "description": "What the character needs, each met or not. The plugin localizes every text.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/CraftingRequirement" },
+          "maxItems": 50
+        },
+        "sizes": {
+          "description": "From the smallest to the largest.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/FacilitySize" },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "orders": { "type": "array", "items": { "$ref": "#/$defs/FacilityOrder" }, "maxItems": 50 }
+      }
+    },
+    "FacilitySize": {
+      "description": "One size of a facility and what it takes to build it. Since API 1.56.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "cost", "days"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "cost": { "$ref": "#/$defs/CraftingPrice" },
+        "days": { "$ref": "#/$defs/HoldingDays" },
+        "enlarge": {
+          "description": "What it takes to get here from the size before. Without it the facility cannot be enlarged to this size.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cost", "days"],
+          "properties": {
+            "cost": { "$ref": "#/$defs/CraftingPrice" },
+            "days": { "$ref": "#/$defs/HoldingDays" }
+          }
+        }
+      }
+    },
+    "HoldingDays": {
+      "description": "Days of building, 0 when it is there at once.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "FacilityOrder": {
+      "description": "Something a facility does when it is told to. Since API 1.56.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "days"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug" },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "description": {
+          "description": "The plugin localizes it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "days": {
+          "description": "How long it takes. It is done with the turn that reaches these days.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "cost": { "$ref": "#/$defs/CraftingPrice" },
+        "yields": {
+          "description": "What it gives when it is done.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/HoldingYield" },
+          "maxItems": 20
+        },
+        "requirements": {
+          "description": "What it needs, each met or not. The plugin localizes every text.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/CraftingRequirement" },
+          "maxItems": 50
+        },
+        "sizes": {
+          "description": "The sizes that can do it, every size without it.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 20
+        }
+      }
+    },
+    "HoldingYield": {
+      "description": "One thing an order gives: a text, an entry for the inventory or money for the purse. Since API 1.56.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": { "text": { "$ref": "#/$defs/LocalizedText" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entry"],
+          "properties": { "entry": { "$ref": "#/$defs/EntryId" }, "count": { "$ref": "#/$defs/RollTableCount" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["money", "currency"],
+          "properties": {
+            "money": { "$ref": "#/$defs/RollTableCount" },
+            "times": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "description": "Multiplies the money, such as 2d6 times 100."
+            },
+            "currency": { "$ref": "#/$defs/ValueKey", "description": "A key of holding.currencies." }
+          }
+        }
+      ]
+    },
+    "HoldingState": {
+      "description": "The holding of a character while playing. Running works are snapshots of their terms. Since API 1.56.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "called": {
+          "description": "The number of the last turn the game master called.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "facilities": {
+          "description": "By an id that is unique within the holding.",
+          "type": "object",
+          "propertyNames": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 200 },
+          "additionalProperties": { "$ref": "#/$defs/HeldFacility" },
+          "maxProperties": 200
+        },
+        "turns": {
+          "description": "The turns that were taken, by their number.",
+          "type": "object",
+          "propertyNames": { "type": "string", "pattern": "^[1-9]\\d{0,5}$" },
+          "additionalProperties": { "$ref": "#/$defs/HoldingTurn" },
+          "maxProperties": 2000
+        },
+        "partners": {
+          "description": "The characters whose holdings this one wants to be connected with, by the id the app gives them. Connected are two that name each other.",
+          "type": "object",
+          "propertyNames": { "type": "string", "pattern": "^[A-Za-z0-9+/=_-]+$", "maxLength": 200 },
+          "additionalProperties": { "const": true },
+          "maxProperties": 50
+        }
+      }
+    },
+    "HeldSize": {
+      "description": "A size with the name it had when it was built. Since API 1.56.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": { "id": { "$ref": "#/$defs/Slug" }, "name": { "$ref": "#/$defs/LocalizedText" } }
+    },
+    "HeldFacility": {
+      "description": "A facility of a holding. It is not usable yet while the work on its own size runs. Since API 1.56.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entry", "size"],
+      "properties": {
+        "entry": { "$ref": "#/$defs/EntryId" },
+        "size": { "$ref": "#/$defs/HeldSize" },
+        "build": {
+          "description": "The work on a size that is not finished.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["size", "days", "done"],
+          "properties": {
+            "size": { "$ref": "#/$defs/HeldSize" },
+            "days": { "type": "integer", "minimum": 1, "maximum": 100000 },
+            "done": { "type": "integer", "minimum": 0, "maximum": 100000 }
+          }
+        },
+        "order": {
+          "description": "The order that is running.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "name", "days", "done"],
+          "properties": {
+            "id": { "$ref": "#/$defs/Slug" },
+            "name": { "$ref": "#/$defs/LocalizedText" },
+            "days": { "type": "integer", "minimum": 1, "maximum": 100000 },
+            "done": { "type": "integer", "minimum": 0, "maximum": 100000 },
+            "yields": { "type": "array", "items": { "$ref": "#/$defs/HoldingYield" }, "maxItems": 20 }
+          }
+        }
+      }
+    },
+    "HoldingTurn": {
+      "description": "What happened in one turn. Since API 1.56.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["days"],
+      "properties": {
+        "days": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "orders": { "type": "array", "items": { "$ref": "#/$defs/TurnOrder" }, "maxItems": 200 },
+        "built": {
+          "description": "The facilities that were finished.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entry", "size"],
+            "properties": { "entry": { "$ref": "#/$defs/EntryId" }, "size": { "$ref": "#/$defs/HeldSize" } }
+          },
+          "maxItems": 200
+        },
+        "event": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["table", "results"],
+          "properties": {
+            "table": { "$ref": "#/$defs/EntryId" },
+            "results": { "type": "array", "items": { "$ref": "#/$defs/TurnResult" }, "maxItems": 100 }
+          }
+        }
+      }
+    },
+    "TurnOrder": {
+      "description": "An order in one turn. Without results it is not done yet. Since API 1.56.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["facility", "entry", "name", "left"],
+      "properties": {
+        "facility": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 200 },
+        "entry": { "$ref": "#/$defs/EntryId" },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "left": {
+          "description": "Days that are left after the turn.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "cost": { "$ref": "#/$defs/CraftingPrice", "description": "What was paid in this turn." },
+        "results": { "type": "array", "items": { "$ref": "#/$defs/TurnResult" }, "maxItems": 20 }
+      }
+    },
+    "TurnResult": {
+      "description": "What an order or an event gave, already rolled. Since API 1.56.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": { "text": { "$ref": "#/$defs/LocalizedText" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entry", "count"],
+          "properties": {
+            "entry": { "$ref": "#/$defs/EntryId" },
+            "count": { "type": "integer", "minimum": 0, "maximum": 1000000 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["money"],
+          "properties": { "money": { "$ref": "#/$defs/CraftingPrice" } }
+        }
+      ]
+    },
     "PluginOperation": {
       "enum": [
         "deriveStats",
@@ -3032,7 +3746,9 @@
         "describeStatblock",
         "describeOptions",
         "migrateStatblock",
-        "statblockChoices"
+        "statblockChoices",
+        "crafting",
+        "holding"
       ]
     },
     "GoldenCase": {

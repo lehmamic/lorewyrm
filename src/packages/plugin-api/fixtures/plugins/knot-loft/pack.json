@@ -1,0 +1,165 @@
+{
+  "entries": [
+    {
+      "id": "knot-loft:calling:rigger",
+      "type": "calling",
+      "name": { "en": "Rigger", "de": "Taklerin" },
+      "description": {
+        "en": "Keeps the ropes of the river barges in order.",
+        "de": "Hält die Seile der Flusskähne in Ordnung."
+      },
+      "grants": [
+        { "type": "entry", "entry": "knot-loft:feature:practised-fingers" },
+        { "type": "entry", "entry": "knot-loft:feature:favourite-rope" }
+      ],
+      "choices": [
+        {
+          "id": "small-knot",
+          "type": "pick",
+          "count": 1,
+          "list": "mastered",
+          "from": { "types": ["knot"], "tags": ["small"] },
+          "changes": [{ "at": "night", "count": 1 }],
+          "feature": "knot-loft:feature:practised-fingers",
+          "label": { "en": "Small knot", "de": "Kleiner Knoten" }
+        },
+        {
+          "id": "great-knot",
+          "type": "pick",
+          "count": 1,
+          "list": "mastered",
+          "from": { "types": ["knot"], "tags": ["great"] },
+          "changes": [{ "at": "night", "count": 1 }],
+          "feature": "knot-loft:feature:practised-fingers",
+          "label": { "en": "Great knot", "de": "Grosser Knoten" }
+        },
+        {
+          "id": "rope",
+          "type": "pick",
+          "count": 1,
+          "changeAt": ["night"],
+          "feature": "knot-loft:feature:favourite-rope",
+          "label": { "en": "Rope", "de": "Seil" },
+          "options": [
+            { "id": "hemp", "label": { "en": "Hemp rope", "de": "Hanfseil" } },
+            { "id": "nettle", "label": { "en": "Nettle rope", "de": "Nesselseil" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knot-loft:feature:practised-fingers",
+      "type": "feature",
+      "name": { "en": "Practised fingers", "de": "Geübte Finger" },
+      "description": {
+        "en": "You tie one small and one great knot without looking. After a night's rest you may practise another one of them.",
+        "de": "Du knüpfst einen kleinen und einen grossen Knoten blind. Nach einer Nachtruhe darfst du einen davon durch einen anderen ersetzen."
+      }
+    },
+    {
+      "id": "knot-loft:feature:favourite-rope",
+      "type": "feature",
+      "name": { "en": "Favourite rope", "de": "Lieblingsseil" },
+      "description": {
+        "en": "You always carry a coil of the rope you like best.",
+        "de": "Du trägst immer eine Rolle deines liebsten Seils bei dir."
+      }
+    },
+    {
+      "id": "knot-loft:knot:thumb-loop",
+      "type": "knot",
+      "tags": ["small"],
+      "name": { "en": "Thumb loop", "de": "Daumenschlinge" },
+      "description": { "en": "Holds a lantern on a hook.", "de": "Hält eine Laterne am Haken." }
+    },
+    {
+      "id": "knot-loft:knot:minnow-hitch",
+      "type": "knot",
+      "tags": ["small"],
+      "name": { "en": "Minnow hitch", "de": "Elritzenstek" },
+      "description": { "en": "Slips open with one pull.", "de": "Löst sich mit einem Zug." }
+    },
+    {
+      "id": "knot-loft:knot:button-bend",
+      "type": "knot",
+      "tags": ["small"],
+      "name": { "en": "Button bend", "de": "Knopfstich" },
+      "description": { "en": "Joins two thin cords.", "de": "Verbindet zwei dünne Schnüre." }
+    },
+    {
+      "id": "knot-loft:knot:barge-cradle",
+      "type": "knot",
+      "tags": ["great"],
+      "name": { "en": "Barge cradle", "de": "Kahnwiege" },
+      "description": { "en": "Carries a whole barge.", "de": "Trägt einen ganzen Kahn." }
+    },
+    {
+      "id": "knot-loft:knot:heron-splice",
+      "type": "knot",
+      "tags": ["great"],
+      "name": { "en": "Heron splice", "de": "Reiherspleiss" },
+      "description": { "en": "Makes two hawsers one.", "de": "Macht aus zwei Trossen eine." }
+    },
+    {
+      "id": "knot-loft:knot:storm-crown",
+      "type": "knot",
+      "tags": ["great"],
+      "name": { "en": "Storm crown", "de": "Sturmkrone" },
+      "description": { "en": "Holds the mast in a storm.", "de": "Hält den Mast im Sturm." }
+    }
+  ],
+  "values": {
+    "grip": { "label": { "en": "Grip", "de": "Griff" }, "min": 0, "max": 6, "default": 2 }
+  },
+  "sheet": {
+    "rests": [
+      { "id": "breather", "label": { "en": "Breather", "de": "Verschnaufpause" }, "recharge": ["breather"] },
+      { "id": "night", "label": { "en": "Night's rest", "de": "Nachtruhe" }, "recharge": ["breather", "night"] }
+    ],
+    "tabs": [{ "id": "features", "label": { "en": "Features", "de": "Merkmale" } }],
+    "sections": [
+      {
+        "id": "abilities",
+        "label": { "en": "Abilities", "de": "Fähigkeiten" },
+        "layout": "grid",
+        "fields": [{ "id": "grip", "widget": "stat", "bind": "values.grip" }]
+      },
+      {
+        "id": "features",
+        "label": { "en": "Features", "de": "Merkmale" },
+        "tab": "features",
+        "layout": "list",
+        "fields": [
+          {
+            "id": "features",
+            "label": { "en": "Features", "de": "Merkmale" },
+            "widget": "entries",
+            "bind": "entries:feature"
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": { "en": "Join the loft", "de": "Auf den Knotenboden" },
+      "steps": [
+        {
+          "id": "calling",
+          "kind": "select-entry",
+          "label": { "en": "Calling", "de": "Berufung" },
+          "entries": { "types": ["calling"] }
+        },
+        { "id": "knots", "kind": "choices", "label": { "en": "Knots", "de": "Knoten" } },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": { "en": "Review", "de": "Übersicht" },
+          "values": ["grip"]
+        }
+      ]
+    }
+  ]
+}

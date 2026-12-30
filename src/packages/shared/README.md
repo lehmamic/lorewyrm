@@ -43,6 +43,11 @@ environment, the session (`useSession`) and the router with the app shell.
 - `character-sheet/inventory-rows.ts` alone turns stored items into the rows of the inventory, and a change of a row into a patch. The widget and
   the print read it. `compendium/entry-details-table.tsx` shows rows with the details of their entries and knows no inventory.
 - `play.inventoryOrder` is the order of the player. `shownItems` sorts by it, `inventoryPatches` keeps it through every change and its undo.
+- `play.crafting` holds the running crafting work, each with a snapshot of its recipe. `character-sheet/crafting/crafting-patches.ts` builds every
+  change of it and its undo.
+- `play.holding` holds what the character owns with facilities and turns. `character-sheet/holding/holding-patches.ts` builds every change of it and
+  its undo, `holding-state.ts` alone reads what is due and who is connected. The terms come from the hook `holding` of the plugin, the sheet of the
+  app puts them into a tab of its own, or under a sheet without tabs. `purse-patches.ts` pays for both crafting and holdings.
   `inventory-unpack.ts` alone turns a pack into its parts.
 - A state of an item (`itemState` of the plugin) marks a copy like being equipped does. `character-sheet/item-states.ts` alone says why it cannot
   be switched on, for the group and for the undo of a removal. `ItemStateRow` is one line of that group and knows no inventory.
@@ -109,7 +114,8 @@ which, for Markdown (`MarkdownText`) and plain text (`PluginText`) with the same
   the name and of the text count, for a text without a known language that of the reader. `falseFriends` are words that only
   stop a name of another language: the German `Sage` is no `Sage`, but an NPC called so still links.
 - A compendium entry can have `listForms`, short names that only count in a list of terms: `PluginText` with `isTermList`,
-  such as the properties of an action, the notes of an attack, the subtitle of an option or a fact of flags. The list is split at commas and `·` outside of
+  such as the properties of an action, the notes of an attack, the subtitle of an option or a fact of flags.
+  A fact in a description, a facet or a described option is one too when the view of its type has a fact of flags with that name (`useMarkTermLists`). The list is split at commas and `·` outside of
   parentheses. An item without its trailing parentheses that equals a list form links that term, also a stop word or a
   short one, and wins over an entry with this name. The rest is read as running text.
 - The forms come from the rule plugin or content pack, per language and without a fallback to another one: a text takes

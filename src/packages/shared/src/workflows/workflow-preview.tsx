@@ -1,9 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { List } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 
 import {
-  Breakpoint,
   Button,
   Dialog,
   DialogBody,
@@ -28,6 +27,7 @@ import type { CharacterSheetData } from '../character-sheet/use-character-sheet'
 import { DialogDetails } from '../characters/dialog-details';
 import { idsWithOrigins } from '../features/feature-groups';
 import type { OfferedChoice } from '../features/offered-choices';
+import { useIsMainAreaNarrow } from '../main-area/use-is-main-area-narrow';
 import { LoadStatus } from '../rule-engine/rule-entries/load-status';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
@@ -111,27 +111,9 @@ function PreviewValues({ sections, pack, pluginId, character, sheet, offered }: 
   );
 }
 
-function useIsMainAreaNarrow() {
-  const ref = useRef<HTMLElement>(null);
-  const [isNarrow, setIsNarrow] = useState(false);
-
-  useEffect(() => {
-    const main = ref.current?.closest('main');
-    if (!main) {
-      return;
-    }
-
-    const observer = new ResizeObserver(([entry]) => setIsNarrow(entry.contentRect.width < Breakpoint.Laptop));
-    observer.observe(main);
-    return () => observer.disconnect();
-  }, []);
-
-  return { ref, isNarrow };
-}
-
 export function WorkflowPreview(props: WorkflowPreviewProps) {
   const { t } = useLingui();
-  const { ref, isNarrow } = useIsMainAreaNarrow();
+  const { ref, isNarrow } = useIsMainAreaNarrow<HTMLElement>();
   const titleId = useId();
   const title = t`What you already have`;
 

@@ -41,7 +41,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 2 | [Play a character and level up](play-character.md) | damage, conditions, items, rest, level 2, status | 1 |
 | 3 | [Print a character](print-character.md) | sheet and spell cards, two languages, A4 and Letter | 1 |
 | 4 | [Create a spellcaster](create-spellcaster.md) | cleric without a book, spells, prints, level 2 | |
-| 5 | [Run a session with a fight](run-session.md) | session, scenes, encounter, NPCs and characters beside the page, who is there, who takes part, initiative, latecomers, damage, conditions, loot, end, log | |
+| 5 | [Run a session with a fight](run-session.md) | session, scenes, live notes, encounter, NPCs and characters beside the page, who is there, who takes part, initiative, latecomers, damage, conditions, loot, end, log | |
 | 6 | [Create a world and a campaign](create-campaign.md) | wizard, dashboard | |
 | 7 | [Invite players](invite-players.md) | mail, acceptance, reduced rights, withdrawal | |
 | 8 | [Bring a character into a campaign](share-character.md) | assign, hand over, delete, leave | 1, 7 |
@@ -67,7 +67,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 27 |
 | 29 | [Choose with explanations, locks and what is already there](choose-with-reasons.md) | locks with reasons, confirmation, own things, groups, level up, change, two languages | after 1 to 28 |
 | 30 | [Play from the header of the character sheet](use-sheet-header.md) | head of the plugin, damage, what stands at 0, rests, conditions, value cards, second layout, phone, German | after 1 to 27 |
-| 31 | [Set rule options and give a character more](rule-options-and-additions.md) | options per campaign, locks, kept choices, additions, rights, two languages | after 1 to 30 |
+| 31 | [Set rule options and give a character more](rule-options-and-additions.md) | options per campaign, locks, also of entries of a content pack, kept choices, additions, rights, two languages | after 1 to 30 |
 | 32 | [See the theme of a rule system only in its displays](plugin-displays.md) | sheet, workflow, stat block, entry, print, dark and light | |
 | 33 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 28 |
 | 34 | [Open every page](open-every-page.md) | every route in every width, print views on paper | 1 |
@@ -93,7 +93,16 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 54 | [Link names in every language](link-across-languages.md) | foreign names in articles, session logs and stat blocks, German preview, common words, closed book, facts of a stat block | alone, on a fresh launch |
 | 55 | [Link loot that is typed as text](link-loot.md) | amounts, German names, free text, unlink, encounter and NPC | alone, on a fresh launch |
 | 56 | [Keep secrets on a character](keep-secrets.md) | write, private, share, bell, take back, delete and undo, filter, command, phone, German, leaving | after 1 to 53, or alone |
+| 57 | [Gain levels in two callings and rest with both dice](level-two-trades.md) | second calling, own levels, switch, once only, rest with d8 and d10, undo, phone, German | after 1 to 56, or alone |
 | 57 | [Read what a book does not have from the free rules](complete-from-the-srd.md) | text, picture, notice with license, omitted parts, search, MCP, dark, phone, German, without the book | after 1 to 56, or alone |
+| 58 | [Craft items on the character sheet](craft-items.md) | ask, pay, days, helpers, finish, cancel, undo, terms of the game master, filter, phone, German, no crafting | after 1 to 57, or alone |
+| 59 | [Swap one pick of a list after a rest](swap-one-of-a-list.md) | shared amount, own options, lock and free, pencil, undo, phone, German | after 1 to 58, or alone |
+| 60 | [Roll on random tables](roll-tables.md) | entry, nested rolls, chosen row, locked entry, hand over, encounter, session, NPC, book | alone, on a fresh launch |
+| 61 | [Run a holding with facilities and turns](run-a-holding.md) | no rules no holding, add with reasons, enlarge, turns, orders, yields, event, history, connect, overview of the game master, phone, German | after 1 to 59, or alone |
+| 62 | [Start a character at a higher level](start-at-a-higher-level.md) | start level of campaign and person, starting money, level-ups in a row, back, continue later, phone, German | after 1 to 61, or alone |
+| 63 | [Read the name of a use that a content pack brings](name-uses-of-a-pack.md) | sheet, action, rest, print, plugin name wins, MCP, German | after 1 to 59, 61 and 62, or alone |
+| 64 | [Look up a short term of a list](link-short-terms.md) | terms in the facts of an entry of two layers, popover, notes of items, plain words, phone, German | after 1 to 63, or alone |
+| 65 | [Run the session from a scene or a plot](run-from-a-scene.md) | new session, only session, choice, plot, no jump, back and reload, command bar, phone | after 1 to 64, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.
@@ -107,9 +116,9 @@ Not mapped, and why:
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added, and
   `use-sheet-header`,
   `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person`, `carry-items`, `use-spells`, `take-notes`, `keep-secrets`,
-  `follow-entry-relations`, `complete-from-the-srd`, `name-entry-types` and `choose-values` install invented ones with a header, a list of actions, a check that aborts,
-  grouped training, details of a person, details of items, tables of spells, groups of notes, relationships between entries, names of entry types
-  or suggested values.
+  `craft-items`, `follow-entry-relations`, `complete-from-the-srd`, `name-entry-types`, `name-uses-of-a-pack` and `choose-values` install invented ones with a header, a list
+  of actions, a check that aborts, grouped training, details of a person, details of items, tables of spells, groups of notes, recipes to craft,
+  relationships between entries, names of entry types, suggested values or levels per calling.
 - Many MCP tools: the journeys call only some of them. After a change in one, search for its name in this folder. When no journey calls it, drive it
   with `mcp` and prove a refusal with `refused`.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".

@@ -89,6 +89,76 @@
         },
         "entries": ["lantern-guild:path:seer", "lantern-guild:craft:herbs"]
       }
+    },
+    {
+      "name": "an entry that rises again is not owned twice, a pick of another choice is added as before",
+      "workflow": {
+        "id": "level-up",
+        "kind": "advance",
+        "steps": [{ "id": "calling", "kind": "choices" }],
+        "entryLevels": { "choice": "path", "entries": { "types": ["path"] } }
+      },
+      "finished": {
+        "systemId": "lantern-guild",
+        "level": 2,
+        "values": {},
+        "choices": {
+          "level-up#path": { "entries": ["lantern-guild:path:warden"] },
+          "level-up#craft": { "entries": ["lantern-guild:craft:maps"] }
+        },
+        "entries": [{ "id": "lantern-guild:path:warden" }, { "id": "lantern-guild:craft:maps" }]
+      },
+      "started": {
+        "systemId": "lantern-guild",
+        "level": 3,
+        "values": {},
+        "choices": {
+          "level-up@2#path": { "entries": ["lantern-guild:path:warden"] },
+          "level-up@2#craft": { "entries": ["lantern-guild:craft:maps"] }
+        },
+        "entries": [
+          { "id": "lantern-guild:path:warden" },
+          { "id": "lantern-guild:craft:maps" },
+          { "id": "lantern-guild:craft:maps" }
+        ]
+      },
+      "kept": {
+        "choices": {},
+        "entries": ["lantern-guild:path:warden", "lantern-guild:craft:maps", "lantern-guild:craft:maps"]
+      }
+    },
+    {
+      "name": "an entry that rises for the first time is owned from then on",
+      "workflow": {
+        "id": "level-up",
+        "kind": "advance",
+        "steps": [{ "id": "calling", "kind": "choices" }],
+        "entryLevels": { "choice": "path", "entries": { "types": ["path"] } }
+      },
+      "finished": {
+        "systemId": "lantern-guild",
+        "level": 3,
+        "values": {},
+        "choices": {
+          "level-up@1#path": { "entries": ["lantern-guild:path:warden"] },
+          "level-up#path": { "entries": ["lantern-guild:path:seer"] }
+        },
+        "entries": [{ "id": "lantern-guild:path:warden" }]
+      },
+      "started": {
+        "systemId": "lantern-guild",
+        "level": 4,
+        "values": {},
+        "choices": {
+          "level-up@1#path": { "entries": ["lantern-guild:path:warden"] },
+          "level-up@3#path": { "entries": ["lantern-guild:path:seer"] }
+        },
+        "entries": [{ "id": "lantern-guild:path:warden" }, { "id": "lantern-guild:path:seer" }]
+      },
+      "kept": {
+        "choices": { "level-up@1#path": { "entries": ["lantern-guild:path:warden"] } },
+        "entries": ["lantern-guild:path:warden", "lantern-guild:path:seer"]
+      }
     }
   ]
 }

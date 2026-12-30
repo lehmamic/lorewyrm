@@ -30,6 +30,7 @@ import { EntryName } from '../../links/entry-name';
 import { useMeasures } from '../../measures/use-measures';
 import { useSearchDraft } from '../../routing/url-state';
 import { boundNumber } from '../bind-value';
+import { CraftingGroup } from '../crafting/crafting-group';
 import { levelBelow, useSheetFeatures } from '../features/sheet-features-context';
 import {
   addEntry,
@@ -53,7 +54,7 @@ import { useInventoryView } from '../inventory-view-context';
 import { ItemStateRow } from '../item-state-row';
 import { ItemStateList } from '../item-state-row.styled';
 import { stateObstacle, statePlaces } from '../item-states';
-import { itemName, shownItems } from '../sheet-content';
+import { itemName, shownItems, worksOf } from '../sheet-content';
 import { FieldBlock } from '../sheet-field.styled';
 import { useSheetPlay } from '../sheet-play';
 import { AddEquipment, AddOwnItem } from './inventory-adding';
@@ -67,8 +68,9 @@ const ItemGroup = {
   Equipment: 'equipment' as ItemGroup,
   State: 'state' as ItemGroup,
   Other: 'other' as ItemGroup,
+  Crafting: 'crafting' as ItemGroup,
 };
-type ItemGroup = 'equipment' | 'state' | 'other';
+type ItemGroup = 'equipment' | 'state' | 'other' | 'crafting';
 
 // Why: a stored item that is not listed by copy keeps its row when it moves, so its handle and the focus go with it.
 const keyOf = ({ isByCopy, key, shown }: InventoryRow) => (isByCopy ? key : shown.id);
@@ -134,6 +136,7 @@ export function InventoryWidget(props: WidgetProps) {
     equipment: unitsIn(ItemGroup.Equipment),
     state: [],
     other: unitsIn(ItemGroup.Other),
+    crafting: [],
   };
   const isSortable = Boolean(play) && query === '' && Object.values(units).some((group) => group.length > 1);
 
@@ -253,6 +256,7 @@ export function InventoryWidget(props: WidgetProps) {
 
     return {
       key: keyOf(row),
+      entryId: row.shown.entry?.id,
       reorderItem: unit?.key,
       sort: isFirstOfUnit && handleOf(one, copy, unit),
       details,
@@ -333,10 +337,20 @@ export function InventoryWidget(props: WidgetProps) {
     equipment: t`Equipment`,
     state: stateText?.title ?? '',
     other: t`Other possessions`,
+    crafting: t`Crafting`,
   };
-  const groups = Object.values(ItemGroup).filter((group) =>
-    group === ItemGroup.State ? offering.length > 0 : play || listed.some((one) => one.group === group),
-  );
+  const { crafting } = pack;
+  const isShown = (group: ItemGroup) => {
+    switch (group) {
+      case ItemGroup.State:
+        return offering.length > 0;
+      case ItemGroup.Crafting:
+        return crafting !== undefined && (play !== null || worksOf(props.character.play).length > 0);
+      default:
+        return play !== null || listed.some((one) => one.group === group);
+    }
+  };
+  const groups = Object.values(ItemGroup).filter(isShown);
 
   const holders = items.filter(({ states }) => states.some(({ id, isOn }) => id === declared?.id && isOn));
   const places = declared ? statePlaces(declared, props.data.stats) : null;
@@ -420,6 +434,10 @@ export function InventoryWidget(props: WidgetProps) {
 
   const groupOf = (group: ItemGroup) => {
     const label = titles[group];
+    if (group === ItemGroup.Crafting && crafting) {
+      const content = <CraftingGroup {...props} crafting={crafting} query={query} lockId={lockId} />;
+      return { id: group, label, content };
+    }
     return group === ItemGroup.State && declared && stateText
       ? { id: group, label, action: counter(), content: stateContent(declared, stateText.label) }
       : { id: group, label, content: contentOf(group) };

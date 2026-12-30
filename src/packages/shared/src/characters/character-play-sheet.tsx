@@ -5,8 +5,11 @@ import type { DerivedStats } from '@lorewyrm/plugin-api';
 
 import { useSecretsGroup } from '../character-secrets/use-secrets-group';
 import { CharacterSheet, type CharacterSheetProps } from '../character-sheet/character-sheet';
+import { CraftingTermsProvider } from '../character-sheet/crafting/crafting-terms';
+import { type HoldingAccess, HoldingAccessProvider } from '../character-sheet/holding/holding-access';
 import { SheetPlayProvider } from '../character-sheet/sheet-play';
 import { useLocale } from '../i18n/locale-provider';
+import { QueryBoundary } from '../relay/query-boundary';
 import { CanRollProvider } from '../rolls/can-roll-context';
 import type { LoadedRules } from '../rule-engine/rules-boundary';
 import type { characterPlaySheet_character$key } from './__generated__/characterPlaySheet_character.graphql';
@@ -14,6 +17,7 @@ import { AdditionsProvider } from './additions-context';
 import { isFormerCharacter } from './character-status';
 import { ChoiceChanges } from './choice-changes';
 import { DetailChanges } from './detail-changes';
+import { HoldingPartners } from './holding-partners';
 import { LockedOptionsAlert } from './locked-options-alert';
 import { useCharacterPlay } from './use-character-play';
 import { useCharacterState, useStoredCalculation } from './use-character-state';
@@ -84,6 +88,7 @@ export function CharacterPlaySheet({
         play
         status
         viewerCanEdit
+        viewerIsGameMaster
         aliases
         additions {
           entryId
@@ -122,6 +127,30 @@ export function CharacterPlaySheet({
   const { values, play, enqueue } = useCharacterPlay(id, character.play, isFrozen);
   const draft = useCharacterState(state, values, character.additions);
   const stored = useStoredCalculation(calculation, isFrozen || (!viewerCanEdit && isOutdated));
+
+  const campaignId = character.currentCampaign?.campaignId ?? null;
+  const { holding } = pack;
+  const holdingAccess = useMemo(
+    (): HoldingAccess => ({
+      mayCall: character.viewerIsGameMaster || campaignId === null,
+      partners:
+        holding && campaignId !== null
+          ? (level) => (
+              <QueryBoundary fallback={null} errorFallback={null}>
+                <HoldingPartners
+                  characterId={id}
+                  campaignId={campaignId}
+                  values={values}
+                  pack={pack}
+                  holding={holding}
+                  level={level}
+                />
+              </QueryBoundary>
+            )
+          : null,
+    }),
+    [campaignId, character.viewerIsGameMaster, holding, id, pack, values],
+  );
 
   const hasGroups = useMemo(
     () => Boolean(calculation?.stats && (JSON.parse(calculation.stats) as DerivedStats).groups?.length),
@@ -174,31 +203,35 @@ export function CharacterPlaySheet({
                 onShowSection={onShowSection}
                 onOffersAliases={onOffersAliases}
               >
-                <CanRollProvider value={viewerCanEdit}>
-                  <CharacterSheet
-                    pack={pack}
-                    pluginId={pluginId}
-                    character={draft}
-                    stored={stored}
-                    headingLevel={headingLevel}
-                    activeTab={activeTab}
-                    onTabChange={onTabChange}
-                    actionFilter={actionFilter}
-                    onActionFilterChange={onActionFilterChange}
-                    featureFilter={featureFilter}
-                    onFeatureFilterChange={onFeatureFilterChange}
-                    entryFilter={entryFilter}
-                    onEntryFilterChange={onEntryFilterChange}
-                    sectionFilter={sectionFilter}
-                    onSectionFilterChange={onSectionFilterChange}
-                    itemSearch={itemSearch}
-                    onItemSearchChange={onItemSearchChange}
-                    itemFilter={itemFilter}
-                    onItemFilterChange={onItemFilterChange}
-                    onShowSection={onShowSection}
-                    extraGroup={secrets}
-                  />
-                </CanRollProvider>
+                <CraftingTermsProvider value={character.viewerIsGameMaster || !character.currentCampaign}>
+                  <CanRollProvider value={viewerCanEdit}>
+                    <HoldingAccessProvider value={holdingAccess}>
+                      <CharacterSheet
+                        pack={pack}
+                        pluginId={pluginId}
+                        character={draft}
+                        stored={stored}
+                        headingLevel={headingLevel}
+                        activeTab={activeTab}
+                        onTabChange={onTabChange}
+                        actionFilter={actionFilter}
+                        onActionFilterChange={onActionFilterChange}
+                        featureFilter={featureFilter}
+                        onFeatureFilterChange={onFeatureFilterChange}
+                        entryFilter={entryFilter}
+                        onEntryFilterChange={onEntryFilterChange}
+                        sectionFilter={sectionFilter}
+                        onSectionFilterChange={onSectionFilterChange}
+                        itemSearch={itemSearch}
+                        onItemSearchChange={onItemSearchChange}
+                        itemFilter={itemFilter}
+                        onItemFilterChange={onItemFilterChange}
+                        onShowSection={onShowSection}
+                        extraGroup={secrets}
+                      />
+                    </HoldingAccessProvider>
+                  </CanRollProvider>
+                </CraftingTermsProvider>
               </DetailChanges>
             </ChoiceChanges>
           </AdditionsProvider>

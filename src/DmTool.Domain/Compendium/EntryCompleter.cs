@@ -7,15 +7,11 @@ internal sealed class EntryCompleter
 {
     private readonly EntryView _book;
     private readonly EntryView _srd;
-    private readonly HashSet<string> _omits;
     private readonly List<string> _parts = [];
+    private readonly List<string> _overridden = [];
+    private readonly List<string> _omitted = [];
 
-    private EntryCompleter(EntryView book, EntryView srd)
-    {
-        _book = book;
-        _srd = srd;
-        _omits = book.Layer.Omits.ToHashSet(StringComparer.Ordinal);
-    }
+    private EntryCompleter(EntryView book, EntryView srd) => (_book, _srd) = (book, srd);
 
     public static EntryView Complete(EntryView book, EntryView srd) => new EntryCompleter(book, srd).Complete();
 
@@ -23,6 +19,7 @@ internal sealed class EntryCompleter
     {
         var rules = CompleteRules();
         var taken = _parts.ToHashSet(StringComparer.Ordinal);
+        var hasSrdImage = _srd.Layer.Image is not null && _srd.Layer.PrimarySource.Kind == SourceKind.Srd;
         bool ComesFromSrd(EntryFacet facet) => taken.Contains(EntryPart.Of(EntryPart.Data, facet.Key));
 
         return _book with
@@ -46,7 +43,9 @@ internal sealed class EntryCompleter
                     ?? new EntrySource(_srd.Source, _srd.Kind, Page: null),
                 _parts)
             {
-                HasImage = _srd.Layer.Image is not null && _srd.Layer.PrimarySource.Kind == SourceKind.Srd && !_omits.Contains(EntryPart.Image),
+                HasImage = hasSrdImage && !IsOmitted(EntryPart.Image),
+                Overridden = hasSrdImage && _book.Layer.Image is not null ? [.. _overridden, EntryPart.Image] : _overridden,
+                Omitted = hasSrdImage && _book.Layer.Image is null && IsOmitted(EntryPart.Image) ? [.. _omitted, EntryPart.Image] : _omitted,
                 Languages = [.. _srd.Name.Texts.Keys.Append(_srd.Layer.OriginalLanguage).Distinct(StringComparer.Ordinal)],
             },
         };
@@ -64,7 +63,8 @@ internal sealed class EntryCompleter
             CompleteRule(EntryPart.Prerequisites, own.Prerequisites, srd.Prerequisites),
             CompleteRule(EntryPart.Params, own.Params, srd.Params),
             CompleteRule(EntryPart.Capacity, own.Capacity, srd.Capacity),
-            CompleteRule(EntryPart.Contents, own.Contents, srd.Contents));
+            CompleteRule(EntryPart.Contents, own.Contents, srd.Contents),
+            CompleteRule(EntryPart.RollTable, own.RollTable, srd.RollTable));
     }
 
     private string? CompleteRule(string part, string? own, string? srd) => Choose(part, own, srd, IsMissing);
@@ -73,39 +73,39 @@ internal sealed class EntryCompleter
         string part, IReadOnlyDictionary<string, IReadOnlyList<string>> own, IReadOnlyDictionary<string, IReadOnlyList<string>> srd) =>
         Choose(part, own, srd, forms => forms.Values.All(list => list.Count == 0));
 
-    private T Choose<T>(string part, T own, T srd, Func<T, bool> isMissing)
-    {
-        if (!isMissing(own) || isMissing(srd) || _omits.Contains(part))
-        {
-            return own;
-        }
+    private T Choose<T>(string part, T own, T srd, Func<T, bool> isMissing) =>
+        !isMissing(srd) && TakesFromSrd(part, isMissing(own)) ? srd : own;
 
-        _parts.Add(part);
-        return srd;
+    private bool TakesFromSrd(string part, bool isMissingInBook)
+    {
+        var isTaken = isMissingInBook && !IsOmitted(part);
+        (isTaken ? _parts : isMissingInBook ? _omitted : _overridden).Add(part);
+        return isTaken;
     }
+
+    private bool IsOmitted(string part) => _book.Layer.Omits.Any(omit => EntryPart.Covers(omit, part));
 
     private LocalizedText? CompleteText(string part, LocalizedText? own, LocalizedText? srd)
     {
-        if (srd is null || _omits.Contains(part))
+        if (srd is null)
         {
             return own;
         }
 
         var added = srd.Texts
-            .Where(text => own?.Has(text.Key) != true && !_omits.Contains(EntryPart.Of(part, text.Key)))
+            .Where(text => TakesFromSrd(EntryPart.Of(part, text.Key), own?.Has(text.Key) != true))
             .ToArray();
         if (added.Length == 0)
         {
             return own;
         }
 
-        _parts.AddRange(added.Select(text => EntryPart.Of(part, text.Key)));
         return new LocalizedText((own?.Texts ?? new Dictionary<string, string>()).Concat(added).ToDictionary(StringComparer.Ordinal));
     }
 
     private string? CompleteData(string? own, string? srd)
     {
-        if (IsMissing(srd) || _omits.Contains(EntryPart.Data))
+        if (IsMissing(srd))
         {
             return own;
         }
@@ -119,8 +119,9 @@ internal sealed class EntryCompleter
 
         var added = srdDocument.RootElement.EnumerateObject()
             .Where(property => !IsMissing(property.Value.GetRawText())
-                && !_omits.Contains(EntryPart.Of(EntryPart.Data, property.Name))
-                && (!ownDocument.RootElement.TryGetProperty(property.Name, out var value) || IsMissing(value.GetRawText())))
+                && TakesFromSrd(
+                    EntryPart.Of(EntryPart.Data, property.Name),
+                    !ownDocument.RootElement.TryGetProperty(property.Name, out var value) || IsMissing(value.GetRawText())))
             .ToArray();
         if (added.Length == 0)
         {
@@ -128,7 +129,6 @@ internal sealed class EntryCompleter
         }
 
         var names = added.Select(property => property.Name).ToHashSet(StringComparer.Ordinal);
-        _parts.AddRange(added.Select(property => EntryPart.Of(EntryPart.Data, property.Name)));
         return WriteObject(ownDocument.RootElement.EnumerateObject().Where(property => !names.Contains(property.Name)).Concat(added));
     }
 

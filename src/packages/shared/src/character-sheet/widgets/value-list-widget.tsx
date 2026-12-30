@@ -46,7 +46,7 @@ export function ValueListWidget(props: WidgetProps) {
   }
   const isRows = layout === 'list';
   return (
-    <DescriptionList aria-label={label} layout={isRows ? DescriptionListLayout.Rows : DescriptionListLayout.Grid}>
+    <DescriptionList aria-label={label} layout={isRows ? DescriptionListLayout.Beside : DescriptionListLayout.Grid}>
       {values.map(({ key, value }) => {
         const converted = measures.labelled({ label: valueLabel(pack, key, localize), value: String(value) });
         const shown = isRows ? unitAtValue(converted) : converted;

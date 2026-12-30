@@ -43,6 +43,8 @@ tooltip context. Mount `<Toaster />` once near the root to show toasts from `toa
 What the names do not say:
 
 - `Calendar` picks a date. `MonthCalendar` is a month sheet whose days hold content (`renderDay`) and offer one action (`dayAction`).
+- `DocumentLayout` puts `DocumentAside` beside `DocumentMain`, whichever comes first. In one column they follow the order in the code. `isStacked`
+  keeps one column in every width.
 - `FlowGraph` has its own entry point `@lorewyrm/design-system/flow-graph`, so that its libraries load on demand.
 - `Sheet` with `modal={false}` and `keepsFocus` on its content opens next to the work, takes no focus and stays open.
 - `Stat` takes a button or link in its label, value and hint. Each stays above the hit area of the `action`, which covers

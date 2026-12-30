@@ -31,7 +31,7 @@ public sealed class ArticleTools(IMediator mediator)
     private const string ScopeHint = "Pass exactly one of worldId (the world wiki) or campaignId (the campaign's own articles).";
 
     [McpServerTool(Name = "list_articles", ReadOnly = true)]
-    [Description("Lists the articles of a world wiki or of a campaign, without their content. Players of a campaign and readers of a world get only the published ones. For plots and scenes, game masters also get isPlayed and playedAt. Names and short descriptions are in the user's language, searchTexts holds those of the other languages. " + ScopeHint)]
+    [Description("Lists the articles of a world wiki or of a campaign, without their content. Players of a campaign and readers of a world get only the published ones. For plots and scenes, game masters also get isPlayed and playedAt. Names and short descriptions are in the user's language, searchTexts holds those of the other languages, languages says in which ones an article has its texts. " + ScopeHint)]
     public async Task<IReadOnlyList<ArticleSummaryResponse>> ListArticles(
         [Description("The id of the world (a UUID).")] Guid? worldId = null,
         [Description("The id of the campaign (a UUID).")] Guid? campaignId = null,
@@ -177,7 +177,7 @@ public sealed class ArticleTools(IMediator mediator)
             cancellationToken));
 
     [McpServerTool(Name = "list_assigned_npcs", ReadOnly = true)]
-    [Description("Lists the NPCs of a plot or a scene, with those of the plots above it and where each comes from (game master; empty for players).")]
+    [Description("Lists the NPCs of a plot or a scene, with those of the plots above it, for a plot also those of the plots and scenes below it, and where each comes from (game master; empty for players). An NPC from below does not belong to the other scenes of the plot.")]
     public async Task<IReadOnlyList<AssignedNpcResponse>> ListAssignedNpcs(
         [Description("The id of the plot or scene (a UUID).")] Guid articleId, CancellationToken cancellationToken) =>
         await McpErrors.TranslateAsync(() => mediator.Send(new ListAssignedNpcsQuery(ArticleId.From(articleId)), cancellationToken));

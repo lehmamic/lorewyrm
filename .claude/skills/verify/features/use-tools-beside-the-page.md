@@ -20,6 +20,7 @@ A person looks something up beside the page without leaving it, and fetches the 
 - Navigation `Tools`: `Compendium`, `Books` and `Details`. On a phone the button `Tools`.
 - Command bar: `Open tool: Compendium`, `Open tool: Books`, `Close the tool panel`.
 - A linked name in a text, a row of the compendium, or a hit from the compendium in the command bar.
+- In a running session also `Live notes`, ⌘J or Ctrl J, see [Run a session with a fight](run-session.md).
 - In a running session also a card, or a hit in the command bar that belongs to the campaign.
 - Refresh: the button, ⌘R or Ctrl R, or the command.
 
@@ -65,12 +66,12 @@ value in complementary "Tool: Compendium" searchbox "Search the compendium" "emb
 shot refreshed
 ```
 
-- **Width.** The edge follows the mouse.
+- **Width.** The panel starts with 480 px, and the edge follows the mouse.
 
 ```steps gm
-style complementary "Tool: Compendium" width "400px"
+style complementary "Tool: Compendium" width "480px"
 drag separator "Width of the tool panel" by -100 0
-style complementary "Tool: Compendium" width "500px"
+style complementary "Tool: Compendium" width "580px"
 ```
 
 - **After a reload** the panel is still open and as wide as before, and once closed it stays closed. `Home` gives it the smallest width.
@@ -78,7 +79,7 @@ style complementary "Tool: Compendium" width "500px"
 ```steps gm
 reload
 see complementary "Tool: Compendium"
-style complementary "Tool: Compendium" width "500px"
+style complementary "Tool: Compendium" width "580px"
 focus separator "Width of the tool panel"
 press "Home"
 style complementary "Tool: Compendium" width "320px"

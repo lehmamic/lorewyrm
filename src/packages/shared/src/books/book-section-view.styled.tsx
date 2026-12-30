@@ -17,6 +17,10 @@ export const SectionText = styled.div`
     scroll-margin-top: calc(var(--layout-shell-top-height) + var(--space-4));
   }
 
+  &[data-in-panel] :where(h1, h2, h3, h4, h5, h6) {
+    scroll-margin-top: var(--space-4);
+  }
+
   & :where(h1, h2, h3, h4, h5, h6):focus {
     outline: none;
   }

@@ -7,6 +7,7 @@ choices. The sheet says where they come from, and the server holds everybody to 
 
 - `option-settings` shows every option with name, explanation and default in the campaign settings and stores a change.
 - `option-effect` locks and unlocks choices when a character is created, levelled and changed, in the app and on the server.
+- `option-offered` locks an entry of a content pack by its own data, in the app and on the server.
 - `option-kept` lets a character keep what it chose before the option was switched off.
 - `addition-add` gives a released entry with a note, and the values that follow from it are calculated.
 - `addition-remove` takes it away at once. Undo brings it back with its note and origin.
@@ -371,6 +372,42 @@ answer /"isFromGameMaster": false/
 refused "This addition can no longer be restored." graphql mutation { restoreCharacterAddition(input: { id: "<loner>", entryId: "reed-ferry:tongue:reed-signs" }) { errors { ... on Error { message } } } }
 ```
 
+- **An entry of a content pack** that asks for more reach than the character has is locked, one without a demand is free. The plugin names
+  neither of them.
+
+```steps admin
+signin
+http POST /admin/packages @tooling/verify/fixtures/content-packs/reed-ferry-almanac
+answer /"status": "(imported|unchanged)"/
+graphql { bookOwners(search: "Greta") { edges { node { id displayName } } } }
+keep greta bookOwners edges 0 node id
+graphql mutation { assignBook(input: { userId: "<greta>", bookId: "reed-ferry:ferry-almanac" }) { bookOwner { id } errors { ... on Error { message } } } }
+```
+
+```steps gm
+graphql mutation { unlockCampaignBook(input: { campaignId: "<delta>", bookId: "reed-ferry:ferry-almanac" }) { campaign { id } errors { ... on Error { message } } } }
+```
+
+```steps player
+goto /campaigns/<delta>/characters
+click button "Create character"
+see h2 ="Name"
+fill textbox "What is your character called?" "Tilda Bank"
+click button "Next"
+see h2 "Crew"
+click radio "Pole crew"
+click button "Next"
+see h2 "Tongues"
+see checkbox /^Lamp code/
+click button /^Not available/
+description checkbox ="Tide drumming" "This tongue needs a reach of 3."
+shot offered-locked
+graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<cheat>", stepId: "review", state: $state, name: "Cal Sly" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"reed-ferry\",\"level\":1,\"values\":{},\"choices\":{\"reed-ferry:crew:pole#tongues\":{\"entries\":[\"reed-ferry:tongue:tide-drumming\"]}},\"entries\":[{\"id\":\"reed-ferry:crew:pole\"}]}"}
+refused "This tongue needs a reach of 3." graphql mutation { completeCharacterWorkflow(input: { id: "<cheat>" }) { errors { ... on Error { message } } } }
+click checkbox /^Lamp code/
+checked checkbox /^Lamp code/
+```
+
 - **In German,** also at the width of a phone.
 
 ```steps gm
@@ -411,5 +448,5 @@ settle
 
 - A checkbox is named by its label alone, an open radio of a list by label and text.
 - `Undo` is there for 10 seconds. The server restores a removed entry for 5 minutes, and only in the campaign it was removed in.
-- Not driven: the command `Add entry`, an entry of a closed book (`reed-ferry` has no book), a transfer into another campaign and a migration
+- Not driven: the command `Add entry`, an entry of a closed book, a transfer into another campaign and a migration
   to a new plugin version. Tests of the server cover the last three.

@@ -8,6 +8,7 @@ internal sealed class CharacterDraftEditor(
     JsonObject character,
     IReadOnlyDictionary<string, int> startValues,
     Func<string, Task<JsonElement?>> find,
+    EntryLevels? levels,
     Func<IReadOnlyCollection<string>, Task>? load = null)
 {
     public const string EquippedRole = "equipped";
@@ -169,7 +170,7 @@ internal sealed class CharacterDraftEditor(
                     choices[key] = selection.DeepClone();
                 }
 
-                var changes = StartValuesFor(WrittenTargets(previous));
+                var changes = StartValuesFor(CharacterState.WrittenTargets(previous));
                 foreach (var reset in StartValuesFor(resets ?? []))
                 {
                     changes[reset.Key] = reset.Value;
@@ -184,6 +185,9 @@ internal sealed class CharacterDraftEditor(
             },
             takenBack: key);
 
+    // Another base can have taken what choices of the draft depend on
+    public Task RebaseAsync(JsonObject rebased) => ChangeAsync(() => Character = rebased);
+
     private async Task ChangeAsync(Action change, string? takenBack = null)
     {
         var before = Character.DeepClone().AsObject();
@@ -194,12 +198,15 @@ internal sealed class CharacterDraftEditor(
 
     private async Task RemoveGoneAsync(JsonObject before)
     {
-        var left = (await TraceAsync(Character)).Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
-        var gone = (await TraceAsync(before)).Select(entry => entry.Id).Where(id => !left.Contains(id)).ToList();
-        if (gone.Count > 0)
-        {
-            RemoveChoices(BelongsTo(gone));
-        }
+        var earlier = await TraceAsync(before);
+        var current = await TraceAsync(Character);
+        var left = current.Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
+        var isOfGone = BelongsTo([.. earlier.Select(entry => entry.Id).Where(id => !left.Contains(id))]);
+        // Where entries have levels, one that another entry took closes choices although their entry stays
+        HashSet<string> closed = levels is null
+            ? []
+            : KeysOf(earlier).Except(KeysOf(current), StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal);
+        RemoveChoices(key => isOfGone(key) || closed.Contains(key));
 
         while (true)
         {
@@ -233,7 +240,7 @@ internal sealed class CharacterDraftEditor(
     }
 
     private Task<IReadOnlyList<TracedEntry>> TraceAsync(JsonObject traced) =>
-        CharacterTrace.OfAsync(JsonSerializer.SerializeToElement(traced), find, load);
+        CharacterTrace.OfAsync(JsonSerializer.SerializeToElement(traced), find, levels, load);
 
     private void RemoveEntries(IReadOnlyCollection<string> ids)
     {
@@ -263,7 +270,7 @@ internal sealed class CharacterDraftEditor(
             choices.Remove(choice.Key);
         }
 
-        SetValues(StartValuesFor(removed.SelectMany(choice => WrittenTargets(choice.Value))));
+        SetValues(StartValuesFor(removed.SelectMany(choice => CharacterState.WrittenTargets(choice.Value))));
     }
 
     private Dictionary<string, int?> StartValuesFor(IEnumerable<string> targets) =>
@@ -272,14 +279,11 @@ internal sealed class CharacterDraftEditor(
             target => startValues.TryGetValue(target, out var value) ? value : (int?)null,
             StringComparer.Ordinal);
 
-    private static IEnumerable<string> WrittenTargets(JsonNode? selection) =>
-    [
-        .. selection?["rolls"] is null ? [] : (selection["assign"] as JsonObject)?.Select(part => part.Key) ?? [],
-        .. (selection?["spend"] as JsonObject)?.Select(part => part.Key) ?? [],
-    ];
-
     private static Func<string, bool> BelongsTo(IReadOnlyCollection<string> ids) =>
         key => ids.Any(id => key.StartsWith($"{id}#", StringComparison.Ordinal));
+
+    private static IEnumerable<string> KeysOf(IEnumerable<TracedEntry> traced) =>
+        traced.SelectMany(entry => entry.Choices).Select(choice => choice.Key);
 
     private static string OwnerOf(string key) => key[..Math.Max(key.LastIndexOf('#'), 0)];
 

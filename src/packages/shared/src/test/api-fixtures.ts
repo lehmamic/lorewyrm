@@ -17,8 +17,16 @@ export const ruleSystemsFixture = [
     name: 'D&D 2024',
     status: 'ACTIVE',
     officialSettings: ['Forgotten Realms', 'Eberron'],
+    maxStartLevel: 1,
   },
-  { __typename: 'RuleSystem', id: 'mausritter', name: 'Mausritter', status: 'PLANNED', officialSettings: [] },
+  {
+    __typename: 'RuleSystem',
+    id: 'mausritter',
+    name: 'Mausritter',
+    status: 'PLANNED',
+    officialSettings: [],
+    maxStartLevel: 1,
+  },
 ];
 
 export function memberFixture(overrides: Partial<Record<string, unknown>> = {}) {
@@ -124,6 +132,7 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'D&D 2024' },
     party: { __typename: 'Party', name: null as string | null, plannedPlayers: [] as string[] },
     rhythm: { __typename: 'Rhythm', kind: 'BY_ARRANGEMENT', slots: [] as unknown[] },
+    isRhythmChosen: false,
     appearance: appearance('INDIGO'),
     membership: membershipFixture('Campaign'),
     books: [] as unknown[],
@@ -453,6 +462,7 @@ export function workflowDraftFixture(overrides: Partial<Record<string, unknown>>
     workflowId: 'create',
     stepId: 'class',
     kept: null as string | null,
+    previousLevel: null as string | null,
     state: JSON.stringify({ systemId: 'dnd-2024', level: 1, values: {}, choices: {}, entries: [] }),
     ...overrides,
   };
@@ -519,6 +529,7 @@ export function characterFixture(overrides: Partial<Record<string, unknown>> = {
     // The player of a character may always change it
     viewerIsOwner: overrides.viewerCanEdit !== false,
     viewerCanChangeOwner: false,
+    viewerIsGameMaster: false,
     name: null as string | null,
     aliases: [] as string[],
     status: 'DRAFT',
@@ -832,7 +843,8 @@ export function createFixtureApi({
           entry.name.toLowerCase().includes(search) &&
           (!types?.length || types.includes(entry.type)) &&
           (!tags || tags.every((tag) => entry.tags.includes(tag))) &&
-          (!anyTags || anyTags.some((tag) => entry.tags.includes(tag))),
+          (!anyTags || anyTags.some((tag) => entry.tags.includes(tag))) &&
+          (!variables.onlyRollTables || entry.rollTable !== null),
       );
     };
 

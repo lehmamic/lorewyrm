@@ -1,4 +1,5 @@
 import { isCampaignNpc } from '../articles/article-category';
+import type { BookPosition } from '../books/book-position';
 import { LinkKind } from '../links/link-kind';
 
 export const AppPath = {
@@ -105,14 +106,15 @@ export function bookPath(campaignId: string | null, bookId: string, search?: str
 export function bookSectionPath(
   campaignId: string | null,
   bookId: string,
-  chapterId: string,
-  sectionId: string,
+  { chapterId, sectionId, heading }: BookPosition,
   search?: string,
 ): string {
-  return withSearch(
+  const path = withSearch(
     `${bookPath(campaignId, bookId)}/${encodeURIComponent(chapterId)}/${encodeURIComponent(sectionId)}`,
     search,
   );
+
+  return heading ? `${path}#${encodeURIComponent(heading)}` : path;
 }
 
 export function campaignMembersPath(id: string): string {

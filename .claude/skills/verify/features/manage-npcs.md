@@ -9,8 +9,10 @@ A game master describes an NPC and gives it a stat block. Once it is published, 
 - `npc-choices` makes the open choices of a compendium stat block on the NPC, shows the values with them, and asks before another stat block or
   none drops them, with undo.
 - `npc-sheet` keeps hit points, temporary hit points and conditions of an NPC on its page, the same ones as in a fight, and resets them with undo.
-- `npc-appears` adds the NPC to a plot or a scene from its own page and removes it there, with undo.
-- `npc-link` turns names in a text into links that show a preview on hover and open beside the page.
+- `npc-appears` adds the NPC to a plot or a scene from its own page and removes it there, with undo. The plots above such a
+  scene are named too, see [Plan plots and scenes](plan-scenes.md).
+- `npc-link` turns names in a text into links that show a preview on hover and open beside the page. There the stat block with hit points and
+  conditions stands above the texts, for the game master only.
 - `npc-ready` marks it as fully prepared, still hidden from players, and filters the list by status.
 - `npc-list` searches the list, filters it by `Belongs to` and groups it, kept in the address.
 - `npc-publish` shows it to the players.
@@ -169,6 +171,20 @@ answer "Sells the stolen wicks."
 mcp get_article {"articleId":"<npc>"}
 answer "A coat that smells of tar."
 lacks "Sells the stolen wicks."
+graphql { myCampaigns { id name npcs { articleId name } } }
+keep lamps myCampaigns "The Dimming Lamps" id
+keep brine myCampaigns "The Dimming Lamps" npcs "Captain Brine" articleId
+goto /campaigns/<lamps>?tool=details&entry=article%3A<brine>
+see in complementary "Tool: Details" h2 "Captain Brine"
+see in complementary "Tool: Details" text "A coat that smells of tar."
+gone region ="Stat block"
+gone text "Game masters only"
+gone text "Hit points of Captain Brine"
+shot npc-player-panel
+click in complementary "Tool: Details" button ="Close"
+click in navigation "Campaign modes" link "NPCs"
+click in list "NPCs" link /^Captain Brine/
+see h2 "Captain Brine"
 graphql { myCampaigns { npcs { name role } } }
 answer "Captain Brine"
 lacks "Tallow"
@@ -290,7 +306,8 @@ shot npc-sheet-phone
 size 1440 900
 ```
 
-- **A fight** takes the same hit points and gives them back.
+- **A fight** takes the same hit points and gives them back. The name in the order of initiative opens the NPC beside the fight, with the same
+  hit points to change in either place.
 
 ```steps gm
 goto /campaigns/<roots>/encounters
@@ -315,6 +332,21 @@ fill spinbutton "Damage or healing for Mother Moss" "1"
 click button "Damage Mother Moss"
 text list "Fighters of Mother Moss" /3\s*\/\s*7/
 settle
+click in list "Fighters of Mother Moss" link "Mother Moss"
+see in complementary "Tool: Details" h2 "Mother Moss"
+text in complementary "Tool: Details" region ="Stat block" /3\s*\/\s*7/
+fill in complementary "Tool: Details" spinbutton "Damage or healing for Mother Moss" "1"
+click in complementary "Tool: Details" button "Heal Mother Moss"
+text in complementary "Tool: Details" region ="Stat block" /4\s*\/\s*7/
+text list "Fighters of Mother Moss" /4\s*\/\s*7/
+settle
+fill in list "Fighters of Mother Moss" spinbutton "Damage or healing for Mother Moss" "1"
+click in list "Fighters of Mother Moss" button "Damage Mother Moss"
+text in complementary "Tool: Details" region ="Stat block" /3\s*\/\s*7/
+unscrolled complementary "Tool: Details"
+shot fight-npc-panel
+settle
+click in complementary "Tool: Details" button ="Close"
 goto /campaigns/<roots>/npcs
 click link /^Mother Moss/
 text region ="Character sheet" /3\s*\/\s*7/

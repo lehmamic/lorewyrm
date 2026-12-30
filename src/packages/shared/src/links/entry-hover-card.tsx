@@ -7,6 +7,7 @@ import { QueryBoundary } from '../relay/query-boundary';
 import { EntrySummary } from './entry-summary';
 import { SummaryHead, SummaryName, SummaryRoot } from './entry-summary.styled';
 import type { LinkTarget } from './link-target';
+import { LinkedEntriesContext } from './linked-entries';
 import { TargetIcon } from './target-icon';
 import { useTargetKindLabel } from './use-target-kind-label';
 
@@ -42,22 +43,24 @@ export function EntryHoverCard({ target, campaignId, children }: EntryHoverCardP
         {children}
       </HoverCardTrigger>
       <HoverCardContent>
-        <QueryBoundary
-          fallback={
-            <SummaryRoot>
-              {head}
-              <Spinner label={t`Loading`} />
-            </SummaryRoot>
-          }
-          errorFallback={
-            <SummaryRoot>
-              {head}
-              <Text>{t`This could not be loaded`}</Text>
-            </SummaryRoot>
-          }
-        >
-          <EntrySummary target={target} campaignId={campaignId} head={head} />
-        </QueryBoundary>
+        <LinkedEntriesContext value={null}>
+          <QueryBoundary
+            fallback={
+              <SummaryRoot>
+                {head}
+                <Spinner label={t`Loading`} />
+              </SummaryRoot>
+            }
+            errorFallback={
+              <SummaryRoot>
+                {head}
+                <Text>{t`This could not be loaded`}</Text>
+              </SummaryRoot>
+            }
+          >
+            <EntrySummary target={target} campaignId={campaignId} head={head} />
+          </QueryBoundary>
+        </LinkedEntriesContext>
       </HoverCardContent>
     </HoverCard>
   );

@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Identity;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Exceptions;
 using DmTool.Application.RuleSystems;
 using DmTool.Domain.Characters;
 using Mediator;
@@ -18,8 +19,6 @@ public sealed class StartOwnCharacterCommandHandler(
     IClock clock)
     : ICommandHandler<StartOwnCharacterCommand, CharacterResponse>
 {
-    private const int DefaultLevel = 1;
-
     public async ValueTask<CharacterResponse> Handle(StartOwnCharacterCommand command, CancellationToken cancellationToken)
     {
         var system = (await ruleSystems.LoadAsync(cancellationToken))
@@ -27,6 +26,11 @@ public sealed class StartOwnCharacterCommandHandler(
         system.EnsureActive();
         var plugin = (await rules.ResolveAsync(system.Id, cancellationToken)).RequirePlugin();
         var workflow = PluginWorkflow.FindCreate(plugin.Pack);
+        if (command.StartLevel < 1 || command.StartLevel > plugin.Manifest.MaxStartLevel)
+        {
+            throw new InvalidInputException(
+                $"This rule system creates characters from level 1 up to level {plugin.Manifest.MaxStartLevel}.");
+        }
 
         var character = Character.Start(
             campaignId: null,
@@ -34,7 +38,7 @@ public sealed class StartOwnCharacterCommandHandler(
             system.Id,
             workflow.Id,
             workflow.EntryStepId,
-            CharacterState.New(system.Id, DefaultLevel, plugin.Pack),
+            CharacterState.ForCreation(system.Id, command.StartLevel, plugin),
             plugin.Manifest.Version,
             clock.GetCurrentInstant());
         await characters.AddAsync(character, cancellationToken);

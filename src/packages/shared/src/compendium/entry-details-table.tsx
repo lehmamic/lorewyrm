@@ -3,8 +3,9 @@ import type { ReactNode } from 'react';
 
 import { Badge, TableBody, TableHead, TableRow, Tone, VisuallyHidden } from '@lorewyrm/design-system';
 
+import { PluginText } from '../links/plugin-text';
 import { useMeasures } from '../measures/use-measures';
-import type { EntryDetails } from './entry-details';
+import type { EntryDetails, EntryHint } from './entry-details';
 import {
   DetailsArea,
   DetailsCell,
@@ -16,7 +17,7 @@ import {
   DetailsRow,
   DetailsTableRoot,
 } from './entry-details-table.styled';
-import { useHintText } from './use-hint-text';
+import { useHintParts } from './use-hint-text';
 import { useWeightText } from './use-weight-text';
 
 export type DetailColumns = {
@@ -38,6 +39,8 @@ export function filledDetailColumns(all: readonly EntryDetails[]) {
 
 export type EntryDetailsRow = {
   key: string;
+  // The entry of the row, which its notes never link.
+  entryId?: string;
   details: EntryDetails;
   count: number;
   // The id of what the row moves with, and its handle on the first such row.
@@ -52,6 +55,25 @@ export type EntryDetailsRow = {
 
 type ColumnId = 'sort' | 'before' | 'name' | 'weight' | 'quantity' | 'price' | 'hints' | 'actions';
 
+function Hint({ hint, entryId }: { hint: EntryHint; entryId?: string }) {
+  const { label, value } = useHintParts()(hint);
+
+  return (
+    <DetailsHint>
+      {label === null ? (
+        value
+      ) : (
+        <>
+          {`${label}: `}
+          <PluginText self={entryId} isTermList={hint.isTermList}>
+            {value}
+          </PluginText>
+        </>
+      )}
+    </DetailsHint>
+  );
+}
+
 type EntryDetailsTableProps = {
   label: string;
   beforeTitle: string;
@@ -64,7 +86,6 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
   const { t } = useLingui();
   const measures = useMeasures();
   const weightText = useWeightText();
-  const hintText = useHintText();
   const titles: Record<ColumnId, string> = {
     sort: t({ message: 'Order', context: 'items' }),
     before: beforeTitle,
@@ -77,7 +98,7 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
   };
   const isShown: Record<ColumnId, boolean> = { sort: false, name: true, quantity: true, ...columns };
   const shown = (Object.keys(titles) as ColumnId[]).filter((column) => isShown[column]);
-  const cellsOf = ({ details, count, sort, before, name, quantity, actions, marks = [] }: EntryDetailsRow) => {
+  const cellsOf = ({ entryId, details, count, sort, before, name, quantity, actions, marks = [] }: EntryDetailsRow) => {
     const { kind, weight, price, hints } = details;
     const cells: Record<ColumnId, ReactNode> = {
       sort,
@@ -103,7 +124,7 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
             </DetailsMarks>
           )}
           {hints.map((hint) => (
-            <DetailsHint key={hint.id}>{hintText(hint)}</DetailsHint>
+            <Hint key={hint.id} hint={hint} entryId={entryId} />
           ))}
         </>
       ),

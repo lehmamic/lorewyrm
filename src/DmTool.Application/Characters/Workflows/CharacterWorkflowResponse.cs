@@ -5,4 +5,6 @@ public sealed record CharacterWorkflowResponse(
     string? Name,
     WorkflowSummaryResponse Workflow,
     IReadOnlyList<WorkflowStepSummaryResponse> Steps,
-    WorkflowStepResponse Step);
+    WorkflowStepResponse Step,
+    int Level,
+    int StartLevel);

@@ -68,8 +68,9 @@ public sealed class ChangeCharacterChoiceCommandHandler(
 
         var bookAccess = await options.AccessAsync(character, campaign, cancellationToken);
         var session = engine.Open((ruleSet.SystemId, ruleSet.Major), plugin, bookAccess);
+        var offers = new OfferedEntries(options, character.RuleSystemId, plugin, bookAccess, session);
         var check = new CharacterStepCheck(
-            session, character, campaign, plugin, PluginWorkflow.FindCreate(plugin.Pack), command.Locale);
+            session, character, campaign, plugin, PluginWorkflow.FindCreate(plugin.Pack), offers, command.Locale);
         await ApplyAsync(character, plugin, check, finished, sent, cancellationToken);
 
         var changed = finished.ToJsonString();

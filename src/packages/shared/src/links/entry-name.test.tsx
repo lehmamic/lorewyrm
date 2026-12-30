@@ -10,9 +10,11 @@ import { TextWidget } from '../character-sheet/widgets/text-widget';
 import type { WidgetProps } from '../character-sheet/widgets/widget-props';
 import { CompendiumPeek } from '../compendium/compendium-peek';
 import { CompendiumPeekContext } from '../compendium/compendium-peek-context';
+import { EntryDetailsTable } from '../compendium/entry-details-table';
 import { EntryFacts } from '../compendium/entry-facts';
 import { MonsterStatblock } from '../compendium/monster-statblock';
 import { LootList } from '../loot/loot-list';
+import { packFind } from '../rule-engine/pack-find';
 import type { PluginHost } from '../rule-engine/plugin-host';
 import { createRuleEntries, type RuleEntryLoader } from '../rule-engine/rule-entries/create-rule-entries';
 import { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
@@ -39,8 +41,18 @@ const pack = {
     { id: 'x:spell:bare', type: 'spell', name: { en: 'Bare Rune' } } as Entry,
     { id: 'x:spell:plain', type: 'spell', name: { en: 'Plain Rune' }, replaces: ['x:spell:old-plain'] } as Entry,
     { ...packed('x:spell:tide', 'Tide Call', 'Calls the water.'), replaces: ['x:spell:former'] },
+    packed('x:spell:lit', 'Lit Song', '**Traits:** Glow, old\n\n**Look:** Glow\n\nIts Glow is warm.'),
   ],
+  entryViews: {
+    spell: { facts: [{ id: 'traits', label: { en: 'Traits', de: 'Merkmale' }, path: 'traits', format: 'flags' }] },
+  },
 } as unknown as PluginPack;
+const facet = (label: string, ...values: string[]) => ({
+  __typename: 'EntryFacet',
+  key: label.toLowerCase(),
+  label,
+  values,
+});
 const target = (entryId: string, name: string) => ({
   __typename: 'CompendiumLinkTarget',
   entryId,
@@ -398,6 +410,97 @@ describe('an entry without a text that is opened by a former id', () => {
   });
 });
 
+describe('a short term that only counts in a list', () => {
+  const text = '**Traits:** Glow, old\n\n**Look:** Glow\n\nIts Glow is warm.';
+  const spell = { ...emberDart, view: JSON.stringify(pack.entryViews!.spell), data: '{"traits":"Glow"}', facets: [] };
+  const inIndex = (content: ReactNode) => (
+    <CharacterLinkIndex systemId="x" campaignId={null} pack={pack}>
+      {content}
+    </CharacterLinkIndex>
+  );
+  const details = (id: string) =>
+    inIndex(
+      <SideToolsProvider tools={[]}>
+        <CompendiumPeek id={id} campaignId={null} />
+      </SideToolsProvider>,
+    );
+  const onlyLinkIn = async (value: string) => {
+    const link = await screen.findByRole('button', { name: 'Glow' });
+    expect(link.closest('dd')).toHaveTextContent(value);
+    return link;
+  };
+
+  it.each([
+    ['the compendium', { ...spell, description: text }, name, 'Ember Dart'],
+    ['the compendium, by its facet', { ...spell, facets: [facet('Traits', 'Glow', 'old')] }, name, 'Ember Dart'],
+    ['the pack', emberDart, <EntryName entryId="x:spell:lit">Lit Song</EntryName>, 'Lit Song'],
+  ])('links on the card of an entry of %s', async (_, entry, content, label) => {
+    const { user, open } = await setUp(inIndex(content), { entry });
+
+    await user.hover(screen.getByRole('button', { name: label }));
+    await user.click(await onlyLinkIn('Glow, old'));
+
+    expect(open).toHaveBeenCalledWith('x:rule:gleam');
+  });
+
+  it('links in what the plugin says about an entry without a text', async () => {
+    const describeOptions: PluginHost['describeOptions'] = async () => ({
+      'x:spell:bare': {
+        subtitle: '1d6 · Glow',
+        facts: [
+          { label: 'Traits', text: 'old, Glow' },
+          { label: 'Look', text: 'Glow' },
+        ],
+      },
+    });
+    const { user } = await setUp(inIndex(<EntryName entryId="x:spell:bare">Bare Rune</EntryName>), { describeOptions });
+
+    await user.hover(screen.getByRole('button', { name: 'Bare Rune' }));
+
+    const links = await screen.findAllByRole('button', { name: 'Glow' });
+    expect(links.map((link) => link.closest('dd, p')!.textContent)).toEqual(['1d6 · Glow', 'old, Glow']);
+  });
+
+  it.each([
+    ['the compendium', { ...spell, description: text }, emberDart.id],
+    ['the pack', emberDart, 'x:spell:lit'],
+  ])('links in the details of an entry of %s and not in its text', async (_, entry, id) => {
+    await setUp(details(id), { entry });
+
+    await onlyLinkIn('Glow, old');
+    expect(screen.getByText('Its Glow is warm.')).toBeInTheDocument();
+    await expectNoAxeViolations(document.body);
+  });
+
+  it('links in the notes of a table of items, only the value and never the item itself', async () => {
+    const hints = [
+      { id: 'glow', label: 'Gleaming', value: 'old, Glow', isTermList: true },
+      { id: 'look', label: 'Look', value: 'Glow' },
+      { id: 'mark', label: null, value: 'Glow' },
+    ];
+    const row = { details: { kind: null, weight: null, price: null, hints }, count: 1, quantity: '1' };
+    await setUp(
+      inIndex(
+        <EntryDetailsTable
+          label="Items"
+          beforeTitle="Active"
+          columns={{ before: false, weight: false, price: false, hints: true, actions: false }}
+          rows={[
+            { ...row, key: 'lamp', entryId: 'x:item:lamp', name: 'Lamp' },
+            { ...row, key: 'gleam', entryId: 'x:rule:gleam', name: 'Gleam' },
+          ]}
+        />,
+      ),
+    );
+
+    const link = await screen.findByRole('button', { name: 'Glow' });
+
+    expect(link.closest('tr')).toHaveTextContent(/Gleaming: old, GlowLook: GlowGlow$/);
+    expect(screen.queryByRole('button', { name: 'Gleaming' })).not.toBeInTheDocument();
+    await expectNoAxeViolations(document.body);
+  });
+});
+
 describe('a text of several lines on the sheet', () => {
   const textWidget = (bind: string) => (
     <CharacterLinkIndex systemId="x" campaignId={null} pack={pack}>
@@ -409,7 +512,7 @@ describe('a text of several lines on the sheet', () => {
         source={{ character, stats: { values: {}, texts: { story: { en: lines } } } }}
         character={character}
         data={{ stats: { values: {} } } as unknown as WidgetProps['data']}
-        find={() => null}
+        find={packFind(() => null, {})}
         localize={(text) => text.en}
       />
     </CharacterLinkIndex>

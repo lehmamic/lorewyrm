@@ -17,10 +17,12 @@ internal sealed class CharacterWorkflowCompleter(
     IAuthorizationPolicy policy,
     IClock clock)
 {
-    public async Task<CompletedWorkflow> CompleteAsync(CharacterId id, string locale, CancellationToken cancellationToken)
+    public async Task<CompletedWorkflow> CompleteAsync(
+        CharacterId id, string locale, int? level, CancellationToken cancellationToken)
     {
         var (character, campaign) = await loader.LoadForEditAsync(id, policy, cancellationToken);
         var draft = character.RequireDraft();
+        CharacterState.EnsureIsOn(draft.State, level);
 
         var ruled = CharacterAdditions.AddTo(draft.State, character.Additions);
         var state = CharacterState.Read(ruled, character.RuleSystemId);
@@ -32,11 +34,21 @@ internal sealed class CharacterWorkflowCompleter(
         await options.EnsureNothingBlocksAsync(character, state, plugin, bookAccess, cancellationToken);
 
         var session = engine.Open((ruleSet.SystemId, ruleSet.Major), plugin, bookAccess);
-        await new CharacterStepCheck(session, character, campaign, plugin, workflow, locale)
+        var offers = new OfferedEntries(options, character.RuleSystemId, plugin, bookAccess, session);
+        await new CharacterStepCheck(session, character, campaign, plugin, workflow, offers, locale)
             .EnsurePassesAsync(ruled, state, cancellationToken);
 
-        character.CompleteWorkflow(clock.GetCurrentInstant());
-        await calculator.CalculateAsync(character, ruleSet, bookAccess, cancellationToken);
+        var now = clock.GetCurrentInstant();
+        if (await CreationAscent.FindNextAsync(character, plugin, session, cancellationToken) is { } next)
+        {
+            character.ContinueCreation(next.Workflow.Id, next.Workflow.EntryStepId, next.State, now);
+        }
+        else
+        {
+            character.CompleteWorkflow(now);
+            await calculator.CalculateAsync(character, ruleSet, bookAccess, cancellationToken);
+        }
+
         await characters.UpdateAsync(character, cancellationToken);
 
         return new CompletedWorkflow(character, campaign, ruleSet, bookAccess);

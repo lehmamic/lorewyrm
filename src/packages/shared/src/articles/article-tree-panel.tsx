@@ -154,6 +154,7 @@ export function ArticleTreePanel({
           key={statusFilter}
           nodes={nodes}
           label={label}
+          expansionLabels={{ expandAll: t`Expand all`, collapseAll: t`Collapse all` }}
           activeId={activeId}
           onSelect={onSelect}
           onMove={canEdit ? onMove : undefined}

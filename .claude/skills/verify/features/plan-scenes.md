@@ -7,7 +7,9 @@ A game master builds a plot from scenes, says what leads where, sees it as a gra
 - `plot-create` and `scene-create` create a plot with scenes.
 - `scene-transition` says which scene comes next, and when.
 - `graph-edit` changes and removes an arrow in the graph, with undo.
-- `plot-npcs` assigns NPCs to a plot and to a scene. A scene shows those of the plots above it.
+- `plot-npcs` assigns NPCs to a plot and to a scene. A scene shows those of the plots above it, a plot those of
+  the plots and scenes below it, each with where it comes from. The other scenes of the plot do not get them.
+- `plan-tree-expansion` opens and closes all plots at once.
 - `scene-ready` marks a scene as fully prepared. `Scenes` of its plot show it.
 - `scene-played` marks a scene or a plot as played, counts the scenes of a plot and hides what was played.
 - `plot-suggestion` offers to mark a plot once all of its scenes are played, and never does so by itself.
@@ -21,8 +23,9 @@ A game master builds a plot from scenes, says what leads where, sees it as a gra
 - Page of a plot or a scene: `Add an NPC` under `NPCs`. The page of an NPC does the same from the other side, see `manage-npcs.md`.
 - `New article` with the category `Plot` or `Scene`.
 - Page of a plot or a scene: the switch `Played`. Above the tree in `Plan` and `Articles`: `Hide played` and
-  `Filter by status`.
+  `Filter by status`. `Expand all` and `Collapse all` stand right above it.
 - Command bar on such a page: `Mark as played`, `Mark as not played`.
+- `Run from here` on such a page leads the session from there, see `run-from-a-scene.md`.
 - MCP: `set_article_played`, `set_scene_transitions`, `set_article_npc`, `list_scene_transitions`, `list_assigned_npcs`, and
   `isPlayed` of `list_articles` and `get_article`.
 
@@ -58,6 +61,24 @@ click button ="New scene"
 fill in form "New scene" textbox /^Name/ "Boarding in fog"
 click in form "New scene" button "Create"
 see h2 "Boarding in fog"
+```
+
+- **Close and open all plots.** A single open branch keeps both buttons on.
+
+```steps gm
+click button "Collapse all"
+gone treeitem "Boarding in fog"
+gone treeitem "The missing wicks"
+disabled button "Collapse all"
+focused treeitem "The first dark night"
+press "ArrowRight"
+see treeitem "The missing wicks"
+gone treeitem "Fog on the pier"
+shot plan-partly-open
+click button "Expand all"
+see treeitem "Fog on the pier"
+see treeitem "Boarding in fog"
+disabled button "Expand all"
 ```
 
 - **Connect them,** change the condition in the graph, remove the arrow and take that back.
@@ -134,6 +155,57 @@ see in region "NPCs" text "From The night ferry"
 shot scene-npcs-plan
 ```
 
+- **The plot above** shows `Ilse Marrow` with the scene, without a button to remove her there. The other scene does not get her. Assigned to the
+  plot she counts for every scene, and once removed there she comes from the scene again.
+
+```steps gm
+click in tree "Plan" text ="The night ferry"
+see h2 "The night ferry"
+see in region "NPCs" link "Ilse Marrow"
+see in region "NPCs" text "From Boarding in fog"
+gone in region "NPCs" button "Remove Ilse Marrow from here"
+shot plot-npcs-from-scene
+click in tree "Plan" text ="The open sea"
+see h2 "The open sea"
+see in region "NPCs" link "Tallow"
+gone in region "NPCs" link "Ilse Marrow"
+click in tree "Plan" text ="The night ferry"
+see h2 "The night ferry"
+click in region "NPCs" button "Add an NPC"
+click option /^Ilse Marrow/
+see in region "NPCs" button "Remove Ilse Marrow from here"
+click in tree "Plan" text ="The open sea"
+see h2 "The open sea"
+see in region "NPCs" link "Ilse Marrow"
+click in tree "Plan" text ="The night ferry"
+see h2 "The night ferry"
+click in region "NPCs" button "Remove Ilse Marrow from here"
+see in region "NPCs" text "From Boarding in fog"
+settle
+reload
+see in region "NPCs" text "From Boarding in fog"
+```
+
+- **The page of the NPC** names the plot too, and removes only from the scene.
+
+```steps gm
+click in region "NPCs" link "Ilse Marrow"
+see h2 "Ilse Marrow"
+see in list "Appears in" link "Boarding in fog"
+see in list "Appears in" link "The night ferry"
+see button "Remove from Boarding in fog"
+gone button "Remove from The night ferry"
+shot npc-appears-in-plot
+click button "Remove from Boarding in fog"
+gone in list "Appears in" link "The night ferry"
+click button ="Undo"
+see in list "Appears in" link "The night ferry"
+settle
+click in list "Appears in" link "The night ferry"
+see h2 "The night ferry"
+see in region "NPCs" text "From Boarding in fog"
+```
+
 - **Stored.**
 
 ```steps gm
@@ -196,6 +268,7 @@ see h2 "Boarding in fog"
 gone region "What happens next?"
 gone region "NPCs"
 gone switch ="Played"
+gone button /^Run from here/
 gone switch "Hide played"
 gone treeitem "The open sea"
 graphql { myCampaigns { id name } }

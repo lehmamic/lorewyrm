@@ -1,6 +1,5 @@
 import {
   type CharacterDraft,
-  type FindEntry,
   type PluginPack,
   type Shop,
   shopOffers,
@@ -11,6 +10,7 @@ import {
 import { choicesOfOfferedStep } from '../../features/offered-choices';
 import { entryPart, joinParts, type TextPart, textPart } from '../../links/text-part';
 import type { Measures } from '../../measures/use-measures';
+import type { PackFind } from '../../rule-engine/pack-find';
 import type { Localize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import { type ShownChoice, withJoinedLists } from '../bonus-choices';
@@ -35,7 +35,7 @@ export type SummaryContext = {
   workflow: Workflow;
   character: CharacterDraft;
   pack: PluginPack;
-  find: FindEntry;
+  find: PackFind;
   localize: Localize;
   measures: Measures;
   additionOriginOf: (entryId: string) => string | undefined;
@@ -70,7 +70,8 @@ function ownedOptions(step: WorkflowStep, options: StepOptionsState, context: Su
   const { states, offer } = options.options;
   return [
     ...shownChoices(step, options, context).flatMap(
-      ({ key, choice }) => states?.[key]?.owned ?? fixedOwned(choice, character, find, localize, additionOriginOf),
+      ({ key, choice }) =>
+        states?.[key]?.owned ?? fixedOwned({ key, choice }, character, find, localize, additionOriginOf),
     ),
     ...(offer?.owned ?? []),
   ];

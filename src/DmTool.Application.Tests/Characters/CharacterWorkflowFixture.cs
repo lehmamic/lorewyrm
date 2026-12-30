@@ -76,7 +76,8 @@ internal sealed class CharacterWorkflowFixture
                 { "id": "motto", "label": { "en": "Motto" }, "maxLength": 10 } ] },
               { "id": "gear", "label": { "en": "Gear" }, "kind": "equipment", "entries": { "types": ["gear"] } }
             ] },
-            { "id": "grow", "kind": "advance", "label": { "en": "Grow" }, "steps": [ { "id": "traits", "kind": "choices" } ] },
+            { "id": "grow", "kind": "advance", "label": { "en": "Grow" },
+              "entryLevels": { "choice": "rise", "entries": { "types": ["kind"] } }, "steps": [ { "id": "traits", "kind": "choices" } ] },
             { "id": "bloom", "kind": "custom", "label": { "en": "Bloom" }, "when": { "value": "level", "min": 5 },
               "steps": [ { "id": "traits", "kind": "choices" } ] }
           ]
@@ -146,11 +147,12 @@ internal sealed class CharacterWorkflowFixture
         ChangeAsync(character, step, new CharacterStepChanges(Choices: choices));
 
     public async Task<CharacterWorkflowResponse> GetAsync(
-        Character character, string? step = null, string? key = null, string? search = null, int offset = 0, int limit = 0) =>
+        Character character, string? step = null, string? key = null, string? search = null, int offset = 0, int limit = 0,
+        string locale = "en") =>
         await new GetCharacterWorkflowQueryHandler(
                 Context.CharacterLoader(_engine), Context.CharacterRules, Context.CharacterOptions,
                 Context.CharacterRuleEngine(_engine), Context.Policy)
-            .Handle(new GetCharacterWorkflowQuery(character.Id, step, key, search, offset, limit), Token);
+            .Handle(new GetCharacterWorkflowQuery(character.Id, step, key, search, offset, limit, locale), Token);
 
     public async Task<CharacterWorkflowsResponse> ListAsync(Character character) =>
         await new ListCharacterWorkflowsQueryHandler(

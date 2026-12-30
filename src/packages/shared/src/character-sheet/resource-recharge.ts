@@ -1,5 +1,7 @@
 import type { CharacterPlay, DerivedStats, SheetRest } from '@lorewyrm/plugin-api';
 
+import type { DiceCounts } from './rest-spends';
+
 export type Resource = NonNullable<DerivedStats['resources']>[string];
 export type RechargeAmount = number | 'all';
 export type RestRecharge = { rest: SheetRest; amount: RechargeAmount };
@@ -49,10 +51,15 @@ export function returnAtRest(resource: Resource, rest: SheetRest, usedBefore: nu
   return { count, left: used - count, isLimited: amount !== 'all' };
 }
 
-export function returnedUses(rest: SheetRest, stats: DerivedStats, play: CharacterPlay, dice = 0): ReturnedUses[] {
+export function returnedUses(
+  rest: SheetRest,
+  stats: DerivedStats,
+  play: CharacterPlay,
+  dice: DiceCounts = {},
+): ReturnedUses[] {
   return Object.entries(stats.resources ?? {}).flatMap(([key, resource]) => {
     const used = play.used?.[key] ?? 0;
-    const returned = returnAtRest(resource, rest, used, key === rest.spend?.resource ? used + dice : used);
+    const returned = returnAtRest(resource, rest, used, used + (dice[key] ?? 0));
     return returned && returned.count > 0
       ? [{ key, count: returned.count, max: resource.max, isLimited: returned.isLimited }]
       : [];

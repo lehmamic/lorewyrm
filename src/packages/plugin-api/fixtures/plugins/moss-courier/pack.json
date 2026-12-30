@@ -1,0 +1,437 @@
+{
+  "entries": [
+    {
+      "id": "moss-courier:guild:peat-runners",
+      "type": "guild",
+      "name": {
+        "en": "Peat Runners",
+        "de": "Torfläuferinnen"
+      },
+      "description": {
+        "en": "They carry letters over the soft paths of the moor.",
+        "de": "Sie tragen Briefe über die weichen Pfade des Moors."
+      },
+      "grants": [
+        {
+          "type": "entry",
+          "entry": "moss-courier:feature:light-step"
+        }
+      ]
+    },
+    {
+      "id": "moss-courier:guild:bell-carriers",
+      "type": "guild",
+      "name": {
+        "en": "Bell Carriers",
+        "de": "Glockenträger"
+      },
+      "description": {
+        "en": "They announce every parcel with a small bell.",
+        "de": "Sie kündigen jedes Paket mit einem Glöckchen an."
+      },
+      "grants": [
+        {
+          "type": "entry",
+          "entry": "moss-courier:feature:clear-voice"
+        }
+      ]
+    },
+    {
+      "id": "moss-courier:feature:light-step",
+      "type": "feature",
+      "name": {
+        "en": "Light step",
+        "de": "Leichter Schritt"
+      },
+      "description": {
+        "en": "Soft ground holds you.",
+        "de": "Weicher Grund trägt dich."
+      }
+    },
+    {
+      "id": "moss-courier:feature:clear-voice",
+      "type": "feature",
+      "name": {
+        "en": "Clear voice",
+        "de": "Klare Stimme"
+      },
+      "description": {
+        "en": "You are heard across the whole moor.",
+        "de": "Man hört dich über das ganze Moor."
+      }
+    },
+    {
+      "id": "moss-courier:trick:call-signs",
+      "type": "trick",
+      "name": {
+        "en": "Call signs",
+        "de": "Rufzeichen"
+      },
+      "description": {
+        "en": "You learn the sign of one station.",
+        "de": "Du lernst das Zeichen einer Station."
+      },
+      "choices": [
+        {
+          "id": "sign",
+          "type": "pick",
+          "count": 1,
+          "label": {
+            "en": "Sign",
+            "de": "Zeichen"
+          },
+          "options": [
+            {
+              "id": "two-short",
+              "label": {
+                "en": "Two short",
+                "de": "Zweimal kurz"
+              }
+            },
+            {
+              "id": "one-long",
+              "label": {
+                "en": "One long",
+                "de": "Einmal lang"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moss-courier:trick:fog-map",
+      "type": "trick",
+      "name": {
+        "en": "Fog map",
+        "de": "Nebelkarte"
+      },
+      "description": {
+        "en": "You find the way in any fog.",
+        "de": "Du findest den Weg in jedem Nebel."
+      }
+    },
+    {
+      "id": "moss-courier:trick:dry-knots",
+      "type": "trick",
+      "name": {
+        "en": "Dry knots",
+        "de": "Trockene Knoten"
+      },
+      "description": {
+        "en": "Your parcels never get wet.",
+        "de": "Deine Pakete werden nie nass."
+      }
+    },
+    {
+      "id": "moss-courier:trick:long-stride",
+      "type": "trick",
+      "name": {
+        "en": "Long stride",
+        "de": "Langer Schritt"
+      },
+      "description": {
+        "en": "You are home before dark.",
+        "de": "Du bist vor der Dunkelheit zu Hause."
+      }
+    },
+    {
+      "id": "moss-courier:trick:heron-rest",
+      "type": "trick",
+      "name": {
+        "en": "Heron rest",
+        "de": "Reiherrast"
+      },
+      "description": {
+        "en": "You sleep standing on one leg.",
+        "de": "Du schläfst auf einem Bein."
+      }
+    },
+    {
+      "id": "moss-courier:gear:reed-lamp",
+      "type": "gear",
+      "name": {
+        "en": "Reed lamp",
+        "de": "Schilflampe"
+      },
+      "description": {
+        "en": "Burns for a whole night.",
+        "de": "Brennt eine ganze Nacht."
+      },
+      "data": {
+        "cost": {
+          "amount": 6,
+          "currency": "tk"
+        }
+      }
+    },
+    {
+      "id": "moss-courier:gear:moor-boots",
+      "type": "gear",
+      "name": {
+        "en": "Moor boots",
+        "de": "Moorstiefel"
+      },
+      "description": {
+        "en": "Reach up to the hip.",
+        "de": "Reichen bis zur Hüfte."
+      },
+      "data": {
+        "cost": {
+          "amount": 18,
+          "currency": "tk"
+        }
+      }
+    },
+    {
+      "id": "moss-courier:gear:peat-sled",
+      "type": "gear",
+      "name": {
+        "en": "Peat sled",
+        "de": "Torfschlitten"
+      },
+      "description": {
+        "en": "Carries twenty parcels.",
+        "de": "Trägt zwanzig Pakete."
+      },
+      "data": {
+        "cost": {
+          "amount": 40,
+          "currency": "tk"
+        }
+      }
+    },
+    {
+      "id": "moss-courier:heirloom:brass-whistle",
+      "type": "heirloom",
+      "name": {
+        "en": "Brass whistle",
+        "de": "Messingpfeife"
+      },
+      "description": {
+        "en": "Your grandmother called the ferry with it.",
+        "de": "Deine Grossmutter rief damit die Fähre."
+      }
+    },
+    {
+      "id": "moss-courier:heirloom:wax-seal",
+      "type": "heirloom",
+      "name": {
+        "en": "Wax seal",
+        "de": "Wachssiegel"
+      },
+      "description": {
+        "en": "It opens the door of every station.",
+        "de": "Es öffnet die Tür jeder Station."
+      }
+    }
+  ],
+  "values": {
+    "level": {
+      "label": {
+        "en": "Level",
+        "de": "Stufe"
+      }
+    },
+    "startLevel": {
+      "label": {
+        "en": "Start level",
+        "de": "Startstufe"
+      }
+    },
+    "tokens": {
+      "label": {
+        "en": "Tokens",
+        "de": "Marken"
+      }
+    }
+  },
+  "sheet": {
+    "rests": [
+      {
+        "id": "night",
+        "label": {
+          "en": "Night's rest",
+          "de": "Nachtruhe"
+        },
+        "recharge": ["night"]
+      }
+    ],
+    "sections": [
+      {
+        "id": "route",
+        "label": {
+          "en": "Route",
+          "de": "Strecke"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "stamina",
+            "widget": "resource",
+            "bind": "resources.stamina",
+            "label": {
+              "en": "Stamina",
+              "de": "Ausdauer"
+            }
+          },
+          {
+            "id": "level",
+            "widget": "stat",
+            "bind": "values.level"
+          },
+          {
+            "id": "tokens",
+            "widget": "stat",
+            "bind": "values.tokens"
+          }
+        ]
+      },
+      {
+        "id": "learned",
+        "label": {
+          "en": "Learned",
+          "de": "Gelernt"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "features",
+            "widget": "entries",
+            "bind": "entries:feature",
+            "label": {
+              "en": "Features",
+              "de": "Merkmale"
+            }
+          },
+          {
+            "id": "tricks",
+            "widget": "entries",
+            "bind": "entries:trick",
+            "label": {
+              "en": "Tricks",
+              "de": "Kniffe"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "heirlooms",
+            "widget": "entries",
+            "bind": "entries:heirloom",
+            "label": {
+              "en": "Heirloom",
+              "de": "Erbstück"
+            },
+            "hideEmpty": true
+          },
+          {
+            "id": "gear",
+            "widget": "entries",
+            "bind": "entries:gear",
+            "label": {
+              "en": "Gear",
+              "de": "Ausrüstung"
+            },
+            "hideEmpty": true
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": {
+        "en": "Join the couriers",
+        "de": "Zu den Botinnen"
+      },
+      "steps": [
+        {
+          "id": "guild",
+          "kind": "select-entry",
+          "label": {
+            "en": "Guild",
+            "de": "Gilde"
+          },
+          "entries": {
+            "types": ["guild"]
+          }
+        },
+        {
+          "id": "gear",
+          "kind": "equipment",
+          "label": {
+            "en": "Gear",
+            "de": "Ausrüstung"
+          }
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          },
+          "values": ["level"]
+        }
+      ]
+    },
+    {
+      "id": "level-up",
+      "kind": "advance",
+      "label": {
+        "en": "Level up",
+        "de": "Stufenaufstieg"
+      },
+      "when": {
+        "not": {
+          "value": "level",
+          "min": 8
+        }
+      },
+      "steps": [
+        {
+          "id": "training",
+          "kind": "choices",
+          "label": {
+            "en": "Training",
+            "de": "Training"
+          },
+          "choices": [
+            {
+              "id": "training",
+              "type": "pick",
+              "count": 1,
+              "label": {
+                "en": "New trick",
+                "de": "Neuer Kniff"
+              },
+              "from": {
+                "types": ["trick"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "growth",
+          "kind": "choices",
+          "label": {
+            "en": "New choices",
+            "de": "Neue Wahlen"
+          },
+          "hideEmpty": true
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "label": {
+            "en": "Review",
+            "de": "Übersicht"
+          },
+          "values": ["level"]
+        }
+      ]
+    }
+  ]
+}

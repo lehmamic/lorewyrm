@@ -1,7 +1,7 @@
 import { type AgentAccess, type AgentFileAccess, type AgentViewContext } from '../../preload/agent-api';
 import { appServerName, mcpServerName } from './agent-adapter';
 import { uuidOfGlobalId } from './global-id';
-import { styleRules } from './style-rules';
+import { styleCheck, styleRules } from './style-rules';
 
 const languages: Record<string, string> = { de: 'German', en: 'English' };
 
@@ -56,6 +56,7 @@ These rules hold for every request, with or without a skill. Only where a skill 
 - **One language per text.** An article can have its texts in several languages: \`get_article\` returns the \`language\` of the text you read and all its \`languages\`. \`create_article\` and \`update_article\` take the \`language\` you write in: pass the one you read when you change that text. To translate, write with the other \`language\`, which adds a text and leaves the first. Never overwrite a text with one in another language, and translate only when asked.
 - **Show first, then save.** A request for a text, a plan or a check asks to see it, so show it and offer to save it. Save when the request itself says so ("leg das an", "speichere", "add it to the wiki") or the person has said yes. Then do it with the tools, whichever skill you work with.
 - **Never publish unasked.** Publish or release something only when the person asks for exactly that. A change to something players already see is visible to them at once: say so before you save and wait for a yes, unless the person knew it when they asked. Do not hide it instead. Never put a secret into a text that players can read or will be able to read.
+- ${styleCheck}
 - **Check before you call it done.** After saving, read the entry again with the tools and compare it with what you meant to save. Say plainly what failed, what is missing and what you could not check.
 - **End with what is new.** List each fact, name or value you invented, one line each, so that the person can strike what does not fit, then what is still open. After saving, also say where it is and who can see it. When nothing is new, leave the list out.
 - **Begin with the result.** The first words you write after the tools are already the answer: the title of the text, the first finding, what is saved and where. Do not say what you have read or what you are about to write. Your turn ends after such a sentence, and the person gets nothing.`;
@@ -99,4 +100,5 @@ export const jobInstructions = (locale: string): string =>
     `You do one task for Lorewyrm Studio, an app for tabletop roleplaying campaigns. Nobody can answer questions. Read what you need with the tools of the MCP server "${mcpServerName}". Reply in ${languageOf(locale)} with the result as Markdown and nothing else: no greeting, no remark about your work.`,
     dataRule,
     styleRules,
+    styleCheck,
   ].join('\n\n');

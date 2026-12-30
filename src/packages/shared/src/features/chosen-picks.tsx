@@ -3,12 +3,13 @@ import type { ReactNode } from 'react';
 
 import { EntryName } from '../links/entry-name';
 import { PluginText } from '../links/plugin-text';
+import type { ChosenEntry } from './chosen-lists';
 import { PickBlock, PickDetail, PickHead, PickItem, PickList, PickName, PickText } from './feature-row.styled';
 import { SummarizedText } from './summarized-text';
 
 export type ShownOption = { id: string; label: string; summary: string | null; description: string | null };
 
-export type ShownPickedEntry = { id: string; name: string; marks?: ReactNode };
+export type ShownPickedEntry = ChosenEntry & { name: string; marks?: ReactNode; description: string | null };
 
 type ChosenPicksProps = {
   name?: string;
@@ -63,10 +64,15 @@ export function ChosenPicks({
               )}
             </PickItem>
           ))}
-          {entries.map(({ id, name: entryName, marks }) => (
-            <PickItem key={id}>
+          {entries.map(({ id, key, name: entryName, marks, description }) => (
+            <PickItem key={`${key} ${id}`}>
               <EntryName entryId={id}>{entryName}</EntryName>
               {marks}
+              {description && (
+                <PickText>
+                  <PluginText self={id}>{description}</PluginText>
+                </PickText>
+              )}
             </PickItem>
           ))}
         </PickList>

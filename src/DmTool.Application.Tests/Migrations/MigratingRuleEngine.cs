@@ -33,6 +33,8 @@ internal sealed class MigratingRuleEngine : IRuleEngine
 
     public bool DropsPlay { get; set; }
 
+    public bool DropsStartLevel { get; set; }
+
     public Action<JsonObject>? ChangesPlay { get; set; }
 
     public Action? BeforeMigrate { get; set; }
@@ -104,6 +106,11 @@ internal sealed class MigratingRuleEngine : IRuleEngine
         if (DropsPlay)
         {
             character.Remove("play");
+        }
+
+        if (DropsStartLevel)
+        {
+            character.Remove("startLevel");
         }
 
         if (ReturnsAdditions)

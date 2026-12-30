@@ -38,7 +38,7 @@ public sealed class StartNpcCharacterCommandHandler(
             article.TextFor(await readers.GetAsync(cancellationToken)).Name,
             workflow.Id,
             workflow.EntryStepId,
-            CharacterState.New(campaign.RuleSystemId, campaign.StartLevel, plugin.Pack),
+            CharacterState.ForCreation(campaign.RuleSystemId, campaign.StartLevel, plugin),
             plugin.Manifest.Version,
             now);
         article.ChangeNpc(

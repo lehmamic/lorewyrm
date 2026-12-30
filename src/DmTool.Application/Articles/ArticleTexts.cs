@@ -14,6 +14,9 @@ internal static class ArticleTexts
             .Distinct(StringComparer.Ordinal),
     ];
 
+    public static IReadOnlyList<string> LanguageCodes(this Article article) =>
+        [.. article.Texts.Select(text => text.Language.Value).Order(StringComparer.Ordinal)];
+
     public static string? VisibleRole(
         this ArticleText text, IReadOnlyDictionary<ArticleId, Article> visibleTargets, bool seesOnlyPublished) =>
         !seesOnlyPublished || text.RoleSource is not { } source || visibleTargets.ContainsKey(source) ? text.Role : null;

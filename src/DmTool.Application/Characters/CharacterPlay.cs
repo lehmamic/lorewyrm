@@ -11,6 +11,8 @@ internal static class CharacterPlay
     public const string Property = "play";
     public const string Inventory = "inventory";
     public const string InventoryOrder = "inventoryOrder";
+    public const string Crafting = "crafting";
+    public const string Holding = "holding";
     public const string Overrides = "overrides";
     public const string Notes = "notes";
     public const string NoteGroups = "noteGroups";
@@ -97,13 +99,12 @@ internal static class CharacterPlay
         }
     }
 
-    public static void KeepDroppedInventoryOrder(JsonObject before, JsonObject after)
-    {
-        if (before[InventoryOrder] is { } order && !after.ContainsKey(InventoryOrder))
-        {
-            after[InventoryOrder] = order.DeepClone();
-        }
-    }
+    public static void KeepDroppedInventoryOrder(JsonObject before, JsonObject after) =>
+        KeepDropped(InventoryOrder, before, after);
+
+    public static void KeepDroppedCrafting(JsonObject before, JsonObject after) => KeepDropped(Crafting, before, after);
+
+    public static void KeepDroppedHolding(JsonObject before, JsonObject after) => KeepDropped(Holding, before, after);
 
     public static string AddTo(string state, string? play)
     {
@@ -134,7 +135,9 @@ internal static class CharacterPlay
 
     public static IEnumerable<string> ReferencesOf(JsonObject play) =>
         EntriesOf(play[Inventory] as JsonObject)
-            .Concat((play[Conditions] as JsonObject ?? []).Select(condition => condition.Key));
+            .Concat((play[Conditions] as JsonObject ?? []).Select(condition => condition.Key))
+            .Concat(EntriesOf(play[Crafting] as JsonObject))
+            .Concat(EntriesOf(play[Holding]?["facilities"] as JsonObject));
 
     public static bool ChangesCalculation(JsonObject before, JsonObject after) =>
         !JsonNode.DeepEquals(before[Inventory], after[Inventory]) || ChangesOverrides(before, after);
@@ -153,6 +156,14 @@ internal static class CharacterPlay
         }
 
         return inventory.Any(item => !knownInventories.Any(known => IsSameItem(known?[item.Key], item.Value)));
+    }
+
+    private static void KeepDropped(string property, JsonObject before, JsonObject after)
+    {
+        if (before[property] is { } value && !after.ContainsKey(property))
+        {
+            after[property] = value.DeepClone();
+        }
     }
 
     // Moved: a note has the text now and did not have it before, so words another note already had do not count

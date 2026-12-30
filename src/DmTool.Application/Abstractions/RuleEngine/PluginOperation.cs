@@ -16,11 +16,13 @@ public static class PluginOperation
     public const string DescribeOptions = "describeOptions";
     public const string MigrateStatblock = "migrateStatblock";
     public const string StatblockChoices = "statblockChoices";
+    public const string Crafting = "crafting";
+    public const string Holding = "holding";
 
     public static IReadOnlyList<string> All { get; } = [
         DeriveStats, ResolveRoll, ValidateChoices, AdvanceCost, Migrate, DescribeRolls, Difficulty, Options,
         ValidateStep, ReadStatblock, DescribeStatblock, DescribeOptions, MigrateStatblock,
-        StatblockChoices,
+        StatblockChoices, Crafting, Holding,
     ];
 
     public static bool IsKnown(string operation) => All.Contains(operation, StringComparer.Ordinal);

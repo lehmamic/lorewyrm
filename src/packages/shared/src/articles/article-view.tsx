@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useMemo } from 'react';
 
 import { DocumentAside, DocumentFooter, DocumentLayout, DocumentMain } from '@lorewyrm/design-system';
 
@@ -6,6 +7,7 @@ import { EncounterLinkKind } from '../encounters/encounter-link';
 import { LinkedEncounters } from '../encounters/linked-encounters';
 import { ArticleNpcs } from '../npcs/article-npcs';
 import { NpcView } from '../npcs/npc-view';
+import { RunFromHere } from '../session-run/run-from-here';
 import { ArticleCategory } from './article-category';
 import type { ArticleData } from './article-data';
 import { ArticleFacts } from './article-facts';
@@ -18,6 +20,7 @@ import { ArticleStatusControl } from './article-status-control';
 import { ArticleToolbar } from './article-toolbar';
 import { ArticleAsideSection } from './article-view.styled';
 import { PlotScenes } from './plot-scenes';
+import { runTargetOf } from './run-target';
 import { SceneLinks } from './scene-links';
 import type { ArticlePlayedChange } from './use-article-played-change';
 import type { ArticleStatusChange } from './use-article-status-change';
@@ -54,6 +57,10 @@ export function ArticleView({
 }: ArticleViewProps) {
   const { t } = useLingui();
   const { npc } = article;
+  const runTarget = useMemo(
+    () => (article.isCampaignArticle && article.viewerCanEdit ? runTargetOf(article, articles) : null),
+    [article, articles],
+  );
   const facts = <ArticleFacts article={article} articles={articles} pathOf={pathOf} />;
   const toolbar = article.viewerCanEdit && (
     <>
@@ -90,6 +97,9 @@ export function ArticleView({
         <ArticleReading article={article} campaignId={scope.kind === ArticleScopeKind.Campaign ? scope.id : null} />
       </DocumentMain>
       <DocumentAside label={t`Details`}>
+        {runTarget && (
+          <RunFromHere campaignId={scope.id} target={runTarget} isPlot={article.category === ArticleCategory.Plot} />
+        )}
         {toolbar}
         {facts}
         {scenes && article.category === ArticleCategory.Scene && (
@@ -97,7 +107,7 @@ export function ArticleView({
         )}
         {holdsNpcs && article.isCampaignArticle && article.viewerCanEdit && (
           <ArticleAsideSection>
-            <ArticleNpcs campaignId={scope.id} articleId={article.id} />
+            <ArticleNpcs campaignId={scope.id} articleId={article.id} articles={articles} />
           </ArticleAsideSection>
         )}
         {article.category === ArticleCategory.Scene && article.isCampaignArticle && article.viewerCanEdit && (

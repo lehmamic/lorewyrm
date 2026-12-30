@@ -18,7 +18,11 @@ export function featureRows(
 ): string[] {
   const grouped = new Set(entries.flatMap(({ id, group }) => (group ? [id] : [])));
   const pickedOf = (shown: readonly ChosenList[]) =>
-    new Set(shown.flatMap((list) => chosenPicks({ members: readableMembers(list, isLocked) }, choices).entryIds));
+    new Set(
+      shown.flatMap((list) =>
+        chosenPicks({ members: readableMembers(list, isLocked) }, choices).entries.map(({ id }) => id),
+      ),
+    );
   const showingPicksOf = (ids: ReadonlySet<string>) =>
     lists.filter(({ featureId }) => featureId !== null && ids.has(featureId) && !isLocked(featureId));
 

@@ -1,3 +1,6 @@
+import { StatblockSourceKind } from '../statblocks/statblock-source';
+import type { NpcStatblockChoice } from './npc-draft';
+
 export type NpcVitalsValue = {
   readonly maximumHitPoints: number | null;
   readonly damage: number;
@@ -24,4 +27,14 @@ export function hasVitals({ maximumHitPoints, damage, temporaryHitPoints, condit
 
 export function withoutHarm(vitals: NpcVitalsValue): NpcVitalsValue {
   return { ...noVitals, maximumHitPoints: vitals.maximumHitPoints };
+}
+
+// The vitals the game master changes here; those of a character stand on its sheet
+export function sheetVitalsOf(
+  canEdit: boolean,
+  vitals: NpcVitalsValue | null,
+  choice: NpcStatblockChoice | null,
+): NpcVitalsValue | null {
+  const isShown = vitals && choice?.kind !== StatblockSourceKind.Character && (choice || hasVitals(vitals));
+  return canEdit && isShown ? vitals : null;
 }

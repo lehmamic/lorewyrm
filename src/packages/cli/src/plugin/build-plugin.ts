@@ -3,7 +3,14 @@ import { dirname, join } from 'node:path';
 
 import { build } from 'esbuild';
 
-import { type ContentPack, type Entry, packReferenceErrors, type PluginManifest } from '@lorewyrm/plugin-api';
+import {
+  type ContentPack,
+  type Entry,
+  packReferenceErrors,
+  type PluginManifest,
+  rollTableErrors,
+  startLevelErrors,
+} from '@lorewyrm/plugin-api';
 import { hasDynamicImport } from '@lorewyrm/plugin-api/host';
 import { themeContrastErrors } from '@lorewyrm/plugin-api/theme';
 
@@ -132,7 +139,11 @@ export async function buildPlugin(
   const pack = readPluginPack(directory);
   requireValid('PluginPack', pack, `${name}/pack.json`);
   const { entries, theme } = pack;
-  const problems = [...packReferenceErrors(pack), ...themeContrastErrors(theme ?? {})];
+  const problems = [
+    ...packReferenceErrors(pack),
+    ...startLevelErrors(manifest, pack),
+    ...themeContrastErrors(theme ?? {}),
+  ];
   if (problems.length > 0) {
     throw new Error(`${name}/pack.json:\n  ${problems.join('\n  ')}`);
   }
@@ -153,6 +164,11 @@ export async function buildPlugin(
     requireValid('GoldenCases', readJson(goldenPath), `${name}/golden.json`);
   }
   const packs = compendiumPacks(directory, manifest.id);
+  const found = new Set(packReferenceErrors(pack));
+  const acrossPacks = rollTableErrors(pluginEntries(directory)).filter((problem) => !found.has(problem));
+  if (acrossPacks.length > 0) {
+    throw new Error(`${name}:\n  ${acrossPacks.join('\n  ')}`);
+  }
   const replacements = replacementProblems([{ name: 'pack.json', entries }, ...compendiumEntries(directory, packs)]);
   if (replacements.length > 0) {
     throw new Error(`${name}:\n  ${replacements.join('\n  ')}`);

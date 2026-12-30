@@ -105,7 +105,8 @@ refused "Not found" mcp get_campaign {"campaignId":"<orchard>"}
 - Every section has its own button and says nothing after saving: `settle` before `reload`.
 - `Pitch` is an editor: check it with `text`, not with `value`.
 - `Undo` is there for 10 seconds.
-- Not driven: kind, rule system and start level, and the section `New version of the rules`, which is there only while a new major waits, see
+- The start level and what it means for a new character belong to `start-at-a-higher-level.md`.
+- Not driven: kind and rule system, and the section `New version of the rules`, which is there only while a new major waits, see
   `README.md`.
 - The section `Books` belongs to `unlock-books.md`, the section `Rule options` to `rule-options-and-additions.md`. It is only there when the
   rule system has options.

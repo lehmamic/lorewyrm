@@ -16,9 +16,7 @@ internal sealed record CharacterBackupDocument(
     public static CharacterBackupDocument From(CharacterBackup backup) =>
         new(
             backup.State,
-            backup.Draft is { } draft
-                ? new WorkflowDraftDocument(draft.WorkflowId, draft.StepId, draft.State, draft.UpdatedAt)
-                : null,
+            WorkflowDraftDocument.From(backup.Draft),
             backup.Play,
             backup.Calculation is { } calculation ? CharacterCalculationDocument.From(calculation) : null,
             backup.StateVersion.Value,
@@ -27,7 +25,7 @@ internal sealed record CharacterBackupDocument(
     public CharacterBackup ToBackup() =>
         new(
             State,
-            Draft is { } draft ? new WorkflowDraft(draft.WorkflowId, draft.StepId, draft.State, draft.UpdatedAt) : null,
+            Draft?.ToDraft(),
             Play,
             Calculation?.ToCalculation(),
             PluginVersion.From(StateVersion),

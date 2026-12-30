@@ -223,11 +223,13 @@ public sealed partial class CharacterMigrator(
         var (state, play) = before.State is { } finished
             ? await MigrateFinishedAsync(character, finished, before.Play, session, cancellationToken)
             : (null, before.Play);
-        var draft = before.Draft is { } open
-            ? open with { State = await MigrateDraftAsync(character, open.State, session, cancellationToken) }
-            : null;
+        var drafts = new List<string>();
+        foreach (var draft in before.Draft?.States ?? [])
+        {
+            drafts.Add(await MigrateDraftAsync(character, draft, session, cancellationToken));
+        }
 
-        return before with { State = state, Play = play, Draft = draft, StateVersion = target };
+        return before with { State = state, Play = play, Draft = before.Draft?.WithStates(drafts), StateVersion = target };
     }
 
     private static async Task<(string State, string? Play)> MigrateFinishedAsync(
@@ -240,6 +242,7 @@ public sealed partial class CharacterMigrator(
         var result = await InvokeAsync(character, CharacterPlay.AddTo(state, play), session, cancellationToken);
         result.Remove(CharacterPlay.Property, out var migratedPlay);
         result.Remove(CharacterAdditions.Property);
+        CharacterState.KeepStartLevel(state, result);
 
         if (migratedPlay is null && CharacterPlay.Read(play).Count > 0)
         {
@@ -265,6 +268,7 @@ public sealed partial class CharacterMigrator(
         var result = await InvokeAsync(character, state, session, cancellationToken);
         result.Remove(CharacterPlay.Property);
         result.Remove(CharacterAdditions.Property);
+        CharacterState.KeepStartLevel(state, result);
 
         return Keep(state, result, Domain.Characters.Character.StateMaxLength);
     }
@@ -344,7 +348,7 @@ public sealed partial class CharacterMigrator(
     {
         var ids = CharacterPlay.ReferencesOf(CharacterPlay.Read(character.Play)).ToHashSet(StringComparer.Ordinal);
         ids.UnionWith(character.Additions.Select(addition => addition.EntryId.Value));
-        foreach (var state in new[] { character.State, character.Draft?.State }.OfType<string>())
+        foreach (var state in new[] { character.State }.OfType<string>().Concat(character.Draft?.States ?? []))
         {
             ids.UnionWith(CharacterEntryReferences.Of(CharacterState.Read(state, character.RuleSystemId)));
         }

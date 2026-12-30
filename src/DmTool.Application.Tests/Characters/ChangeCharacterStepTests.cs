@@ -238,6 +238,18 @@ public sealed class ChangeCharacterStepTests
     }
 
     [Fact]
+    public async Task ALaterLevelOfACreationChangesAlthoughABookOfALowerLevelIsLockedNow()
+    {
+        var chosen = Planted($$"""{"{{Tool}}":{"entries":["{{Lantern}}"] } }""");
+        var character = _fixture.Start(chosen);
+        character.ContinueCreation("grow", "traits", chosen, WorldFactory.CreatedAt);
+
+        await _fixture.ChooseAsync(character, "traits", new StepChoiceChange(Herb, Options: ["sage"]));
+
+        Assert.Equal("sage", DraftOf(character)["choices"]![Herb]!["options"]![0]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task ALockedResultOfATableIsNotChosenAndSaysWhy()
     {
         var character = _fixture.Start(stepId: "gifts");

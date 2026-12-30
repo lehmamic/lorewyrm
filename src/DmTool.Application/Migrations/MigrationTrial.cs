@@ -155,7 +155,7 @@ public sealed partial class MigrationTrial(
                     character.Name,
                     [
                         (RulePluginSchemas.CharacterDraft, character.State),
-                        (RulePluginSchemas.CharacterDraft, character.Draft?.State),
+                        .. (character.Draft?.States ?? []).Select(state => (RulePluginSchemas.CharacterDraft, (string?)state)),
                         (RulePluginSchemas.CharacterPlay, character.Play),
                     ],
                     entries.Returned.Select(replacements.InEntry).SelectMany(EntryTexts.FromContentPacks),

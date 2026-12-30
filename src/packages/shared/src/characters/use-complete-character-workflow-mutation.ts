@@ -15,6 +15,8 @@ const mutation = graphql`
           workflowId
           stepId
           state
+          kept
+          previousLevel
         }
       }
       errors {

@@ -19,6 +19,7 @@ internal static class MigrationFingerprint
             [
                 state, draft?.WorkflowId, draft?.StepId, draft?.State, play, stateVersion.Value,
                 .. (additions ?? []).Select(ContentOf),
+                .. draft?.CreationLevels.States ?? [],
             ]);
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(content)));
     }

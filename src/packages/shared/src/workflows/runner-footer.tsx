@@ -16,13 +16,19 @@ type RunnerFooterProps = {
   draftSaving: { isSaving: boolean; save: () => void } | undefined;
   finishButtonRef: Ref<HTMLButtonElement>;
   onBack: (() => void) | undefined;
+  backLabel?: string;
+  isReturning?: boolean;
   onNext: (() => void) | undefined;
   onFinish: () => void;
+  // Set while the last step leads to another level.
+  continueLabel?: string;
 };
 
 export function RunnerButtons(props: RunnerFooterProps) {
   const { status, isRefused, isFinishing, draftSaving, finishButtonRef, onBack, onNext, onFinish } = props;
+  const { backLabel, isReturning, continueLabel } = props;
   const { t } = useLingui();
+  const goesOn = onNext !== undefined || (!draftSaving && continueLabel !== undefined);
   const saveTexts: Record<SaveStatus, string> = {
     idle: '',
     saving: t`Saving…`,
@@ -35,8 +41,13 @@ export function RunnerButtons(props: RunnerFooterProps) {
       <div>
         {onBack && (
           <AppThemeScope>
-            <Button variant={ButtonVariant.Ghost} iconStart={<ArrowLeft aria-hidden />} onClick={onBack}>
-              {t`Back`}
+            <Button
+              variant={ButtonVariant.Ghost}
+              iconStart={<ArrowLeft aria-hidden />}
+              isLoading={isReturning}
+              onClick={onBack}
+            >
+              {backLabel ?? t`Back`}
             </Button>
           </AppThemeScope>
         )}
@@ -49,12 +60,12 @@ export function RunnerButtons(props: RunnerFooterProps) {
           <Button
             ref={finishButtonRef}
             variant={ButtonVariant.Primary}
-            iconStart={onNext ? undefined : draftSaving ? <Save aria-hidden /> : <Check aria-hidden />}
-            iconEnd={onNext ? <ArrowRight aria-hidden /> : undefined}
+            iconStart={goesOn ? undefined : draftSaving ? <Save aria-hidden /> : <Check aria-hidden />}
+            iconEnd={goesOn ? <ArrowRight aria-hidden /> : undefined}
             isLoading={draftSaving ? draftSaving.isSaving : isFinishing}
             onClick={onNext ?? draftSaving?.save ?? onFinish}
           >
-            {onNext ? t`Next` : draftSaving ? t`Save draft` : t`Finish`}
+            {onNext ? t`Next` : draftSaving ? t`Save draft` : (continueLabel ?? t`Finish`)}
           </Button>
         </AppThemeScope>
       </WizardFooterEnd>

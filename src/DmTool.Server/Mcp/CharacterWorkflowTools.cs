@@ -2,6 +2,7 @@ using System.ComponentModel;
 using DmTool.Application.Characters.Commands.ChangeCharacterStep;
 using DmTool.Application.Characters.Commands.CompleteCharacterWorkflowBriefly;
 using DmTool.Application.Characters.Commands.DiscardCharacterWorkflow;
+using DmTool.Application.Characters.Commands.ReturnToPreviousLevel;
 using DmTool.Application.Characters.Commands.StartCampaignCharacter;
 using DmTool.Application.Characters.Commands.StartCharacter;
 using DmTool.Application.Characters.Commands.StartCharacterWorkflow;
@@ -23,6 +24,9 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
     private const string CharacterIdText = "The id of the character (a UUID), from list_my_characters, list_campaign_characters or a create tool.";
     private const string LocaleText = "Language of the texts, en or de.";
 
+    private const string OpenLevelText =
+        "The level that is open, from get_character_workflow_step. Pass it, so that a repeated call does not reach another level.";
+
     [McpServerTool(Name = "create_character")]
     [Description(
         "Creates a new character of the signed-in user that plays in no campaign and opens its creation. Continue with "
@@ -30,9 +34,13 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
         + "complete_character_workflow. For a character in a campaign use create_campaign_character.")]
     public async Task<CharacterDraftSummary> CreateCharacter(
         [Description("The rule system id, from list_rule_systems.")] string ruleSystemId,
-        CancellationToken cancellationToken) =>
+        [Description(
+            "The level the character starts at, up to the maxStartLevel of the rule system. Above 1 the creation goes on with "
+            + "one level up after the other.")]
+        int startLevel = 1,
+        CancellationToken cancellationToken = default) =>
         CharacterDraftSummary.From(await McpErrors.TranslateAsync(() => mediator.Send(
-            new StartOwnCharacterCommand(ruleSystemId), cancellationToken)));
+            new StartOwnCharacterCommand(ruleSystemId, startLevel), cancellationToken)));
 
     [McpServerTool(Name = "create_campaign_character")]
     [Description(
@@ -131,13 +139,28 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
     [McpServerTool(Name = "complete_character_workflow")]
     [Description(
         "Finishes the open workflow: the character takes over the draft. Answers with name, level, resources such as hit points "
-        + "and the main calculated values. If something is missing it answers with an error that lists it and nothing changes.")]
+        + "and the main calculated values. If something is missing it answers with an error that lists it and nothing changes. "
+        + "A creation with a higher start level is not finished yet while the answer has nextLevel: that level up is open now, "
+        + "continue with get_character_workflow_step.")]
     public async Task<CharacterCompletionResponse> CompleteCharacterWorkflow(
         [Description(CharacterIdText)] Guid characterId,
         [Description(LocaleText)] string? locale = "en",
+        [Description(OpenLevelText)] int? level = null,
         CancellationToken cancellationToken = default) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
-            new CompleteCharacterWorkflowBrieflyCommand(CharacterId.From(characterId), locale ?? "en"), cancellationToken));
+            new CompleteCharacterWorkflowBrieflyCommand(CharacterId.From(characterId), locale ?? "en", level), cancellationToken));
+
+    [McpServerTool(Name = "return_to_previous_level")]
+    [Description(
+        "Goes back one level in a creation with a higher start level, to change what was chosen there. What was chosen on the "
+        + "level above is kept and comes back when the lower level is completed again. Refused on the first level and for a "
+        + "finished character.")]
+    public async Task<CharacterDraftSummary> ReturnToPreviousLevel(
+        [Description(CharacterIdText)] Guid characterId,
+        [Description(OpenLevelText)] int? level = null,
+        CancellationToken cancellationToken = default) =>
+        CharacterDraftSummary.From(await McpErrors.TranslateAsync(() => mediator.Send(
+            new ReturnToPreviousLevelCommand(CharacterId.From(characterId), level), cancellationToken)));
 
     [McpServerTool(Name = "discard_character_workflow", Destructive = true)]
     [Description(

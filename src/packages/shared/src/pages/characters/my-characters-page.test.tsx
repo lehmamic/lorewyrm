@@ -69,7 +69,7 @@ describe('MyCharactersPage', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/characters/character-1/workflow'));
     expect(await screen.findByRole('heading', { level: 2, name: 'Class' })).toBeInTheDocument();
-    expect(calls[0]).toEqual({ name: 'startOwnCharacter', input: { ruleSystemId: 'dnd-2024' } });
+    expect(calls[0]).toEqual({ name: 'startOwnCharacter', input: { ruleSystemId: 'dnd-2024', startLevel: 1 } });
   });
 
   it.each(['/characters', '/characters?new=1'])(

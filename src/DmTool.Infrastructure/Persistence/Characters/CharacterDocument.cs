@@ -49,9 +49,7 @@ internal sealed record CharacterDocument(
             character.RuleSystemId.Value,
             character.Name,
             character.State,
-            character.Draft is { } draft
-                ? new WorkflowDraftDocument(draft.WorkflowId, draft.StepId, draft.State, draft.UpdatedAt)
-                : null,
+            WorkflowDraftDocument.From(character.Draft),
             character.CreatedAt,
             character.UpdatedAt,
             character.DeletedAt,
@@ -82,7 +80,7 @@ internal sealed record CharacterDocument(
             Name,
             Status ?? (State is null ? CharacterStatus.Draft : CharacterStatus.Active),
             State,
-            Draft is { } draft ? new WorkflowDraft(draft.WorkflowId, draft.StepId, draft.State, draft.UpdatedAt) : null,
+            Draft?.ToDraft(),
             PluginVersion.From(StateVersion ?? Calculation?.PluginVersion ?? FormerStateVersion.Value),
             Assignments?.Select(assignment => assignment.ToAssignment()) ?? AssignmentsBeforeHistory(),
             Origin?.ToOrigin(),

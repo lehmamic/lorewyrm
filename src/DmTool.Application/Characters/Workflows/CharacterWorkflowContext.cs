@@ -44,11 +44,10 @@ internal sealed class CharacterWorkflowContext
         Cancellation = cancellationToken;
         Workflow = PluginWorkflow.Find(plugin.Pack, draft.WorkflowId);
         Check = new CharacterStepCheck(session, character, campaign, plugin, Workflow, _offers, locale);
-        var finished = character.State is { } state ? JsonNode.Parse(state)!.AsObject() : null;
         var traced = CharacterAdditions.AddTo(draft.State, character.Additions);
         Editor = new CharacterDraftEditor(
-            JsonNode.Parse(traced)!.AsObject(), StartValues(finished), FindAsync, _levels, LoadAllAsync);
-        Kept = character.State is { } former
+            JsonNode.Parse(traced)!.AsObject(), StartValues(character.WorkflowBase), FindAsync, _levels, LoadAllAsync);
+        Kept = character.WorkflowBase is { } former
             ? Parse(CharacterState.KeptOf(former, Workflow))
             : null;
     }
@@ -194,11 +193,11 @@ internal sealed class CharacterWorkflowContext
         return document.RootElement.Clone();
     }
 
-    private Dictionary<string, int> StartValues(JsonObject? finished)
+    private IReadOnlyDictionary<string, int> StartValues(string? finished)
     {
-        if (finished?["values"] is JsonObject values)
+        if (finished is not null)
         {
-            return values.ToDictionary(value => value.Key, value => value.Value!.GetValue<int>(), StringComparer.Ordinal);
+            return CharacterState.ValuesOf(finished);
         }
 
         return PluginTexts.Field(_pack, "values") is { } definitions

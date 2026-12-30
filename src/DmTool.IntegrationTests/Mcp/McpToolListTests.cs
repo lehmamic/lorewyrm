@@ -29,7 +29,7 @@ public sealed partial class McpToolListTests(SharedApi factory)
         "fix_session_date", "invite_to_campaign", "invite_to_world", "link_encounter_to_scene", "link_encounter_to_session",
         "open_date_poll", "propose_session_date", "release_article", "release_session_log", "release_session_log_secret",
         "remove_character_item", "rename_encounter", "reorder_articles", "restore_article", "restore_encounter", "restore_session_log",
-        "restore_statblock", "schedule_session", "set_article_npc", "set_article_played", "set_article_status", "set_encounter_played",
+        "restore_statblock", "return_to_previous_level", "schedule_session", "set_article_npc", "set_article_played", "set_article_status", "set_encounter_played",
         "set_scene_transitions", "set_session_character_presence", "set_session_npc", "start_character_workflow", "update_article",
         "update_session_log", "update_statblock", "vote_on_session_date",
     ];

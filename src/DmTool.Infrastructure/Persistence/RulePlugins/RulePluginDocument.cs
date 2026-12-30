@@ -16,7 +16,8 @@ internal sealed record RulePluginDocument(
     string Script,
     string Pack,
     string ContentHash,
-    Instant InstalledAt)
+    Instant InstalledAt,
+    int? MaxStartLevel = null)
 {
     public const string CollectionName = "rulePlugins";
 
@@ -33,7 +34,8 @@ internal sealed record RulePluginDocument(
             plugin.Script,
             plugin.Pack,
             plugin.ContentHash,
-            plugin.InstalledAt);
+            plugin.InstalledAt,
+            plugin.Manifest.MaxStartLevel);
 
     public RulePlugin ToRulePlugin() =>
         new(
@@ -44,7 +46,8 @@ internal sealed record RulePluginDocument(
                 ApiVersion.From(Api),
                 Name,
                 Languages,
-                License),
+                License,
+                MaxStartLevel ?? 1),
             Manifest,
             Script,
             Pack,

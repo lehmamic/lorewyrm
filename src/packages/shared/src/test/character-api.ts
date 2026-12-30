@@ -1,6 +1,7 @@
 import type { CharacterDraft, CharacterPlay, ChoiceSelection } from '@lorewyrm/plugin-api';
 
 import { mergePatch, type PlayPatch } from '../character-sheet/merge-patch';
+import { characterForWorkflow } from '../workflows/local/character-state';
 import {
   assignmentFixture,
   characterCampaignFixture,
@@ -20,6 +21,7 @@ type Input = {
   workflowId?: string;
   stepId?: string;
   state?: string;
+  level?: number;
   name?: string;
   patch?: string;
   changes?: { key: string; selection: string | null }[];
@@ -57,12 +59,13 @@ export function createCharacterMutations(
       };
     }
 
-    const draftOf = (workflowId: string, stepId: string, state: string) => ({
+    const draftOf = (workflowId: string, stepId: string, state: string, previousLevel: string | null = null) => ({
       __typename: 'WorkflowDraft',
       workflowId,
       stepId,
       state,
       kept: null,
+      previousLevel,
     });
     const created = (overrides: Partial<CharacterFixture>) => {
       const character = characterFixture({
@@ -137,7 +140,7 @@ export function createCharacterMutations(
             character: update(input.id, (character) => ({
               ...character,
               name: character.status === 'DRAFT' ? (input.name ?? null) : character.name,
-              draft: draftOf(character.draft!.workflowId, input.stepId!, input.state!),
+              draft: draftOf(character.draft!.workflowId, input.stepId!, input.state!, character.draft!.previousLevel),
             })),
             errors: null,
           },
@@ -152,7 +155,13 @@ export function createCharacterMutations(
             errors: null,
           },
         };
-      case 'completeCharacterWorkflow':
+      case 'completeCharacterWorkflow': {
+        const { state } = characters.find(({ id }) => id === input.id)!.draft!;
+        const { level = 1, startLevel = 1 } = JSON.parse(state) as CharacterDraft;
+        if (level < startLevel) {
+          const next = characterForWorkflow(JSON.parse(state) as CharacterDraft, { id: 'level-up', kind: 'advance' });
+          return changed({ draft: draftOf('level-up', 'training', JSON.stringify(next), state) });
+        }
         return {
           [field]: {
             character: update(input.id, (character) => ({
@@ -164,6 +173,11 @@ export function createCharacterMutations(
             errors: null,
           },
         };
+      }
+      case 'returnToPreviousLevel': {
+        const { previousLevel } = characters.find(({ id }) => id === input.id)!.draft!;
+        return changed({ draft: draftOf('create', 'review', previousLevel!) });
+      }
       case 'changeCharacterPlay': {
         const { play, lockedOptions } = characters.find(({ id }) => id === input.id)!;
         const merged = mergePatch(JSON.parse(play ?? '{}') as CharacterPlay, JSON.parse(input.patch!) as PlayPatch);

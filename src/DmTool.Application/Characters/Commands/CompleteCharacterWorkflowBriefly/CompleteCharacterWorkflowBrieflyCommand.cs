@@ -4,5 +4,5 @@ using Mediator;
 
 namespace DmTool.Application.Characters.Commands.CompleteCharacterWorkflowBriefly;
 
-public sealed record CompleteCharacterWorkflowBrieflyCommand(CharacterId CharacterId, string Locale = "en")
+public sealed record CompleteCharacterWorkflowBrieflyCommand(CharacterId CharacterId, string Locale = "en", int? Level = null)
     : ICommand<CharacterCompletionResponse>, ICharacterMessage;

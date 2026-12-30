@@ -170,7 +170,7 @@ internal sealed class CharacterDraftEditor(
                     choices[key] = selection.DeepClone();
                 }
 
-                var changes = StartValuesFor(WrittenTargets(previous));
+                var changes = StartValuesFor(CharacterState.WrittenTargets(previous));
                 foreach (var reset in StartValuesFor(resets ?? []))
                 {
                     changes[reset.Key] = reset.Value;
@@ -184,6 +184,9 @@ internal sealed class CharacterDraftEditor(
                 SetValues(changes);
             },
             takenBack: key);
+
+    // Another base can have taken what choices of the draft depend on
+    public Task RebaseAsync(JsonObject rebased) => ChangeAsync(() => Character = rebased);
 
     private async Task ChangeAsync(Action change, string? takenBack = null)
     {
@@ -267,7 +270,7 @@ internal sealed class CharacterDraftEditor(
             choices.Remove(choice.Key);
         }
 
-        SetValues(StartValuesFor(removed.SelectMany(choice => WrittenTargets(choice.Value))));
+        SetValues(StartValuesFor(removed.SelectMany(choice => CharacterState.WrittenTargets(choice.Value))));
     }
 
     private Dictionary<string, int?> StartValuesFor(IEnumerable<string> targets) =>
@@ -275,12 +278,6 @@ internal sealed class CharacterDraftEditor(
             target => target,
             target => startValues.TryGetValue(target, out var value) ? value : (int?)null,
             StringComparer.Ordinal);
-
-    private static IEnumerable<string> WrittenTargets(JsonNode? selection) =>
-    [
-        .. selection?["rolls"] is null ? [] : (selection["assign"] as JsonObject)?.Select(part => part.Key) ?? [],
-        .. (selection?["spend"] as JsonObject)?.Select(part => part.Key) ?? [],
-    ];
 
     private static Func<string, bool> BelongsTo(IReadOnlyCollection<string> ids) =>
         key => ids.Any(id => key.StartsWith($"{id}#", StringComparison.Ordinal));

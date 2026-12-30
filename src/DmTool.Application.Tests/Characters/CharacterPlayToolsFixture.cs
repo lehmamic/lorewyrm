@@ -70,6 +70,9 @@ internal sealed class CharacterPlayToolsFixture
 
     public UserId Owner { get; } = UserId.New();
 
+    // Adds a resource and a value that only a content pack names
+    public bool HasPackNumbers { get; set; }
+
     public Character Finished(bool isCalculated = true)
     {
         var state = CharacterWorkflowFixture.State();
@@ -93,24 +96,35 @@ internal sealed class CharacterPlayToolsFixture
         return character;
     }
 
-    public async Task<CharacterPlayResponse> GetAsync(Character character) =>
+    public Task NameValuesAsync(string id, params (string Key, string En, string De)[] names) =>
+        Context.ContentPacks.SaveAsync(NamingPack(id, names), Token);
+
+    public static ContentPack NamingPack(string id, params (string Key, string En, string De)[] names) =>
+        new(
+            ContentPackId.From(id), RuleSystemId.From(CharacterWorkflowFixture.System), "1.0.0", "en", ["en", "de"],
+            [new ContentSource(CompendiumEntryFactory.Book, SourceKind.Book, CompendiumEntryFactory.Text("Book"), "proprietary", null)],
+            "hash", 0, WorldFactory.CreatedAt,
+            values: [.. names.Select(name => new ValueLabel(name.Key, CompendiumEntryFactory.Text(name.En, name.De)))]);
+
+    public async Task<CharacterPlayResponse> GetAsync(Character character, string locale = "en") =>
         await new GetCharacterPlayQueryHandler(
                 Context.Characters, Context.CharacterLoader(_engine), Context.CharacterAccess, Context.CharacterRules,
                 Context.CharacterOptions,
                 Context.EntryReplacementCatalog, Context.CharacterCalculator(_engine),
                 Context.CharacterRuleEngine(_engine), Context.Policy, Context.Clock)
-            .Handle(new GetCharacterPlayQuery(character.Id), Token);
+            .Handle(new GetCharacterPlayQuery(character.Id, locale), Token);
 
     public async Task<CharacterItemsChangeResponse> ItemsAsync(
         Character character,
         CharacterItemAddition? add = null,
         CharacterItemEdit? change = null,
-        string? remove = null) =>
+        string? remove = null,
+        string locale = "en") =>
         await new ChangeCharacterItemsCommandHandler(
                 Context.Characters, Context.CharacterLoader(_engine), Context.CharacterRules, Context.CharacterOptions,
                 Context.EntryReplacementCatalog, Context.CharacterCalculator(_engine),
                 Context.CharacterRuleEngine(_engine), Context.Policy, Context.Clock)
-            .Handle(new ChangeCharacterItemsCommand(character.Id, add, change, remove), Token);
+            .Handle(new ChangeCharacterItemsCommand(character.Id, add, change, remove, locale), Token);
 
     public async Task<CharacterPlayValuesChangeResponse> ValuesAsync(
         Character character, Func<ChangeCharacterPlayValuesCommand, ChangeCharacterPlayValuesCommand> fill) =>
@@ -130,7 +144,7 @@ internal sealed class CharacterPlayToolsFixture
     private static bool Wears(JsonObject inventory, string entry) =>
         inventory.Any(item => (string?)item.Value!["entry"] == entry && (bool?)item.Value["equipped"] == true);
 
-    private static string Derive(JsonElement character)
+    private string Derive(JsonElement character)
     {
         var inventory = InventoryOf(character);
         var guard = 10 + (Wears(inventory, Apron) ? 1 : 0) + (Wears(inventory, Coat) ? 3 : 0);
@@ -148,10 +162,19 @@ internal sealed class CharacterPlayToolsFixture
             }
         }
 
+        var values = new JsonObject { ["guard"] = guard };
+        var resources = new JsonObject { ["hits"] = new JsonObject { ["max"] = 12 } };
+        if (HasPackNumbers)
+        {
+            var warmth = Wears(inventory, Coat) ? 2 : 1;
+            values["warmth"] = warmth;
+            resources["sparks"] = new JsonObject { ["max"] = warmth };
+        }
+
         return new JsonObject
         {
-            ["values"] = new JsonObject { ["guard"] = guard },
-            ["resources"] = new JsonObject { ["hits"] = new JsonObject { ["max"] = 12 } },
+            ["values"] = values,
+            ["resources"] = resources,
             ["inventory"] = inventory,
         }.ToJsonString();
     }

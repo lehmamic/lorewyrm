@@ -1,4 +1,4 @@
-import type { CharacterDraft, Entry, PluginBundle } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, ContentPackManifest, Entry, PluginBundle } from '@lorewyrm/plugin-api';
 
 // A character in an open workflow: what output() answers then, and what --character can read.
 export type PreviewDraftFile = {
@@ -24,7 +24,12 @@ export type PreviewCharacter = {
   fromVersion: string | null;
 };
 
-export type PreviewEntries = { originalLanguage: string; entries: Entry[] };
+export type PreviewEntries = {
+  originalLanguage: string;
+  entries: Entry[];
+  // Names for values and uses, of a content pack.
+  values?: ContentPackManifest['values'];
+};
 
 export type LoadedPackage = {
   revision: number;

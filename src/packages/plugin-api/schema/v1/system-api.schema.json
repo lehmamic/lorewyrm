@@ -503,7 +503,23 @@
           "type": "array",
           "items": { "$ref": "#/$defs/FacetDefinition" },
           "maxItems": 100
+        },
+        "values": {
+          "description": "Names for values and uses that the plugin does not name, such as a resource only this pack knows. The name of the plugin wins. Since API 1.58.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "$ref": "#/$defs/PackValueDefinition" },
+          "maxProperties": 1000
         }
+      }
+    },
+    "PackValueDefinition": {
+      "description": "The name a content pack gives a value. Limits, default and entry stay with the plugin. Since API 1.58.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "properties": {
+        "label": { "$ref": "#/$defs/LocalizedText" }
       }
     },
     "FacetDefinition": {

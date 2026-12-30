@@ -1,0 +1,40 @@
+{
+  "values": { "grit": { "label": { "en": "Grit", "de": "Schneid" } } },
+  "entries": [],
+  "sheet": {
+    "rests": [
+      { "id": "mooring", "label": { "en": "Mooring", "de": "Anlegen" }, "recharge": ["mooring"] },
+      { "id": "night", "label": { "en": "Night", "de": "Nacht" }, "recharge": ["night", "mooring"] }
+    ],
+    "sections": [
+      {
+        "id": "stores",
+        "label": { "en": "Stores", "de": "Vorrat" },
+        "layout": "list",
+        "fields": [{ "id": "stores", "widget": "resource-list", "bind": "resources" }]
+      },
+      {
+        "id": "deeds",
+        "label": { "en": "Deeds", "de": "Taten" },
+        "layout": "list",
+        "fields": [{ "id": "actions", "widget": "actions", "bind": "actions" }]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": { "en": "Sign on", "de": "Anheuern" },
+      "steps": [
+        {
+          "id": "post",
+          "kind": "select-entry",
+          "label": { "en": "Post", "de": "Posten" },
+          "entries": { "types": ["post"] }
+        },
+        { "id": "review", "kind": "review", "label": { "en": "Review", "de": "Prüfen" } }
+      ]
+    }
+  ]
+}

@@ -147,11 +147,12 @@ internal sealed class CharacterWorkflowFixture
         ChangeAsync(character, step, new CharacterStepChanges(Choices: choices));
 
     public async Task<CharacterWorkflowResponse> GetAsync(
-        Character character, string? step = null, string? key = null, string? search = null, int offset = 0, int limit = 0) =>
+        Character character, string? step = null, string? key = null, string? search = null, int offset = 0, int limit = 0,
+        string locale = "en") =>
         await new GetCharacterWorkflowQueryHandler(
                 Context.CharacterLoader(_engine), Context.CharacterRules, Context.CharacterOptions,
                 Context.CharacterRuleEngine(_engine), Context.Policy)
-            .Handle(new GetCharacterWorkflowQuery(character.Id, step, key, search, offset, limit), Token);
+            .Handle(new GetCharacterWorkflowQuery(character.Id, step, key, search, offset, limit, locale), Token);
 
     public async Task<CharacterWorkflowsResponse> ListAsync(Character character) =>
         await new ListCharacterWorkflowsQueryHandler(

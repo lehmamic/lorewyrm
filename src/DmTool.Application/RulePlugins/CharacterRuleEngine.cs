@@ -12,7 +12,8 @@ namespace DmTool.Application.RulePlugins;
 public sealed class CharacterRuleEngine(
     IRuleEngine engine,
     CompendiumEntryLookup lookup,
-    ICompendiumSourceAccess sourceAccess)
+    ICompendiumSourceAccess sourceAccess,
+    ValueNameCatalog valueNames)
 {
     public async Task<CharacterRuleSession> OpenAsync(
         Campaign campaign, RulePlugin? plugin, CancellationToken cancellationToken) =>
@@ -29,6 +30,8 @@ public sealed class CharacterRuleEngine(
             await sourceAccess.GetForAsync(campaign, SourceScope.Campaign, cancellationToken));
 
     internal CompendiumEntryLookup StoredEntries => lookup;
+
+    internal ValueNameCatalog ValueNames => valueNames;
 
     public CharacterRuleSession Open((RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access) =>
         Open(system, plugin, access, lookup);

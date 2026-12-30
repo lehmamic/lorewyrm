@@ -20,6 +20,7 @@ export type RulePluginSource = {
   manifest: string;
   script: string;
   pack: string;
+  packValues?: string;
 };
 
 export type RulePluginState = {

@@ -23,6 +23,7 @@ import { LinkScope } from '../links/link-scope';
 import { MarkdownText } from '../markdown/markdown-text';
 import { useMeasures } from '../measures/use-measures';
 import { PageSection } from '../pages/page';
+import { packWithValuesOf } from '../rule-engine/pack-values';
 import { packOf } from '../rule-engine/parse-pack';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
@@ -145,7 +146,9 @@ export function StoredCharacterValues({ character: characterRef }: { character: 
     characterRef,
   );
   const source = useQuietPluginSource(calculation && { systemId: ruleSystem.id, version: calculation.pluginVersion });
-  const pack = useMemo(() => packOf(source ?? null), [source]);
+  const plain = useMemo(() => packOf(source ?? null), [source]);
+  // Why: the character has no rulePlugin here when the client is too old for it, the source of its calculation does.
+  const pack = plain && packWithValuesOf(plain, source?.packValues);
   const { stats, rolls } = useMemo(
     () => ({
       stats: calculation ? (JSON.parse(calculation.stats) as DerivedStats) : null,

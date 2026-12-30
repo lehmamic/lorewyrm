@@ -831,6 +831,32 @@ public sealed class ImportContentPackTests
         Assert.Empty(_context.BookContent.All);
     }
 
+    [Fact]
+    public async Task KeepsTheNamesAPackGivesValues()
+    {
+        var pack = Sample();
+        pack["manifest"]!["values"] = JsonNode.Parse(
+            """{"lantern.charges":{"label":{"en":"Lantern charges","de":"Laternenladungen"}}}""");
+
+        await Import(pack);
+
+        var value = Assert.Single(Assert.Single(await _context.ContentPacks.ListAsync(Token)).Values);
+        Assert.Equal(("lantern.charges", "Laternenladungen"), (value.Key, value.Label.Texts["de"]));
+    }
+
+    [Theory]
+    [InlineData("""{"en":"Lantern charges"}""")]
+    [InlineData("""{"en":"Lantern charges","de":" "}""")]
+    public async Task RejectsANameOfAValueWithoutALanguageOfThePack(string label)
+    {
+        var pack = Sample();
+        pack["manifest"]!["values"] = JsonNode.Parse($$$"""{"lanternCharges":{"label":{{{label}}}}}""");
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+
+        Assert.Equal(["the value lanternCharges: the name has no 'de' text"], exception.Problems);
+    }
+
     private IEnumerable<BookSection> BookSections() =>
         _context.BookContent.All.Where(section => section.Id.BookId.Source == "sample-book");
 

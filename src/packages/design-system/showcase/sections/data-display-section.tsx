@@ -47,7 +47,7 @@ import { ProficiencyLevel } from '../../src/components/data-display/proficiency-
 import { ProficiencyMark } from '../../src/components/data-display/proficiency-mark';
 import { Progress } from '../../src/components/data-display/progress';
 import { ProgressSize } from '../../src/components/data-display/progress-size';
-import { ReorderHandle, ReorderList } from '../../src/components/data-display/reorder';
+import { ReorderHandle, ReorderItem, ReorderList } from '../../src/components/data-display/reorder';
 import { SlotGrid } from '../../src/components/data-display/slot-grid';
 import { SortableList } from '../../src/components/data-display/sortable-list';
 import { Stat } from '../../src/components/data-display/stat';

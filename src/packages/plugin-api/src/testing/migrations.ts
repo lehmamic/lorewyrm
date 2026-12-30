@@ -1,10 +1,22 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { matchesFilter } from '../entry-filter.ts';
+import { answeredOfferFilters, knownOfferFilters, type OfferFilters } from '../offered-entries.ts';
 import { meetsPrerequisite } from '../prerequisites.ts';
 import { type ReplacedIds, withoutReplacedIds } from '../replaced-ids.ts';
 import type { PluginBundle } from '../v1/contract.ts';
-import type { CharacterDraft, Entry, MigrateRequest, PluginOperation, StepIssue } from '../v1/schema-types.ts';
+import type {
+  CharacterDraft,
+  Entry,
+  EntryFilter,
+  MigrateRequest,
+  OfferedEntries,
+  PluginOperation,
+  StepIssue,
+  StepOptions,
+  StepRequest,
+} from '../v1/schema-types.ts';
 import { createFakeHost } from './fake-host.ts';
 
 export type CharacterSnapshot = { version: string; name: string; character: CharacterDraft };
@@ -82,6 +94,9 @@ export function verifyPluginMigrations(
 ): MigrationResult {
   const { manifest, pack } = bundle;
   const replacedIds = replacedIdsOf([...pack.entries, ...(options.compendium ?? [])]);
+  const entries = new Map<string, Entry>(
+    [...pack.entries, ...(options.compendium ?? [])].map((entry) => [entry.id, entry]),
+  );
   const call = options.call ?? callOnFakeHost(bundle, options.compendium);
   const schemaErrors = options.schemaErrors ?? (() => []);
 
@@ -117,6 +132,27 @@ export function verifyPluginMigrations(
     return additions ? { ...migrated, additions } : migrated;
   }
 
+  // Every entry counts as open here
+  function withOffered(request: StepRequest): StepRequest {
+    if (!manifest.offeredEntries) {
+      return request;
+    }
+    const offered = (filters: OfferFilters): OfferedEntries =>
+      Object.fromEntries(
+        [...filters].map(([key, from]) => [
+          key,
+          [...entries.values()]
+            .filter((entry) => matchesFilter(entry, withoutReplacedIds(from, replacedIds) as EntryFilter))
+            .map(({ id }) => id)
+            .sort(),
+        ]),
+      );
+    const known = knownOfferFilters(pack, request, (id) => entries.get(replacedIds.get(id) ?? id) ?? null);
+    const first = { ...request, offered: offered(known) };
+    const answered = answeredOfferFilters(known, call('options', first) as StepOptions);
+    return answered ? { ...request, offered: offered(answered) } : first;
+  }
+
   function stepProblems(character: CharacterDraft): string[] {
     const steps = (pack.workflows ?? [])
       .filter(({ kind, when }) => kind === 'create' && (!when || meetsPrerequisite(when, character)))
@@ -129,7 +165,7 @@ export function verifyPluginMigrations(
     const kept = { choices: character.choices, entries: character.entries.map(({ id }) => id) };
     return steps.flatMap(({ workflow, step }) =>
       problemsOf(() => {
-        const issues = call('validateStep', { workflow, step, character, kept }) as StepIssue[];
+        const issues = call('validateStep', withOffered({ workflow, step, character, kept })) as StepIssue[];
         requireSchema('StepIssues', issues, 'the result');
         return issues.map(({ code, choice, message }) => `${code}${choice ? ` at ${choice}` : ''} (${message})`);
       }).map((problem) => `validateStep ${workflow}/${step}: ${problem}`),

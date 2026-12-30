@@ -1,0 +1,66 @@
+{
+  "manifest": {
+    "id": "reed-ferry-almanac",
+    "system": "reed-ferry",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": {
+      "en": "Ferry almanac (fixture)",
+      "de": "Fähralmanach (Fixture)"
+    },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "ferry-almanac",
+        "kind": "book",
+        "name": {
+          "en": "Ferry Almanac",
+          "de": "Fähralmanach"
+        },
+        "license": "proprietary"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "reed-ferry:tongue:lamp-code",
+      "type": "tongue",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Lamp code",
+        "de": "Lampenzeichen"
+      },
+      "description": {
+        "en": "Short and long flashes across the water.",
+        "de": "Kurze und lange Zeichen über das Wasser."
+      },
+      "sources": [
+        {
+          "source": "ferry-almanac"
+        }
+      ]
+    },
+    {
+      "id": "reed-ferry:tongue:tide-drumming",
+      "type": "tongue",
+      "schemaVersion": 1,
+      "name": {
+        "en": "Tide drumming",
+        "de": "Flutgetrommel"
+      },
+      "description": {
+        "en": "Drums that carry from bank to bank. Needs a reach of 3.",
+        "de": "Trommeln, die von Ufer zu Ufer tragen. Braucht Reichweite 3."
+      },
+      "sources": [
+        {
+          "source": "ferry-almanac"
+        }
+      ],
+      "data": {
+        "reach": 3
+      }
+    }
+  ]
+}

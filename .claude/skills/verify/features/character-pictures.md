@@ -54,6 +54,7 @@ see in list "Characters" text ="BW"
 - **Choose the section** of a picture of 1024 pixels. Zoom 2 leaves 512, the drag moves to the upper left corner, the slider back to the right.
 
 ```steps player
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Name, avatar and cover…"
 upload in dialog "Name, avatar and cover" button "Choose avatar" "src/studio/build/icon.png"
@@ -91,6 +92,7 @@ answer "\"coverImageId\": null"
 - **Save both.** A file of another type changes nothing. They survive a reload.
 
 ```steps player
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Name, avatar and cover…"
 upload in dialog "Name, avatar and cover" button "Choose avatar" "README.md"
@@ -214,6 +216,7 @@ shot side-panel
 
 ```steps gm
 click in navigation "Campaign modes" link "Characters"
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Name, avatar and cover…"
 upload in dialog "Name, avatar and cover" button "Replace avatar" "src/web/public/apple-touch-icon.png"
@@ -241,6 +244,7 @@ keep ossery id
 mcp create_campaign {"worldId":"<ossery>","name":"The Paper Moon","ruleSystemId":"dnd-2024"}
 keep moon id
 goto /characters
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Copy to another campaign…"
 see in dialog "Copy Bruna Wick to another campaign" combobox "Campaign"
@@ -255,6 +259,7 @@ picture list "Characters" "180x180 <replaced>"
 click link ="Bruna Wick"
 picture main "180x180 <replaced>"
 picture main "1024x1024 <cover>"
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Name, avatar and cover…"
 click in dialog "Name, avatar and cover" button "Remove avatar"
@@ -266,6 +271,7 @@ see text ="BW"
 picture main "1024x1024 <cover>"
 graphql query { character(id: "<bruna>") { images { avatarImageId } } }
 keep original character images avatarImageId
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Delete"
 see h1 "Characters"
@@ -292,6 +298,7 @@ http GET /images/<replaced>
 - **Out of the campaign** the game master reads the own upload only.
 
 ```steps player
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Take out of the campaign"
 see first text ="Took Bruna Wick out of The Dimming Lamps"
@@ -316,6 +323,7 @@ mcp delete_encounter {"encounterId":"<ambush>"}
 
 ```steps player
 reload
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Name, avatar and cover…"
 click in dialog "Name, avatar and cover" button "Remove avatar"
@@ -346,6 +354,7 @@ see h1 "Campaigns"
 ```steps player on web
 signin
 goto /characters
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Name, avatar and cover…"
 see in dialog "Name, avatar and cover" button "Choose avatar"
@@ -560,6 +569,7 @@ see text "Owes the ferryman nine wicks."
 settle
 reload
 see text "Owes the ferryman nine wicks."
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Name, avatar and cover…"
 click button "Generate avatar"
@@ -586,6 +596,7 @@ goto /settings/agent
 click switch "Use Codex"
 settle
 goto /characters
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Name, avatar and cover…"
 click button "Generate avatar"
@@ -602,6 +613,7 @@ goto /settings/agent
 click switch "Use Codex"
 settle
 goto /characters
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Name, avatar and cover…"
 click button "Generate avatar"

@@ -195,12 +195,17 @@ shot own-order-phone
 size 1440 900
 ```
 
-- **Proof.** The player gets the other toad, and the open sheet has the coat of the armory: armor class 16.
+- **Proof.** The player gets the other toad, and the open sheet has the coat of the armory: armor class 16. The coat goes again, because
+  `clean-up-compendium` expects that nothing uses it.
 
 ```steps player
 reload
 text region "Overview" /Armor Class\s*16/
 shot coat-of-the-armory
+click button "Remove Lamplighter Coat"
+gone button "Remove Lamplighter Coat"
+click switch "Equip Chain Mail"
+settle
 goto /campaigns/<campaign>/compendium/entries/dnd-2024%3Amonster%3Acave-toad
 see text "A pale toad of the deep caves."
 see button "Roll Attack: 1d20+3"

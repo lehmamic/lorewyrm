@@ -29,7 +29,8 @@ internal sealed record CampaignDocument(
     IReadOnlyList<RemovedCampaignMemberDocument>? RemovedMembers = null,
     long? Version = null,
     IReadOnlyList<string>? BookOrder = null,
-    IReadOnlyDictionary<string, bool>? RuleOptions = null)
+    IReadOnlyDictionary<string, bool>? RuleOptions = null,
+    bool IsRhythmChosen = false)
 {
     public const string CollectionName = "campaigns";
 
@@ -56,7 +57,8 @@ internal sealed record CampaignDocument(
             [.. campaign.RemovedMembers.Select(member => new RemovedCampaignMemberDocument(member.UserId, member.Role, member.RemovedAt))],
             campaign.Version,
             campaign.BookOrder.Count == 0 ? null : [.. campaign.BookOrder.Select(book => book.Value)],
-            campaign.RuleOptions.Count == 0 ? null : campaign.RuleOptions);
+            campaign.RuleOptions.Count == 0 ? null : campaign.RuleOptions,
+            campaign.IsRhythmChosen);
 
     public Campaign ToCampaign() =>
         new(
@@ -81,5 +83,6 @@ internal sealed record CampaignDocument(
             RemovedMembers?.Select(member => new RemovedCampaignMember(member.UserId, member.Role, member.RemovedAt)),
             Version,
             BookOrder?.Select(BookId.From),
-            RuleOptions);
+            RuleOptions,
+            IsRhythmChosen);
 }

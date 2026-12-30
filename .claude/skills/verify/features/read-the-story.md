@@ -106,6 +106,7 @@ see in article "Lantern night" text "Only game masters"
 see in article "Log night" text "My torch is wet."
 gone text "Nobody may know I am afraid."
 see in article "Lantern night" link "Silent Ferryman"
+min-width in article "Lantern night" text ="The ferryman lies." 900
 shot story-gm
 ```
 
@@ -132,6 +133,7 @@ lacks "Nobody may know I am afraid."
 goto /campaigns/<lamps>/story
 see in article "Log night" text "Nobody may know I am afraid."
 see in article "Log night" text "Only you"
+min-width in article "Log night" text ="Nobody may know I am afraid." 900
 gone text "The ferryman lies."
 gone switch "As the players see it"
 click in article "Log night" button /^Diary of Nim Ashby/

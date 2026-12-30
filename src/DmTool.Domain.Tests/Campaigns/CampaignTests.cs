@@ -113,6 +113,16 @@ public sealed class CampaignTests
     }
 
     [Fact]
+    public void KnowsWhetherTheRhythmWasChosen()
+    {
+        var campaign = Start();
+        Assert.False(campaign.IsRhythmChosen);
+
+        campaign.ChangeRhythm(Rhythm.ByArrangement, Now);
+        Assert.True(campaign.IsRhythmChosen);
+    }
+
+    [Fact]
     public void RejectsAnUnknownKind() => Assert.Throws<DomainException>(() => Start(kind: (CampaignKind)42));
 
     [Fact]

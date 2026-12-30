@@ -39,6 +39,7 @@ export const campaignFieldsFragment = graphql`
         weeks
       }
     }
+    isRhythmChosen
     appearance {
       color
       coverImageId

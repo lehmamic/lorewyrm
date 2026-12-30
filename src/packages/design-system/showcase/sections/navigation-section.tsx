@@ -269,6 +269,7 @@ export function NavigationSection() {
         <Tree
           nodes={tree}
           label="Wiki"
+          expansionLabels={{ expandAll: 'Expand all', collapseAll: 'Collapse all' }}
           activeId={activeArticle}
           onSelect={setActiveArticle}
           onMove={(id, toIndex) => setTree((current) => moveNode(current, id, toIndex))}

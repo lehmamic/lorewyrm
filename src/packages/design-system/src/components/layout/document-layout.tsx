@@ -11,13 +11,14 @@ import {
 
 export type DocumentLayoutProps = {
   children: ReactNode;
+  isStacked?: boolean;
   className?: string;
 };
 
-export function DocumentLayout({ children, className }: DocumentLayoutProps) {
+export function DocumentLayout({ children, isStacked = false, className }: DocumentLayoutProps) {
   return (
     <DocumentLayoutRoot className={className}>
-      <DocumentLayoutGrid>{children}</DocumentLayoutGrid>
+      <DocumentLayoutGrid data-stacked={isStacked ? '' : undefined}>{children}</DocumentLayoutGrid>
     </DocumentLayoutRoot>
   );
 }

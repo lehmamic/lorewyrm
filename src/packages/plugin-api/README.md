@@ -475,6 +475,17 @@ A value of the sheet has a button that rolls it when its field names one of the 
 - `describeRolls` has to respect `play.overrides`. The app puts a value changed by hand only into the result of `deriveStats`, so a roll that is
   computed from the unchanged value rolls the old bonus.
 
+## Numbers with a sign
+
+`signed` of a field of the widget `number`, `stat`, `resource` or `text` (API `1.51`) shows its number with a sign, such as `+2` for a proficiency bonus. Zero reads `+0`. It counts on the sheet, in the
+overviews of a character and on a printed sheet without a layout, also after the player has changed the value. A text stays as it is.
+
+```json
+{ "id": "mastery", "widget": "number", "bind": "values.mastery", "edit": "override", "signed": true }
+```
+
+A part of a print layout has a `signed` of its own.
+
 ## Print
 
 `sheet.print` lays out the printed character sheet: pages of blocks with parts of the kinds `fields`, `ability`, `attacks`, `entries`, `checks`,
@@ -1169,6 +1180,8 @@ with the bar. Name both as `{ "section": … }` and the card as `{ "part": "hitP
 
 What the layout does not name is missing. Name and menu are always there; without the part `name` they stand on top.
 
+Sections with a `conditions` or `value-list` field have a frame. Those that follow each other in a column share one, with a line between them.
+
 An `avatar` with other blocks in its column stands to their left. When the head has one column, as on a phone, it stands beside the first
 of them only, and the others take the full width. It must be the first block there. Alone in a column it stands alone.
 
@@ -1257,7 +1270,7 @@ A value can name the entry with its rule in `entry` (API 1.25). The sheet shows 
 click. Without such an entry, or while the sources of the character do not have it, the name is plain text.
 
 In a section with `"layout": "list"`, a `value-list` shows one value per row, and a unit in brackets at the end of its label moves
-to the value: "Dusk sight (ft.)" with 60 reads "Dusk sight 60 ft.".
+to the value: "Dusk sight (ft.)" with 60 reads "Dusk sight 60 ft.". The value follows the name directly.
 
 ```json
 {

@@ -8,7 +8,10 @@ scrolling. Nothing of it stands a second time above the sheet.
 
 - `header-overview` shows name, status, identity, level bar, card, rests, values, defenses and conditions in one window of 1280 x 800.
 - `header-layout` places the blocks as the rule system says. Kinds of defenses without an entry are missing.
-- `header-frames` frames each section with conditions or a list of values, and puts the rests at the right edge when their column ends there.
+- `header-frames` puts neighbouring sections with conditions or a list of values into one frame with a line between them, and puts the rests at the
+  right edge when their column ends there.
+- `header-actions` starts "Level up" and the menu directly right of the name in every width. A long name wraps.
+- `header-signed` shows a number with its sign where the rule system asks for it, also after a change by hand.
 - `header-remove-condition` removes a condition right in the card, with undo.
 - `header-die` names the size of the dice of a rest, in German with `W`.
 - `header-other-system` shows a rule system with another layout: three attributes and hit points, no level, no rests, no defenses.
@@ -118,9 +121,13 @@ click button "Undo"
 see button "Details of Soaked 1"
 gone button "Undo"
 framed in region "State" h2 "State"
-text region "State" /Braced against\s*Deep chill\s*Pull of the undertow/
-text region "State" /Frail against\s*Open flame/
-gone in region "State" text "Proof against"
+text region "Defenses" /Braced against\s*Deep chill\s*Pull of the undertow/
+text region "Defenses" /Frail against\s*Open flame/
+gone in region "Defenses" text "Proof against"
+above region "Defenses" region "State"
+flush region "Defenses" region "State"
+style region "Defenses" border-top-width "0px"
+style region "State" border-top-width "1px"
 settle
 reload
 text region "State" "Soaked 1"
@@ -131,8 +138,12 @@ fits region "Vigor"
 fits button "Breather"
 fits button "Night ashore"
 fits region "Measures"
+fits region "Defenses"
 fits region "State"
 framed button "Change Ward"
+beside h1 "Ivo Reedbank" button "Level up" 20
+beside button "Level up" button "Actions for Ivo Reedbank" 12
+text region "Measures" /Tide sense\s*\+2/
 aligned in region "Measures" text ="3" in region "Measures" text ="13"
 aligned in region "Measures" text ="3" in region "Measures" text ="6"
 above h1 "Ivo Reedbank" region "Who you are"
@@ -295,6 +306,57 @@ click checkbox "Reserve dice: use 1"
 settle
 ```
 
+- **A number with a sign** keeps it after a change by hand, and without the change the calculated value is back.
+
+```steps player
+click button "Change Tide sense"
+value spinbutton "Tide sense" "2"
+fill spinbutton "Tide sense" "4"
+click button ="Save"
+text region "Measures" /Tide sense\s*\+4/
+text region "Measures" /Stride\s*6/
+settle
+reload
+text region "Measures" /Tide sense\s*\+4/
+click button "Change Tide sense"
+click button "Use the calculated value"
+text region "Measures" /Tide sense\s*\+2/
+settle
+```
+
+- **The buttons follow the name** in a wide window and with a long name, which wraps on the phone too.
+
+```steps player
+size 1920 1080
+beside h1 "Ivo Reedbank" button "Level up" 20
+beside button "Level up" button "Actions for Ivo Reedbank" 12
+shot header-1920
+click button "Actions for Ivo Reedbank"
+click menuitem "Name, avatar and cover…"
+fill in dialog "Name, avatar and cover" textbox "Name" "Ivo Reedbank of the Seventh Lantern beyond the Sunken Causeway at Low Water"
+click in dialog "Name, avatar and cover" button "Save"
+gone dialog "Name, avatar and cover"
+see h1 "Sunken Causeway"
+size 1280 800
+beside h1 "Sunken Causeway" button "Level up" 20
+unscrolled main
+shot long-name
+size 390 844
+touch on
+unscrolled main
+tappable button "Level up"
+shot long-name-phone
+touch off
+size 1280 800
+click button "Actions for Ivo Reedbank"
+click menuitem "Name, avatar and cover…"
+fill in dialog "Name, avatar and cover" textbox "Name" "Ivo Reedbank"
+click in dialog "Name, avatar and cover" button "Save"
+gone dialog "Name, avatar and cover"
+see h1 ="Ivo Reedbank"
+settle
+```
+
 - **Proof.** All of it is stored.
 
 ```steps player
@@ -342,7 +404,8 @@ see button "Verschnaufpause"
 see button "Nacht an Land"
 see group /^Reservewürfel: W8 · /
 see button "Durchnässt 2 entfernen"
-text region "Zustand" /Gewappnet gegen\s*Tiefenkälte\s*Sog der Unterströmung/
+text region "Abwehr" /Gewappnet gegen\s*Tiefenkälte\s*Sog der Unterströmung/
+fits region "Abwehr"
 fits region "Zustand"
 see text "Widerstandsfähigkeit gegen Unterströmungen"
 framed button "Widerstandsfähigkeit gegen Unterströmungen ändern"
@@ -390,7 +453,9 @@ above button "Level up" region "Who you are"
 above region "Who you are" region "Growth"
 above region "Growth" button "Breather"
 above button "Breather" region "Vigor"
-above region "Vigor" region "State"
+above region "Vigor" region "Defenses"
+above region "Defenses" region "State"
+unscrolled main
 above region "State" region "Measures"
 style button "Breather" flex-grow "1"
 tappable button "Show Last light"

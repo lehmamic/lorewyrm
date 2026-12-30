@@ -1272,6 +1272,10 @@ export interface SheetField {
    * How the value can be changed: as an override of the calculation, or as a value tracked while playing.
    */
   edit?: 'override' | 'play';
+  /**
+   * Widgets number, stat, resource and text: writes the sign of a number, such as +2, on the sheet, in its overviews and in print. Since API 1.51.
+   */
+  signed?: boolean;
   action?: Roll;
   itemState?: ItemState;
 }

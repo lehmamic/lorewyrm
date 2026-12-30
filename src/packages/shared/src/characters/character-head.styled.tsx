@@ -27,13 +27,14 @@ export const HeadNameBar = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  justify-content: space-between;
   gap: var(--space-2) var(--space-4);
   min-width: 0;
 
   & > h1 {
     flex: 1 1 calc(var(--space-12) * 4);
     min-width: 0;
+    max-width: max-content;
+    text-wrap: wrap;
     overflow-wrap: anywhere;
   }
 `;

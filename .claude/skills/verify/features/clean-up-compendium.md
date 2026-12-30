@@ -98,7 +98,7 @@ text row /dnd-2024-sample-almanac/ "Retired"
 
 ```steps admin
 click in navigation "Administration sections" link "Clean up"
-text row /daggerheart-curios/ "Retired"
+text in table "Retired packs" row /daggerheart-curios/ "Retired"
 see in table "Retired packs" link /Sample Handbook/
 see in table "Removed layers" link "Ember Dart"
 see in table "Removed entries" link "Reed Flute"

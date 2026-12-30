@@ -38,7 +38,6 @@ const area = css`
   }
 `;
 
-// Placement is CSS only, so that a change of width never remounts an area.
 export const CastArea = styled.div`
   ${area};
 

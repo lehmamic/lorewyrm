@@ -14,6 +14,8 @@ internal static class EncounterParts
             combatant.Id, combatant.Name, combatant.Source, combatant.Side, combatant.Quantity, .. combatant.Loot,
         ]);
 
+    public static IEnumerable<object?> Hazards(Encounter encounter) => encounter.Hazards;
+
     public static IEnumerable<object?> Participants(Encounter encounter) =>
         [encounter.UsesActiveParty, .. (encounter.ParticipantIds ?? []).Select(id => (object?)id)];
 

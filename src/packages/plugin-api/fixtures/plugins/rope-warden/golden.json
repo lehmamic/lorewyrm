@@ -1,0 +1,134 @@
+[
+  {
+    "name": "a hauler holds more than a climber",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "rope-warden",
+      "values": {},
+      "choices": {},
+      "entries": [{ "id": "rope-warden:trade:hauler" }]
+    },
+    "expected": { "values": { "quickness": 1 }, "resources": { "stamina": { "max": 18 } } }
+  },
+  {
+    "name": "one die",
+    "operation": "resolveRoll",
+    "seed": 3,
+    "input": { "roll": { "id": "gust", "type": "check", "stat": "quickness" } },
+    "expected": {
+      "type": "check",
+      "total": 3,
+      "dice": [{ "sides": 20, "value": 3, "kept": true }],
+      "outcome": null,
+      "tags": []
+    }
+  },
+  {
+    "name": "a snare follows the highest level of the party",
+    "operation": "hazard",
+    "seed": 0,
+    "input": {
+      "entry": "rope-warden:snare:snapping-line",
+      "name": "Snapping line",
+      "type": "snare",
+      "data": {
+        "steps": [
+          { "min": 1, "max": 4, "difficulty": 11, "harm": "1d6" },
+          { "min": 5, "max": 8, "difficulty": 14, "harm": "3d6" }
+        ]
+      },
+      "rolls": [{ "id": "harm", "type": "damage", "dice": "1d6" }],
+      "party": [{ "level": 2 }, { "level": 6 }]
+    },
+    "expected": {
+      "level": 6,
+      "levels": [
+        { "min": 1, "max": 4 },
+        { "min": 5, "max": 8 }
+      ],
+      "data": {
+        "steps": [
+          { "min": 1, "max": 4, "difficulty": 11, "harm": "1d6" },
+          { "min": 5, "max": 8, "difficulty": 14, "harm": "3d6" }
+        ],
+        "difficulty": 14,
+        "harm": "3d6"
+      },
+      "rolls": [{ "id": "harm", "type": "damage", "dice": "3d6" }]
+    }
+  },
+  {
+    "name": "weather stands as it is",
+    "operation": "hazard",
+    "seed": 0,
+    "input": {
+      "entry": "rope-warden:weather:cross-gale",
+      "name": "Cross gale",
+      "type": "weather",
+      "party": [{ "level": 1 }]
+    },
+    "expected": {}
+  },
+  {
+    "name": "describes the rolls of a war engine",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "rolls": [
+        {
+          "id": "throw",
+          "type": "attack",
+          "stat": "quickness",
+          "dice": "1d20+4",
+          "label": { "en": "Throw", "de": "Wurf" },
+          "damage": [{ "id": "stone", "type": "damage", "dice": "4d8" }]
+        }
+      ]
+    },
+    "expected": [
+      {
+        "id": "throw",
+        "type": "attack",
+        "label": "Throw",
+        "dice": "1d20+4",
+        "text": "1d20+4",
+        "damage": [{ "id": "stone", "type": "damage", "dice": "4d8", "text": "4d8" }]
+      }
+    ]
+  },
+  {
+    "name": "asks for a trade",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "trade",
+      "character": { "systemId": "rope-warden", "values": {}, "choices": {}, "entries": [] }
+    },
+    "expected": [{ "code": "missing-trade", "message": "Choose a trade." }]
+  },
+  {
+    "name": "reads a beast",
+    "operation": "readStatblock",
+    "seed": 0,
+    "input": { "name": "Cliff marten", "data": { "quickness": 4, "stamina": 9, "bite": "1d6" } },
+    "expected": { "quickness": 4, "stamina": 9, "bite": "1d6" }
+  },
+  {
+    "name": "describes a beast",
+    "operation": "describeStatblock",
+    "seed": 0,
+    "input": { "data": { "quickness": 4, "stamina": 9 } },
+    "expected": {
+      "summary": "Stamina 9",
+      "facts": [
+        { "label": "Stamina", "value": "9" },
+        { "label": "Quickness", "value": "4" }
+      ],
+      "scores": [],
+      "sections": [],
+      "values": { "quickness": 4, "stamina": 9 }
+    }
+  }
+]

@@ -103,6 +103,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 63 | [Read the name of a use that a content pack brings](name-uses-of-a-pack.md) | sheet, action, rest, print, plugin name wins, MCP, German | after 1 to 59, 61 and 62, or alone |
 | 64 | [Look up a short term of a list](link-short-terms.md) | terms in the facts of an entry of two layers, popover, notes of items, plain words, phone, German | after 1 to 63, or alone |
 | 65 | [Run the session from a scene or a plot](run-from-a-scene.md) | new session, only session, choice, plot, no jump, back and reload, command bar, phone | after 1 to 64, or alone |
+| 66 | [Put traps and siege weapons into an encounter](traps-and-siege-weapons.md) | picker, number, note, initiative, level range, fight, hit points, late join, agent, rights, phone, German | after 1 to 65, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.
@@ -115,10 +116,10 @@ Not mapped, and why:
 - Menus and notifications of the system: no step reaches them.
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added, and
   `use-sheet-header`,
-  `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person`, `carry-items`, `use-spells`, `take-notes`, `keep-secrets`,
+  `traps-and-siege-weapons`, `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person`, `carry-items`, `use-spells`, `take-notes`, `keep-secrets`,
   `craft-items`, `follow-entry-relations`, `complete-from-the-srd`, `name-entry-types`, `name-uses-of-a-pack` and `choose-values` install invented ones with a header, a list
   of actions, a check that aborts, grouped training, details of a person, details of items, tables of spells, groups of notes, recipes to craft,
-  relationships between entries, names of entry types, suggested values or levels per calling.
+  relationships between entries, names of entry types, hazards, suggested values or levels per calling.
 - Many MCP tools: the journeys call only some of them. After a change in one, search for its name in this folder. When no journey calls it, drive it
   with `mcp` and prove a refusal with `refused`.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".

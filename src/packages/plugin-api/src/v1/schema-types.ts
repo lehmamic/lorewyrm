@@ -614,7 +614,8 @@ export type PluginOperation =
   | 'migrateStatblock'
   | 'statblockChoices'
   | 'crafting'
-  | 'holding';
+  | 'holding'
+  | 'hazard';
 export type GoldenCase1 = unknown;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -767,6 +768,7 @@ export interface PluginPack {
   loot?: Loot;
   crafting?: Crafting;
   holding?: Holding;
+  hazards?: Hazards;
   attribution?: LocalizedText2;
   initiative?: Initiative;
   rarity?: Rarity;
@@ -2113,6 +2115,24 @@ export interface EntryFilter2 {
    * @minItems 1
    */
   exceptIds?: EntryId[];
+}
+/**
+ * Lets a game master put entries without a stat block, such as traps and siege weapons, into an encounter. Without it the app offers none. Since API 1.60.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Hazards".
+ */
+export interface Hazards {
+  /**
+   * Compendium entry types offered as hazards.
+   *
+   * @minItems 1
+   */
+  entryTypes: Slug[];
+  /**
+   * The maximum hit points, an integer in the data of the entry. An entry without a value there has none.
+   */
+  hitPoints?: string;
 }
 /**
  * Text per locale. English is required, it is the fallback.
@@ -3841,4 +3861,74 @@ export interface FacilityOrder {
    * @maxItems 20
    */
   sizes?: Slug[];
+}
+/**
+ * Asks what a hazard is for one party. Only for the entry types of hazards in the pack. Since API 1.60.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HazardRequest".
+ */
+export interface HazardRequest {
+  entry: EntryId;
+  name: string;
+  type: Slug;
+  /**
+   * In the language of the reader, or in the original language when it is not translated.
+   */
+  description?: string;
+  data?: SystemData;
+  rolls?: Roll[];
+  /**
+   * The characters who face the hazard. The plugin decides how their levels combine.
+   *
+   * @maxItems 200
+   */
+  party: {
+    level: number;
+  }[];
+  /**
+   * What the game master chose, the min of one of the levels of the answer. Left out while nothing is chosen.
+   */
+  level?: number;
+}
+/**
+ * What differs from the entry for the level that counts. A part that is left out stays as the entry has it. Since API 1.60.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HazardAnswer".
+ */
+export interface HazardAnswer {
+  data?: SystemData1;
+  /**
+   * In place of the rolls of the entry.
+   */
+  rolls?: Roll[];
+  /**
+   * In place of the description, in the language of the reader.
+   */
+  description?: string;
+  /**
+   * The level that counts now. With levels it is required and lies in one of them.
+   */
+  level?: number;
+  /**
+   * The ranges the game master may choose from, ascending and without overlap.
+   *
+   * @maxItems 20
+   */
+  levels?: HazardLevelRange[];
+}
+/**
+ * System specific data. The core never reads it, only the plugin script does.
+ */
+export interface SystemData1 {
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HazardLevelRange".
+ */
+export interface HazardLevelRange {
+  min: number;
+  max: number;
 }

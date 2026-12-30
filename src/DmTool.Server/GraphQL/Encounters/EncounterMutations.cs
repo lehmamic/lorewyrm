@@ -2,6 +2,7 @@ using DmTool.Application.Articles;
 using DmTool.Application.Encounters;
 using DmTool.Application.Encounters.Commands.ChangeCombatantLoot;
 using DmTool.Application.Encounters.Commands.ChangeEncounterCombatants;
+using DmTool.Application.Encounters.Commands.ChangeEncounterHazards;
 using DmTool.Application.Encounters.Commands.ChangeEncounterParticipants;
 using DmTool.Application.Encounters.Commands.CreateEncounter;
 using DmTool.Application.Encounters.Commands.DeleteEncounter;
@@ -35,11 +36,13 @@ internal static partial class EncounterMutations
         IReadOnlyList<CombatantData>? combatants,
         [GraphQLDescription("Null lets every active character take part.")]
         [ID("Character")] IReadOnlyList<CharacterId>? participantIds,
+        IReadOnlyList<HazardData>? hazards,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         EncounterModel.From(await mediator.Send(
             new CreateEncounterCommand(
-                campaignId, title, sceneIds ?? (sceneId is { } scene ? [scene] : []), sessionId, combatants, participantIds),
+                campaignId, title, sceneIds ?? (sceneId is { } scene ? [scene] : []), sessionId, combatants, participantIds,
+                hazards),
             cancellationToken));
 
     [Error<ValidationError>]
@@ -57,6 +60,15 @@ internal static partial class EncounterMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         EncounterModel.From(await mediator.Send(new ChangeEncounterCombatantsCommand(id, combatants), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Replaces all hazards of an encounter.")]
+    public static async Task<EncounterModel> ChangeEncounterHazardsAsync(
+        [ID("Encounter")] EncounterId id,
+        IReadOnlyList<HazardData> hazards,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        EncounterModel.From(await mediator.Send(new ChangeEncounterHazardsCommand(id, hazards), cancellationToken));
 
     [Error<ValidationError>]
     [GraphQLDescription("Adds and removes loot of one combatant, so that changes made meanwhile stay. "

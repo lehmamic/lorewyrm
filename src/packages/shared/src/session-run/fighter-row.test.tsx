@@ -45,6 +45,7 @@ const goblin: Fighter = {
   temporaryHitPoints: 0,
   conditions: [{ entryId: 'demo:condition:dizzy', level: 1 }],
   isOut: false,
+  hazardId: null,
 };
 
 const dazed = { id: 'demo:condition:dazed', name: 'Dazed', icon: null, highest: 3 };

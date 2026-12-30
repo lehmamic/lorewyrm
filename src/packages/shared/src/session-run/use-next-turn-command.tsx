@@ -21,7 +21,7 @@ export function useNextTurnCommand({ fight, change }: Pick<FightState, 'fight' |
         effect: AppCommandEffect.Play,
         icon: <SkipForward aria-hidden />,
         parameters: noParameters,
-        isAvailable: fight.round > 0,
+        isAvailable: fight.round > 0 && turnOrder(fight.fighters).length > 0,
         run: () => {
           const after = nextTurn(fight);
           const key = activeGroupKey(after);

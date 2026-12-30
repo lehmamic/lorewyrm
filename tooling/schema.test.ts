@@ -24,6 +24,7 @@ const outputDefinition = {
   statblockChoices: 'StatblockChoices',
   crafting: 'CraftingRecipes',
   holding: 'HoldingAnswer',
+  hazard: 'HazardAnswer',
 } as const;
 
 const inputDefinition = {
@@ -43,6 +44,7 @@ const inputDefinition = {
   statblockChoices: 'StatblockReadRequest',
   crafting: 'CraftingRequest',
   holding: 'HoldingRequest',
+  hazard: 'HazardRequest',
 } as const;
 
 function readBuilt(directory: string, file: string): unknown {

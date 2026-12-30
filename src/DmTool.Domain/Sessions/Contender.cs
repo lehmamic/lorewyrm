@@ -45,6 +45,11 @@ public sealed record Contender
 
     public FighterValues Values { get; }
 
+    public HazardId? HazardId { get; private init; }
+
+    // The fixed initiative of a hazard, everybody else rolls.
+    public int? Initiative { get; private init; }
+
     // The NPC that a character of the group was, it may stand in the fight already.
     public ArticleId? CompanionArticleId { get; private init; }
 
@@ -70,6 +75,29 @@ public sealed record Contender
             source.EntryId is { } current && replacements is not null
                 ? [.. replacements.ReplacedBy(current).Select(former => $"{side}:{former}")]
                 : []);
+    }
+
+    public static Contender Of(EncounterHazard hazard, FighterValues values, EntryReplacements? replacements = null)
+    {
+        var entryId = replacements?.Resolve(hazard.EntryId) ?? hazard.EntryId;
+
+        return new Contender(
+            null,
+            null,
+            hazard.Name,
+            // No side of its own, a server of an earlier release reads the same fights.
+            FighterSide.Enemy,
+            HazardGroupKey.Of(hazard.Id, entryId),
+            hazard.Quantity,
+            isUnique: false,
+            values,
+            replacements is null
+                ? []
+                : [.. replacements.ReplacedBy(entryId).Select(former => HazardGroupKey.Of(hazard.Id, CompendiumEntryId.From(former)))])
+        {
+            HazardId = hazard.Id,
+            Initiative = hazard.Initiative,
+        };
     }
 
     public static Contender Of(Character character, FighterValues values) =>

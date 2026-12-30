@@ -41,6 +41,7 @@ function fighter(id: string, groupKey: string, initiative: number | null, overri
     temporaryHitPoints: 0,
     conditions: [],
     isOut: false,
+    hazardId: null,
     ...overrides,
   };
 }
@@ -246,5 +247,47 @@ describe('removing fighters', () => {
 
     expect(undoRemove(loaded, ['owl-2'], before, after)).toEqual(before);
     expect(undoRemove(before, ['owl-2'], before, after)).toBe(before);
+  });
+});
+
+describe('a waiting hazard', () => {
+  const hazard = (id: string, initiative: number | null, overrides: Partial<Fighter> = {}) =>
+    fighter(id, `hazard:${id}`, initiative, { hazardId: id, maximumHitPoints: null, ...overrides });
+  const fightOf = (fighters: Fighter[], activeFighterId: string | null, round = 1): Fight => ({
+    round,
+    activeFighterId,
+    fighters,
+    removedFighterIds: [],
+  });
+
+  it('is in no turn order and never has the turn', () => {
+    const fight = fightOf([hazard('net', null), fighter('a', 'a', 12)], null, 0);
+
+    expect(turnOrder(fight.fighters).map(({ key }) => key)).toEqual(['a']);
+    expect(startRounds(fight).activeFighterId).toBe('a');
+    expect(nextTurn(startRounds(fight))).toMatchObject({ activeFighterId: 'a', round: 2 });
+    expect(startRounds(fightOf([hazard('net', null)], null, 0))).toMatchObject({ round: 1, activeFighterId: null });
+  });
+
+  it('passes the turn on when the active hazard is taken out of the initiative or removed', () => {
+    const fight = fightOf([fighter('a', 'a', 20), hazard('net', 15), fighter('b', 'b', 10)], 'net');
+
+    expect(withInitiatives(fight, new Map([['hazard:net', null]]))).toMatchObject({ activeFighterId: 'b', round: 1 });
+    expect(removeFighters(fight, ['net'])).toMatchObject({ activeFighterId: 'b', round: 1 });
+    expect(withInitiatives(fightOf([hazard('net', 15)], 'net'), new Map([['hazard:net', null]]))).toMatchObject({
+      activeFighterId: null,
+    });
+  });
+
+  it('takes the turn when it comes into an empty order', () => {
+    const fight = fightOf([hazard('net', null)], null);
+
+    expect(withInitiatives(fight, new Map([['hazard:net', 5]])).activeFighterId).toBe('net');
+  });
+
+  it('stays in the fight when groups are moved', () => {
+    const fight = fightOf([hazard('net', null), fighter('a', 'a', 12), fighter('b', 'b', 12)], 'a');
+
+    expect(moveGroup(fight, 'a', 1).fighters.map(({ id }) => id)).toEqual(['b', 'a', 'net']);
   });
 });

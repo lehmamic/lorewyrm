@@ -59,6 +59,7 @@ function toFight(fightRef: useSessionFights_fight$key): LoadedFight {
             level
           }
           isOut
+          hazardId
           npc {
             id
             npc {
@@ -93,6 +94,7 @@ function toFight(fightRef: useSessionFights_fight$key): LoadedFight {
         entryId: fighter.entryId ?? null,
         statblockId: fighter.statblockId ?? null,
         npcId: fighter.npcId ?? null,
+        hazardId: fighter.hazardId ?? null,
         avatarImageId: fighter.avatarImageId ?? null,
         initiative: fighter.initiative ?? null,
         initiativeBonus: fighter.initiativeBonus ?? null,

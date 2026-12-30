@@ -16,6 +16,7 @@ export type CallOptions = { seed?: number; locale?: string; findEntry?: (id: str
 export type FakeHost = {
   load: (bundle: PluginBundle) => void;
   call: (pluginId: string, operation: PluginOperation, input: unknown, options?: CallOptions) => unknown;
+  hasHook: (pluginId: string, hook: PluginOperation) => boolean;
 };
 
 function scriptsWith(extraShims: string[] = []): HostScripts {
@@ -60,6 +61,7 @@ export function createFakeHost(options: FakeHostOptions = {}): FakeHost {
       );
       as(bundle.manifest.id, () => host.register(bundle.manifest, bundle.script));
     },
+    hasHook: (pluginId, hook) => host.hasHook(pluginId, hook),
     call: (pluginId, operation, input, callOptions = {}) => {
       findEntry = callOptions.findEntry;
       try {

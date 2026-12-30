@@ -186,7 +186,7 @@ __shims['1'] = (function () {
   }
 
   return {
-    minor: 51,
+    minor: 52,
     host: host,
     validate: validate,
     operations: {

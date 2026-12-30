@@ -591,6 +591,106 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     }
 
     [Fact]
+    public async Task AComparisonReadsEveryLayerWithoutItsTexts()
+    {
+        var (repository, _) = await CreateAsync();
+        var book = Layer(
+            variants: [new EntryVariant("other-book", SourceKind.Book, null, Text("Variant text."), Text("Short."))],
+            hash: "book",
+            facets: [new EntryFacet("level", "0")],
+            summary: Text("Summary.", "Zusammenfassung."));
+        var srd = SrdLayer(rolls: "[1]", removedAt: WorldFactory.CreatedAt);
+        var entry = Layered("dnd-2024:spell:ember-dart", book, srd);
+        await repository.SaveAsync([entry], Token);
+
+        var version = Assert.Single(await repository.ListVersionsAsync(book.PackId, Token));
+        Assert.Equal([book.PackId, srd.PackId], version.Layers.Select(layer => layer.PackId));
+        var own = version.LayerOf(book.PackId)!;
+        Assert.Equal(("book", PackOrigin.ContentPack, book.FirstImportedAt, false), (own.ContentHash, own.Origin, own.FirstImportedAt, own.IsRemoved));
+        Assert.Equal(book.Facets, own.Facets);
+        Assert.Equal(["other-book", Book], own.Books.Order(StringComparer.Ordinal));
+        Assert.Equal((PackOrigin.Plugin, true, 0), (version.Layers[1].Origin, version.Layers[1].IsRemoved, version.Layers[1].Books.Count));
+        Assert.Equal(entry.Id, Assert.Single(await repository.FindVersionsAsync([entry.Id], Token)).Id);
+
+        var outline = Assert.Single(await repository.FindOutlinesAsync([entry.Id], Token));
+        var shown = outline.CompositionOf(book.PackId)!.Shown.Layer;
+        Assert.Equal(["…", "…"], shown.Description!.Texts.Values);
+        Assert.Equal(["en", "de"], shown.Summary!.Texts.Keys);
+        Assert.Equal(["…"], shown.Variants[0].Description.Texts.Values.Concat(shown.Variants[0].Summary!.Texts.Values).Distinct());
+        Assert.Equal((book.Name.Texts["de"], book.Rules), (shown.Name.Texts["de"], shown.Rules));
+    }
+
+    [Fact]
+    public async Task AComparisonReadsOnlyTheLayersOfThePacksAndOfPlugins()
+    {
+        var (repository, _) = await CreateAsync();
+        await repository.SaveAsync(
+            [
+                Layered("dnd-2024:spell:both", Layer("wanted"), Layer("other"), SrdLayer()),
+                Layered("dnd-2024:spell:other", Layer("other")),
+                Layered("dnd-2024:spell:except", SrdLayer("except")),
+                Layered("mausritter:spell:elsewhere", SrdLayer()),
+            ],
+            Token);
+
+        var outline = Assert.Single(await repository.ListOutlinesAsync(
+            Dnd, [ContentPackId.From("wanted")], [ContentPackId.From("except")], Token));
+
+        Assert.Equal("dnd-2024:spell:both", outline.Id.Value);
+        Assert.NotNull(outline.SrdOfPlugin);
+        Assert.NotNull(outline.CompositionOf(ContentPackId.From("wanted")));
+        Assert.Null(outline.CompositionOf(ContentPackId.From("other")));
+    }
+
+    [Fact]
+    public async Task ListsTheInstalledLayersAndTheFacetDataOfASystem()
+    {
+        var (repository, _) = await CreateAsync();
+        var former = CompendiumEntryId.From("dnd-2024:spell:former");
+        await repository.SaveAsync(
+            [
+                Layered(
+                    "dnd-2024:spell:a",
+                    Layer("a-pack") with { Replaces = [former] },
+                    Layer("b-pack"),
+                    Layer("gone-pack", removedAt: WorldFactory.CreatedAt)),
+                Entry("dnd-2024:item:plain"),
+                Entry("dnd-2024:item:faceted", facets: [new EntryFacet("cost", "3")]),
+                Entry("mausritter:spell:elsewhere"),
+            ],
+            Token);
+
+        var installed = await repository.ListInstalledAsync(Dnd, [ContentPackId.From("b-pack")], Token);
+        Assert.Equal([former], installed.Single(entry => entry.PackId.Value == "a-pack").Replaces);
+        Assert.Equal(3, installed.Count);
+
+        var data = await repository.ListFacetDataAsync(Dnd, ["spell"], Token);
+        Assert.Equal(
+            ["dnd-2024:item:faceted", "dnd-2024:spell:a"], data.Select(entry => entry.Id.Value).Order(StringComparer.Ordinal));
+        Assert.Equal(3, data.Single(entry => entry.Id.Type == "spell").Layers.Count(layer => layer.Data == """{"level":0}"""));
+    }
+
+    [Fact]
+    public async Task AComparisonReadsADocumentAnOldServerWroteAsOneLayer()
+    {
+        var (repository, database) = await CreateAsync();
+        var entry = Entry(facets: [new EntryFacet("level", "0")]);
+        var pack = entry.MainLayer.PackId;
+        await repository.SaveAsync([entry], Token);
+        await RemoveLayersAsync(database);
+
+        var version = Assert.Single(Assert.Single(await repository.ListVersionsAsync(pack, Token)).Layers);
+        Assert.Equal((pack, PackOrigin.ContentPack, NodaConstants.UnixEpoch), (version.PackId, version.Origin, version.FirstImportedAt));
+        Assert.Equal((entry.MainLayer.ContentHash, Book), (version.ContentHash, Assert.Single(version.Books)));
+        Assert.Equal(entry.MainLayer.Facets, version.Facets);
+        Assert.NotNull(Assert.Single(await repository.ListOutlinesAsync(Dnd, [pack], [], Token)).CompositionOf(pack));
+        Assert.Equal(pack, Assert.Single(await repository.ListInstalledAsync(Dnd, [], Token)).PackId);
+        Assert.Equal(
+            entry.MainLayer.Rules.Data, Assert.Single(Assert.Single(await repository.ListFacetDataAsync(Dnd, [], Token)).Layers).Data);
+        Assert.Contains(entry.Id, (await repository.ListReplacementsAsync(Dnd, [entry.Id], Token)).Active);
+    }
+
+    [Fact]
     public async Task SearchCountsAndSortsByTheLayerThatIsShown()
     {
         var (repository, _) = await CreateAsync();

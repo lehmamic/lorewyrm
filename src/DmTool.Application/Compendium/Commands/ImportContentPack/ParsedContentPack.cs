@@ -8,4 +8,8 @@ internal sealed record ParsedContentPack(
     IReadOnlyList<CompendiumEntry> Entries,
     IReadOnlyList<BookSection> Sections,
     IReadOnlyDictionary<Domain.Images.ImageId, StoredImage> Images,
-    IReadOnlyList<string> HashesOfEveryDerivation);
+    IReadOnlyList<string> HashesOfEveryDerivation)
+{
+    public EntryLayer LayerOf(CompendiumEntry entry) =>
+        entry.LayerOf(Pack.Id)! with { FirstImportedAt = Pack.FirstImportedAt };
+}

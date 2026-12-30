@@ -7,12 +7,12 @@ namespace DmTool.Application.Compendium;
 
 internal sealed class PackComparison
 {
-    private readonly IReadOnlyCollection<CompendiumEntry> _entries;
+    private readonly IReadOnlyCollection<EntryOutline> _entries;
     private readonly Dictionary<string, JsonElement> _pluginEntries;
     private readonly PluginEntryFilter[] _ofWorkflows;
     private readonly Dictionary<string, IReadOnlyList<PluginEntryFilter>> _ofPluginEntries;
 
-    public PackComparison(IReadOnlyCollection<CompendiumEntry> entries, string pluginPack)
+    public PackComparison(IReadOnlyCollection<EntryOutline> entries, string pluginPack)
     {
         using var document = JsonDocument.Parse(pluginPack);
         var pack = document.RootElement.Clone();

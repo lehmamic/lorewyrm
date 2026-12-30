@@ -65,18 +65,22 @@ public sealed class ContentPackImporter(
         var sectionIds = parsed.Sections.Select(section => section.Id).ToHashSet();
         var storedSections = await books.ListVersionsAsync(pack.Id, cancellationToken);
 
-        var existing = (await compendium.ListByPackAsync(pack.Id, cancellationToken)).ToDictionary(entry => entry.Id);
-        var layers = parsed.Entries.ToDictionary(
-            entry => entry.Id, entry => entry.LayerOf(pack.Id)! with { FirstImportedAt = pack.FirstImportedAt });
+        var existing = (await compendium.ListVersionsAsync(pack.Id, cancellationToken)).ToDictionary(entry => entry.Id);
+        var layers = parsed.Entries.ToDictionary(entry => entry.Id, parsed.LayerOf);
         var added = layers.Where(entry => !existing.ContainsKey(entry.Key))
             .ToArray();
-        var extended = await compendium.FindByIdsAsync([.. added.Select(entry => entry.Key)], cancellationToken);
+        var extended = await compendium.FindVersionsAsync([.. added.Select(entry => entry.Key)], cancellationToken);
         var changed = existing.Values
             .Where(entry => layers.TryGetValue(entry.Id, out var layer) && Differs(entry.LayerOf(pack.Id)!, layer))
             .Select(entry => KeyValuePair.Create(entry.Id, layers[entry.Id]))
             .ToArray();
-        var removed = existing.Values
-            .Where(entry => !layers.ContainsKey(entry.Id) && entry.LayerOf(pack.Id) is { RemovedAt: null })
+        CompendiumEntryId[] missing =
+        [
+            .. existing.Values
+                .Where(entry => !layers.ContainsKey(entry.Id) && entry.LayerOf(pack.Id) is { RemovedAt: null })
+                .Select(entry => entry.Id),
+        ];
+        var removed = (await compendium.FindByIdsAsync(missing, cancellationToken))
             .ToDictionary(entry => entry.Id, entry => entry.LayerOf(pack.Id)! with { RemovedAt = now, RetiredAt = null });
 
         var sectionHashes = storedSections.Where(section => !section.IsRetired)
@@ -141,7 +145,8 @@ public sealed class ContentPackImporter(
     {
         var pack = import.Parsed.Pack;
         var (plugin, _) = await plugins.ResolveLatestForSystemAsync(pack.SystemId, cancellationToken);
-        var comparison = await CompareAsync(pack.SystemId, plugin?.Pack ?? RulePluginBundle.EmptyPack, [import], cancellationToken);
+        var comparison = await CompareAsync(
+            pack.SystemId, plugin?.Pack ?? RulePluginBundle.EmptyPack, stored: [], [import], cancellationToken);
         return comparison.OverviewOf(pack);
     }
 
@@ -165,22 +170,29 @@ public sealed class ContentPackImporter(
             return [];
         }
 
-        var comparison = await CompareAsync(systemId, pluginPack, imports, cancellationToken);
+        var comparison = await CompareAsync(
+            systemId, pluginPack, [.. installed.Select(pack => pack.Id)], imports, cancellationToken);
         return [.. installed.Select(comparison.OverviewOf)];
     }
 
     private async Task<PackComparison> CompareAsync(
         RuleSystemId systemId,
         string pluginPack,
+        IReadOnlyCollection<ContentPackId> stored,
         IReadOnlyList<ContentPackImport> imports,
         CancellationToken cancellationToken)
     {
-        var entries = (await compendium.ListBySystemAsync(systemId, cancellationToken)).ToDictionary(entry => entry.Id);
-        foreach (var import in imports)
+        ParsedContentPack[] uploaded = [.. imports.Where(import => !import.IsOfRetiredPack).Select(import => import.Parsed)];
+        var entries = (await compendium.ListOutlinesAsync(
+                systemId, stored, [.. uploaded.Select(parsed => parsed.Pack.Id)], cancellationToken))
+            .ToDictionary(entry => entry.Id);
+        foreach (var parsed in uploaded)
         {
-            foreach (var id in import.Written.Keys.Concat(import.Removed.Keys))
+            foreach (var entry in parsed.Entries)
             {
-                entries[id] = import.LayerOnto(id, entries.GetValueOrDefault(id))!;
+                var layer = parsed.LayerOf(entry);
+                entries[entry.Id] = entries.GetValueOrDefault(entry.Id)?.WithLayer(layer)
+                    ?? new EntryOutline(new CompendiumEntry(entry.Id, [layer]));
             }
         }
 
@@ -189,28 +201,35 @@ public sealed class ContentPackImporter(
 
     private async Task<IEnumerable<PackEntry>> ListActiveAsync(
         RuleSystemId systemId, IReadOnlySet<ContentPackId> replacedPacks, CancellationToken cancellationToken) =>
-        (await compendium.ListBySystemAsync(systemId, cancellationToken))
-            .SelectMany(entry => entry.Layers
-                .Where(layer => !layer.IsRemoved && !replacedPacks.Contains(layer.PackId))
-                .Select(layer => new PackEntry(
-                    entry.Id, $"the content pack {layer.PackId}", layer.Replaces, layer.Rules.RollTable)));
+        (await compendium.ListInstalledAsync(systemId, replacedPacks, cancellationToken))
+            .Select(entry => new PackEntry(entry.Id, $"the content pack {entry.PackId}", entry.Replaces, entry.RollTable));
 
     private async Task<IReadOnlyList<RuleConflictResponse>> FindRuleConflictsAsync(
         ContentPack pack,
-        IReadOnlyCollection<CompendiumEntry> stored,
+        IReadOnlyCollection<EntryVersion> stored,
         IReadOnlyDictionary<CompendiumEntryId, EntryLayer> layers,
         CancellationToken cancellationToken)
     {
+        CompendiumEntryId[] inOtherBooks =
+        [
+            .. stored
+                .Where(entry => layers.TryGetValue(entry.Id, out var layer) && IsInOtherBook(entry, LayerVersion.Of(layer)))
+                .Select(entry => entry.Id),
+        ];
+        if (inOtherBooks.Length == 0)
+        {
+            return [];
+        }
+
         ContentPack[] installed = [.. (await packs.ListAsync(cancellationToken)).Where(other => other.Id != pack.Id && !other.IsRetired), pack];
         var access = new SourceAccess(BookRanking.ByDate(BookCatalog.BooksOf(installed).Select(book => book.Dated)));
 
         return
         [
-            .. stored
-                .Where(entry => layers.ContainsKey(entry.Id))
+            .. (await compendium.FindOutlinesAsync(inOtherBooks, cancellationToken))
                 .OrderBy(entry => entry.Id.Value, StringComparer.Ordinal)
                 .SelectMany(
-                    entry => entry.WithLayer(layers[entry.Id]).FindContradictionsOf(pack.Id, access, EntryRulesHash.Of),
+                    entry => entry.WithLayer(layers[entry.Id]).FindContradictionsOf(pack.Id, access),
                     (entry, found) => new RuleConflictResponse(
                         entry.Id.Value,
                         found.Shown.Name.Resolve(LocalizedText.Fallback, found.Shown.Layer.OriginalLanguage).Text,
@@ -220,6 +239,9 @@ public sealed class ContentPackImporter(
                         LinkTo(entry.Id, found.Replaced))),
         ];
     }
+
+    private static bool IsInOtherBook(EntryVersion entry, LayerVersion own) =>
+        entry.Layers.Any(layer => layer.PackId != own.PackId && !layer.IsRemoved && layer.Books.Except(own.Books).Any());
 
     private string LinkTo(CompendiumEntryId id, EntryView view) =>
         address.LinkTo($"/compendium/entries/{Uri.EscapeDataString(id.Value)}?version={Uri.EscapeDataString(view.Source)}");
@@ -251,7 +273,7 @@ public sealed class ContentPackImporter(
             ? $"The content pack {installed.Id} {installed.Version} is already installed with other content. Publish a new version instead."
             : null;
 
-    private static bool Differs(EntryLayer old, EntryLayer current) =>
+    private static bool Differs(LayerVersion old, EntryLayer current) =>
         old.IsRemoved
         || old.ContentHash != current.ContentHash
         || old.Origin != current.Origin

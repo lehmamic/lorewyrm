@@ -1,3 +1,4 @@
+using DmTool.Application.Compendium;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
@@ -30,6 +31,26 @@ public interface ICompendiumRepository : ICompendiumEntryReader, ICompendiumEntr
     Task<IReadOnlyList<CompendiumEntry>> ListByPackAsync(ContentPackId packId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CompendiumEntry>> ListBySystemAsync(RuleSystemId systemId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<EntryVersion>> ListVersionsAsync(ContentPackId packId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<EntryVersion>> FindVersionsAsync(
+        IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<EntryOutline>> FindOutlinesAsync(
+        IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<EntryOutline>> ListOutlinesAsync(
+        RuleSystemId systemId,
+        IReadOnlyCollection<ContentPackId> packs,
+        IReadOnlyCollection<ContentPackId> except,
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<InstalledEntry>> ListInstalledAsync(
+        RuleSystemId systemId, IReadOnlyCollection<ContentPackId> except, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<EntryFacetData>> ListFacetDataAsync(
+        RuleSystemId systemId, IReadOnlyCollection<string> types, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CompendiumEntry>> ListWithRemovedLayersAsync(CancellationToken cancellationToken);
 

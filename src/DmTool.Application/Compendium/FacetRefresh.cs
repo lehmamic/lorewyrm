@@ -7,7 +7,11 @@ using Microsoft.Extensions.Logging;
 namespace DmTool.Application.Compendium;
 
 public sealed partial class FacetRefresh(
-    ICompendiumRepository compendium, IContentPackRepository packs, RulePluginSelection plugins, ILogger<FacetRefresh> logger)
+    ICompendiumRepository compendium,
+    CompendiumEntryLookup lookup,
+    IContentPackRepository packs,
+    RulePluginSelection plugins,
+    ILogger<FacetRefresh> logger)
 {
     internal async Task RunAsync(RuleSystemId systemId, CancellationToken cancellationToken)
     {
@@ -17,29 +21,38 @@ public sealed partial class FacetRefresh(
             .Where(pack => pack.SystemId == systemId)
             .ToDictionary(pack => pack.Id, pack => facets.With(pack.Facets));
 
-        var changed = (await compendium.ListBySystemAsync(systemId, cancellationToken))
-            .Select(entry => Refresh(entry, layer => definitions.GetValueOrDefault(layer.PackId, facets.Definitions)))
-            .OfType<CompendiumEntry>()
-            .ToArray();
-        if (changed.Length == 0)
+        IReadOnlyList<FacetDefinition> DefinitionsOf(ContentPackId packId) => definitions.GetValueOrDefault(packId, facets.Definitions);
+
+        string[] types = [.. definitions.Values.Append(facets.Definitions).SelectMany(of => of).Select(definition => definition.Type).Distinct()];
+        CompendiumEntryId[] outdated =
+        [
+            .. (await compendium.ListFacetDataAsync(systemId, types, cancellationToken))
+                .Where(entry => entry.Layers.Any(layer =>
+                    !layer.Facets.SequenceEqual(FacetReader.ReadValues(entry.Id, layer.Data, DefinitionsOf(layer.PackId)).Facets)))
+                .Select(entry => entry.Id),
+        ];
+        if (outdated.Length == 0)
         {
             return;
         }
 
+        CompendiumEntry[] changed =
+        [
+            .. (await lookup.FindStoredAsync(outdated, cancellationToken)).Values.Select(entry => Refresh(entry, DefinitionsOf)),
+        ];
         await compendium.SaveAsync(changed, cancellationToken);
         LogRefreshed(systemId.Value, changed.Length);
     }
 
-    private static CompendiumEntry? Refresh(CompendiumEntry entry, Func<EntryLayer, IReadOnlyList<FacetDefinition>> definitionsOf)
-    {
-        var layers = entry.Layers
-            .Select(layer => layer with { Facets = FacetReader.ReadValues(entry.Id, layer.Rules.Data, definitionsOf(layer)).Facets })
-            .ToArray();
-
-        return layers.Zip(entry.Layers).All(pair => pair.First.Facets.SequenceEqual(pair.Second.Facets))
-            ? null
-            : new CompendiumEntry(entry.Id, layers);
-    }
+    private static CompendiumEntry Refresh(CompendiumEntry entry, Func<ContentPackId, IReadOnlyList<FacetDefinition>> definitionsOf) =>
+        new(
+            entry.Id,
+            [
+                .. entry.Layers.Select(layer => layer with
+                {
+                    Facets = FacetReader.ReadValues(entry.Id, layer.Rules.Data, definitionsOf(layer.PackId)).Facets,
+                }),
+            ]);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "The filter values of {Count} compendium entries of {SystemId} were updated.")]
     private partial void LogRefreshed(string systemId, int count);

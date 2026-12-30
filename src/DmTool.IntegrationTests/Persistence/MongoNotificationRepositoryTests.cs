@@ -41,13 +41,13 @@ public sealed class MongoNotificationRepositoryTests : IClassFixture<MongoFixtur
         var newest = await AddAsync(_mira, session, minute: 2);
         await AddAsync(_mira, elsewhere, minute: 3);
         await AddAsync(_tom, session, minute: 4);
-        await _repository.MarkReadAsync(_mira, [first], null, Now, Token);
+        await _repository.MarkReadAsync(_mira, [first], null, [], Now, Token);
 
-        var page = await _repository.ListInCampaignsAsync(_mira, [_campaign], [], 2, Token);
+        var page = await _repository.ListInCampaignsAsync(_mira, [_campaign], [], [], 2, Token);
 
         Assert.Equal([newest, second], page.Notifications.Select(notification => notification.Id));
         Assert.Equal((3, 2), (page.TotalCount, page.UnreadCount));
-        var none = await _repository.ListInCampaignsAsync(_mira, [], [], 2, Token);
+        var none = await _repository.ListInCampaignsAsync(_mira, [], [], [], 2, Token);
         Assert.Equal((0, 0, 0), (none.Notifications.Count, none.TotalCount, none.UnreadCount));
     }
 
@@ -59,7 +59,7 @@ public sealed class MongoNotificationRepositoryTests : IClassFixture<MongoFixtur
         await AddAsync(_mira, SessionIn(_campaign));
         await AddAsync(_tom, session);
 
-        await _repository.MarkReadAsync(_mira, null, session.Id, Now, Token);
+        await _repository.MarkReadAsync(_mira, null, session.Id, [], Now, Token);
 
         Assert.Equal(
             read,
@@ -74,16 +74,67 @@ public sealed class MongoNotificationRepositoryTests : IClassFixture<MongoFixtur
         var (first, second) = (await AddAsync(_mira, session), await AddAsync(_mira, session, minute: 1));
         var foreign = await AddAsync(_tom, session);
 
-        Assert.Equal([first], await _repository.DeleteAsync(_mira, [first, foreign], Now, Token));
-        Assert.Equal([second], await _repository.DeleteAsync(_mira, null, Now, Token));
-        Assert.Empty(await _repository.DeleteAsync(_mira, null, Now, Token));
+        Assert.Equal([first], await _repository.DeleteAsync(_mira, [first, foreign], [], Now, Token));
+        Assert.Equal([second], await _repository.DeleteAsync(_mira, null, [], Now, Token));
+        Assert.Empty(await _repository.DeleteAsync(_mira, null, [], Now, Token));
         Assert.Empty(await _repository.ListNewestAsync(_mira, 40, Token));
-        Assert.Equal(0, (await _repository.ListInCampaignsAsync(_mira, [_campaign], [], 40, Token)).TotalCount);
+        Assert.Equal(0, (await _repository.ListInCampaignsAsync(_mira, [_campaign], [], [], 40, Token)).TotalCount);
         Assert.Single(await _repository.ListNewestAsync(_tom, 40, Token));
 
         Assert.Empty(await _repository.RestoreAsync(_tom, [first], Token));
         Assert.Equal([first], await _repository.RestoreAsync(_mira, [first], Token));
         Assert.Equal(first, Assert.Single(await _repository.ListNewestAsync(_mira, 40, Token)).Id);
+    }
+
+    [Fact]
+    public async Task LeavesOutTheRetractedOnesInTheListTheCountsAndTheChangesOfAll()
+    {
+        var session = SessionIn(_campaign);
+        var retracted = await AddAsync(_mira, session, minute: 1);
+        var shown = await AddAsync(_mira, session);
+
+        var page = await _repository.ListInCampaignsAsync(_mira, [_campaign], [], [retracted], 40, Token);
+        Assert.Equal(shown, Assert.Single(page.Notifications).Id);
+        Assert.Equal((1, 1), (page.TotalCount, page.UnreadCount));
+
+        await _repository.MarkReadAsync(_mira, null, null, [retracted], Now, Token);
+        Assert.Equal([shown], await _repository.DeleteAsync(_mira, null, [retracted], Now, Token));
+
+        var left = Assert.Single(await _repository.ListNewestAsync(_mira, 40, Token));
+        Assert.Equal((retracted, null), (left.Id, left.ReadAt));
+    }
+
+    [Fact]
+    public async Task ListsTheNewsOfSessionsWithWhatTheRecipientDeleted()
+    {
+        var session = SessionIn(_campaign);
+        var (deleted, live) = (await AddAsync(_mira, session), await AddAsync(_mira, session, minute: 1));
+        await _repository.DeleteAsync(_mira, [deleted], [], Now, Token);
+        await AddAsync(_tom, session);
+        await AddForSecretAsync(_mira, new NotificationSecret(CharacterId.New(), CharacterSecretId.New()));
+
+        Assert.Equivalent(
+            new[] { deleted, live },
+            (await _repository.ListForSessionsAsync(_mira, Token)).Select(notification => notification.Id),
+            strict: true);
+    }
+
+    [Fact]
+    public async Task RemovesOnlyTheCancellationsOfOneSessionSinceItsDeletion()
+    {
+        var session = SessionIn(_campaign);
+        var earlier = await AddAsync(_mira, session, minute: 0, NotificationKind.SessionCancelled);
+        await AddAsync(_mira, session, minute: 1, NotificationKind.SessionCancelled);
+        await AddAsync(_tom, session, minute: 2, NotificationKind.SessionCancelled);
+        var dated = await AddAsync(_mira, session, minute: 3, NotificationKind.DateFixed);
+        var elsewhere = await AddAsync(_mira, SessionIn(_campaign), minute: 4, NotificationKind.SessionCancelled);
+
+        await _repository.RemoveCancellationsAsync(session.Id, Now + Duration.FromMinutes(1), Token);
+
+        Assert.Equal(
+            [elsewhere, dated, earlier],
+            (await _repository.ListNewestAsync(_mira, 40, Token)).Select(notification => notification.Id));
+        Assert.Empty(await _repository.ListNewestAsync(_tom, 40, Token));
     }
 
     [Theory]
@@ -112,10 +163,10 @@ public sealed class MongoNotificationRepositoryTests : IClassFixture<MongoFixtur
             Builders<BsonDocument>.Update.Unset("actualKind").Unset("deletedAt"),
             cancellationToken: Token);
 
-        var found = Assert.Single((await _repository.ListInCampaignsAsync(_mira, [_campaign], [], 40, Token)).Notifications);
+        var found = Assert.Single((await _repository.ListInCampaignsAsync(_mira, [_campaign], [], [], 40, Token)).Notifications);
 
         Assert.Equal((id, NotificationKind.PollOpened, null), (found.Id, found.Kind, found.DeletedAt));
-        Assert.Equal([id], await _repository.DeleteAsync(_mira, null, Now, Token));
+        Assert.Equal([id], await _repository.DeleteAsync(_mira, null, [], Now, Token));
     }
 
     [Fact]
@@ -129,7 +180,7 @@ public sealed class MongoNotificationRepositoryTests : IClassFixture<MongoFixtur
         Assert.True(stored["actualKind"].IsBsonNull);
         Assert.Equal(secret.CharacterId.Value, stored["sessionId"].AsGuid);
 
-        var found = Assert.Single((await _repository.ListInCampaignsAsync(_mira, [_campaign], [id], 40, Token)).Notifications);
+        var found = Assert.Single((await _repository.ListInCampaignsAsync(_mira, [_campaign], [id], [], 40, Token)).Notifications);
         Assert.Equal((id, NotificationKind.SecretReleased, null, secret), (found.Id, found.Kind, found.SessionId, found.Secret));
     }
 
@@ -139,10 +190,10 @@ public sealed class MongoNotificationRepositoryTests : IClassFixture<MongoFixtur
         var secret = new NotificationSecret(CharacterId.New(), CharacterSecretId.New());
         var id = await AddForSecretAsync(_mira, secret);
 
-        await _repository.MarkReadAsync(_mira, null, SessionId.From(secret.CharacterId.Value), Now, Token);
+        await _repository.MarkReadAsync(_mira, null, SessionId.From(secret.CharacterId.Value), [], Now, Token);
         Assert.Null(Assert.Single(await _repository.ListNewestAsync(_mira, 40, Token)).ReadAt);
 
-        await _repository.MarkReadAsync(_mira, [id], null, Now, Token);
+        await _repository.MarkReadAsync(_mira, [id], null, [], Now, Token);
         Assert.NotNull(Assert.Single(await _repository.ListNewestAsync(_mira, 40, Token)).ReadAt);
     }
 
@@ -161,7 +212,7 @@ public sealed class MongoNotificationRepositoryTests : IClassFixture<MongoFixtur
             strict: true);
         Assert.Empty(await _repository.ListForSecretsAsync(_mira, [CampaignId.New()], Token));
 
-        var page = await _repository.ListInCampaignsAsync(_mira, [_campaign], [released], 40, Token);
+        var page = await _repository.ListInCampaignsAsync(_mira, [_campaign], [released], [], 40, Token);
         Assert.Equal([session, released], page.Notifications.Select(notification => notification.Id));
         Assert.Equal((2, 2), (page.TotalCount, page.UnreadCount));
     }
@@ -201,7 +252,7 @@ public sealed class MongoNotificationRepositoryTests : IClassFixture<MongoFixtur
             new NotificationSecret(character, CharacterSecretId.New()), new NotificationSecret(character, CharacterSecretId.New()));
         var deleted = await AddForSecretAsync(_mira, gone);
         await AddForSecretAsync(_tom, gone);
-        await _repository.DeleteAsync(_mira, [deleted], Now, Token);
+        await _repository.DeleteAsync(_mira, [deleted], [], Now, Token);
         var other = await AddForSecretAsync(_mira, kept);
         var session = await AddAsync(_mira, SessionIn(_campaign), minute: 1);
 

@@ -388,7 +388,7 @@ public sealed class CharacterSecretTests
         var secret = await CreateAsync();
         await ReleaseAsync(secret);
         var mine = _context.Notifications.All.Single(notification => notification.RecipientId == _gameMaster).Id;
-        await _context.Notifications.DeleteAsync(_gameMaster, null, Now, Token);
+        await _context.Notifications.DeleteAsync(_gameMaster, null, [], Now, Token);
 
         await WithdrawAsync(secret);
 
@@ -590,10 +590,7 @@ public sealed class CharacterSecretTests
         Assert.Equivalent(
             recipients, _context.Notifications.All.Select(notification => notification.RecipientId), strict: true);
 
-    private NotificationResponses Responses =>
-        new(
-            _context.Notifications, _context.Campaigns, _context.Sessions, _context.Characters, _context.CharacterSecrets,
-            _context.Users, _context.CurrentUser, _context.Policy);
+    private NotificationResponses Responses => _context.NotificationResponses;
 
     private async Task AssertCenterShowsAsync(int count, params UserId[] viewers)
     {

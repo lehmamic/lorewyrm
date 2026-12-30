@@ -24,12 +24,14 @@ internal sealed class InMemoryNotificationRepository : INotificationRepository
         UserId recipient,
         IReadOnlyCollection<CampaignId> campaigns,
         IReadOnlyCollection<NotificationId> releasedSecrets,
+        IReadOnlyCollection<NotificationId> retracted,
         int count,
         CancellationToken cancellationToken)
     {
         Notification[] found =
         [
             .. LiveOf(recipient).Where(notification => campaigns.Contains(notification.CampaignId)
+                                                       && !retracted.Contains(notification.Id)
                                                        && (notification.Secret is null || releasedSecrets.Contains(notification.Id))),
         ];
 
@@ -44,6 +46,11 @@ internal sealed class InMemoryNotificationRepository : INotificationRepository
             .. LiveOf(recipient).Where(notification =>
                 notification.Secret is not null && campaigns.Contains(notification.CampaignId)),
         ]);
+
+    public Task<IReadOnlyList<Notification>> ListForSessionsAsync(
+        UserId recipient, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Notification>>(
+            [.. _notifications.Where(found => found.RecipientId == recipient && found.Secret is null)]);
 
     public Task AddAsync(IReadOnlyCollection<Notification> notifications, CancellationToken cancellationToken)
     {
@@ -60,11 +67,13 @@ internal sealed class InMemoryNotificationRepository : INotificationRepository
         UserId recipient,
         IReadOnlyCollection<NotificationId>? ids,
         SessionId? session,
+        IReadOnlyCollection<NotificationId> except,
         Instant now,
         CancellationToken cancellationToken)
     {
         Change(
             LiveOf(recipient).Where(found => (ids is null || ids.Contains(found.Id))
+                                             && !except.Contains(found.Id)
                                              && (session is null || found.SessionId == session)),
             found => Copy(found, now, found.DeletedAt));
 
@@ -72,9 +81,13 @@ internal sealed class InMemoryNotificationRepository : INotificationRepository
     }
 
     public Task<IReadOnlyList<NotificationId>> DeleteAsync(
-        UserId recipient, IReadOnlyCollection<NotificationId>? ids, Instant now, CancellationToken cancellationToken) =>
+        UserId recipient,
+        IReadOnlyCollection<NotificationId>? ids,
+        IReadOnlyCollection<NotificationId> except,
+        Instant now,
+        CancellationToken cancellationToken) =>
         Task.FromResult(Change(
-            LiveOf(recipient).Where(found => ids is null || ids.Contains(found.Id)),
+            LiveOf(recipient).Where(found => ids is null ? !except.Contains(found.Id) : ids.Contains(found.Id)),
             found => Copy(found, found.ReadAt, now)));
 
     public Task<IReadOnlyList<NotificationId>> RestoreAsync(
@@ -82,6 +95,13 @@ internal sealed class InMemoryNotificationRepository : INotificationRepository
         Task.FromResult(Change(
             _notifications.Where(found => found.RecipientId == recipient && found.DeletedAt is not null && ids.Contains(found.Id)),
             found => Copy(found, found.ReadAt, deletedAt: null)));
+
+    public Task RemoveCancellationsAsync(SessionId session, Instant since, CancellationToken cancellationToken)
+    {
+        _notifications.RemoveAll(found =>
+            found.SessionId == session && found.Kind == NotificationKind.SessionCancelled && found.CreatedAt >= since);
+        return Task.CompletedTask;
+    }
 
     public Task RemoveForSecretsAsync(
         IReadOnlyCollection<CharacterSecretId> secrets, CancellationToken cancellationToken)

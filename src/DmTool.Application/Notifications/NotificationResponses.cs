@@ -18,6 +18,7 @@ public sealed class NotificationResponses(
     ISessionRepository sessions,
     ICharacterRepository characters,
     CharacterSecrets secrets,
+    RetractedNotifications retracted,
     IUserRepository users,
     ICurrentUser currentUser,
     IAuthorizationPolicy policy)
@@ -48,7 +49,12 @@ public sealed class NotificationResponses(
             policy,
             cancellationToken);
         var page = await notifications.ListInCampaignsAsync(
-            currentUser.Id, visible.Keys, released, count, cancellationToken);
+            currentUser.Id,
+            visible.Keys,
+            released,
+            await retracted.ListMineAsync(cancellationToken),
+            count,
+            cancellationToken);
 
         return new NotificationCenterResponse(
             await DescribeAsync(page.Notifications, visible, cancellationToken), page.TotalCount, page.UnreadCount);

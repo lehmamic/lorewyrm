@@ -62,38 +62,25 @@ internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
 
     public async Task<StoredImage?> FindAsync(ImageId id, CancellationToken cancellationToken)
     {
-        using var cursor = await _bucket.FindAsync(IsStored(id), cancellationToken: cancellationToken);
-        var info = await cursor.FirstOrDefaultAsync(cancellationToken);
-
-        if (info is null)
+        if (await FindInfoAsync(id, cancellationToken) is not { } info)
         {
             return null;
         }
 
         var data = await _bucket.DownloadAsBytesAsync(id.Value, cancellationToken: cancellationToken);
-        var metadata = info.Metadata;
+        return new StoredImage(id, info.ContentType, data, info.UploadedBy, info.UploadedAt);
+    }
 
-        return new StoredImage(
-            id,
-            metadata[ContentTypeKey].AsString,
-            data,
-            metadata.GetValue(UploadedByKey, BsonNull.Value) is BsonBinaryData uploader
-                ? UserId.From(uploader.ToGuid(GuidRepresentation.Standard))
-                : null,
-            Instant.FromDateTimeUtc(metadata[UploadedAtKey].ToUniversalTime()));
+    public async Task<StoredImageInfo?> FindInfoAsync(ImageId id, CancellationToken cancellationToken)
+    {
+        using var cursor = await _bucket.FindAsync(IsStored(id), cancellationToken: cancellationToken);
+        return await cursor.FirstOrDefaultAsync(cancellationToken) is { } file ? ToInfo(file) : null;
     }
 
     public async Task<IReadOnlyList<StoredImageInfo>> ListAsync(CancellationToken cancellationToken)
     {
         using var cursor = await _bucket.FindAsync(IsNotDeleted(), cancellationToken: cancellationToken);
-        return
-        [
-            .. (await cursor.ToListAsync(cancellationToken)).Select(file => new StoredImageInfo(
-                ImageId.From(file.Id),
-                file.Metadata.GetValue(UploadedByKey, BsonNull.Value) is BsonBinaryData,
-                Instant.FromDateTimeUtc(file.Metadata[UploadedAtKey].ToUniversalTime()),
-                file.Length)),
-        ];
+        return [.. (await cursor.ToListAsync(cancellationToken)).Select(ToInfo)];
     }
 
     // The file first and back last, so that a stored file always has all its chunks
@@ -111,6 +98,16 @@ internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
         await UpdateAsync(_chunks, "files_id", ids, keep, cancellationToken);
         await UpdateAsync(_files, "_id", ids, keep, cancellationToken);
     }
+
+    private static StoredImageInfo ToInfo(GridFSFileInfo<Guid> file) =>
+        new(
+            ImageId.From(file.Id),
+            file.Metadata[ContentTypeKey].AsString,
+            file.Metadata.GetValue(UploadedByKey, BsonNull.Value) is BsonBinaryData uploader
+                ? UserId.From(uploader.ToGuid(GuidRepresentation.Standard))
+                : null,
+            Instant.FromDateTimeUtc(file.Metadata[UploadedAtKey].ToUniversalTime()),
+            file.Length);
 
     private static async Task UpdateAsync(
         IMongoCollection<BsonDocument> collection,

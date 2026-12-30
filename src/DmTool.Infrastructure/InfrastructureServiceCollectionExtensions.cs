@@ -97,6 +97,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddScoped<IRulePluginRepository, CachedRulePluginRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();
         builder.Services.AddScoped<IPublishedStudioRepository, MongoPublishedStudioRepository>();
+        builder.Services.AddSingleton<CompendiumEntryCache>();
         builder.Services.AddScoped<MongoCompendiumRepository>();
         builder.Services.AddScoped<ICompendiumRepository, CachedCompendiumRepository>();
         builder.Services.AddScoped<ICompendiumEntryReader>(services => services.GetRequiredService<ICompendiumRepository>());
@@ -112,6 +113,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddScoped<IRetiredBookSectionStore>(services => services.GetRequiredService<IBookContentRepository>());
         builder.Services.AddSingleton<ICollectionIndexes, BookSectionIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, BookSectionLayerMigration>();
+        builder.Services.AddSingleton<ContentPackCache>();
         builder.Services.AddScoped<MongoContentPackRepository>();
         builder.Services.AddScoped<IContentPackRepository, CachedContentPackRepository>();
         builder.Services.AddScoped<IBookLicenseRepository, MongoBookLicenseRepository>();

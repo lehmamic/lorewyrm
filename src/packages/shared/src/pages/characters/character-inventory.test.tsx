@@ -172,6 +172,7 @@ function setUp(
     }),
   ];
   const { onMutation, calls } = createCharacterMutations(characters, hero, rulePlugin);
+  const queries: { name: string; variables: Record<string, unknown> }[] = [];
   const app = renderApp({
     path: `/campaigns/campaign-1/characters/character-1?tab=inventory${search}`,
     createPluginHost: () =>
@@ -181,6 +182,10 @@ function setUp(
       }),
     fetchGraphQL: createFixtureApi({
       compendium,
+      onQuery: (name, variables) => {
+        queries.push({ name, variables });
+        return {};
+      },
       campaigns: [
         campaignFixture({
           ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'Rules' },
@@ -197,7 +202,7 @@ function setUp(
   const change = (patch: PlayPatch) => {
     characters[0]!.play = JSON.stringify(mergePatch(JSON.parse(characters[0]!.play!) as CharacterPlay, patch));
   };
-  return { ...app, user: userEvent.setup(), calls, stored, storedOrder, change };
+  return { ...app, user: userEvent.setup(), calls, queries, stored, storedOrder, change };
 }
 
 const equipment = () => screen.findByRole('table', { name: 'Equipment' });
@@ -248,6 +253,25 @@ describe('The inventory of the character sheet', () => {
 
     await addItem(user, 'Eel Hook');
     await waitFor(() => expect(screen.getByRole('switch', { name: 'Equip Eel Hook, 3 of 3' })).not.toBeChecked());
+  });
+
+  it('loads the items to add only when the field is opened', async () => {
+    const { user, queries } = setUp({ hooks: of('eel-hook') });
+    const searches = () =>
+      queries.filter(
+        ({ name, variables }) => name === 'loadRuleEntriesQuery' && (variables.types as string[]).includes('armor'),
+      );
+    await equipment();
+    expect(searches()).toHaveLength(0);
+
+    await user.click(screen.getByRole('button', { name: 'Add an item' }));
+    await screen.findByRole('option', { name: /Oak Vest/ });
+    expect(searches()).toHaveLength(1);
+
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Add an item' }));
+    await screen.findByRole('option', { name: /Oak Vest/ });
+    expect(searches()).toHaveLength(1);
   });
 
   it('shares one row from five copies on', async () => {

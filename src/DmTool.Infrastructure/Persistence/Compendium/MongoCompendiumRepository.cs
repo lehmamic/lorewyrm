@@ -9,7 +9,7 @@ using MongoDB.Driver.Linq;
 
 namespace DmTool.Infrastructure.Persistence.Compendium;
 
-internal sealed class MongoCompendiumRepository(IMongoDatabase database) : ICompendiumRepository
+internal sealed class MongoCompendiumRepository(IMongoDatabase database, CompendiumEntryCache cache) : ICompendiumRepository
 {
     private const int WriteBatchSize = 500;
 
@@ -165,11 +165,14 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
     public async Task<IReadOnlyList<CompendiumEntryName>> ListNamesAsync(
         RuleSystemId systemId, SourceAccess access, CancellationToken cancellationToken)
     {
+        var books = access.OpenSourcesOf(systemId).ToArray();
         var entries = await _entries.Find(OpenIn(systemId, access))
             .Project(entry => new
             {
                 entry.Id,
-                Views = entry.SearchViews!.Select(view => new { view.Source, view.Kind, view.Name, view.OriginalLanguage, view.WordForms, view.ListForms }),
+                Views = entry.SearchViews!
+                    .Where(view => view.Kind == SourceKind.Srd || books.Contains(view.Source))
+                    .Select(view => new { view.Source, view.Kind, view.Name, view.OriginalLanguage, view.WordForms, view.ListForms }),
             })
             .ToListAsync(cancellationToken);
 
@@ -229,9 +232,19 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
             return [];
         }
 
-        var values = ids.Select(id => id.Value).ToArray();
-        var documents = await _entries.Find(entry => values.Contains(entry.Id)).ToListAsync(cancellationToken);
-        return [.. documents.Select(document => document.ToEntry())];
+        var kept = ids.Distinct().Select(cache.Find).OfType<CompendiumEntry>().ToDictionary(entry => entry.Id);
+        if (kept.Count == 0)
+        {
+            return await LoadAsync(ids, cancellationToken);
+        }
+
+        var versions = await FindVersionsAsync(ids, cancellationToken);
+        var current = versions.ToLookup(version => kept.TryGetValue(version.Id, out var entry) && version.IsOf(entry), version => version.Id);
+        return
+        [
+            .. current[true].Select(id => kept[id]),
+            .. current[false].Any() ? await LoadAsync([.. current[false]], cancellationToken) : [],
+        ];
     }
 
     public async Task<IReadOnlyList<CompendiumEntryId>> ListIdsInSeveralBooksAsync(
@@ -464,6 +477,19 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
 
     private static FilterDefinition<CompendiumEntryDocument> WithIds(IEnumerable<CompendiumEntryId> ids) =>
         Builders<CompendiumEntryDocument>.Filter.In(entry => entry.Id, ids.Select(id => id.Value));
+
+    private async Task<IReadOnlyList<CompendiumEntry>> LoadAsync(
+        IEnumerable<CompendiumEntryId> ids, CancellationToken cancellationToken)
+    {
+        var documents = await _entries.Find(WithIds(ids)).ToListAsync(cancellationToken);
+        CompendiumEntry[] entries = [.. documents.Select(document => document.ToEntry())];
+        foreach (var entry in entries)
+        {
+            cache.Keep(entry);
+        }
+
+        return entries;
+    }
 
     private async Task<IReadOnlyList<EntryVersion>> ReadVersionsAsync(
         FilterDefinition<CompendiumEntryDocument> filter, CancellationToken cancellationToken)

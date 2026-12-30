@@ -171,7 +171,7 @@ describe('lists of entries in the order of the plugin', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Add an item' }));
 
-    const coats = screen.getByRole('group', { name: 'Coat' });
+    const coats = await screen.findByRole('group', { name: 'Coat' });
     expect(
       within(coats)
         .getAllByRole('option')

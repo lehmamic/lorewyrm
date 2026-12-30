@@ -172,7 +172,7 @@ public sealed class CharacterImagesTests
     private ImageId Uploaded(UserId uploader)
     {
         var image = new StoredImage(ImageId.New(), "image/png", [1], uploader, WorldFactory.CreatedAt);
-        _context.Images.FindAsync(image.Id, Token).Returns(image);
+        _context.Images.Holds(image);
         return image.Id;
     }
 

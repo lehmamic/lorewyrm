@@ -33,7 +33,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public bool BundlesBringTheirCompendium { get; init; } = true;
 
-    public CollectionTraffic? Traffic { get; init; }
+    public IReadOnlyList<CollectionTraffic> Traffic { get; init; } = [];
 
     public IMongoDatabase Database => new MongoClient(ConnectionString).GetDatabase(DatabaseName);
 
@@ -86,10 +86,16 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
                 LeaveOutBundledCompendium(services);
             }
 
-            if (Traffic is { } traffic)
+            if (Traffic.Count > 0)
             {
                 var settings = MongoClientSettings.FromConnectionString(ConnectionString);
-                settings.ClusterConfigurator = traffic.Subscribe;
+                settings.ClusterConfigurator = cluster =>
+                {
+                    foreach (var traffic in Traffic)
+                    {
+                        traffic.Subscribe(cluster);
+                    }
+                };
                 services.AddSingleton<IMongoClient>(_ => new MongoClient(settings));
             }
 

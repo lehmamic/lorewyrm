@@ -105,7 +105,7 @@ public sealed class RulesContentCacheTests : IClassFixture<MongoFixture>
         await _server.Compendium.SaveAsync([Entry()], Token);
         Assert.Equal("Ember Dart", await NameAsync(_server));
 
-        await _server.Compendium.SaveAsync([Entry(name: Text("Renamed"))], Token);
+        await _server.Compendium.SaveAsync([Entry(name: Text("Renamed"), hash: "changed")], Token);
         Assert.Equal("Renamed", await NameAsync(_server));
         Assert.Equal("Renamed", Assert.Single(await _server.Compendium.ListNamesAsync(Dnd, WithBook, Token)).Name.Texts["en"]);
 
@@ -158,7 +158,7 @@ public sealed class RulesContentCacheTests : IClassFixture<MongoFixture>
         await _server.Compendium.SaveAsync([Entry()], Token);
         Assert.Equal("Ember Dart", await NameAsync(other));
 
-        await _server.Compendium.SaveAsync([Entry(name: Text("Renamed"))], Token);
+        await _server.Compendium.SaveAsync([Entry(name: Text("Renamed"), hash: "changed")], Token);
         _clock.Advance(RulesContentCache.CheckInterval);
 
         Assert.Equal("Renamed", await NameAsync(other));
@@ -169,7 +169,7 @@ public sealed class RulesContentCacheTests : IClassFixture<MongoFixture>
     {
         await _server.Compendium.SaveAsync([Entry()], Token);
         Assert.Equal("Ember Dart", await NameAsync(_server));
-        await new MongoCompendiumRepository(_database).SaveAsync([Entry(name: Text("Renamed"))], Token);
+        await new MongoCompendiumRepository(_database, new CompendiumEntryCache()).SaveAsync([Entry(name: Text("Renamed"), hash: "changed")], Token);
 
         _clock.Advance(RulesContentCache.MaxAge);
 
@@ -208,7 +208,7 @@ public sealed class RulesContentCacheTests : IClassFixture<MongoFixture>
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => _server.Cache.ChangeAsync(async () =>
         {
-            await new MongoCompendiumRepository(_database).SaveAsync([Entry(name: Text("Half written"))], Token);
+            await new MongoCompendiumRepository(_database, new CompendiumEntryCache()).SaveAsync([Entry(name: Text("Half written"), hash: "changed")], Token);
             throw new InvalidOperationException();
         }));
 
@@ -224,7 +224,7 @@ public sealed class RulesContentCacheTests : IClassFixture<MongoFixture>
         var before = await VersionAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            _server.Compendium.SaveAsync([Entry(name: Text("Renamed"))], new CancellationToken(canceled: true)));
+            _server.Compendium.SaveAsync([Entry(name: Text("Renamed"), hash: "changed")], new CancellationToken(canceled: true)));
 
         Assert.NotEqual(before, await VersionAsync());
     }
@@ -301,7 +301,7 @@ public sealed class RulesContentCacheTests : IClassFixture<MongoFixture>
             all with { Skip = 2, Take = 1 },
             all with { Access = SourceAccess.OnlyOpen },
         ];
-        var stored = new MongoCompendiumRepository(_database);
+        var stored = new MongoCompendiumRepository(_database, new CompendiumEntryCache());
 
         foreach (var search in searches.Concat(searches))
         {
@@ -447,8 +447,8 @@ public sealed class RulesContentCacheTests : IClassFixture<MongoFixture>
         public Server(IMongoDatabase database, IClock clock)
         {
             Cache = new RulesContentCache(database, new ContentPackWriteLock(), clock, NullLogger<RulesContentCache>.Instance);
-            Compendium = new CachedCompendiumRepository(new MongoCompendiumRepository(database), Cache);
-            Packs = new CachedContentPackRepository(new MongoContentPackRepository(database), Cache);
+            Compendium = new CachedCompendiumRepository(new MongoCompendiumRepository(database, new CompendiumEntryCache()), Cache);
+            Packs = new CachedContentPackRepository(new MongoContentPackRepository(database, new ContentPackCache()), Cache);
             Replacements = new CachedEntryReplacementRepository(new MongoEntryReplacementRepository(database), Cache);
             Plugins = new CachedRulePluginRepository(new MongoRulePluginRepository(database, new RulePluginCache()), Cache);
         }

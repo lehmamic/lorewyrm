@@ -20,7 +20,7 @@ public sealed class ImportTrafficTests : IAsyncLifetime
     private readonly ApiFactory _factory;
     private HttpClient _administrator = null!;
 
-    public ImportTrafficTests() => _factory = new ApiFactory { PackPath = string.Empty, Traffic = _traffic };
+    public ImportTrafficTests() => _factory = new ApiFactory { PackPath = string.Empty, Traffic = [_traffic] };
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 

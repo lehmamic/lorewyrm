@@ -24,7 +24,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     public async Task ARetiredLayerIsStoredAndOneWithoutTheFieldReadsAsLive()
     {
         var database = mongo.NewDatabase();
-        var repository = new MongoCompendiumRepository(database);
+        var repository = new MongoCompendiumRepository(database, new CompendiumEntryCache());
         var entry = Entry();
         var pack = ContentPackId.From("dnd-2024-sample");
         await repository.SaveAsync([entry.WithRetired(pack, WorldFactory.CreatedAt)], Token);
@@ -41,7 +41,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
 
         Assert.False(Assert.Single(await repository.FindByIdsAsync([entry.Id], Token)).IsRemoved);
 
-        var packs = new MongoContentPackRepository(database);
+        var packs = new MongoContentPackRepository(database, new ContentPackCache());
         await packs.SaveAsync(ContentPackFactory.Pack("1.0.0").Retire(WorldFactory.CreatedAt), Token);
         Assert.True((await packs.FindByIdAsync(pack, Token))!.IsRetired);
         await database.GetCollection<BsonDocument>(ContentPackDocument.CollectionName).UpdateManyAsync(
@@ -60,7 +60,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     [Fact]
     public async Task ARelatedEntryCountsOnlyWithWhatItsShownViewNames()
     {
-        var repository = new MongoCompendiumRepository(mongo.NewDatabase());
+        var repository = new MongoCompendiumRepository(mongo.NewDatabase(), new CompendiumEntryCache());
         var named = new EntryFacet("crafts", "dnd-2024:craft:grafter");
         await repository.SaveAsync(
             [
@@ -85,7 +85,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     {
         var database = mongo.NewDatabase();
         await new CompendiumEntryIndexes().CreateAsync(database, Token);
-        var repository = new MongoCompendiumRepository(database);
+        var repository = new MongoCompendiumRepository(database, new CompendiumEntryCache());
         var former = CompendiumEntryId.From("dnd-2024:spell:former");
         var removed = CompendiumEntryId.From("dnd-2024:spell:removed");
         var renamed = CompendiumEntryId.From("dnd-2024:spell:renamed");
@@ -114,7 +114,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     public async Task ADocumentWithoutReplacementsHasNoneAndNoField()
     {
         var database = mongo.NewDatabase();
-        var repository = new MongoCompendiumRepository(database);
+        var repository = new MongoCompendiumRepository(database, new CompendiumEntryCache());
         var entry = Entry();
         await repository.SaveAsync([entry], Token);
 
@@ -129,7 +129,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     public async Task ADocumentWithoutSummariesHasNoFieldAndStillReads()
     {
         var database = mongo.NewDatabase();
-        var repository = new MongoCompendiumRepository(database);
+        var repository = new MongoCompendiumRepository(database, new CompendiumEntryCache());
         var entry = Entry(variants: [new EntryVariant(Srd, SourceKind.Srd, null, Text("Open."))]);
         await repository.SaveAsync([entry], Token);
 
@@ -325,7 +325,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     public async Task CountsEveryEntryOncePerSourceWithoutRemovedOnes()
     {
         var database = mongo.NewDatabase();
-        var entries = new MongoCompendiumRepository(database);
+        var entries = new MongoCompendiumRepository(database, new CompendiumEntryCache());
         await entries.SaveAsync(
             [
                 Entry("dnd-2024:spell:a", sources: [Source(Book), Source(Book), Source("second-book")]),
@@ -335,7 +335,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
             ],
             Token);
 
-        var counts = await new MongoContentPackRepository(database).CountEntriesBySourceAsync(Token);
+        var counts = await new MongoContentPackRepository(database, new ContentPackCache()).CountEntriesBySourceAsync(Token);
 
         Assert.Equal(
             new Dictionary<string, int>
@@ -352,7 +352,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     public async Task CountsTheEntriesOfAPackPerTypeAcrossLayersAndOldDocuments()
     {
         var database = mongo.NewDatabase();
-        var repository = new MongoCompendiumRepository(database);
+        var repository = new MongoCompendiumRepository(database, new CompendiumEntryCache());
         var gone = WorldFactory.CreatedAt;
         await repository.SaveAsync(
             [
@@ -427,7 +427,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     public async Task ADocumentWithoutFormsHasNoFieldAndStillReads()
     {
         var database = mongo.NewDatabase();
-        var repository = new MongoCompendiumRepository(database);
+        var repository = new MongoCompendiumRepository(database, new CompendiumEntryCache());
         var entry = Entry(variants: [new EntryVariant(Srd, SourceKind.Srd, null, Text("Open."))]);
         await repository.SaveAsync([entry], Token);
 
@@ -942,7 +942,7 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     public async Task StoresAndLoadsAContentPack()
     {
         var database = mongo.NewDatabase();
-        var repository = new MongoContentPackRepository(database);
+        var repository = new MongoContentPackRepository(database, new ContentPackCache());
         var cover = ImageId.New();
         var pack = new ContentPack(
             ContentPackId.From("dnd-2024-sample"),
@@ -980,6 +980,100 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
             .CountDocumentsAsync(_ => true, cancellationToken: Token));
     }
 
+    [Fact]
+    public async Task TheNamesOfClosedBooksStayInTheDatabase()
+    {
+        var traffic = new CollectionTraffic(CompendiumEntryDocument.CollectionName);
+        var settings = MongoClientSettings.FromConnectionString(await MongoServer.StartAsync());
+        settings.ClusterConfigurator = traffic.Subscribe;
+        using var client = new MongoClient(settings);
+        var database = client.GetDatabase(mongo.NewDatabase().DatabaseNamespace.DatabaseName);
+        var repository = new MongoCompendiumRepository(database, new CompendiumEntryCache());
+        var longName = Text(string.Join(' ', Enumerable.Repeat("Ember", 200)));
+        await repository.SaveAsync(
+            [Layered("dnd-2024:spell:ember-dart", SrdLayer(), Layer(hash: "book") with { Name = longName })], Token);
+
+        var open = await traffic.MeasureAsync(() => repository.ListNamesAsync(Dnd, WithBook, Token));
+        var closed = await traffic.MeasureAsync(() => repository.ListNamesAsync(Dnd, SourceAccess.OnlyOpen, Token));
+
+        Assert.True(open > 1000);
+        Assert.InRange(closed, 1, 1000);
+    }
+
+    [Fact]
+    public async Task AKeptEntryIsReadAgainOnceAnotherServerChangedIt()
+    {
+        var database = mongo.NewDatabase();
+        var here = new MongoCompendiumRepository(database, new CompendiumEntryCache());
+        var elsewhere = new MongoCompendiumRepository(database, new CompendiumEntryCache());
+        var layer = Layer(hash: "one", facets: [new EntryFacet("level", "0")]);
+        CompendiumEntry[] states =
+        [
+            Layered("dnd-2024:spell:ember-dart", layer),
+            Layered("dnd-2024:spell:ember-dart", layer with { ContentHash = "two", Name = Text("Ember Bolt") }),
+            Layered("dnd-2024:spell:ember-dart", layer with { Facets = [new EntryFacet("level", "1")] }),
+            Layered("dnd-2024:spell:ember-dart", layer with { RemovedAt = WorldFactory.CreatedAt }),
+            Layered("dnd-2024:spell:ember-dart", layer with { RetiredAt = WorldFactory.CreatedAt }),
+            Layered("dnd-2024:spell:ember-dart", layer with { FirstImportedAt = layer.FirstImportedAt + Duration.FromDays(1) }),
+            Layered("dnd-2024:spell:ember-dart", layer with { Origin = PackOrigin.Plugin }),
+            Layered("dnd-2024:spell:ember-dart", layer, SrdLayer()),
+            Layered("dnd-2024:spell:ember-dart", layer),
+        ];
+        var other = Entry("dnd-2024:spell:fog-step");
+        await elsewhere.SaveAsync([other], Token);
+        var kept = Assert.Single(await here.FindByIdsAsync([other.Id], Token));
+
+        foreach (var state in states)
+        {
+            await elsewhere.SaveAsync([state], Token);
+
+            var found = (await here.FindByIdsAsync([state.Id, other.Id, state.Id], Token)).ToDictionary(entry => entry.Id);
+
+            Assert.Equal(2, found.Count);
+            Assert.Same(kept, found[other.Id]);
+            Assert.Equivalent(state.Layers, found[state.Id].Layers, strict: true);
+            Assert.Same(found[state.Id], Assert.Single(await here.FindByIdsAsync([state.Id], Token)));
+        }
+
+        await elsewhere.DeleteAsync(states[0].Id, Token);
+        Assert.Equal(other.Id, Assert.Single(await here.FindByIdsAsync([states[0].Id, other.Id], Token)).Id);
+    }
+
+    [Fact]
+    public async Task AKeptPackIsReadAgainOnceAnotherServerChangedIt()
+    {
+        var database = mongo.NewDatabase();
+        var here = new MongoContentPackRepository(database, new ContentPackCache());
+        var elsewhere = new MongoContentPackRepository(database, new ContentPackCache());
+        var later = WorldFactory.CreatedAt + Duration.FromDays(1);
+        var pack = ContentPackFactory.Pack("1.0.0", origin: PackOrigin.Plugin);
+        var own = ContentPackFactory.Pack("1.0.0");
+        ContentPack[] states =
+        [
+            pack,
+            pack.WithoutContentHash(),
+            pack.WithImportedAt(later),
+            pack.ReleaseFromPlugin(later),
+            own,
+            own.Retire(later),
+            own.Retire(later).CleanUp(later),
+            own.Retire(later).Restore(later),
+        ];
+
+        foreach (var state in states)
+        {
+            await elsewhere.SaveAsync(state, Token);
+
+            var found = Assert.Single(await here.ListAsync(Token));
+
+            Assert.Equivalent(state, found, strict: true);
+            Assert.Same(found, Assert.Single(await here.ListAsync(Token)));
+        }
+
+        await elsewhere.DeleteAsync(pack.Id, Token);
+        Assert.Empty(await here.ListAsync(Token));
+    }
+
     private static SourceKind KindOf(string source) => source == Srd ? SourceKind.Srd : SourceKind.Book;
 
     private static EntrySource Source(string source) => new(source, KindOf(source), null);
@@ -994,6 +1088,6 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
     {
         var database = mongo.NewDatabase();
         await new CompendiumEntryIndexes().CreateAsync(database, Token);
-        return (new MongoCompendiumRepository(database), database);
+        return (new MongoCompendiumRepository(database, new CompendiumEntryCache()), database);
     }
 }

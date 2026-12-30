@@ -1,8 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import { type FormEvent, useState } from 'react';
 
-import { Button, ButtonVariant, Combobox, Input } from '@lorewyrm/design-system';
+import { Button, ButtonVariant, Combobox, Input, Spinner } from '@lorewyrm/design-system';
 
+import { OfferStatus } from '../../rule-engine/rule-entries/use-offered-entries';
 import { useSheetPlay } from '../sheet-play';
 import { OwnItemForm } from './inventory-widget.styled';
 import { useEntryOptions } from './use-entry-options';
@@ -13,20 +14,23 @@ type AddEquipmentProps = Pick<WidgetProps, 'field' | 'pack' | 'localize'> & { on
 export function AddEquipment({ field, pack, localize, onAdd }: AddEquipmentProps) {
   const { t } = useLingui();
   const isFrozen = Boolean(useSheetPlay()?.isFrozen);
-  const { options, keepsOrder } = useEntryOptions(pack, isFrozen ? undefined : field.from, localize);
+  const [wasOpened, setWasOpened] = useState(false);
+  // Why: the items are most of a rule system, too much to load for each open sheet.
+  const offered = useEntryOptions(pack, wasOpened ? field.from : undefined, localize);
 
   return (
     <Combobox
       aria-label={t`Add an item`}
-      options={options}
+      options={offered.options}
       isDescriptionBelow
-      keepsOrder={keepsOrder}
+      keepsOrder={offered.keepsOrder}
       value={null}
       onValueChange={onAdd}
+      onOpenChange={(isOpen) => isOpen && setWasOpened(true)}
       disabled={isFrozen}
       placeholder={t`Add an item`}
       searchPlaceholder={t`Search items`}
-      emptyText={t`No item found`}
+      emptyText={offered.status === OfferStatus.Loading ? <Spinner label={t`Loading`} /> : t`No item found`}
     />
   );
 }

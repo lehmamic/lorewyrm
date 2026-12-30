@@ -7,6 +7,7 @@ using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
+using DmTool.Domain.RuleSystems;
 using Mediator;
 using Microsoft.Extensions.Logging;
 
@@ -47,19 +48,23 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
     {
         using var held = await writeLock.AcquireAsync(cancellationToken);
         var install = new InstallRulePluginCommand(bundle.Manifest, bundle.Script, bundle.Pack);
-        await ImportCompendiumAsync(bundle, install, cancellationToken);
+        var brought = await ImportCompendiumAsync(bundle, install, cancellationToken);
 
         var result = await installer.InstallAsync(install, cancellationToken);
         LogInstalled(result.PluginId, result.Installed);
+        if (brought is { } compendiumOfVersion)
+        {
+            await compendium.UpdateOwnershipAsync(compendiumOfVersion.SystemId, compendiumOfVersion.Packs, cancellationToken);
+        }
     }
 
-    private async Task ImportCompendiumAsync(
+    private async Task<(RuleSystemId SystemId, IReadOnlyList<ContentPackImport> Packs)?> ImportCompendiumAsync(
         RulePluginBundle bundle, InstallRulePluginCommand install, CancellationToken cancellationToken)
     {
         var plugin = await installer.PrepareAsync(install, cancellationToken);
         if (plugin.Removed is not null)
         {
-            return;
+            return null;
         }
 
         var (prepared, packProblems) = await compendium.PrepareAsync(bundle.Compendium, plugin.Manifest?.SystemId, cancellationToken);
@@ -88,7 +93,7 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
                 LogSkipped(manifest.SystemId.Value, manifest.Version.Value, prepared.Count);
             }
 
-            return;
+            return null;
         }
 
         string[] conflicts = [.. imports.Select(import => import.Conflict).Prepend(plugin.Conflict).OfType<string>()];
@@ -118,6 +123,8 @@ public sealed partial class InstallBundledRulePluginsCommandHandler(
                 LogWarned(manifest.SystemId.Value, warning);
             }
         }
+
+        return (manifest.SystemId, prepared);
     }
 
     private bool HasHigherPackInstalled(ContentPackImport import) =>

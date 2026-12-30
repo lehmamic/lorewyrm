@@ -71,6 +71,43 @@ public sealed class ContentPackRetirementTests
     }
 
     [Fact]
+    public void APluginReleasesItsPackAndTakesItBack()
+    {
+        var pack = ContentPackFactory.Pack("1.0.0", origin: PackOrigin.Plugin);
+
+        var released = pack.ReleaseFromPlugin(Earlier);
+
+        Assert.True(pack.ComesWithPlugin);
+        Assert.False(released.ComesWithPlugin);
+        Assert.Equal((PackOrigin.Plugin, Earlier), (released.Origin, released.ReleasedByPluginAt!.Value));
+        Assert.Equal(Earlier, released.ReleaseFromPlugin(Later).ReleasedByPluginAt);
+        Assert.Throws<DomainException>(() => released.Retire(Later));
+        Assert.True(released.ReturnToPlugin().ComesWithPlugin);
+    }
+
+    [Fact]
+    public void AContentPackIsNeverReleasedByAPlugin()
+    {
+        var pack = ContentPackFactory.Pack("1.0.0").ReleaseFromPlugin(Earlier);
+
+        Assert.False(pack.ComesWithPlugin);
+        Assert.Null(pack.ReleasedByPluginAt);
+    }
+
+    [Fact]
+    public void CopiesKeepTheReleaseButANewImportStartsWithoutIt()
+    {
+        var released = ContentPackFactory.Pack("1.0.0", origin: PackOrigin.Plugin).ReleaseFromPlugin(Earlier);
+
+        var next = ContentPackFactory.Pack("1.1.0", origin: PackOrigin.Plugin, importedAt: Later).Continuing(released);
+
+        Assert.Equal(Earlier, released.WithoutContentHash().ReleasedByPluginAt);
+        Assert.Equal(Earlier, released.WithImportedAt(Later).ReleasedByPluginAt);
+        Assert.Null(next.ReleasedByPluginAt);
+        Assert.True(next.ComesWithPlugin);
+    }
+
+    [Fact]
     public void ANewImportCarriesTheRetirement()
     {
         var installed = ContentPackFactory.Pack("1.0.0").Retire(Earlier).Restore(Later);

@@ -136,9 +136,26 @@ public sealed class InstallBundledRulePluginsTests
 
         await StartAsync(BundleWithPack(bundled, plugin: "1.0.1"));
 
-        Assert.Equal(expected, Assert.Single(await _context.ContentPacks.ListAsync(Token)).Version);
+        var pack = Assert.Single(await _context.ContentPacks.ListAsync(Token));
+        Assert.Equal((expected, true), (pack.Version, pack.ComesWithPlugin));
         Assert.Contains("dnd-2024@1.0.1", await InstalledAsync());
         Assert.Equal(expected == uploaded, _log.Entries.Any(entry => entry.Message.Contains($"{uploaded} is installed and higher")));
+    }
+
+    [Fact]
+    public async Task ABundleThatNoLongerBringsAPackReleasesItAndASecondStartSavesNothing()
+    {
+        await StartAsync(Bundle());
+        var next = Bundle("1.1.0") with { Compendium = [] };
+
+        await StartAsync(next);
+
+        Assert.False(Assert.Single(await _context.ContentPacks.ListAsync(Token)).ComesWithPlugin);
+        var saved = _context.ContentPacks.SavedCount;
+
+        await StartAsync(next);
+
+        Assert.Equal(saved, _context.ContentPacks.SavedCount);
     }
 
     [Fact]

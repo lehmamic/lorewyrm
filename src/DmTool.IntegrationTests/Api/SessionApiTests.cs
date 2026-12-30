@@ -28,7 +28,7 @@ public sealed class SessionApiTests(SharedApi factory)
         using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
         using var guest = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
         var campaignId = await host.CreateCampaignAsync();
-        await JoinAsync(host, guest, campaignId);
+        await host.JoinAsync(guest, campaignId);
         await host.GraphQLAsync(
             "mutation($input: ChangeCampaignRhythmInput!) { changeCampaignRhythm(input: $input) { campaign { id } } }",
             new { input = new { id = campaignId, rhythm = new { kind = "WEEKLY", slots = new[] { new { day = "FRIDAY", time = "19:00:00", weeks = Array.Empty<string>() } } } } });
@@ -96,7 +96,7 @@ public sealed class SessionApiTests(SharedApi factory)
         using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
         using var guest = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
         var campaignId = await factory.CreateCampaignWithBooksAsync(host, BookClient.SampleBook);
-        await JoinAsync(host, guest, campaignId);
+        await host.JoinAsync(guest, campaignId);
         var id = (await MutateAsync(host, "createSession", new { campaignId, title = "One" })).GetProperty("id").GetString()!;
         var sceneId = (await host.GraphQLAsync(
                 "mutation($input: CreateArticleInput!) { createArticle(input: $input) { article { id } } }",
@@ -149,7 +149,7 @@ public sealed class SessionApiTests(SharedApi factory)
         using var host = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
         using var guest = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
         var campaignId = await factory.CreateCampaignWithBooksAsync(host, BookClient.SampleBook);
-        await JoinAsync(host, guest, campaignId);
+        await host.JoinAsync(guest, campaignId);
         var characterId = await host.StartCharacterAsync(campaignId);
         await host.FinishCharacterAsync(characterId);
         var id = (await MutateAsync(host, "createSession", new { campaignId, title = "One" })).GetProperty("id").GetString()!;
@@ -310,21 +310,5 @@ public sealed class SessionApiTests(SharedApi factory)
         var payload = data.GetProperty(mutation);
         Assert.True(payload.GetProperty("errors").ValueKind == JsonValueKind.Null, payload.GetRawText());
         return payload.GetProperty("session");
-    }
-
-    private static async Task JoinAsync(HttpClient host, HttpClient guest, string campaignId)
-    {
-        var invited = await host.GraphQLAsync(
-            """
-            mutation($input: InviteToCampaignInput!) {
-              inviteToCampaign(input: $input) { campaign { membership { invitations { token } } } }
-            }
-            """,
-            new { input = new { id = campaignId, invitee = new { name = "Gus" }, role = "PLAYER" } });
-        var token = invited.GetProperty("data").GetProperty("inviteToCampaign").GetProperty("campaign")
-            .GetProperty("membership").GetProperty("invitations")[0].GetProperty("token").GetString();
-        await guest.GraphQLAsync(
-            "mutation($token: String!) { acceptInvitation(input: { token: $token }) { invitation { viewerIsMember } } }",
-            new { token });
     }
 }

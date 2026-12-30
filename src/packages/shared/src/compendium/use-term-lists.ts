@@ -39,7 +39,7 @@ export function useMarkTermLists(): MarkTermLists {
 
   return useCallback(
     (type, view, facts) => {
-      const components = { names: [lowered(t`Components`)], isTermList: true };
+      const components = { names: [lowered(t`Components`), 'components'], isTermList: true };
       const known = view ? namedFactsOf(view) : type === EntryType.Spell ? [components] : [];
       return facts.map((fact) => (isTermListIn(known, fact.label) ? { ...fact, isTermList: true } : fact));
     },

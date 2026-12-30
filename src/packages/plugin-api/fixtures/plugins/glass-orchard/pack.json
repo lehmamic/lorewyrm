@@ -53,6 +53,18 @@
   ],
   "entryViews": {
     "spell": {
+      "facts": [
+        {
+          "id": "parts",
+          "label": { "en": "Parts", "de": "Bestandteile" },
+          "path": "parts",
+          "format": "flags",
+          "flags": [
+            { "key": "breath", "label": { "en": "B", "de": "A" } },
+            { "key": "hand", "label": { "en": "H", "de": "H" } }
+          ]
+        }
+      ],
       "relations": [
         { "facet": "crafts", "reverse": { "label": { "en": "Charms", "de": "Zauberwerke" } } },
         { "facet": "season" },

@@ -1044,19 +1044,7 @@
         { "id": "throwing", "label": { "en": "Throwing tools", "de": "Wurfgerät" }, "tags": ["throwing"] },
         { "id": "hand", "label": { "en": "Hand tools", "de": "Handgerät" }, "tags": ["hand"] }
       ],
-      "facts": [
-        { "id": "heft", "label": { "en": "Heft", "de": "Wucht" }, "path": "heft" },
-        {
-          "id": "handling",
-          "label": { "en": "Handling", "de": "Handhabung" },
-          "path": "handling",
-          "format": "flags",
-          "flags": [
-            { "key": "wet", "label": { "en": "Wet", "de": "Nass" } },
-            { "key": "bothHands", "label": { "en": "Two hands", "de": "Beidhändig" } }
-          ]
-        }
-      ],
+      "facts": [{ "id": "heft", "label": { "en": "Heft", "de": "Wucht" }, "path": "heft" }],
       "sort": ["heft"]
     },
     "wear": {
@@ -1248,10 +1236,7 @@
           "label": { "en": "Handling", "de": "Handhabung" },
           "path": "handling",
           "format": "flags",
-          "flags": [
-            { "key": "wet", "label": { "en": "Wet", "de": "Nass" } },
-            { "key": "bothHands", "label": { "en": "Two hands", "de": "Beidhändig" } }
-          ]
+          "flags": [{ "key": "bothHands", "label": { "en": "Two hands", "de": "Beidhändig" } }]
         }
       ]
     }

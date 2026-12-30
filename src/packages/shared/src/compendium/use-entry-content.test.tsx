@@ -190,6 +190,29 @@ describe('useEntryContent', () => {
       ]);
     });
 
+    it('takes the facts out of the text of an entry without values when one is a list', async () => {
+      const description = 'Old song\n\n**Traits:** Wet\n\n**Kind:** Song\n\nIt hums.';
+      const others = [
+        { label: 'Kind', values: ['Tool'] },
+        { label: 'Age', values: ['Old'] },
+      ];
+
+      expect(await contentOf({ view, description, facets: others })).toEqual({
+        kind: 'card',
+        subtitle: 'Old song',
+        facts: [
+          { label: 'Age', value: 'Old' },
+          { label: 'Traits', value: 'Wet', isTermList: true },
+          { label: 'Kind', value: 'Song' },
+        ],
+        badges: [],
+        body: 'It hums.',
+        isLinked: true,
+      });
+      const plain = '**Kind:** Song\n\nIt hums.';
+      expect(await contentOf({ view, description: plain })).toMatchObject({ kind: 'other', body: plain });
+    });
+
     it('takes the fact with the very name before one that only starts alike', async () => {
       const alike = JSON.stringify({
         facts: [
@@ -201,9 +224,9 @@ describe('useEntryContent', () => {
       expect(listsOf(await contentOf({ view: alike, data, description: '**Trait origin** Wet' }))).toEqual([]);
     });
 
-    it('knows the components of a spell without a view', async () => {
+    it.each([Locale.English, Locale.German])('knows the components of a spell without a view in %s', async (locale) => {
       const description = '**Range:** Far\n\n**Components:** V, S';
-      const content = await contentOf({ type: 'spell', data: '{"level":1}', description });
+      const content = await contentOf({ type: 'spell', data: '{"level":1}', description }, locale);
 
       expect(listsOf(content)).toEqual(['Components']);
     });

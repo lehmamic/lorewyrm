@@ -1,6 +1,6 @@
 # Look up a short term of a list
 
-Short words such as `Wet` stand for a rule only where a text lists terms. There they open the popover and the details of their entry. In a sentence
+Short words such as `V` for a verbal component stand for a rule only where a text lists terms. There they open the popover and the details of their entry. In a sentence
 the same word stays plain.
 
 ## Sub-features
@@ -18,78 +18,88 @@ the same word stays plain.
 
 ## Driving it with verify.ts
 
-Preconditions: none. It installs the invented rule system `cinder-watch`, its free rules `cinder-watch-porters` and a book that covers the same
-entries, `cinder-watch-porters-ledger`.
+Preconditions: none. It installs the invented rule systems `glass-orchard`, whose free rules bring charms and their parts, and `cinder-watch`, and
+the book `glass-orchard-breath-notes`, which covers some of the same entries.
 
 - **Two layers:** the free rules and the book, which goes to the game master.
 
 ```steps admin
 http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/cinder-watch
 answer /"status": "(imported|updated|unchanged)"/
-http POST /admin/packages @tooling/verify/fixtures/content-packs/cinder-watch-porters
+http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/glass-orchard
 answer /"status": "(imported|updated|unchanged)"/
-http POST /admin/packages @tooling/verify/fixtures/content-packs/cinder-watch-porters-ledger
+http POST /admin/packages @tooling/verify/fixtures/content-packs/glass-orchard-breath-notes
 answer /"status": "(imported|updated|unchanged)"/
 signin
 click in navigation "Areas" link "Administration"
-click link "The Porters' Ledger"
+click link "The Breath Notes"
 click button "Show everyone"
-click in group "Greta Gamemaster" switch "The Porters' Ledger"
+click in group "Greta Gamemaster" switch "The Breath Notes"
 settle
 ```
 
 ```steps gm
 signin
-graphql mutation { createCampaign(input: { newWorld: { kind: OWN, name: "Well Lane", appearance: { color: TEAL } }, kind: CAMPAIGN, name: "Buckets at night", pitch: "Carry the Drip yoke through a Wet night.", ruleSystemId: "cinder-watch", startLevel: 1, party: { plannedPlayers: [] }, rhythm: { kind: BY_ARRANGEMENT, slots: [] }, appearance: { color: AMBER } }) { campaign { id world { worldId } } errors { ... on Error { message } } } }
-keep buckets createCampaign campaign id
-keep lane createCampaign campaign world worldId
-goto /campaigns/<buckets>/settings
-click in region "Books" switch "The Porters' Ledger"
+graphql mutation { createCampaign(input: { newWorld: { kind: OWN, name: "Dew Row", appearance: { color: TEAL } }, kind: CAMPAIGN, name: "A jar of dew", pitch: "Carry the Dew Glass to shelf B.", ruleSystemId: "glass-orchard", startLevel: 1, party: { plannedPlayers: [] }, rhythm: { kind: BY_ARRANGEMENT, slots: [] }, appearance: { color: AMBER } }) { campaign { id world { worldId } } errors { ... on Error { message } } } }
+keep jar createCampaign campaign id
+keep row createCampaign campaign world worldId
+goto /campaigns/<jar>/compendium/entries/glass-orchard%3Aspell%3Adew-glass
+see h1 "Dew Glass"
+```
+
+- **Without the book** the values of the free rules link.
+
+```steps gm
+see in main link ="B"
+see in main link ="H"
+goto /campaigns/<jar>/settings
+click in region "Books" switch "The Breath Notes"
 settle
 ```
 
-- **The entry.** The text of the book lists `Wet`, the free rules bring the values. Only the term in the list links.
+- **The entry.** The text is that of the book, the terms are those of the free rules. `B` links once, not on the shelf and not in the text.
 
 ```steps gm
-goto /campaigns/<buckets>/compendium/entries/cinder-watch%3Atool%3Adrip-yoke
-see h1 "Drip yoke"
-see in main text /Wet buckets hang from the yoke of the ledger/
-see in main link ="Wet"
-text in main definition /slow/ "Wet, slow"
+goto /campaigns/<jar>/compendium/entries/glass-orchard%3Aspell%3Adew-glass
+see h1 "Dew Glass"
+see in main text "The notes keep the jar of dew on shelf B."
+see in main link ="B"
+see in main link ="H"
 axe main
 shot entry
-hover in main link ="Wet"
-see text "The ledger counts every drop."
-click in main link ="Wet"
-see in complementary "Tool: Details" h2 "Soaked through"
+hover in main link ="B"
+see text "The notes count every breath of a charm."
+shot entry-popover
+click in main link ="B"
+see in complementary "Tool: Details" h2 "Breath part"
 shot entry-details
 ```
 
-- **A fact of the view,** for an entry without facts in its text.
+- **A charm that only the book has,** without any values.
 
 ```steps gm
-goto /campaigns/<buckets>/compendium/entries/cinder-watch%3Atool%3Arain-ladle
-see h1 "Rain ladle"
-see in main link ="Wet"
+goto /campaigns/<jar>/compendium/entries/glass-orchard%3Aspell%3Ashelf-song
+see h1 "Shelf Song"
+see in main link ="B"
 ```
 
-- **The popover** of the entry leads on to the popover of the term. In the pitch itself `Wet` is no link.
+- **The popover** of the entry leads on to the popover of the term. In the pitch itself `B` is no link.
 
 ```steps gm
-goto /campaigns/<buckets>
-see link ="Drip yoke"
-gone link ="Wet"
-hover link ="Drip yoke"
-see link ="Wet"
+goto /campaigns/<jar>
+see link ="Dew Glass"
+gone link ="B"
+hover link ="Dew Glass"
+see link ="B"
 shot popover
-hover link ="Wet"
-see text "The ledger counts every drop."
+hover link ="B"
+see text "The notes count every breath of a charm."
 shot popover-of-the-term
-click link ="Wet"
-see in complementary "Tool: Details" h2 "Soaked through"
+click link ="B"
+see in complementary "Tool: Details" h2 "Breath part"
 ```
 
-- **German and dark.** The German text comes from the free rules.
+- **German and dark.** `A` is the German term. The text of the book that is not translated keeps its English ones.
 
 ```steps gm
 goto /settings/appearance
@@ -98,9 +108,12 @@ click combobox "Language"
 click option "Deutsch"
 see h1 "Einstellungen"
 settle
-goto /campaigns/<buckets>/compendium/entries/cinder-watch%3Atool%3Adrip-yoke
-see h1 "Tropfjoch"
-see in main link ="Nass"
+goto /campaigns/<jar>/compendium/entries/glass-orchard%3Aspell%3Ashelf-song
+see h1 "Regallied"
+see in main link ="A"
+goto /campaigns/<jar>/compendium/entries/glass-orchard%3Aspell%3Adew-glass
+see h1 "Tauglas"
+see in main link ="B"
 shot entry-german-dark
 goto /settings/appearance
 click radio "Hell"
@@ -144,15 +157,15 @@ size 1440 900
 - **The start state again:** no campaign or world, and the book assigned to nobody.
 
 ```steps admin
-goto /admin/books/cinder-watch%3Aporters-ledger
-click in group "Greta Gamemaster" switch "The Porters' Ledger"
-see first text "Revoked The Porters' Ledger from Greta Gamemaster"
+goto /admin/books/glass-orchard%3Abreath-notes
+click in group "Greta Gamemaster" switch "The Breath Notes"
+see first text "Revoked The Breath Notes from Greta Gamemaster"
 settle
 ```
 
 ```steps gm
-graphql mutation { deleteCampaign(input: { id: "<buckets>" }) { errors { ... on Error { message } } } }
-graphql mutation { deleteWorld(input: { id: "<lane>" }) { errors { ... on Error { message } } } }
+graphql mutation { deleteCampaign(input: { id: "<jar>" }) { errors { ... on Error { message } } } }
+graphql mutation { deleteWorld(input: { id: "<row>" }) { errors { ... on Error { message } } } }
 ```
 
 ## Gotchas

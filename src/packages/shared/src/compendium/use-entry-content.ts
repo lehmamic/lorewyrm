@@ -23,7 +23,8 @@ export type EntryContentSource = {
 
 type EntryText = { subtitle: string | null; facts: EntryFact[]; body: string };
 
-export type CardContent = EntryText & { kind: 'card'; badges: EntryBadge[] };
+// Facts that stood in the running text keep the links to every name in them.
+export type CardContent = EntryText & { kind: 'card'; badges: EntryBadge[]; isLinked?: boolean };
 export type StatblockContent = EntryText & { kind: 'statblock'; badges: EntryBadge[]; abilities: EntryScore[] };
 export type EntryContent = CardContent | StatblockContent | (EntryText & { kind: 'other' });
 
@@ -65,7 +66,13 @@ export function useEntryContent() {
     const facets = markTermLists(entry.type, view, facetFacts(entry)).map(inReaderLanguage);
 
     if (!values) {
-      return { kind: EntryContentKind.Other, subtitle: null, facts: facets, body: description };
+      const text = splitDescription(description, { dropTables: false });
+      const named = markTermLists(entry.type, view, text.facts);
+      if (!named.some(({ isTermList }) => isTermList)) {
+        return { kind: EntryContentKind.Other, subtitle: null, facts: facets, body: description };
+      }
+      const others = facets.filter(({ label }) => named.every((fact) => fact.label !== label));
+      return { ...text, kind: EntryContentKind.Card, facts: [...others, ...named], badges: [], isLinked: true };
     }
     const { subtitle, facts: head, body } = splitDescription(description, { dropTables: values.scores.length > 0 });
     const facts = markTermLists(entry.type, view, head);

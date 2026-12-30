@@ -10,10 +10,7 @@ import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
 import { OpenEntryWithoutText } from '../links/open-entry-without-text';
 import { PeekFrame, PeekMessage } from '../links/peek-frame';
-import { PluginText } from '../links/plugin-text';
 import { MarkdownText } from '../markdown/markdown-text';
-import { useMeasures } from '../measures/use-measures';
-import { HeaderLineText } from '../plugin-display/header-line.styled';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { compendiumEntryPath } from '../routing/app-path';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
@@ -22,33 +19,23 @@ import type { compendiumPeekQuery } from './__generated__/compendiumPeekQuery.gr
 import { BookScope, useBookArguments, useBookScope } from './book-scope';
 import { CompendiumEntryView } from './compendium-entry-view';
 import { EntryCard } from './entry-card.styled';
-import { EntryFacts } from './entry-facts';
+import { EntryContentKind } from './entry-content-kind';
 import { EntryRarityBadge, EntryRarityName } from './entry-rarity';
-import { splitDescription } from './split-description';
-import { useMarkTermLists } from './use-term-lists';
+import { SpellCard } from './spell-card';
+import { useEntryContent } from './use-entry-content';
 
-// The text of an entry that only the plugin has. Its facts stand apart when one of them is a list of terms.
-function PackedText({ entry, text }: { entry: Entry; text: string }) {
-  const measures = useMeasures();
-  const markTermLists = useMarkTermLists();
-  const views = useRuleEntries()?.pack.entryViews;
-  const { subtitle, facts: head, body } = splitDescription(measures.text(text), { dropTables: false });
-  const facts = markTermLists(entry.type, views?.[entry.type], head);
+function PackedText({ entry, description }: { entry: Entry; description: string }) {
+  const view = useRuleEntries()?.pack.entryViews?.[entry.type];
+  const content = useEntryContent()({
+    type: entry.type,
+    description,
+    data: null,
+    view: view ? JSON.stringify(view) : null,
+    facets: [],
+  });
+  const text = content.body && <MarkdownText>{content.body}</MarkdownText>;
 
-  if (!facts.some(({ isTermList }) => isTermList)) {
-    return <MarkdownText>{measures.text(text)}</MarkdownText>;
-  }
-  return (
-    <EntryCard>
-      {subtitle && (
-        <HeaderLineText>
-          <PluginText>{subtitle}</PluginText>
-        </HeaderLineText>
-      )}
-      <EntryFacts facts={facts} isLinked />
-      {body && <MarkdownText>{body}</MarkdownText>}
-    </EntryCard>
-  );
+  return content.kind === EntryContentKind.Card ? <SpellCard {...content}>{text}</SpellCard> : text;
 }
 
 export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: string | null }) {
@@ -117,7 +104,7 @@ export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: str
           <EntryRarityBadge rarity={rarity} />
           {packed.description ? (
             <LinkScope self={{ kind: LinkKind.Compendium, id: packed.id }}>
-              <PackedText entry={packed} text={localize(packed.description)} />
+              <PackedText entry={packed} description={localize(packed.description)} />
             </LinkScope>
           ) : (
             ruleEntry?.isOpen && (

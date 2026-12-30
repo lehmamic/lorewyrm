@@ -900,13 +900,16 @@ describe('A character whose rules the client cannot run', () => {
   });
 });
 
+// The head of the page moves into the sheet, so its buttons are built anew once the sheet is calculated.
+const sheetIsShown = () => screen.findByRole('region', { name: 'Overview' });
+
 describe('A character with a locked option', () => {
   it('shows the stored values, keeps hit points editable and locks the level-up', async () => {
     const { container, user, host, patches, calls } = setUp({ lockedOptions: [locked] });
 
     expect(await screen.findByText('Fighter from Sample Handbook')).toBeInTheDocument();
-    expect(await screen.findByRole('region', { name: 'Overview' })).toHaveTextContent(/Armor Class\D*16/);
-    expect(await screen.findByRole('button', { name: 'Level up' })).toBeDisabled();
+    expect(await sheetIsShown()).toHaveTextContent(/Armor Class\D*16/);
+    expect(screen.getByRole('button', { name: 'Level up' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Change Armor Class' })).not.toBeInTheDocument();
     expect(host.deriveStats).not.toHaveBeenCalled();
     expect(calls).toEqual([]);
@@ -943,7 +946,8 @@ describe('A character with a locked option', () => {
     expect(await screen.findByText('Reed Mail from Sample Handbook')).toBeInTheDocument();
     expect(screen.getByText(/or the item is removed from the inventory/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Replace option' })).not.toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Level up' })).toBeDisabled();
+    await sheetIsShown();
+    expect(screen.getByRole('button', { name: 'Level up' })).toBeDisabled();
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('tab', { name: 'Inventory' }));
@@ -971,6 +975,7 @@ describe('A character with a locked option', () => {
     setUp({ lockedOptions: [{ ...locked, isChosen: false }] });
 
     expect(await screen.findByText('Fighter from Sample Handbook')).toBeInTheDocument();
+    await sheetIsShown();
     expect(await screen.findByRole('button', { name: 'Level up' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: 'Replace option' })).not.toBeInTheDocument();
   });
@@ -982,6 +987,7 @@ describe('Level-up', () => {
     const draft = workflowDraftFixture({ workflowId: 'level-up', stepId: 'features', state });
     const { user, calls } = setUp({ draft });
 
+    await sheetIsShown();
     await user.click(await screen.findByRole('button', { name: 'Discard' }));
     expect(await screen.findByRole('button', { name: 'Level up' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: 'Discard' })).not.toBeInTheDocument();
@@ -1001,12 +1007,14 @@ describe('Level-up', () => {
   it('is not offered at the highest level', async () => {
     setUp({ state: JSON.stringify({ ...hero, level: 20 }) });
 
+    await sheetIsShown();
     expect(await screen.findByRole('button', { name: 'Change choices' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Level up' })).not.toBeInTheDocument();
   });
 
   it('can be started from the command bar', async () => {
     const { user, calls } = setUp();
+    await sheetIsShown();
     await screen.findByRole('button', { name: 'Level up' });
 
     await user.keyboard('{Control>}p{/Control}');

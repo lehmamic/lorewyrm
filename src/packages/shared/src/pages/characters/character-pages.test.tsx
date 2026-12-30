@@ -403,7 +403,8 @@ describe('CharacterPage', () => {
       characterFixture({ name: 'Aria', status: 'ACTIVE', state: JSON.stringify(fighter), draft: null }),
     ]);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
+    await sheetIsShown();
+    expect(screen.getByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
     expect(await screen.findByRole('region', { name: 'Overview' })).toHaveTextContent('Armor Class');
     expect(screen.queryByRole('link', { name: 'Continue' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
@@ -740,7 +741,8 @@ describe('CharacterWorkflowPage', () => {
     await user.click(screen.getByRole('button', { name: 'Finish' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe(page));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
+    await sheetIsShown();
+    expect(screen.getByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
     expect(calls.map(({ name }) => name).filter((name, at, all) => name !== all[at - 1])).toEqual([
       'saveCharacterDraft',
       'completeCharacterWorkflow',
@@ -1200,7 +1202,8 @@ describe('the aliases of a character', () => {
   it('are not shown to people who cannot edit', async () => {
     setUp(page, [characterFixture({ ...ready, viewerCanEdit: false })], rules);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
+    await screen.findByRole('region', { name: 'Hit protection' });
+    expect(screen.getByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'Aliases' })).not.toBeInTheDocument();
   });
 });

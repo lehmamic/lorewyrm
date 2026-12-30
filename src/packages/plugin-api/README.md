@@ -454,7 +454,7 @@ A value of the sheet has a button that rolls it when its field names one of the 
 
 ## Numbers with a sign
 
-`signed` of a field (API `1.50`) shows its number with a sign, such as `+2` for a proficiency bonus. Zero reads `+0`. It counts on the sheet, in the
+`signed` of a field of the widget `number`, `stat`, `resource` or `text` (API `1.50`) shows its number with a sign, such as `+2` for a proficiency bonus. Zero reads `+0`. It counts on the sheet, in the
 overviews of a character and on a printed sheet without a layout, also after the player has changed the value. A text stays as it is.
 
 ```json

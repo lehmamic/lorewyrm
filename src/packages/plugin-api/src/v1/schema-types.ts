@@ -1271,7 +1271,7 @@ export interface SheetField {
    */
   edit?: 'override' | 'play';
   /**
-   * Writes the sign of the number, such as +2, on the sheet, in its overviews and in print. Since API 1.50.
+   * Widgets number, stat, resource and text: writes the sign of a number, such as +2, on the sheet, in its overviews and in print. Since API 1.50.
    */
   signed?: boolean;
   action?: Roll;

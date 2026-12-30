@@ -4,7 +4,7 @@ export type BlockRun = { key: string; blocks: HeaderBlock[]; isFramed: boolean }
 
 export const keyOfBlock = (block: HeaderBlock) => ('part' in block ? `part ${block.part}` : `section ${block.section}`);
 
-// Why: a frame is named by its place, so that a section which appears in it does not mount the others again.
+// Why: a frame is named by what stands before it, so that a framed section which appears does not mount the others again.
 export function framedRuns(blocks: readonly HeaderBlock[], framed: ReadonlySet<Slug>): BlockRun[] {
   return blocks.reduce<BlockRun[]>((runs, block) => {
     const last = runs.at(-1);
@@ -14,7 +14,6 @@ export function framedRuns(blocks: readonly HeaderBlock[], framed: ReadonlySet<S
     if (last?.isFramed) {
       return [...runs.slice(0, -1), { ...last, blocks: [...last.blocks, block] }];
     }
-    const frames = runs.filter(({ isFramed }) => isFramed).length;
-    return [...runs, { key: `frame ${frames}`, blocks: [block], isFramed: true }];
+    return [...runs, { key: `frame after ${last?.key ?? 'nothing'}`, blocks: [block], isFramed: true }];
   }, []);
 }

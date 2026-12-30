@@ -17,6 +17,17 @@ export const ValueRollButton = styled(RollButton)`
       line-height: var(--line-height-tight);
       white-space: nowrap;
     `}
+
+  /* Beside the pencil of a narrow card there is no room for two digits and the dice. */
+  ${({ text }) =>
+    text.length === 3 &&
+    css`
+      @container card (max-width: 100px) {
+        & svg {
+          display: none;
+        }
+      }
+    `}
 `;
 
 export const RowRollButton = styled(RollButton)`

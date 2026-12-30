@@ -909,6 +909,7 @@ describe('framed sections that follow each other in a column', () => {
   it.each<[string, HeaderBlock[]]>([
     ['a column', together],
     ['a column with the avatar', [{ part: 'avatar' }, ...together]],
+    ['a frame of its own', [{ section: 'guard' }, { section: 'powers' }, { section: 'states' }]],
   ])('leave one alone in its box and keep its open dialog when the other appears in %s', async (_, blocks) => {
     const user = userEvent.setup();
     const { control } = renderHeader({ sheetPack: guardedApart(blocks), head: { parts } });

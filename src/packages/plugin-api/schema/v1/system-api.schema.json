@@ -2182,7 +2182,7 @@
           "enum": ["override", "play"]
         },
         "signed": {
-          "description": "Writes the sign of the number, such as +2, on the sheet, in its overviews and in print. Since API 1.50.",
+          "description": "Widgets number, stat, resource and text: writes the sign of a number, such as +2, on the sheet, in its overviews and in print. Since API 1.50.",
           "type": "boolean"
         },
         "action": { "$ref": "#/$defs/Roll" },

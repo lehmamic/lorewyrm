@@ -446,6 +446,7 @@ describe('AdminCleanupReferences', () => {
       search: null,
       locale: 'en',
       campaignId: null,
+      onlyRollTables: false,
       onlyUnlocked: false,
       cursor: null,
     });

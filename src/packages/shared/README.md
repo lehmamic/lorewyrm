@@ -45,6 +45,9 @@ environment, the session (`useSession`) and the router with the app shell.
 - `play.inventoryOrder` is the order of the player. `shownItems` sorts by it, `inventoryPatches` keeps it through every change and its undo.
 - `play.crafting` holds the running crafting work, each with a snapshot of its recipe. `character-sheet/crafting/crafting-patches.ts` builds every
   change of it and its undo.
+- `play.holding` holds what the character owns with facilities and turns. `character-sheet/holding/holding-patches.ts` builds every change of it and
+  its undo, `holding-state.ts` alone reads what is due and who is connected. The terms come from the hook `holding` of the plugin, the sheet of the
+  app puts them into a tab of its own, or under a sheet without tabs. `purse-patches.ts` pays for both crafting and holdings.
   `inventory-unpack.ts` alone turns a pack into its parts.
 - A state of an item (`itemState` of the plugin) marks a copy like being equipped does. `character-sheet/item-states.ts` alone says why it cannot
   be switched on, for the group and for the undo of a removal. `ItemStateRow` is one line of that group and knows no inventory.

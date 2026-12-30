@@ -12,6 +12,7 @@ internal static class CharacterPlay
     public const string Inventory = "inventory";
     public const string InventoryOrder = "inventoryOrder";
     public const string Crafting = "crafting";
+    public const string Holding = "holding";
     public const string Overrides = "overrides";
     public const string Notes = "notes";
     public const string NoteGroups = "noteGroups";
@@ -103,6 +104,8 @@ internal static class CharacterPlay
 
     public static void KeepDroppedCrafting(JsonObject before, JsonObject after) => KeepDropped(Crafting, before, after);
 
+    public static void KeepDroppedHolding(JsonObject before, JsonObject after) => KeepDropped(Holding, before, after);
+
     public static string AddTo(string state, string? play)
     {
         if (play is null)
@@ -133,7 +136,8 @@ internal static class CharacterPlay
     public static IEnumerable<string> ReferencesOf(JsonObject play) =>
         EntriesOf(play[Inventory] as JsonObject)
             .Concat((play[Conditions] as JsonObject ?? []).Select(condition => condition.Key))
-            .Concat(EntriesOf(play[Crafting] as JsonObject));
+            .Concat(EntriesOf(play[Crafting] as JsonObject))
+            .Concat(EntriesOf(play[Holding]?["facilities"] as JsonObject));
 
     public static bool ChangesCalculation(JsonObject before, JsonObject after) =>
         !JsonNode.DeepEquals(before[Inventory], after[Inventory]) || ChangesOverrides(before, after);

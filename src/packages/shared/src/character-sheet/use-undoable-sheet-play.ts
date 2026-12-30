@@ -10,7 +10,7 @@ type UndoableSheetPlay = {
   values: CharacterPlay;
   isFrozen: boolean;
   save: (patch: PlayPatch) => Promise<boolean>;
-  changeCurrent: (patchOf: PatchOf) => void;
+  changeCurrent: (patchOf: PatchOf) => Promise<boolean>;
 };
 
 export function useUndoableSheetPlay({ values, isFrozen, save, changeCurrent }: UndoableSheetPlay): SheetPlay {
@@ -20,16 +20,14 @@ export function useUndoableSheetPlay({ values, isFrozen, save, changeCurrent }: 
     (): SheetPlay => ({
       isFrozen,
       change: (patch) => void save(patch),
-      changeCurrent,
-      changeWithUndo: ({
-        title,
-        description,
-        patch,
-        undoPatch = inversePatch(values, patch),
-        onSaved,
-        onUndone,
-      }: UndoableChange) =>
-        save(patch).then((isSaved) => {
+      changeCurrent: (patchOf) => void changeCurrent(patchOf),
+      changeWithUndo: ({ title, description, onSaved, onUndone, ...change }: UndoableChange) => {
+        const undoPatch =
+          typeof change.patch === 'function'
+            ? change.undoPatch
+            : (change.undoPatch ?? inversePatch(values, change.patch));
+        const saving = typeof change.patch === 'function' ? changeCurrent(change.patch) : save(change.patch);
+        return saving.then((isSaved) => {
           if (!isSaved) {
             return false;
           }
@@ -40,14 +38,15 @@ export function useUndoableSheetPlay({ values, isFrozen, save, changeCurrent }: 
             onUndo: () => {
               onUndone?.();
               if (typeof undoPatch === 'function') {
-                changeCurrent(undoPatch);
-              } else {
+                void changeCurrent(undoPatch);
+              } else if (undoPatch) {
                 void save(undoPatch);
               }
             },
           });
           return true;
-        }),
+        });
+      },
     }),
     [changeCurrent, isFrozen, save, showUndo, values],
   );

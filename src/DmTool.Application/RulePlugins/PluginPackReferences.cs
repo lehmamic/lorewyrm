@@ -476,6 +476,11 @@ internal static partial class PluginPackReferences
         {
             CheckCurrencies("crafting.currencies", Items(crafting, "currencies"), errors);
         }
+
+        if (pack.TryGetProperty("holding", out var holding))
+        {
+            CheckCurrencies("holding.currencies", Items(holding, "currencies"), errors);
+        }
     }
 
     private static void CheckCurrencies(string where, IReadOnlyList<JsonElement> currencies, List<string> errors)

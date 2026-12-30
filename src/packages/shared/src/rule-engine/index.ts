@@ -12,6 +12,8 @@ export type {
   DifficultyRequest,
   DifficultyResult,
   Entry,
+  HoldingAnswer,
+  HoldingRequest,
   MigrateRequest,
   OptionDescriptionRequest,
   OptionDescriptions,

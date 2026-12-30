@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CharacterPlay } from '@lorewyrm/plugin-api';
 
-import { inversePatch, mergePatch, type PlayPatch } from './merge-patch';
+import { inversePatch, mergePatch, patchTo, type PlayPatch } from './merge-patch';
 
 const play: CharacterPlay = {
   used: { hitPoints: 4, rage: 1 },
@@ -24,5 +24,16 @@ describe('mergePatch', () => {
 
     expect(changed).toEqual(expected);
     expect(mergePatch(changed, inversePatch(play, patch))).toMatchObject(play);
+  });
+});
+
+describe('patchTo', () => {
+  it('replaces a value and removes the keys it no longer has', () => {
+    const from = { used: { rage: 1 }, notes: 'Hurt', values: { gold: 1, silver: 2 } };
+    const to = { values: { gold: 3, silver: 2 }, notes: 'Fine' };
+
+    expect(patchTo(from, to)).toEqual({ used: null, notes: 'Fine', values: { gold: 3 } });
+    expect(mergePatch(from, patchTo(from, to) as PlayPatch)).toEqual(to);
+    expect(patchTo(to, { ...to })).toEqual({});
   });
 });

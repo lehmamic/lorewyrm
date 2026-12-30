@@ -512,6 +512,48 @@ export type InventoryItem =
       note?: string;
     };
 /**
+ * One thing an order gives: a text, an entry for the inventory or money for the purse. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingYield".
+ */
+export type HoldingYield =
+  | {
+      text: LocalizedText;
+    }
+  | {
+      entry: EntryId;
+      count?: RollTableCount;
+    }
+  | {
+      money: RollTableCount;
+      /**
+       * Multiplies the money, such as 2d6 times 100.
+       */
+      times?: number;
+      /**
+       * Key of a numeric value of a character, such as an attribute or a resource.
+       */
+      currency: string;
+    };
+/**
+ * What an order or an event gave, already rolled. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "TurnResult".
+ */
+export type TurnResult =
+  | {
+      text: LocalizedText;
+    }
+  | {
+      entry: EntryId;
+      count: number;
+    }
+  | {
+      money: CraftingPrice;
+    };
+/**
  * A named mark of an action with either an entry or a text that explains it. Since API 1.27.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -571,7 +613,8 @@ export type PluginOperation =
   | 'describeOptions'
   | 'migrateStatblock'
   | 'statblockChoices'
-  | 'crafting';
+  | 'crafting'
+  | 'holding';
 export type GoldenCase1 = unknown;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -619,6 +662,13 @@ export type StatblockRows = StatblockRow[];
  * via the `definition` "ImageFile".
  */
 export type ImageFile = string;
+/**
+ * Days of building, 0 when it is there at once.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingDays".
+ */
+export type HoldingDays = number;
 
 /**
  * Contract of the rule system plugin API v1. Every type is a definition in $defs.
@@ -712,6 +762,7 @@ export interface PluginPack {
   statblock?: Statblock;
   loot?: Loot;
   crafting?: Crafting;
+  holding?: Holding;
   attribution?: LocalizedText2;
   initiative?: Initiative;
   rarity?: Rarity;
@@ -2016,6 +2067,50 @@ export interface CraftingCurrency {
   value: number;
 }
 /**
+ * Lets characters own a holding with facilities that take orders turn by turn. The plugin names it. Without it the app shows nothing about holdings. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Holding".
+ */
+export interface Holding {
+  name: LocalizedText;
+  plural: LocalizedText;
+  facilities: EntryFilter;
+  rules?: EntryFilter2;
+  /**
+   * The coins that pay for facilities and orders. The smallest has the value 1 and every value divides the next larger one.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  currencies: CraftingCurrency[];
+}
+/**
+ * Selects entries. All given conditions must match. Of anyTags one is enough, exceptIds are left out.
+ */
+export interface EntryFilter2 {
+  /**
+   * @minItems 1
+   */
+  types?: Slug[];
+  /**
+   * @minItems 1
+   */
+  tags?: Slug[];
+  /**
+   * @minItems 1
+   */
+  anyTags?: Slug[];
+  /**
+   * @minItems 1
+   */
+  ids?: EntryId[];
+  /**
+   * @minItems 1
+   */
+  exceptIds?: EntryId[];
+}
+/**
  * Text per locale. English is required, it is the fallback.
  */
 export interface LocalizedText2 {
@@ -2388,6 +2483,7 @@ export interface CharacterPlay {
   crafting?: {
     [k: string]: CraftingWork;
   };
+  holding?: HoldingState;
   /**
    * Further notes, one Markdown text per group, bound on the sheet as notes.<id>. Since API 1.34.
    */
@@ -2427,12 +2523,139 @@ export interface CraftingWork {
   pace?: number[];
 }
 /**
- * Coins of one currency of the crafting. Since API 1.52.
+ * Coins of one currency of the crafting or the holding. Since API 1.52.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingPrice".
  */
 export interface CraftingPrice {
+  amount: number;
+  currency: ValueKey;
+}
+/**
+ * The holding of a character while playing. Running works are snapshots of their terms. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingState".
+ */
+export interface HoldingState {
+  /**
+   * The number of the last turn the game master called.
+   */
+  called?: number;
+  /**
+   * By an id that is unique within the holding.
+   */
+  facilities?: {
+    [k: string]: HeldFacility;
+  };
+  /**
+   * The turns that were taken, by their number.
+   */
+  turns?: {
+    [k: string]: HoldingTurn;
+  };
+  /**
+   * The characters whose holdings this one wants to be connected with, by the id the app gives them. Connected are two that name each other.
+   */
+  partners?: {
+    [k: string]: true;
+  };
+}
+/**
+ * A facility of a holding. It is not usable yet while the work on its own size runs. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HeldFacility".
+ */
+export interface HeldFacility {
+  entry: EntryId;
+  size: HeldSize;
+  /**
+   * The work on a size that is not finished.
+   */
+  build?: {
+    size: HeldSize;
+    days: number;
+    done: number;
+  };
+  /**
+   * The order that is running.
+   */
+  order?: {
+    id: Slug;
+    name: LocalizedText;
+    days: number;
+    done: number;
+    /**
+     * @maxItems 20
+     */
+    yields?: HoldingYield[];
+  };
+}
+/**
+ * A size with the name it had when it was built. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HeldSize".
+ */
+export interface HeldSize {
+  id: Slug;
+  name: LocalizedText;
+}
+/**
+ * What happened in one turn. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingTurn".
+ */
+export interface HoldingTurn {
+  days: number;
+  /**
+   * @maxItems 200
+   */
+  orders?: TurnOrder[];
+  /**
+   * The facilities that were finished.
+   *
+   * @maxItems 200
+   */
+  built?: {
+    entry: EntryId;
+    size: HeldSize;
+  }[];
+  event?: {
+    table: EntryId;
+    /**
+     * @maxItems 100
+     */
+    results: TurnResult[];
+  };
+}
+/**
+ * An order in one turn. Without results it is not done yet. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "TurnOrder".
+ */
+export interface TurnOrder {
+  facility: string;
+  entry: EntryId;
+  name: LocalizedText;
+  /**
+   * Days that are left after the turn.
+   */
+  left: number;
+  cost?: CraftingPrice1;
+  /**
+   * @maxItems 20
+   */
+  results?: TurnResult[];
+}
+/**
+ * Coins of one currency of the crafting or the holding. Since API 1.52.
+ */
+export interface CraftingPrice1 {
   amount: number;
   currency: ValueKey;
 }
@@ -3427,4 +3650,172 @@ export interface CraftingHelpers {
    * Who can help. The plugin localizes it.
    */
   note?: string;
+}
+/**
+ * Asks what the holding of a character may have. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingRequest".
+ */
+export interface HoldingRequest {
+  character: CharacterDraft;
+  /**
+   * The facilities the character may use and those the holding has.
+   *
+   * @maxItems 1000
+   */
+  facilities: EntryId[];
+  /**
+   * The entries of holding.rules the character may use.
+   *
+   * @maxItems 1000
+   */
+  rules: EntryId[];
+}
+/**
+ * Without a holding the character may not have one. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingAnswer".
+ */
+export interface HoldingAnswer {
+  holding?: HoldingTerms;
+}
+/**
+ * What the holding of one character may have. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingTerms".
+ */
+export interface HoldingTerms {
+  /**
+   * The days that pass with one turn.
+   */
+  turnDays: number;
+  /**
+   * How many facilities the holding may have, per group of facilities.
+   *
+   * @maxItems 20
+   */
+  limits?: HoldingLimit[];
+  /**
+   * A facility that is missing cannot be built and takes no orders.
+   */
+  facilities: {
+    [k: string]: FacilityTerms;
+  };
+  /**
+   * Entries with a random table that gives the events of a turn.
+   *
+   * @maxItems 20
+   */
+  events?: EntryId[];
+  /**
+   * The plugin localizes it.
+   */
+  note?: string;
+}
+/**
+ * The most facilities of one group. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "HoldingLimit".
+ */
+export interface HoldingLimit {
+  id: Slug;
+  /**
+   * The plugin localizes it.
+   */
+  label: string;
+  max: number;
+}
+/**
+ * What one facility needs, costs and does. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "FacilityTerms".
+ */
+export interface FacilityTerms {
+  /**
+   * The id of the limit it counts for.
+   */
+  limit?: string;
+  /**
+   * How often the holding may have it, 1 without it.
+   */
+  copies?: number;
+  /**
+   * What the character needs, each met or not. The plugin localizes every text.
+   *
+   * @maxItems 50
+   */
+  requirements?: CraftingRequirement[];
+  /**
+   * From the smallest to the largest.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  sizes: FacilitySize[];
+  /**
+   * @maxItems 50
+   */
+  orders?: FacilityOrder[];
+}
+/**
+ * One size of a facility and what it takes to build it. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "FacilitySize".
+ */
+export interface FacilitySize {
+  id: Slug;
+  name: LocalizedText;
+  cost: CraftingPrice;
+  days: HoldingDays;
+  /**
+   * What it takes to get here from the size before. Without it the facility cannot be enlarged to this size.
+   */
+  enlarge?: {
+    cost: CraftingPrice;
+    days: HoldingDays;
+  };
+}
+/**
+ * Something a facility does when it is told to. Since API 1.56.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "FacilityOrder".
+ */
+export interface FacilityOrder {
+  id: Slug;
+  name: LocalizedText;
+  /**
+   * The plugin localizes it.
+   */
+  description?: string;
+  /**
+   * How long it takes. It is done with the turn that reaches these days.
+   */
+  days: number;
+  cost?: CraftingPrice;
+  /**
+   * What it gives when it is done.
+   *
+   * @maxItems 20
+   */
+  yields?: HoldingYield[];
+  /**
+   * What it needs, each met or not. The plugin localizes every text.
+   *
+   * @maxItems 50
+   */
+  requirements?: CraftingRequirement[];
+  /**
+   * The sizes that can do it, every size without it.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  sizes?: Slug[];
 }

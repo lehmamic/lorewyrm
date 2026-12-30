@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations, typeInMarkdownEditor } from '@lorewyrm/design-system/testing';
 import type { CharacterPlay, DerivedStats } from '@lorewyrm/plugin-api';
@@ -30,6 +30,7 @@ import { clickOutsideAct } from '../../test/click-outside-act';
 import { findDetails } from '../../test/find-details';
 import { renderApp } from '../../test/render-app';
 import { createSessionMutations } from '../../test/session-api';
+import { stubElementWidth } from '../../test/stub-element-width';
 import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
 import { createUnsavedInputProbe } from '../../test/unsaved-input-probe';
 import * as dice from '../../workflows/roll-dice';
@@ -530,17 +531,29 @@ describe('SessionRunPage, NPCs of the scene', () => {
     return app;
   }
 
-  const npcs = () => screen.findByRole('region', { name: 'NPCs' });
+  const npcs = async () => {
+    const block = await screen.findByRole('region', { name: 'NPCs' });
+    await within(block).findByRole('button', { name: 'Add an NPC' });
+    return block;
+  };
   const rows = async () =>
     within(await npcs())
       .queryAllByRole('listitem')
       .map(({ textContent }) => textContent);
+  const openForm = async (user: UserEvent) => {
+    const add = within(await npcs()).getByRole('button', { name: 'Add an NPC' });
+    if (add.getAttribute('aria-expanded') !== 'true') {
+      await user.click(add);
+    }
+  };
   const pick = async (user: UserEvent, name: RegExp) => {
-    await user.click(within(await npcs()).getByRole('button', { name: 'Add an NPC' }));
+    await openForm(user);
+    await user.click(within(await npcs()).getByRole('button', { name: 'NPC' }));
     await user.click(await screen.findByRole('option', { name }));
   };
   const options = async (user: UserEvent) => {
-    await user.click(within(await npcs()).getByRole('button', { name: 'Add an NPC' }));
+    await openForm(user);
+    await user.click(within(await npcs()).getByRole('button', { name: 'NPC' }));
     await screen.findByPlaceholderText('Search NPCs');
     const names = screen.queryAllByRole('option').map(({ textContent }) => textContent);
     await user.keyboard('{Escape}');
@@ -548,7 +561,7 @@ describe('SessionRunPage, NPCs of the scene', () => {
   };
 
   it('shows one row for each NPC with its role and where it comes from', async () => {
-    const { container } = openGate({ assigned: true, run: { npcs: [odaTonight] } });
+    const { container, user } = openGate({ assigned: true, run: { npcs: [odaTonight] } });
 
     await waitFor(async () =>
       expect(await rows()).toEqual([
@@ -563,6 +576,8 @@ describe('SessionRunPage, NPCs of the scene', () => {
     expect(within(block).getByRole('button', { name: 'Remove Bram from this scene' })).toBeInTheDocument();
     expect(within(block).getByRole('button', { name: 'Remove Oda from this session' })).toBeInTheDocument();
     expect(within(block).queryByRole('button', { name: /Remove (Mira|Captain Vex)/ })).not.toBeInTheDocument();
+    expect(within(block).queryByRole('radio')).not.toBeInTheDocument();
+    await openForm(user);
     expect(within(block).getByRole('radio', { name: 'This session' })).toBeChecked();
     await expectNoAxeViolations(container);
   });
@@ -574,7 +589,8 @@ describe('SessionRunPage, NPCs of the scene', () => {
       { people },
     );
 
-    expect(await within(await npcs()).findByText('No NPC in this scene yet.')).toBeInTheDocument();
+    await within(await npcs()).findByRole('button', { name: 'Add an NPC' });
+    expect(within(await npcs()).queryByRole('list')).not.toBeInTheDocument();
     expect(screen.getByText('This scene has no text yet.')).toBeInTheDocument();
     await pick(user, /Bram.*Cook/);
 
@@ -594,6 +610,7 @@ describe('SessionRunPage, NPCs of the scene', () => {
     await waitFor(async () => expect(await rows()).toHaveLength(4));
     expect(await options(user)).toEqual([]);
 
+    await openForm(user);
     await user.click(within(await npcs()).getByRole('radio', { name: 'Always in this scene' }));
     expect(await options(user)).toEqual(['Captain Vex', 'Oda Scribe']);
     await pick(user, /Oda/);
@@ -664,6 +681,7 @@ describe('SessionRunPage, NPCs of the scene', () => {
 
     await pick(user, /Bram/);
     expect(await screen.findByText('This NPC does not exist any more.')).toBeInTheDocument();
+    await openForm(user);
     await user.click(within(await npcs()).getByRole('radio', { name: 'Always in this scene' }));
     await pick(user, /Bram/);
     expect(await screen.findByText('This scene holds as many NPCs as it can.')).toBeInTheDocument();
@@ -686,6 +704,102 @@ describe('SessionRunPage, NPCs of the scene', () => {
     await openInitiative();
     await user.click(await screen.findByRole('button', { name: 'Encounter' }));
     expect(await screen.findByRole('group', { name: 'In this scene' })).toHaveTextContent('Ambush at the docks');
+  });
+});
+
+describe('SessionRunPage, side columns', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const headings = () => screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent);
+  const inOrder = async (width: number) => {
+    const size = stubElementWidth(width);
+    const app = openRun();
+    await current('The gate');
+    await screen.findByRole('region', { name: 'Characters' });
+    return { ...app, size };
+  };
+  const wide = ['NPCs', 'Characters', 'Where from', 'The gate', 'Encounters', 'Where to', 'Live notes'];
+  const narrow = ['The gate', 'NPCs', 'Characters', 'Encounters', 'Where to', 'Where from', 'Live notes'];
+
+  it('keeps the visible order in the document, beside the scene and below it', async () => {
+    const { size } = await inOrder(1200);
+    expect(headings()).toEqual(wide);
+
+    size.resize(800);
+    expect(headings()).toEqual(narrow);
+
+    size.resize(1200);
+    expect(headings()).toEqual(wide);
+  });
+
+  it('keeps the typed note, the open form and the focus when the width changes', async () => {
+    const { size, user } = await inOrder(1200);
+    const note = screen.getByRole('textbox', { name: 'Improvised…' });
+    await user.type(note, 'A bribe');
+    await user.click(within(region('NPCs')).getByRole('button', { name: 'Add an NPC' }));
+    const form = within(region('NPCs')).getByRole('radiogroup', { name: 'How long the NPC stays' });
+    const link = within(region('NPCs')).getByRole('link', { name: 'Captain Vex' });
+    act(() => link.focus());
+
+    for (const width of [800, 1200]) {
+      size.resize(width);
+
+      expect(screen.getByRole('textbox', { name: 'Improvised…' })).toBe(note);
+      expect(note).toHaveValue('A bribe');
+      expect(within(region('NPCs')).getByRole('radiogroup', { name: 'How long the NPC stays' })).toBe(form);
+      expect(within(region('NPCs')).getByRole('link', { name: 'Captain Vex' })).toBe(link);
+      expect(link).toHaveFocus();
+    }
+  });
+
+  it('lists who is here and opens a character beside the scene', async () => {
+    const characters = [
+      characterFixture({ name: 'Aria', status: 'ACTIVE' }),
+      characterFixture({ id: 'character-2', name: 'Bram', status: 'ACTIVE' }),
+      characterFixture({ id: 'character-3', name: 'Dorn', status: 'ACTIVE', owner: null, isCompanion: true }),
+    ];
+    const { user } = openRun({ characters }, { absentCharacterIds: ['character-2'] });
+    await current('The gate');
+
+    const here = await screen.findByRole('region', { name: 'Characters' });
+    expect(
+      within(here)
+        .getAllByRole('listitem')
+        .map(({ textContent }) => textContent),
+    ).toEqual([expect.stringMatching(/^AriaPlayed by /), 'DornAccompanies the group']);
+    await user.click(within(here).getByRole('link', { name: 'Aria' }));
+
+    await findDetails('Aria');
+    expect(screen.getByRole('heading', { level: 2, name: 'The gate' })).toBeInTheDocument();
+  });
+
+  it('shows the encounters of the session without a scene, and no empty lists', async () => {
+    openRun({
+      characters: [],
+      sessions: [sessionFixture({ plan: sessionPlanFixture(), run: sessionRunFixture() })],
+      encounters: [encounterFixture({ session: { __typename: 'Session', sessionId: 'session-1', title: 'One' } })],
+    });
+    await current('No scene yet');
+
+    expect(
+      within(await screen.findByRole('region', { name: 'More encounters of this session' })).getByText(/Ambush/),
+    ).toBeInTheDocument();
+    for (const name of ['NPCs', 'Characters', 'Encounters']) {
+      expect(screen.queryByRole('region', { name })).not.toBeInTheDocument();
+    }
+  });
+
+  it('leaves the text about its NPCs in the scene', async () => {
+    const { articles } = openRun();
+    articles[0]!.content = `${gate.content}\n\n## NPCs\nThe winch crew is tired.`;
+    await current('The gate');
+
+    const text = await screen.findByRole('region', { name: 'About the NPCs' });
+    expect(within(text).getByText('The winch crew is tired.')).toBeInTheDocument();
+    expect(within(region('NPCs')).queryByText('The winch crew is tired.')).not.toBeInTheDocument();
   });
 });
 

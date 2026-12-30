@@ -4,20 +4,99 @@ import { mainArea } from '@lorewyrm/design-system';
 
 export const SceneColumns = styled.div<{ $hasNotes: boolean }>`
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--space-6);
+
+  @container ${mainArea.fromTablet} {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+
+  @container ${mainArea.fromLaptop} {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 2.2fr) minmax(0, 1.2fr);
+    grid-template-rows: auto 1fr;
+  }
 
   ${({ $hasNotes }) =>
     $hasNotes &&
     css`
       @container ${mainArea.large} {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1.1fr) minmax(0, 1.4fr);
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 2.2fr) minmax(0, 1.2fr) minmax(0, 1.4fr);
       }
     `}
+`;
 
-  @container ${mainArea.belowLaptop} {
-    grid-template-columns: minmax(0, 1fr);
+const area = css`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+
+  &:empty {
+    display: none;
+  }
+`;
+
+// Placement is CSS only, so that a change of width never remounts an area.
+export const CastArea = styled.div`
+  ${area};
+
+  @container ${mainArea.fromTablet} {
+    grid-column: 2;
+  }
+
+  @container ${mainArea.fromLaptop} {
+    grid-column: 1;
+  }
+`;
+
+export const FromArea = styled.div`
+  ${area};
+
+  @container ${mainArea.fromTablet} {
+    grid-column: 2;
+  }
+
+  @container ${mainArea.fromLaptop} {
+    grid-column: 1;
+  }
+`;
+
+export const NowArea = styled.div`
+  ${area};
+
+  @container ${mainArea.fromTablet} {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+
+  @container ${mainArea.fromLaptop} {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+`;
+
+export const AheadArea = styled.div`
+  ${area};
+
+  @container ${mainArea.fromTablet} {
+    grid-column: 2;
+  }
+
+  @container ${mainArea.fromLaptop} {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+`;
+
+export const NotesArea = styled.div`
+  ${area};
+  grid-column: 1 / -1;
+
+  @container ${mainArea.large} {
+    grid-column: 4;
+    grid-row: 1 / span 2;
   }
 `;
 
@@ -32,12 +111,7 @@ export const NotesColumn = styled.section`
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  grid-column: 1 / -1;
   min-width: 0;
-
-  @container ${mainArea.large} {
-    grid-column: auto;
-  }
 `;
 
 export const ColumnHeader = styled.div`
@@ -70,16 +144,10 @@ export const PlainList = styled.ul`
   list-style: none;
 `;
 
-export const NpcAddRow = styled.div`
+export const NpcAddForm = styled.div`
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-2) var(--space-3);
-  min-width: 0;
-`;
-
-export const NpcAddTarget = styled.div`
-  flex: 1 1 calc(var(--space-12) * 4);
+  flex-direction: column;
+  gap: var(--space-3);
   min-width: 0;
 `;
 
@@ -206,7 +274,7 @@ export const EncounterLine = styled.li`
 
 export const EncounterFacts = styled.div`
   display: flex;
-  flex: 1;
+  flex: 1 1 calc(var(--space-12) * 3);
   flex-direction: column;
   gap: var(--space-0-5);
   min-width: 0;

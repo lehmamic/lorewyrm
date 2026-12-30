@@ -4,11 +4,13 @@ import { Combobox, Field } from '@lorewyrm/design-system';
 
 import type { NpcChoice } from './use-npc-choices';
 
-export function NpcPicker({ npcs, onPick }: { npcs: readonly NpcChoice[]; onPick: (npcId: string) => void }) {
+type NpcPickerProps = { npcs: readonly NpcChoice[]; onPick: (npcId: string) => void; label?: string };
+
+export function NpcPicker({ npcs, onPick, label }: NpcPickerProps) {
   const { t } = useLingui();
 
   return (
-    <Field label={t`Add an NPC`}>
+    <Field label={label ?? t`Add an NPC`}>
       <Combobox
         options={npcs.map(({ id, name, role, searchTexts }) => ({
           value: id,

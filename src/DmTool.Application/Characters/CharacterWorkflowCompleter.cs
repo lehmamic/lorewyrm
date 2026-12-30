@@ -1,5 +1,7 @@
+using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Characters.Play;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Characters;
 using DmTool.Domain.Compendium;
@@ -45,12 +47,43 @@ internal sealed class CharacterWorkflowCompleter(
         }
         else
         {
-            character.CompleteWorkflow(now);
+            var owned = engine.OpenForOwned((ruleSet.SystemId, ruleSet.Major), plugin, bookAccess);
+            await CompleteAsync(character, owned, now, cancellationToken);
             await calculator.CalculateAsync(character, ruleSet, bookAccess, cancellationToken);
         }
 
         await characters.UpdateAsync(character, cancellationToken);
 
         return new CompletedWorkflow(character, campaign, ruleSet, bookAccess);
+    }
+
+    // The rules leave a stored inventory alone, so it gets what the workflow changed about the starting one
+    private async Task CompleteAsync(
+        Character character, CharacterRuleSession session, Instant now, CancellationToken cancellationToken)
+    {
+        if (!CharacterPlay.HasOwnInventory(character))
+        {
+            character.CompleteWorkflow(now);
+            return;
+        }
+
+        var before = await calculator.FindStartingInventoryAsync(character, session, cancellationToken);
+        character.CompleteWorkflow(now);
+        var after = await calculator.FindStartingInventoryAsync(character, session, cancellationToken);
+        if (before is null || after is null)
+        {
+            return;
+        }
+
+        var play = CharacterPlay.Read(character.Play);
+        var editor = new InventoryEditor(
+            play[CharacterPlay.Inventory] as JsonObject,
+            CharacterPlay.CalculatedInventoryOf(character),
+            play[CharacterPlay.InventoryOrder] as JsonArray);
+        editor.ApplyStartingChange(before, after);
+        if (editor.Patch() is { Count: > 0 } patch)
+        {
+            character.ChangePlay(CharacterPlay.Patch(character.Play, patch.ToJsonString()).ToJsonString(), now);
+        }
     }
 }

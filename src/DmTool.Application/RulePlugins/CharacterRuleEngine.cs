@@ -36,14 +36,22 @@ public sealed class CharacterRuleEngine(
     public CharacterRuleSession Open((RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access) =>
         Open(system, plugin, access, lookup);
 
+    // For what a character already has, also from a closed book or a retired pack. Show nothing of it but ids and quantities.
+    internal CharacterRuleSession OpenForOwned((RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access) =>
+        Open(system, plugin, access, lookup, isOwned: true);
+
     internal CharacterRuleSession Open(
-        (RuleSystemId Id, int Major) system, RulePlugin? plugin, SourceAccess access, CompendiumEntryLookup entries)
+        (RuleSystemId Id, int Major) system,
+        RulePlugin? plugin,
+        SourceAccess access,
+        CompendiumEntryLookup entries,
+        bool isOwned = false)
     {
         var used = plugin ?? throw new RulePluginMissingException(system.Id, system.Major);
         return new CharacterRuleSession(
             engine,
             used,
-            (ids, cancellationToken) => LoadOpenAsync(ids, used, system.Id, access, entries, cancellationToken),
+            (ids, cancellationToken) => LoadOpenAsync(ids, used, system.Id, access, entries, isOwned, cancellationToken),
             cancellationToken => entries.LoadReplacementsAsync(system.Id, used, cancellationToken));
     }
 
@@ -53,6 +61,7 @@ public sealed class CharacterRuleEngine(
         RuleSystemId system,
         SourceAccess access,
         CompendiumEntryLookup entries,
+        bool isOwned,
         CancellationToken cancellationToken)
     {
         CompendiumEntryId[] wanted =
@@ -60,8 +69,8 @@ public sealed class CharacterRuleEngine(
             .. ids.Where(CompendiumEntryId.IsValid).Select(CompendiumEntryId.From).Where(id => id.SystemId == system),
         ];
         var existing = (await entries.FindAsync(wanted, cancellationToken, plugin))
-            .Where(found => !found.Value.IsRemoved)
-            .Select(found => (Requested: found.Key.Value, Reading: found.Value.Read(access)))
+            .Where(found => isOwned || !found.Value.IsRemoved)
+            .Select(found => (Requested: found.Key.Value, Reading: found.Value.Read(isOwned ? OpeningAllOf(found.Value, access) : access)))
             .ToLookup(found => found.Reading.Restricted);
 
         return new LoadedRuleEntries(
@@ -71,4 +80,10 @@ public sealed class CharacterRuleEngine(
                 StringComparer.Ordinal),
             existing[true].ToDictionary(found => found.Requested, found => found.Reading, StringComparer.Ordinal));
     }
+
+    private static SourceAccess OpeningAllOf(CompendiumEntry entry, SourceAccess access) =>
+        access.FollowedBy(new SourceAccess(
+            entry.Views.Where(view => view.Kind == SourceKind.Book)
+                .Select(view => BookId.Of(entry.SystemId, view.Source))
+                .ToHashSet()));
 }

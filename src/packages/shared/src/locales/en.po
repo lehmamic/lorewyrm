@@ -166,6 +166,10 @@ msgstr "{count, plural, one {Deleted # version} other {Deleted # versions}}"
 msgid "{count, plural, one {Nothing uses # of them.} other {Nothing uses # of them.}}"
 msgstr "{count, plural, one {Nothing uses # of them.} other {Nothing uses # of them.}}"
 
+#: src/packages/shared/src/session-run/fight-hazards.tsx
+msgid "{count} ×"
+msgstr "{count} ×"
+
 #: src/packages/shared/src/workflows/option-groups.tsx
 msgid "{count} chosen"
 msgstr "{count} chosen"
@@ -185,6 +189,10 @@ msgstr "{count} open"
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "{current} of {max}"
 msgstr "{current} of {max}"
+
+#: src/packages/shared/src/session-run/fight-hazards.tsx
+msgid "{current} of {max} hit points"
+msgstr "{current} of {max} hit points"
 
 #: src/packages/shared/src/character-sheet/use-hit-points.ts
 #: src/packages/shared/src/core-values/core-value-list.tsx
@@ -1036,6 +1044,10 @@ msgstr "Add entry"
 msgid "Add experience"
 msgstr "Add experience"
 
+#: src/packages/shared/src/hazards/add-hazard.tsx
+msgid "Add hazards and objects"
+msgstr "Add hazards and objects"
+
 #: src/packages/shared/src/session-run/loot-section.tsx
 msgid "Add it to the encounter."
 msgstr "Add it to the encounter."
@@ -1086,8 +1098,13 @@ msgid "Add to loot"
 msgstr "Add to loot"
 
 #: src/packages/shared/src/session-run/add-combatants-dialog.tsx
+#: src/packages/shared/src/session-run/fight-hazards.tsx
 msgid "Add to the fight"
 msgstr "Add to the fight"
+
+#: src/packages/shared/src/session-run/fight-hazards.tsx
+msgid "Add to the fight: {name}"
+msgstr "Add to the fight: {name}"
 
 #: src/packages/shared/src/npcs/npc-group-dialog.tsx
 msgid "Add to the group"
@@ -1118,6 +1135,7 @@ msgid "Added"
 msgstr "Added"
 
 #: src/packages/shared/src/encounters/add-combatant.tsx
+#: src/packages/shared/src/hazards/add-hazard.tsx
 msgid "Added {addedName}."
 msgstr "Added {addedName}."
 
@@ -2509,6 +2527,10 @@ msgstr "Copied from {0} on {1}"
 msgid "Copied from the compendium"
 msgstr "Copied from the compendium"
 
+#: src/packages/shared/src/session-run/fight-hazards.tsx
+msgid "Copies of {name}"
+msgstr "Copies of {name}"
+
 #: src/packages/shared/src/characters/transfer-character-dialog.tsx
 msgid "Copy {name} to another campaign"
 msgstr "Copy {name} to another campaign"
@@ -2562,6 +2584,10 @@ msgstr "Counting what disappears"
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Country"
 msgstr "Country"
+
+#: src/packages/shared/src/hazards/hazard-details.tsx
+msgid "Counts now: {currentLabel}"
+msgstr "Counts now: {currentLabel}"
 
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
@@ -2976,6 +3002,7 @@ msgstr "done"
 msgid "Done"
 msgstr "Done"
 
+#: src/packages/shared/src/session-run/fight-hazards.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
 msgid "Down"
 msgstr "Down"
@@ -3508,6 +3535,10 @@ msgstr "Fixed dates"
 msgid "Follows its base and stores only what differs."
 msgstr "Follows its base and stores only what differs."
 
+#: src/packages/shared/src/hazards/hazard-details.tsx
+msgid "Follows the group"
+msgstr "Follows the group"
+
 #: src/packages/shared/src/character-sheet/crafting/terms-fields.tsx
 msgid "For one person"
 msgstr "For one person"
@@ -3862,6 +3893,15 @@ msgstr "has not answered yet"
 msgid "Has this book"
 msgstr "Has this book"
 
+#: src/packages/shared/src/session-run/fight-group.tsx
+msgid "Hazard"
+msgstr "Hazard"
+
+#: src/packages/shared/src/hazards/encounter-hazards.tsx
+#: src/packages/shared/src/session-run/fight-hazards.tsx
+msgid "Hazards and objects"
+msgstr "Hazards and objects"
+
 #: src/packages/shared/src/character-sheet/header/hit-point-card.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
@@ -4019,6 +4059,18 @@ msgstr "In creation"
 msgid "In no active content pack"
 msgstr "In no active content pack"
 
+#: src/packages/shared/src/hazards/hazard-item.tsx
+msgid "In the initiative"
+msgstr "In the initiative"
+
+#: src/packages/shared/src/hazards/hazard-item.tsx
+msgid "In the initiative: {name}"
+msgstr "In the initiative: {name}"
+
+#: src/packages/shared/src/session-run/fight-hazards.tsx
+msgid "In the order of initiative with {initiative}"
+msgstr "In the order of initiative with {initiative}"
+
 #: src/packages/shared/src/session-run/initiative-tab.tsx
 msgid "In this scene"
 msgstr "In this scene"
@@ -4060,9 +4112,18 @@ msgstr "Inherited"
 msgid "Initiative"
 msgstr "Initiative"
 
+#: src/packages/shared/src/session-run/fight-hazards.tsx
+msgid "Initiative {initiative}"
+msgstr "Initiative {initiative}"
+
 #: src/packages/shared/src/session-run/fight-group.tsx
 msgid "Initiative of {groupName}"
 msgstr "Initiative of {groupName}"
+
+#: src/packages/shared/src/hazards/hazard-item.tsx
+#: src/packages/shared/src/session-run/fight-hazards.tsx
+msgid "Initiative of {name}"
+msgstr "Initiative of {name}"
 
 #: src/packages/shared/src/pages/admin/admin-plugin.tsx
 msgctxt "date of the installation"
@@ -4308,7 +4369,9 @@ msgstr "Lengths and weights in rule texts are converted for display."
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/value-popover.tsx
+#: src/packages/shared/src/hazards/hazard-item.tsx
 #: src/packages/shared/src/session-run/fight-group.tsx
+#: src/packages/shared/src/session-run/fight-hazards.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 #: src/packages/shared/src/workflows/option-more.tsx
 msgid "Less"
@@ -4332,6 +4395,11 @@ msgstr "Letter"
 msgid "Level"
 msgstr "Level"
 
+#: src/packages/shared/src/hazards/hazard-details.tsx
+msgctxt "level of a hazard"
+msgid "Level"
+msgstr "Level"
+
 #: src/packages/shared/src/character-sheet/features/use-entry-origin.ts
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
@@ -4343,6 +4411,18 @@ msgstr "Level {level}"
 #: src/packages/shared/src/workflows/creation-level.tsx
 msgid "Level {level} of {startLevel}"
 msgstr "Level {level} of {startLevel}"
+
+#: src/packages/shared/src/hazards/hazard-details.tsx
+msgid "Level {min}"
+msgstr "Level {min}"
+
+#: src/packages/shared/src/hazards/hazard-details.tsx
+msgid "Level of {name}"
+msgstr "Level of {name}"
+
+#: src/packages/shared/src/hazards/hazard-details.tsx
+msgid "Levels {min} to {max}"
+msgstr "Levels {min} to {max}"
 
 #: src/packages/shared/src/workflows/creation-level.tsx
 msgid "Levels of the creation"
@@ -4401,6 +4481,7 @@ msgstr "Load more"
 #: src/packages/shared/src/characters/draft-player-field.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
+#: src/packages/shared/src/hazards/hazard-details.tsx
 #: src/packages/shared/src/links/entry-hover-card.tsx
 #: src/packages/shared/src/links/open-entry-without-text.tsx
 #: src/packages/shared/src/links/peek-boundary.tsx
@@ -4757,7 +4838,9 @@ msgstr "Monthly"
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/character-sheet/widgets/hit-points-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/value-popover.tsx
+#: src/packages/shared/src/hazards/hazard-item.tsx
 #: src/packages/shared/src/session-run/fight-group.tsx
+#: src/packages/shared/src/session-run/fight-hazards.tsx
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "More"
 msgstr "More"
@@ -5241,6 +5324,10 @@ msgstr "No finished character belongs to this campaign yet."
 msgid "No groups"
 msgstr "No groups"
 
+#: src/packages/shared/src/hazards/encounter-hazards.tsx
+msgid "No hazard yet. Add traps, hazards or siege weapons."
+msgstr "No hazard yet. Add traps, hazards or siege weapons."
+
 #: src/packages/shared/src/session-run/fight-group.tsx
 msgid "No initiative yet"
 msgstr "No initiative yet"
@@ -5593,6 +5680,10 @@ msgstr "Not found"
 msgid "Not in the book, from {source}: {list}"
 msgstr "Not in the book, from {source}: {list}"
 
+#: src/packages/shared/src/session-run/fight-hazards.tsx
+msgid "Not in the initiative"
+msgstr "Not in the initiative"
+
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Not in this fight: {absent}"
 msgstr "Not in this fight: {absent}"
@@ -5648,8 +5739,13 @@ msgid "Not translated"
 msgstr "Not translated"
 
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
+#: src/packages/shared/src/hazards/hazard-item.tsx
 msgid "Note"
 msgstr "Note"
+
+#: src/packages/shared/src/hazards/hazard-item.tsx
+msgid "Note on {name}"
+msgstr "Note on {name}"
 
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Note what you want to prepare before the session."
@@ -6258,6 +6354,7 @@ msgstr "Other possessions"
 msgid "Other scene"
 msgstr "Other scene"
 
+#: src/packages/shared/src/session-run/fight-hazards.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
 msgid "Out of the fight"
 msgstr "Out of the fight"
@@ -6426,6 +6523,7 @@ msgid "Pick another world when the party travels. Only game masters see this."
 msgstr "Pick another world when the party travels. Only game masters see this."
 
 #: src/packages/shared/src/encounters/add-combatant.tsx
+#: src/packages/shared/src/hazards/add-hazard.tsx
 msgid "Pick as many as you need."
 msgstr "Pick as many as you need."
 
@@ -6712,6 +6810,14 @@ msgstr "Published"
 msgid "Published {published}"
 msgstr "Published {published}"
 
+#: src/packages/shared/src/session-run/fight-hazards.tsx
+msgid "Put into the initiative"
+msgstr "Put into the initiative"
+
+#: src/packages/shared/src/session-run/fight-hazards.tsx
+msgid "Put into the initiative: {name}"
+msgstr "Put into the initiative: {name}"
+
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 msgid "Put monsters, stat blocks and NPCs together and see how hard it is for your party."
 msgstr "Put monsters, stat blocks and NPCs together and see how hard it is for your party."
@@ -6869,6 +6975,7 @@ msgstr "Remove {label} from the fight"
 #: src/packages/shared/src/campaigns/party-editor.tsx
 #: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/encounters/combatant-item.tsx
+#: src/packages/shared/src/hazards/hazard-item.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
@@ -6973,6 +7080,7 @@ msgstr "Remove transition"
 #. placeholder {0}: removed.name
 #. placeholder {0}: task.text
 #: src/packages/shared/src/encounters/encounter-combatants.tsx
+#: src/packages/shared/src/hazards/encounter-hazards.tsx
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Removed {0}"
 msgstr "Removed {0}"
@@ -7684,6 +7792,10 @@ msgstr "Search entries"
 #: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
 msgid "Search facilities"
 msgstr "Search facilities"
+
+#: src/packages/shared/src/hazards/add-hazard.tsx
+msgid "Search hazards and objects"
+msgstr "Search hazards and objects"
 
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "Search in {label}"
@@ -8414,6 +8526,14 @@ msgstr "Take back the run"
 msgid "Take out of the campaign"
 msgstr "Take out of the campaign"
 
+#: src/packages/shared/src/session-run/fight-hazards.tsx
+msgid "Take out of the initiative"
+msgstr "Take out of the initiative"
+
+#: src/packages/shared/src/session-run/fight-hazards.tsx
+msgid "Take out of the initiative: {name}"
+msgstr "Take out of the initiative: {name}"
+
 #: src/packages/shared/src/statblocks/new-statblock.tsx
 msgid "Take over everything, then change it freely."
 msgstr "Take over everything, then change it freely."
@@ -8465,6 +8585,14 @@ msgstr "Temporary hit points of {owner}"
 #: src/packages/shared/src/session-logs/session-log-editor.tsx
 msgid "Text"
 msgstr "Text"
+
+#: src/packages/shared/src/hazards/hazard-details.tsx
+msgid "Text, values and rolls"
+msgstr "Text, values and rolls"
+
+#: src/packages/shared/src/hazards/hazard-details.tsx
+msgid "Text, values and rolls: {name}"
+msgstr "Text, values and rolls: {name}"
 
 #: src/packages/shared/src/feedback/use-error-toast.ts
 msgid "That did not work"
@@ -8544,6 +8672,7 @@ msgstr "The compendium could not be searched."
 
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/compendium/compendium-peek.tsx
+#: src/packages/shared/src/hazards/hazard-details.tsx
 msgid "The compendium has no such entry."
 msgstr "The compendium has no such entry."
 
@@ -8752,6 +8881,10 @@ msgstr "The rule system could not be loaded"
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx
 msgid "The rule system could not calculate this character"
 msgstr "The rule system could not calculate this character"
+
+#: src/packages/shared/src/hazards/hazard-details.tsx
+msgid "The rule system could not fit this to the party. It is shown as the compendium has it."
+msgstr "The rule system could not fit this to the party. It is shown as the compendium has it."
 
 #: src/packages/shared/src/workflows/runner-notices.tsx
 msgid "The rule system could not narrow down this step"
@@ -9110,6 +9243,7 @@ msgstr "This could not be finished"
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/compendium/compendium-entry-hover.tsx
 #: src/packages/shared/src/encounters/linked-encounters.tsx
+#: src/packages/shared/src/hazards/hazard-details.tsx
 #: src/packages/shared/src/links/entry-hover-card.tsx
 #: src/packages/shared/src/links/peek-boundary.tsx
 #: src/packages/shared/src/npcs/article-npcs.tsx

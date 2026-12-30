@@ -6,7 +6,7 @@ import { Badge, Button, ControlSize, IconButton, NumberInput, Tone } from '@lore
 
 import type { EntryRef } from '../links/entry-ref';
 import { GroupFighters, GroupRoot, GroupTurn } from './fight.styled';
-import { type Fighter, type FightGroup as Group, groupNameOf } from './fight-order';
+import { type Fighter, type FightGroup as Group, groupNameOf, isHazard } from './fight-order';
 import type { FightRules } from './fight-rules';
 import { type ChangeFighter, FighterRow } from './fighter-row';
 import { SideBadge } from './side-badge';
@@ -47,6 +47,7 @@ export function FightGroup({
   const { t } = useLingui();
   const ref = useRef<HTMLLIElement>(null);
   const groupName = groupNameOf(fighters);
+  const isOfHazard = isHazard(fighters[0]!);
   const labelOf = ({ name, number }: Fighter) =>
     number > 1 || fighters.filter((fighter) => fighter.name === name).length > 1 ? `${name} ${number}` : name;
 
@@ -68,11 +69,14 @@ export function FightGroup({
         <NumberInput
           aria-label={t`Initiative of ${groupName}`}
           value={initiative}
-          onValueChange={(next) =>
-            onInitiative(
-              next === null ? null : Math.max(-maximumInitiative, Math.min(maximumInitiative, Math.round(next))),
-            )
-          }
+          onValueChange={(next) => {
+            // An emptied field must not take a hazard out of the order, its own button does that
+            if (next !== null || !isOfHazard) {
+              onInitiative(
+                next === null ? null : Math.max(-maximumInitiative, Math.min(maximumInitiative, Math.round(next))),
+              );
+            }
+          }}
           decrementLabel={t`Less`}
           incrementLabel={t`More`}
         />
@@ -91,7 +95,7 @@ export function FightGroup({
             {t`Roll`}
           </Button>
         )}
-        <SideBadge side={fighters[0]!.side} />
+        {isOfHazard ? <Badge tone={Tone.Warning}>{t`Hazard`}</Badge> : <SideBadge side={fighters[0]!.side} />}
         {isActive && <Badge tone={Tone.Accent} icon={<Swords aria-hidden />}>{t`On turn`}</Badge>}
         {(canMoveUp || canMoveDown) && (
           <span>

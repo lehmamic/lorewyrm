@@ -21,7 +21,7 @@ import { NpcVitals } from '../npcs/npc-vitals';
 import { QueryBoundary } from '../relay/query-boundary';
 import { CharacterVitals } from './character-vitals';
 import { FighterHeader, FighterName, FighterRoot, FighterSpacer } from './fight.styled';
-import { type Fighter, isDown } from './fight-order';
+import { type Fighter, isDown, isHazard } from './fight-order';
 import type { FightRules } from './fight-rules';
 import { HeldVitals } from './held-vitals';
 import { useNpcVitalsContext } from './npc-vitals-context';
@@ -96,7 +96,17 @@ export function FighterRow({
         />
       </FighterHeader>
       {!isOut &&
-        (characterId ? (
+        (isHazard(fighter) ? (
+          fighter.maximumHitPoints !== null && (
+            <HeldVitals
+              name={label}
+              held={fighter}
+              rules={{ ...rules, conditions: null }}
+              isMaximumFixed
+              onChange={(change) => onChange(id, (current) => change(current))}
+            />
+          )
+        ) : characterId ? (
           <QueryBoundary
             fallback={<Spinner label={t`Loading`} />}
             errorFallback={

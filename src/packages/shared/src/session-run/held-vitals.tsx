@@ -16,6 +16,7 @@ type HeldVitalsProps = {
   held: HeldValues;
   rules: FightRules;
   onChange: (change: <T extends HeldValues>(held: T) => T) => void;
+  isMaximumFixed?: boolean;
 };
 
 function currentConditions({ conditions }: HeldValues, rules: FightRules): HeldValues['conditions'] {
@@ -50,7 +51,7 @@ function withCondition<T extends HeldValues>(held: T, entryId: string, level: nu
 }
 
 // Hit points and conditions that are no character sheet
-export function HeldVitals({ name, held, rules, onChange }: HeldVitalsProps) {
+export function HeldVitals({ name, held, rules, onChange, isMaximumFixed = false }: HeldVitalsProps) {
   const { t } = useLingui();
   const showUndo = useUndoToast();
   useLoadRuleEntries(held.conditions.map(({ entryId }) => entryId));
@@ -70,12 +71,15 @@ export function HeldVitals({ name, held, rules, onChange }: HeldVitalsProps) {
         damage={held.damage}
         temporary={held.temporaryHitPoints}
         onChange={(change) => onChange((current) => withPoints(current, change))}
-        onMaximumChange={(max) =>
-          onChange((current) => ({
-            ...current,
-            maximumHitPoints: max,
-            damage: Math.min(limitOf(max), current.damage),
-          }))
+        onMaximumChange={
+          isMaximumFixed
+            ? undefined
+            : (max) =>
+                onChange((current) => ({
+                  ...current,
+                  maximumHitPoints: max,
+                  damage: Math.min(limitOf(max), current.damage),
+                }))
         }
       />
       {rules.conditions && (

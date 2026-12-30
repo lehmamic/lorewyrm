@@ -1,15 +1,20 @@
-import { useMemo } from 'react';
+import { type ComponentProps, useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
+import { partyLevels } from '../hazards/hazard-row';
+import { HazardRules } from '../hazards/hazard-rules';
+import { useEncounterHazards } from '../hazards/use-encounter-hazards';
 import type { EntryRef } from '../links/entry-ref';
 import { LinkKind } from '../links/link-kind';
 import type { fightTracker_campaign$key } from './__generated__/fightTracker_campaign.graphql';
 import type { fightTracker_encounter$key } from './__generated__/fightTracker_encounter.graphql';
 import type { fightTracker_fight$key } from './__generated__/fightTracker_fight.graphql';
 import { EndedFight } from './ended-fight';
+import { FightHazards } from './fight-hazards';
 import { FightLineUp } from './fight-line-up';
 import type { Fighter } from './fight-order';
 import type { FightRules } from './fight-rules';
+import { fightHazards } from './hazard-list';
 import { preparedCombatantsOf } from './line-up';
 import { LootSection } from './loot-section';
 import { RunningFight } from './running-fight';
@@ -49,6 +54,9 @@ export function FightTracker({
           companionArticleId
         }
         ...useLineUpSources_campaign
+        rulePlugin {
+          ...hazardRules_plugin
+        }
       }
     `,
     campaignRef,
@@ -59,6 +67,7 @@ export function FightTracker({
         id
         title
         usesActiveParty
+        ...useEncounterHazards_encounter
         combatants {
           id
           name
@@ -96,6 +105,7 @@ export function FightTracker({
     fightRef,
   );
   const sources = useLineUpSources(campaign, statblockTypes);
+  const { rows: hazardRows, change: changeHazards } = useEncounterHazards(encounter);
   const { id, title, usesActiveParty, combatants } = encounter;
   const party = useMemo(() => {
     const sheets = new Map(campaign.characters.map((sheet) => [sheet.id, sheet]));
@@ -132,8 +142,23 @@ export function FightTracker({
       combatants={preparedCombatantsOf(combatants)}
       sources={sources}
       onCancel={onCancel}
+      hasHazards={hazardRows.length > 0}
+      renderHazards={(chosen) => hazardsOf({ party: partyLevels(chosen), isStarted: false })}
     />
   );
+
+  const hazardsOf = (props: Omit<ComponentProps<typeof FightHazards>, 'campaignId' | 'hazards' | 'hazardRules'>) => {
+    const listed = fightHazards(hazardRows, props.isStarted === false ? [] : (state?.fight.fighters ?? []));
+    return (
+      listed.length > 0 && (
+        <HazardRules plugin={campaign.rulePlugin}>
+          {(hazardRules) => (
+            <FightHazards campaignId={sources.scope.campaignId} hazards={listed} hazardRules={hazardRules} {...props} />
+          )}
+        </HazardRules>
+      )
+    );
+  };
 
   if (!fight || !state) {
     return lineUp();
@@ -153,10 +178,18 @@ export function FightTracker({
     />
   );
 
+  // The levels the rule system fits the hazards to are those of the characters in the fight
+  const levels = partyLevels(
+    state.fight.fighters.flatMap(({ characterId }) =>
+      characterId === null ? [] : [{ level: encounter.party.find((one) => one.characterId === characterId)?.level }],
+    ),
+  );
+
   if (fight.endedAt) {
     return (
       <EndedFight sessionId={sessionId} encounterId={id} round={fight.round} renderLineUp={lineUp}>
         {loot()}
+        {hazardsOf({ party: levels })}
       </EndedFight>
     );
   }
@@ -173,6 +206,14 @@ export function FightTracker({
       isLootShown={isLootShown}
       onShowLoot={onShowLoot}
       renderLoot={loot}
+      hazards={(controls) =>
+        hazardsOf({
+          party: levels,
+          controls,
+          onLevelChange: (hazardId, level) =>
+            changeHazards((current) => current.map((row) => (row.id === hazardId ? { ...row, level } : row))),
+        })
+      }
     />
   );
 }

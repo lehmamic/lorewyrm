@@ -842,6 +842,51 @@ public sealed class ImportContentPackTests
         Assert.Empty(_context.BookContent.All);
     }
 
+    [Theory]
+    [InlineData("open-flame", "offene-fl%C3%A4mme", null)]
+    [InlineData("open-flame", "open-flame", "#open-flame links to no heading of the 'de' text of the section")]
+    [InlineData("gone", "offene-flämme", "#gone links to no heading of the 'en' text of the section")]
+    [InlineData("", "offene-flämme", "# links to no heading of the 'en' text of the section")]
+    public async Task ChecksTheHeadingOfASectionLinkInTheLanguageOfTheLink(
+        string en, string de, string? problem)
+    {
+        var pack = Sample();
+        var magic = pack["books"]![1]!["chapters"]![0]!["sections"]!.AsArray();
+        magic[0]!["text"]!["en"] = $"[Schools](section:magic/schools#{en})";
+        magic[0]!["text"]!["de"] = $"[Schulen](section:magic/schools#{de})";
+        magic[1]!["text"]!["en"] = "## Open flame";
+        magic[1]!["text"]!["de"] = "## Offene Flämme";
+
+        if (problem is null)
+        {
+            Assert.Equal(5, (await Import(pack)).SectionsChanged);
+            return;
+        }
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+        Assert.Contains($"sample-book:magic/casting: section:magic/schools{problem}", exception.Problems);
+    }
+
+    [Fact]
+    public async Task ChecksAHeadingAgainstTheOriginalLanguageWhenTheTargetIsUntranslated()
+    {
+        var pack = Sample();
+        var magic = pack["books"]![1]!["chapters"]![0]!["sections"]!.AsArray();
+        magic[0]!["text"] = new JsonObject
+        {
+            ["en"] = "Schools.",
+            ["de"] = "[Schulen](section:magic/schools#open-flame) [Nichts](section:magic/schools#gone)",
+        };
+        magic[1]!["text"] = new JsonObject { ["en"] = "## Open flame" };
+        magic[1]!["untranslated"] = new JsonArray("de");
+
+        var exception = await Assert.ThrowsAsync<ContentPackRejectedException>(async () => await Import(pack));
+
+        Assert.Equal(
+            ["sample-book:magic/casting: section:magic/schools#gone links to no heading of the 'en' text of the section"],
+            exception.Problems);
+    }
+
     [Fact]
     public async Task KeepsTheNamesAPackGivesValues()
     {

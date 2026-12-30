@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 
 import { usePlatform } from '../platform/platform-context';
 
-export type BookPosition = { chapterId: string; sectionId: string };
+export type BookPosition = { chapterId: string; sectionId: string; heading?: string };
 
 type ReadableChapter = {
   readonly chapterId: string;

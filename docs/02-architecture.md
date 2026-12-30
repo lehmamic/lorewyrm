@@ -58,6 +58,8 @@ flowchart TD
     Shared --> Api
     Cli["@lorewyrm/cli"] --> Api
     Cli --> SignIn["@lorewyrm/browser-sign-in"]
+    Cli --> Headings["@lorewyrm/markdown-headings"]
+    Shared --> Headings
     Cli -. ships the built page .-> Preview
     Studio --> SignIn
 ```

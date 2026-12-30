@@ -40,6 +40,12 @@ These parts of `pack.json` are optional:
 | `![alt](images/<file>)` | Image of the pack |
 | `[Ember Dart](entry:<system>:<type>:<slug>)` | Opens the entry |
 | `[Resting](section:<chapter>/<section>)` | Another section of the same book |
+| `[Naps](section:<chapter>/<section>#<slug>)` | A heading in a section of the same book, also of the same section |
+
+The slug is the one GitHub gives the heading: lower case, without punctuation, spaces as `-`, and `-1`, `-2` for a heading that is there again.
+`## 30 feet down` is `30-feet-down`, also for a reader who sees metres. It is per language: a link in the `de` text names the `de` heading of
+the target section, or the heading of the original language when the section has no `de` text. The import and `pack validate` report a heading
+that does not exist. This needs plugin API 1.59.
 
 A source of the kind `srd` is open for everyone. With chapters in `books` it is on the shelf as a readable book, with its `license` and
 `attribution`.

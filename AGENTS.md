@@ -44,6 +44,7 @@ Read the page before you work on its topic:
 | `src/packages/plugin-api/` | Contract for rule plugins, on npm |
 | `src/packages/cli/` | `lorewyrm` CLI, on npm. Knows no rule system and no rule of this repository |
 | `src/packages/browser-sign-in/` | Sign-in through the browser, bundled into the CLI and the Studio |
+| `src/packages/markdown-headings/` | Slugs of the headings in book texts, for the reader and the CLI |
 | `src/packages/plugin-host-worker/` | Web worker that runs plugins |
 | `src/packages/plugin-preview/` | Page of `lorewyrm plugin preview`: only the character sheet, built into the CLI package |
 | `src/systems/<id>/` | Fetched releases of rule plugins, not in git. Versions in `rule-plugins.json` |

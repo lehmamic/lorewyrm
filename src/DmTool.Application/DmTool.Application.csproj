@@ -10,6 +10,7 @@
 
     <ItemGroup>
         <PackageReference Include="JsonSchema.Net"/>
+        <PackageReference Include="Markdig"/>
         <PackageReference Include="Mediator.Abstractions"/>
         <PackageReference Include="Mediator.SourceGenerator">
             <PrivateAssets>all</PrivateAssets>

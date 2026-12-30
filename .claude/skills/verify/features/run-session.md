@@ -7,7 +7,8 @@ reload, and start the session log.
 
 - `session-create` plans a session on the next date of the rhythm.
 - `encounter-build` adds opponents and links the encounter to the session.
-- `encounter-loot` says for a loot item of a row of several opponents whether each has it or only some.
+- `encounter-page` shows difficulty, characters, opponents and links in one column. Each opponent is a card with its controls below the name.
+- `encounter-loot` folds the loot of a row into one line that opens, and says for a loot item of a row of several opponents whether each has it or only some.
 - `encounter-scenes` links one encounter to several scenes.
 - `scene-run` starts with a scene, goes on to the next one and keeps the path and the live notes.
 - `scene-npcs` shows the NPCs of the running scene and adds one, for this session only or for good.
@@ -45,7 +46,7 @@ reload, and start the session log.
 - Tab `Scene`: the keys `1` to `9` open a scene under `Where to`, `Backspace` steps back.
 - Tab `Encounter`: `Start the fight` and, after the end, `Start again` with the choice of who takes part. In a running fight `Add combatants`,
   `Remove … from the fight` at a fighter and `Remove all: …` at a group.
-- Encounter, `Loot` at a row: `Each` or `Only some`, from two opponents in the row.
+- Encounter, `Loot` at a row: `Each` or `Only some`, from two opponents in the row. The line `Loot: …` in the card opens the list with the dice.
 - Tab `Encounter` in a running fight: `Loot` in the bar. After the end the loot stands below `This fight has ended`.
 - `Run session` on the page of the session. An encounter linked to it offers `Run initiative`.
 - A running session, tab `Scene`: `Other scene`, a scene under `Where to`, `Live notes`. In `NPCs` the button `Add an NPC` opens the field
@@ -664,12 +665,45 @@ size 320 700
 unscrolled dialog "Loot of Wax Guard"
 size 1440 900
 press "Escape"
+click button "Loot: 2d6 gold pieces, Amulet of Health"
 see in list "Loot" text "1 of 3"
 settle
 reload
+gone list "Loot"
+focus button "Loot: 2d6 gold pieces, Amulet of Health"
+press "Enter"
 see in list "Loot" text "1 of 3"
+beside in list "Loot" text "Average 7" button "Roll 2d6 gold pieces" 16
+click button "Roll 2d6 gold pieces"
+text in list "Loot" status /\d/
 graphql { myCampaigns { name encounters { id title } } }
 keep looted myCampaigns "The Dimming Lamps" encounters "Encounter 2" id
+```
+
+- **One column.** The order is the same in every width, and the explanation of the difficulty stands behind the hint.
+
+```steps gm
+above region "Difficulty" region "Characters taking part"
+above region "Characters taking part" region "Opponents and allies"
+above region "Opponents and allies" region "Scenes and session"
+flush region "Difficulty" region "Scenes and session"
+focus button "How the difficulty is rated"
+press "Enter"
+see dialog "How the difficulty is rated"
+press "Escape"
+axe article "Encounter 2"
+shot encounter-page
+size 1920 1080
+flush region "Difficulty" region "Scenes and session"
+shot encounter-page-wide
+size 375 800
+touch on
+unscrolled article "Encounter 2"
+shot encounter-page-phone
+click button ="Loot"
+tappable button "Loot: 2d6 gold pieces"
+touch off
+size 1440 900
 ```
 
 - **Loot during the fight.** The first guard falls, so its loot stands first. The view is kept in the address.

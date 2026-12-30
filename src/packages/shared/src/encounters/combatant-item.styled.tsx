@@ -1,5 +1,7 @@
 import { styled } from 'next-yak';
 
+import { Card, mainArea } from '@lorewyrm/design-system';
+
 export const CombatantItems = styled.ul`
   display: flex;
   flex-direction: column;
@@ -16,10 +18,20 @@ export const CombatantRoot = styled.li`
   border-bottom: var(--border-width) solid var(--border);
 `;
 
-export const CombatantLine = styled.div`
-  display: flex;
-  align-items: flex-start;
+export const CombatantCards = styled(CombatantItems)`
   gap: var(--space-2);
+`;
+
+export const CombatantCard = styled(Card)`
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+
+  @container ${mainArea.phone} {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 `;
 
 export const CombatantFacts = styled.div`
@@ -34,9 +46,15 @@ export const CombatantFacts = styled.div`
 
 export const CombatantHeading = styled.div`
   display: flex;
-  flex: 1 1 calc(var(--space-12) * 3);
-  flex-direction: column;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  gap: 0 var(--space-2);
   min-width: 0;
+
+  @container ${mainArea.phone} {
+    grid-column: 1;
+  }
 `;
 
 export const CombatantName = styled.span`
@@ -58,10 +76,21 @@ export const CombatantControls = styled.div`
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+
+  @container ${mainArea.phone} {
+    grid-column: 1 / -1;
+  }
 `;
 
-export const CombatantLoot = styled.div`
-  padding-left: var(--space-4);
-  border-left: var(--border-width) solid var(--border);
-  font-size: var(--font-size-sm);
+export const CombatantRemove = styled.div`
+  @container ${mainArea.phone} {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+  }
+`;
+
+export const CombatantLootArea = styled.div`
+  grid-column: 1 / -1;
+  min-width: 0;
 `;

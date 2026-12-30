@@ -10,7 +10,9 @@ reload, and start the session log.
 - `encounter-page` shows difficulty, characters, opponents and links in one column. Each opponent is a card with its controls below the name.
 - `encounter-loot` folds the loot of a row into one line that opens, and says for a loot item of a row of several opponents whether each has it or only some.
 - `encounter-scenes` links one encounter to several scenes.
-- `scene-run` starts with a scene, goes on to the next one and keeps the path and the live notes.
+- `scene-run` starts with a scene, goes on to the next one and keeps the path.
+- `live-notes` writes the notes of the session in the tool `Live notes` beside every tab, saves by itself, and keeps text and cursor while another
+  tool is shown or the panel is closed. Only the page of the running session has the tool, and leaving it closes the panel.
 - `scene-npcs` shows the NPCs of the running scene and adds one, for this session only or for good.
 - `scene-side` keeps the NPCs, the present characters and the encounters at the top of the columns beside the scene. From 1024 px of the main
   area "Where from" is left and "Where to" right of it, from 640 px both are right of it, below that they follow the scene.
@@ -49,8 +51,9 @@ reload, and start the session log.
 - Encounter, `Loot` at a row: `Each` or `Only some`, from two opponents in the row. The line `Loot: …` in the card opens the list with the dice.
 - Tab `Encounter` in a running fight: `Loot` in the bar. After the end the loot stands below `This fight has ended`.
 - `Run session` on the page of the session. An encounter linked to it offers `Run initiative`.
-- A running session, tab `Scene`: `Other scene`, a scene under `Where to`, `Live notes`. In `NPCs` the button `Add an NPC` opens the field
+- A running session, tab `Scene`: `Other scene`, a scene under `Where to`. In `NPCs` the button `Add an NPC` opens the field
   `NPC` with `This session` or `Always in this scene`. `Characters` and `Encounters` stand beside the scene.
+- A running session, any tab: the tool `Live notes` in the navigation `Tools`, ⌘J or Ctrl J, or `Open tool: Live notes` in the command bar.
 - A running session, tabs `NPCs` and `Characters`: a card opens the NPC or the sheet beside the page, `Here in this session` says who is there.
 - Page of the encounter: `Add a scene` under `Scenes`.
 - Page of the session, region `Session log`, `Write log`.
@@ -102,7 +105,7 @@ see in list "Scenes" link "The cellar door"
 shot encounter
 ```
 
-- **Run the scenes.** The group starts at the pier and follows the wax. The path and the live notes are there again after a reload.
+- **Run the scenes.** The group starts at the pier and follows the wax. The path is there again after a reload.
 
 ```steps gm
 click link "Open Session 1"
@@ -116,14 +119,87 @@ see button "Run initiative: Encounter 1"
 click in region "Where to" button /The cellar door.*if they follow the wax/
 see h2 "The cellar door"
 text list "Scenes that lead here" "Came from here"
-fill in region "Live notes" textbox "Notes of this session" "The miller lied about the keys."
-text in region "Live notes" status "Saving…"
-text in region "Live notes" status "Saved"
+gone switch "Live notes"
+settle
 reload
 see h2 "The cellar door"
 text list "Path so far" /Fog on the pier.*The cellar door/
-text in region "Live notes" textbox "Notes of this session" "The miller lied about the keys."
 shot scenes
+```
+
+- **Live notes beside the page.** They save by themselves, also when another tool is opened at once. One click leads back to the same place in the
+  text: what is typed next lands in the middle, where the cursor was.
+
+```steps gm
+click in navigation "Tools" button "Live notes"
+focused in complementary "Tool: Live notes" textbox "Notes of this session"
+type "The miller about the keys."
+text in complementary "Tool: Live notes" status "Saving…"
+text in complementary "Tool: Live notes" status "Saved"
+press "Home"
+press "ControlOrMeta+ArrowRight"
+press "ControlOrMeta+ArrowRight"
+type " lied"
+click in navigation "Tools" button "Compendium"
+see in complementary "Tool: Compendium" searchbox "Search the compendium"
+click in navigation "Tools" button "Live notes"
+focused in complementary "Tool: Live notes" textbox "Notes of this session"
+text in complementary "Tool: Live notes" textbox "Notes of this session" "The miller lied about the keys."
+type "!!"
+text in complementary "Tool: Live notes" textbox "Notes of this session" "The miller lied!! about the keys."
+click in complementary "Tool: Live notes" button "Close"
+gone complementary "Tool: Live notes"
+press "ControlOrMeta+j"
+focused in complementary "Tool: Live notes" textbox "Notes of this session"
+press "Backspace"
+press "Backspace"
+text in complementary "Tool: Live notes" textbox "Notes of this session" "The miller lied about the keys."
+text in complementary "Tool: Live notes" status "Saved"
+unscrolled complementary "Tool: Live notes"
+axe complementary "Tool: Live notes"
+shot live-notes
+settle
+reload
+text in complementary "Tool: Live notes" textbox "Notes of this session" "The miller lied about the keys."
+```
+
+- **Only while leading.** Leaving the page saves what was typed last and closes the panel. The page of the session has no such tool, and coming back
+  opens nothing by itself.
+
+```steps gm
+press "ControlOrMeta+j"
+press "ControlOrMeta+End"
+type " Ask twice."
+click link "Back to the session"
+see h2 "Session 1"
+gone complementary "Tool: Live notes"
+gone in navigation "Tools" button "Live notes"
+see in navigation "Tools" button "Details"
+click link "Run session"
+see h2 "The cellar door"
+see in navigation "Tools" button "Live notes"
+gone complementary "Tool: Live notes"
+press "ControlOrMeta+p"
+see dialog "Command bar"
+type ">Live notes"
+click in dialog "Command bar" option "Open tool: Live notes"
+focused in complementary "Tool: Live notes" textbox "Notes of this session"
+text in complementary "Tool: Live notes" textbox "Notes of this session" "The miller lied about the keys. Ask twice."
+click in complementary "Tool: Live notes" button "Close"
+```
+
+- **On a phone** the tool comes from below, like the others.
+
+```steps gm on web
+size 390 844
+click button ="Tools"
+click in dialog button "Live notes"
+text in dialog "Live notes" textbox "Notes of this session" "The miller lied about the keys. Ask twice."
+unscrolled dialog "Live notes"
+shot live-notes-phone
+press Escape
+gone dialog "Live notes"
+size 1440 900
 ```
 
 - **NPCs while leading.** The scene has no NPC yet. One joins for this session only and is still there after a reload. Then the same one is
@@ -142,7 +218,6 @@ see h2 "The cellar door"
 see in region "NPCs" link "Tallow"
 see in region "NPCs" text "Only this session"
 see in region "NPCs" button "Remove Tallow from this session"
-text in region "Live notes" textbox "Notes of this session" "The miller lied about the keys."
 click in region "NPCs" button "Add an NPC"
 click in region "NPCs" radio "Always in this scene"
 click in region "NPCs" button ="NPC"
@@ -240,6 +315,17 @@ text listitem "Wax Guard 1" /9\s*\/\s*13/
 text listitem "Wax Guard 2" /13\s*\/\s*13/
 click button "Next turn"
 see text /^Round 2/
+```
+
+- **The live notes during the fight** are the same, and the fight stays beside them.
+
+```steps gm
+press "ControlOrMeta+j"
+text in complementary "Tool: Live notes" textbox "Notes of this session" "The miller lied about the keys. Ask twice."
+see text /^Round 2/
+unscrolled main
+shot fight-live-notes
+click in complementary "Tool: Live notes" button "Close"
 ```
 
 - **Conditions of a monster.** Several in one opening, a level up and down, and what one does. They are there again after a reload, and the
@@ -463,7 +549,7 @@ see in article "Game master log" in region "Secret part" text /miller lied/
 shot log
 graphql { mySessions { title logs { text secret } } }
 answer /"text": "## Scenes\\n\\n- Fog on the pier\\n- The cellar door"/
-answer /"secret": "## Live notes\\n\\nThe miller lied about the keys."/
+answer /"secret": "## Live notes\\n\\nThe miller lied about the keys. Ask twice."/
 ```
 
 - **The scenes of a played session are marked,** and a later session says where they were played. The second session is deleted again and the

@@ -28,7 +28,8 @@ public sealed record CampaignModel(
     Instant? UpdatedAt,
     [property: GraphQLDescription("Whether a game master ordered the books. Otherwise the newest one wins.")] bool HasBookOrder,
     [property: GraphQLDescription("Only what a game master has set; every other option has the default of the plugin.")]
-    IReadOnlyList<RuleOptionSettingModel> RuleOptions)
+    IReadOnlyList<RuleOptionSettingModel> RuleOptions,
+    [property: GraphQLDescription("Whether a game master chose the rhythm. A new campaign plays by arrangement until then.")] bool IsRhythmChosen)
 {
     public static CampaignModel From(CampaignResponse campaign) =>
         new(
@@ -49,5 +50,6 @@ public sealed record CampaignModel(
             campaign.CreatedAt,
             campaign.UpdatedAt,
             campaign.HasBookOrder,
-            [.. campaign.RuleOptions.Select(RuleOptionSettingModel.From)]);
+            [.. campaign.RuleOptions.Select(RuleOptionSettingModel.From)],
+            campaign.IsRhythmChosen);
 }

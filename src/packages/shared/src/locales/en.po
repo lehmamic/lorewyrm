@@ -2328,6 +2328,10 @@ msgstr "Close the tool panel"
 msgid "Clues"
 msgstr "Clues"
 
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "Collapse all"
+msgstr "Collapse all"
+
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Colour"
 msgstr "Colour"
@@ -3363,6 +3367,10 @@ msgstr "Everything you print is laid out for this paper."
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Existing world"
 msgstr "Existing world"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "Expand all"
+msgstr "Expand all"
 
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Expected in this session"
@@ -4462,7 +4470,7 @@ msgstr "List"
 
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-run/live-notes.tsx
-#: src/packages/shared/src/session-run/session-runner.tsx
+#: src/packages/shared/src/side-tools/core-side-tools.tsx
 msgid "Live notes"
 msgstr "Live notes"
 
@@ -6665,6 +6673,7 @@ msgid "Points spent: {cost}"
 msgstr "Points spent: {cost}"
 
 #: src/packages/shared/src/session-run/running-fight.tsx
+#: src/packages/shared/src/sessions/session-detail.tsx
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Preparation"
 msgstr "Preparation"

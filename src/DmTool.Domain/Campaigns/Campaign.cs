@@ -38,7 +38,8 @@ public sealed class Campaign : Entity<CampaignId>, IReferencesEntries
         IEnumerable<RemovedCampaignMember>? removedMembers = null,
         long? version = null,
         IEnumerable<BookId>? bookOrder = null,
-        IEnumerable<KeyValuePair<string, bool>>? ruleOptions = null)
+        IEnumerable<KeyValuePair<string, bool>>? ruleOptions = null,
+        bool isRhythmChosen = false)
     {
         Id = id;
         WorldId = worldId;
@@ -60,6 +61,7 @@ public sealed class Campaign : Entity<CampaignId>, IReferencesEntries
         Version = version;
         BookOrder = [.. bookOrder ?? []];
         RuleOptions = new Dictionary<string, bool>(ruleOptions ?? [], StringComparer.Ordinal);
+        IsRhythmChosen = isRhythmChosen || rhythm.Kind != RhythmKind.ByArrangement;
     }
 
     public WorldId WorldId { get; }
@@ -79,6 +81,8 @@ public sealed class Campaign : Entity<CampaignId>, IReferencesEntries
     public Party Party { get; private set; }
 
     public Rhythm Rhythm { get; private set; }
+
+    public bool IsRhythmChosen { get; private set; }
 
     public Appearance Appearance { get; private set; }
 
@@ -229,6 +233,7 @@ public sealed class Campaign : Entity<CampaignId>, IReferencesEntries
         EnsureNotDeleted();
 
         Rhythm = rhythm;
+        IsRhythmChosen = true;
         UpdatedAt = now;
     }
 

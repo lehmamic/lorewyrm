@@ -22,6 +22,17 @@ internal static class PluginTexts
 
     public static string? Of(JsonElement owner, string property, string locale) => In(Field(owner, property), locale);
 
+    public static string? DefinedLabel(JsonElement pack, string key, string locale) =>
+        In(Field(Field(Field(pack, "values"), key), "label"), locale);
+
+    public static string? ValueLabel(JsonElement pack, string key, string locale) =>
+        DefinedLabel(pack, key, locale)
+        ?? Items(Field(pack, "sheet"), "sections")
+            .SelectMany(section => Items(section, "fields"))
+            .Where(field => String(field, "bind") is { } bind && (bind == $"values.{key}" || bind == $"resources.{key}"))
+            .Select(field => Of(field, "label", locale))
+            .FirstOrDefault(label => label is not null);
+
     public static IReadOnlyList<string> All(JsonElement owner, string property) =>
         Field(owner, property) is { ValueKind: JsonValueKind.Object } texts
             ? [.. texts.EnumerateObject().Select(one => one.Value.GetString()!)]

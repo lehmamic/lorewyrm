@@ -89,6 +89,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ContenderLoader>();
         services.AddScoped<HazardContenderLoader>();
         services.AddScoped<NotificationResponses>();
+        services.AddScoped<RetractedNotifications>();
         services.AddScoped<StatblockAccess>();
         services.AddScoped<StatblockRules>();
         services.AddScoped<StatblockResolver>();
@@ -109,6 +110,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<BookCatalog>();
         services.AddScoped<FacetCatalog>();
         services.AddScoped<FacetRefresh>();
+        services.AddScoped<ValueNameCatalog>();
         services.AddScoped<RarityCatalog>();
         services.AddScoped<EntryListOrderCatalog>();
         services.AddScoped<ContentPackImporter>();

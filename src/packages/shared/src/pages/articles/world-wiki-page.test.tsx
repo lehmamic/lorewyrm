@@ -36,6 +36,19 @@ describe('WorldWikiPage', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('collapses and expands the whole tree', async () => {
+    const user = userEvent.setup();
+    renderApp({
+      path: '/worlds/world-1/wiki',
+      fetchGraphQL: createFixtureApi({ worlds: [worldFixture()], articles: [coast, town, hills] }),
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Collapse all' }));
+    expect(screen.queryByRole('treeitem', { name: 'Port Lantern' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Expand all' }));
+    expect(screen.getByRole('treeitem', { name: 'Port Lantern' })).toBeInTheDocument();
+  });
+
   it('offers no played filter, also for plots of a world', async () => {
     const plot = articleFixture({ id: 'plot', name: 'An old war', category: 'PLOT' });
     renderApp({

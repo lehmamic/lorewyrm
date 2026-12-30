@@ -1,0 +1,58 @@
+{
+  "manifest": {
+    "id": "salt-barge-lamps",
+    "system": "salt-barge",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": { "en": "Lamp locker (fixture)", "de": "Lampenspind (Fixture)" },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "lamp-locker",
+        "kind": "srd",
+        "name": { "en": "The Lamp Locker", "de": "Der Lampenspind" },
+        "license": "CC-BY-4.0"
+      }
+    ],
+    "values": {
+      "lanternCharges": { "label": { "en": "Lantern charges", "de": "Laternenladungen" } },
+      "tideBells": { "label": { "en": "Tide bells", "de": "Gezeitenglocken" } },
+      "grit": { "label": { "en": "Nerve", "de": "Nerven" } }
+    }
+  },
+  "entries": [
+    {
+      "id": "salt-barge:post:lamp-hand",
+      "type": "post",
+      "name": { "en": "Lamp hand", "de": "Lampenwart" },
+      "description": { "en": "Keeps the lamps of the barge burning.", "de": "Hält die Lampen des Kahns am Brennen." },
+      "summary": { "en": "Keeps the lamps burning.", "de": "Hält die Lampen am Brennen." },
+      "data": {
+        "uses": {
+          "lanternCharges": {
+            "max": 3,
+            "recharges": [
+              { "rest": "mooring", "amount": 1 },
+              { "rest": "night", "amount": "all" }
+            ]
+          },
+          "tideBells": { "max": 2, "recharges": [{ "rest": "night", "amount": 1 }] },
+          "grit": { "max": 2, "recharge": "night" }
+        },
+        "actions": [
+          {
+            "id": "signal",
+            "label": { "en": "Signal the shore", "de": "Zum Ufer blinken" },
+            "description": {
+              "en": "Three short flashes ask the shore for a rope.",
+              "de": "Drei kurze Blitze bitten das Ufer um ein Seil."
+            },
+            "resource": "lanternCharges"
+          }
+        ]
+      },
+      "sources": [{ "source": "lamp-locker" }]
+    }
+  ]
+}

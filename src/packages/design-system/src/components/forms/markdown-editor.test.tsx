@@ -1,11 +1,13 @@
+import { redo, undo } from '@codemirror/commands';
 import { EditorView } from '@codemirror/view';
-import { render, screen } from '@testing-library/react';
-import { useState } from 'react';
+import { act, render, screen } from '@testing-library/react';
+import { Activity, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
 import { markdownEditorView, typeInMarkdownEditor } from '../../test/markdown-editor';
 import { Field } from './field';
+import { focusMarkdownEditor } from './focus-markdown-editor';
 import { MarkdownEditor } from './markdown-editor';
 
 function ControlledEditor({ initial = '', onChange }: { initial?: string; onChange?: (value: string) => void }) {
@@ -25,6 +27,36 @@ function ControlledEditor({ initial = '', onChange }: { initial?: string; onChan
 }
 
 describe('MarkdownEditor', () => {
+  it('keeps cursor, selection and undo while hidden in an Activity', () => {
+    function Kept({ mode }: { mode: 'visible' | 'hidden' }) {
+      const [value, setValue] = useState('Hello');
+
+      return (
+        <Activity mode={mode}>
+          <MarkdownEditor aria-label="Notes" value={value} onChange={setValue} />
+        </Activity>
+      );
+    }
+    const { rerender } = render(<Kept mode="visible" />);
+    const editor = () => markdownEditorView(screen.getByRole('textbox', { name: 'Notes' }));
+    typeInMarkdownEditor(screen.getByRole('textbox', { name: 'Notes' }), ' world');
+    act(() => editor().dispatch({ selection: { anchor: 2, head: 4 } }));
+    const before = editor();
+
+    rerender(<Kept mode="hidden" />);
+    rerender(<Kept mode="visible" />);
+    act(() => void focusMarkdownEditor(document.body));
+    const { anchorOffset, focusOffset } = document.getSelection()!;
+    expect([anchorOffset, focusOffset]).toEqual([2, 4]);
+
+    expect(editor()).not.toBe(before);
+    expect(editor().state.selection.main).toMatchObject({ from: 2, to: 4 });
+    act(() => void undo(editor()));
+    expect(editor().state.doc.toString()).toBe('Hello');
+    act(() => void redo(editor()));
+    expect(editor().state.doc.toString()).toBe('Hello world');
+  });
+
   it('renders the value as text', () => {
     render(<MarkdownEditor aria-label="Notes" value={'# Title\n\nSome **bold** text'} onChange={() => {}} />);
 

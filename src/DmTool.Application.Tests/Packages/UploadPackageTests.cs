@@ -14,6 +14,7 @@ using DmTool.Application.Migrations;
 using DmTool.Application.Tests.Migrations;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
 using DmTool.Testing;
@@ -945,6 +946,114 @@ public sealed class UploadPackageTests
         pack["entries"]!.AsArray().Add(entry);
         return pack;
     }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task RefusesTheUploadOfAPackThatCameWithAPlugin(bool dryRun, bool contentPacksOnly)
+    {
+        await Upload(Plugin(compendium: [Compendium(OpenSample())]));
+        var saved = Saved();
+
+        var exception = await Assert.ThrowsAsync<PackageRejectedException>(
+            async () => await Upload(ContentPack(OpenSample()), dryRun, contentPacksOnly));
+
+        Assert.Equal(
+            "the content pack dnd-2024-sample comes with the rule plugin dnd-2024, so it cannot be uploaded on its own. "
+            + "Upload a new version of the plugin instead",
+            Assert.Single(exception.Problems));
+        Assert.Equal(saved, Saved());
+        Assert.Equal(PackOrigin.Plugin, (await StoredPack()).Origin);
+    }
+
+    [Fact]
+    public async Task RefusesAChangedHigherVersionOfAPackThatCameWithAPluginWhileThePluginStillUpdatesIt()
+    {
+        await Upload(Plugin(compendium: [Compendium(OpenSample())]));
+        var changed = Versioned(Renamed(OpenSample()), "2.0.0");
+
+        await Assert.ThrowsAsync<PackageRejectedException>(async () => await Upload(ContentPack(changed)));
+        Assert.Equal("1.0.0", (await StoredPack()).Version);
+
+        await Upload(Plugin(compendium: [Compendium(changed)]) with { Manifest = Manifest("1.1.0") });
+
+        var pack = await StoredPack();
+        Assert.Equal(("2.0.0", true), (pack.Version, pack.ComesWithPlugin));
+    }
+
+    [Fact]
+    public async Task APackThatANewPluginVersionNoLongerBringsCanBeUploadedOnItsOwn()
+    {
+        await Upload(Plugin(compendium: [Compendium(OpenSample())]));
+        await Upload(Plugin() with { Manifest = Manifest("1.1.0") });
+        Assert.False((await StoredPack()).ComesWithPlugin);
+
+        await Upload(ContentPack(OpenSample()));
+
+        var pack = await StoredPack();
+        Assert.Equal((PackOrigin.ContentPack, false, null), (pack.Origin, pack.ComesWithPlugin, pack.ReleasedByPluginAt));
+    }
+
+    [Theory]
+    [InlineData("1.2.0", true)]
+    [InlineData("1.0.0", false)]
+    [InlineData("1.2.0-beta.1", false)]
+    public async Task OnlyARealUploadOfAHighestAcceptedPluginVersionReleasesAPack(string version, bool dryRun)
+    {
+        await Upload(Plugin(compendium: [Compendium(OpenSample())]) with { Manifest = Manifest("1.1.0") });
+
+        await Upload(Plugin() with { Manifest = Manifest(version) }, dryRun);
+
+        Assert.True((await StoredPack()).ComesWithPlugin);
+        await Assert.ThrowsAsync<PackageRejectedException>(async () => await Upload(ContentPack(OpenSample())));
+    }
+
+    [Fact]
+    public async Task APluginThatCannotBeInstalledReleasesNothing()
+    {
+        await Upload(Plugin(compendium: [Compendium(OpenSample())]));
+        _sender.Send(Arg.Any<InstallRulePluginCommand>(), Arg.Any<CancellationToken>())
+            .Returns<InstallRulePluginResponse>(_ => throw new InvalidOperationException("The install stopped."));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            async () => await Upload(Plugin() with { Manifest = Manifest("1.1.0") }));
+
+        Assert.True((await StoredPack()).ComesWithPlugin);
+    }
+
+    [Fact]
+    public async Task APluginTakesAReleasedPackBackWhenItBringsItAgain()
+    {
+        await Upload(Plugin(compendium: [Compendium(OpenSample())]));
+        await Upload(Plugin() with { Manifest = Manifest("1.1.0") });
+
+        var response = await Upload(Plugin(compendium: [Compendium(OpenSample())]) with { Manifest = Manifest("1.2.0") });
+
+        Assert.Equal(ImportStatus.Unchanged, Assert.Single(response.Details.ContentPacks).Status);
+        Assert.True((await StoredPack()).ComesWithPlugin);
+        await Assert.ThrowsAsync<PackageRejectedException>(async () => await Upload(ContentPack(OpenSample())));
+    }
+
+    [Fact]
+    public async Task APluginOfAnotherSystemReleasesNothing()
+    {
+        await Upload(Plugin(compendium: [Compendium(OpenSample())]));
+
+        await Upload(Plugin() with
+        {
+            Manifest = Manifest(id: "chess"),
+            Pack = Pack.Replace("dnd-2024", "chess", StringComparison.Ordinal),
+        });
+
+        Assert.True((await StoredPack()).ComesWithPlugin);
+    }
+
+    private (int, int, int) Saved() =>
+        (_context.ContentPacks.SavedCount, _context.Compendium.SavedCount, _context.BookContent.SavedCount);
+
+    private async Task<ContentPack> StoredPack() => Assert.Single(await _context.ContentPacks.ListAsync(Token));
 
     private static PackageContent Empty => new(null, null, null, null, new Dictionary<string, byte[]>(), []);
 

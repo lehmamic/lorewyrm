@@ -31,6 +31,7 @@ These parts of `pack.json` are optional:
   app draws a cover with the name of the book. This needs plugin API 1.47.
 - `manifest.facets`: labels for filter values that the plugin does not name. A key that the plugin does not declare as a filter works only for the
   entries of this pack.
+- `manifest.values`: [names for values and uses](#name-values-and-uses) that the plugin does not name. This needs plugin API 1.58.
 - `books`: the text of a source, as chapters with sections in GitHub Markdown without HTML.
 - `entries`: leave them out for a pack that is only a book.
 
@@ -53,6 +54,22 @@ A choice and each of its fixed options take a `description` next to the `label`,
 ```
 
 This needs plugin API 1.19. Locks and texts that depend on the character come from a rule plugin, not from a pack.
+
+### Name values and uses
+
+A use or value that only your pack knows shows under its key, such as `lanternCharges`, until the pack names it. The keys are the
+ones the plugin gets from your entries. Name them in the manifest, like the plugin does in its `values`:
+
+```json
+{ "manifest": { "values": { "lanternCharges": { "label": { "en": "Lantern charges", "de": "Laternenladungen" } } } } }
+```
+
+- Each name needs every language of the pack. It has only a `label`: limits, defaults and the rule entry stay with the plugin.
+- The sheet, the rest dialog, print, the preview and MCP show it in the language of the reader.
+- A name of the plugin wins, so a pack cannot rename a value of the plugin.
+- When several packs name a key, an active pack wins over a retired one, then the first by id.
+
+This needs plugin API 1.58.
 
 ### Short descriptions
 
@@ -258,6 +275,9 @@ A book that several packs bring is shown with the chapters of the pack that was 
 | 422 | The pack is invalid. Every problem is listed and nothing was written |
 | 504, 524 or a lost connection | The import may still be running. Run the command again later, it should report `unchanged` |
 
+A pack that comes with a [rule plugin](#rule-plugins) cannot be uploaded on its own, also not as a dry run: the answer is 422. Upload a new
+version of the plugin instead. Once the highest version of the plugin is installed without the pack, you can upload it as a content pack.
+
 A pack may have at most 5,000 files and 256 MB unpacked. If the server stops during an import, run the same upload again. It completes the rest.
 
 ### Rule plugins
@@ -351,7 +371,7 @@ pack has.
 - Nothing is deleted. **Restore** brings the pack back. It is refused when its `replaces` conflicts with a pack uploaded since
   ([Rename an entry](#rename-an-entry)).
 - Uploading a retired pack writes nothing and answers `unchanged` with a warning. Restore it first.
-- A pack that came with a plugin cannot be retired.
+- A pack that came with a plugin cannot be retired. When the plugin no longer brings it, [upload it on its own](#5-read-the-result) first.
 - An upload only replaces plugin versions of the same major. Everything else is deleted by hand under **Administration > Clean up**:
 
   - What nothing uses goes at once: removed entries, removed layers, retired packs, plugin versions whose major no campaign stands on, and images

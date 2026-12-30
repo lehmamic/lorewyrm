@@ -504,7 +504,23 @@
           "type": "array",
           "items": { "$ref": "#/$defs/FacetDefinition" },
           "maxItems": 100
+        },
+        "values": {
+          "description": "Names for values and uses that the plugin does not name, such as a resource only this pack knows. The name of the plugin wins. Since API 1.58.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ValueKey" },
+          "additionalProperties": { "$ref": "#/$defs/PackValueDefinition" },
+          "maxProperties": 1000
         }
+      }
+    },
+    "PackValueDefinition": {
+      "description": "The name a content pack gives a value. Limits, default and entry stay with the plugin. Since API 1.58.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "properties": {
+        "label": { "$ref": "#/$defs/LocalizedText" }
       }
     },
     "FacetDefinition": {
@@ -2643,7 +2659,7 @@
       }
     },
     "Hazards": {
-      "description": "Lets a game master put entries without a stat block, such as traps and siege weapons, into an encounter. Without it the app offers none. Since API 1.58.",
+      "description": "Lets a game master put entries without a stat block, such as traps and siege weapons, into an encounter. Without it the app offers none. Since API 1.59.",
       "type": "object",
       "additionalProperties": false,
       "required": ["entryTypes"],
@@ -3736,7 +3752,7 @@
       ]
     },
     "HazardRequest": {
-      "description": "Asks what a hazard is for one party. Only for the entry types of hazards in the pack. Since API 1.58.",
+      "description": "Asks what a hazard is for one party. Only for the entry types of hazards in the pack. Since API 1.59.",
       "type": "object",
       "additionalProperties": false,
       "required": ["entry", "name", "type", "party"],
@@ -3767,7 +3783,7 @@
       }
     },
     "HazardAnswer": {
-      "description": "What differs from the entry for the level that counts. A part that is left out stays as the entry has it. Since API 1.58.",
+      "description": "What differs from the entry for the level that counts. A part that is left out stays as the entry has it. Since API 1.59.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

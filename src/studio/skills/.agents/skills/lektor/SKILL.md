@@ -58,9 +58,9 @@ The fix is a proposal. Do not rewrite the plot, that is the work of the `dungeon
 
 ## Rework the style
 
-The session tells you under "How to write" what makes a text sound like a machine. Here is how to repair one:
+The session says under "How to write" what gives a machine away, and what stays the same when you repair it. For a text that exists:
 
-1. **Collect what has to survive.** Facts, names, numbers and values, links, direct speech and secrets. They mean the same afterwards, and what someone says in quotation marks stays word for word. A secret stays where it is, in its own field or part, and never slips into the open text.
+1. **Collect what has to survive**, the values of the rules too. What someone says in quotation marks stays word for word. A secret stays where it is, in its own field or part, and never slips into the open text.
 2. **Mark what is good.** An exact detail, a dry joke, an odd word that fits: leave it alone. If the whole text is good, say so and change nothing or a word or two. A good text that comes back different is damaged.
 3. **Repair the rest sentence by sentence.** Ask what the sentence wanted to tell. Is there a fact in it? Say it with a verb. Does it only claim a mood? Look in this text and in the articles around it for a detail that produces that mood and use it. If there is none, cut the sentence or ask the person for the detail. Never make one up: a new smell or a new scar is a new fact about their world.
 4. **Keep the form.** The same language, the same person and tense, the same kind of text. A text to read aloud stays one, a dry entry stays dry. Shorter is usual. Longer is a sign that you invented something.

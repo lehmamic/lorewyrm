@@ -2117,7 +2117,7 @@ export interface EntryFilter2 {
   exceptIds?: EntryId[];
 }
 /**
- * Lets a game master put entries without a stat block, such as traps and siege weapons, into an encounter. Without it the app offers none. Since API 1.58.
+ * Lets a game master put entries without a stat block, such as traps and siege weapons, into an encounter. Without it the app offers none. Since API 1.59.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Hazards".
@@ -2927,6 +2927,12 @@ export interface ContentPackManifest {
    * @maxItems 100
    */
   facets?: FacetDefinition[];
+  /**
+   * Names for values and uses that the plugin does not name, such as a resource only this pack knows. The name of the plugin wins. Since API 1.58.
+   */
+  values?: {
+    [k: string]: PackValueDefinition;
+  };
 }
 /**
  * A source of compendium text: the SRD (open) or a book (must be unlocked).
@@ -2954,6 +2960,15 @@ export interface ContentSource {
    * The cover picture of the source, a file in the images folder, best portrait 3:4. Only who may read the source sees it. Since API 1.47.
    */
   cover?: string;
+}
+/**
+ * The name a content pack gives a value. Limits, default and entry stay with the plugin. Since API 1.58.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "PackValueDefinition".
+ */
+export interface PackValueDefinition {
+  label: LocalizedText;
 }
 /**
  * The readable text of one source, in reading order.
@@ -3848,7 +3863,7 @@ export interface FacilityOrder {
   sizes?: Slug[];
 }
 /**
- * Asks what a hazard is for one party. Only for the entry types of hazards in the pack. Since API 1.58.
+ * Asks what a hazard is for one party. Only for the entry types of hazards in the pack. Since API 1.59.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HazardRequest".
@@ -3877,7 +3892,7 @@ export interface HazardRequest {
   level?: number;
 }
 /**
- * What differs from the entry for the level that counts. A part that is left out stays as the entry has it. Since API 1.58.
+ * What differs from the entry for the level that counts. A part that is left out stays as the entry has it. Since API 1.59.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HazardAnswer".

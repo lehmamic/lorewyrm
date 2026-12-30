@@ -42,7 +42,7 @@ public sealed class CompleteCharacterWorkflowBrieflyCommandHandler(
         }
 
         var renamed = await replacements.LoadAsync(character.RuleSystemId, completed.RuleSet.Plugin, cancellationToken);
-        var reader = engine.Reader(
+        var reader = await engine.ReaderAsync(
             new PlayContext(character, completed.Campaign, completed.RuleSet, renamed, completed.Access),
             command.Locale,
             cancellationToken);

@@ -1,7 +1,5 @@
 import { ChecklistItemState } from '@lorewyrm/design-system';
 
-import { RhythmKind } from './rhythm-draft';
-
 export const NextStepId = {
   Pitch: 'pitch' as NextStepId,
   Cover: 'cover' as NextStepId,
@@ -19,7 +17,7 @@ export type NextStep = {
 type CampaignProgress = {
   pitch?: string | null;
   coverImageId?: string | null;
-  rhythmKind: string;
+  isRhythmChosen: boolean;
   hasPlayers: boolean;
   hasSessions: boolean;
 };
@@ -32,7 +30,7 @@ export function deriveNextSteps(campaign: CampaignProgress): NextStep[] {
   return [
     { id: NextStepId.Pitch, state: doneWhen(Boolean(campaign.pitch?.trim())) },
     { id: NextStepId.Cover, state: doneWhen(Boolean(campaign.coverImageId)) },
-    { id: NextStepId.Rhythm, state: doneWhen(campaign.rhythmKind !== RhythmKind.ByArrangement) },
+    { id: NextStepId.Rhythm, state: doneWhen(campaign.isRhythmChosen) },
     { id: NextStepId.InvitePlayers, state: doneWhen(campaign.hasPlayers) },
     { id: NextStepId.FirstSession, state: doneWhen(campaign.hasSessions) },
   ];

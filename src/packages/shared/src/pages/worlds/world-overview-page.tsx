@@ -27,7 +27,7 @@ import { ResourceNotFound } from '../not-found/resource-not-found';
 import { CardGrid, PageSection } from '../page';
 import { PageQueryBoundary } from '../page-query-boundary';
 import type { worldOverviewPageQuery } from './__generated__/worldOverviewPageQuery.graphql';
-import { BannerMeta, BannerTitle, OverviewActions } from './world-overview-page.styled';
+import { BannerMeta, BannerTitle, OverviewActions, WorldText } from './world-overview-page.styled';
 
 function WorldOverview({ worldId }: { worldId: string }) {
   const { t } = useLingui();
@@ -98,12 +98,18 @@ function WorldOverview({ worldId }: { worldId: string }) {
         )}
       </OverviewActions>
 
-      {world.description && <MarkdownText>{world.description}</MarkdownText>}
+      {world.description && (
+        <WorldText>
+          <MarkdownText>{world.description}</MarkdownText>
+        </WorldText>
+      )}
 
       {world.settingNotes && (
         <PageSection aria-labelledby="world-setting-notes">
           <Heading level={2} id="world-setting-notes">{t`Setting notes`}</Heading>
-          <MarkdownText>{world.settingNotes}</MarkdownText>
+          <WorldText>
+            <MarkdownText>{world.settingNotes}</MarkdownText>
+          </WorldText>
         </PageSection>
       )}
 

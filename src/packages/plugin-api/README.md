@@ -466,6 +466,17 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 - No more comes back than was used. The sheet names the amounts beside the uses, and a rest with a fixed amount shows what comes back
   before the player confirms it.
 
+A resource is named by `values.<key>.label` of your pack, or by the label of the sheet field that is bound to it. A resource that only a
+content pack knows, such as one that `deriveStats` reads from the `data` of its entries, gets its name from `manifest.values` of that
+pack (API `1.58`):
+
+```json
+{ "values": { "lanternCharges": { "label": { "en": "Lantern charges", "de": "Laternenladungen" } } } }
+```
+
+Your name wins over the one of a pack. Your script sees neither, it only gets the keys. See
+[content packs](https://github.com/lehmamic/lorewyrm/blob/main/docs/03-content-packs.md#name-values-and-uses).
+
 ## Dice that a rest spends
 
 `spend` of a rest in `sheet.rests` lets the player roll dice of one resource to restore another. `spends` (API `1.50`) lists several kinds,
@@ -872,7 +883,7 @@ Add a golden case of `holding`, `plugin test` asks for it.
 
 ## Hazards
 
-A game master puts traps, environmental effects and siege weapons into an encounter. These are compendium entries without a stat block. API `1.58`
+A game master puts traps, environmental effects and siege weapons into an encounter. These are compendium entries without a stat block. API `1.59`
 adds it, so name it in `manifest.json`. The app knows no type of them: without `hazards` in the pack it offers nothing.
 
 ```json
@@ -1632,6 +1643,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.58.x` describes API `1.58`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.59.x` describes API `1.59`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

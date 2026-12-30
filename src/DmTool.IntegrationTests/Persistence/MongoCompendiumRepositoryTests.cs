@@ -47,6 +47,14 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         await database.GetCollection<BsonDocument>(ContentPackDocument.CollectionName).UpdateManyAsync(
             new BsonDocument(), new BsonDocument("$unset", new BsonDocument("retirement", string.Empty)), cancellationToken: Token);
         Assert.Null((await packs.FindByIdAsync(pack, Token))!.Retirement);
+
+        var released = ContentPackFactory.Pack("1.0.0", origin: PackOrigin.Plugin).ReleaseFromPlugin(WorldFactory.CreatedAt);
+        await packs.SaveAsync(released, Token);
+        Assert.Equal(WorldFactory.CreatedAt, (await packs.FindByIdAsync(pack, Token))!.ReleasedByPluginAt);
+        await database.GetCollection<BsonDocument>(ContentPackDocument.CollectionName).UpdateManyAsync(
+            new BsonDocument(), new BsonDocument("$unset", new BsonDocument("releasedByPluginAt", string.Empty)),
+            cancellationToken: Token);
+        Assert.True((await packs.FindByIdAsync(pack, Token))!.ComesWithPlugin);
     }
 
     [Fact]
@@ -851,7 +859,8 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
             WorldFactory.CreatedAt,
             [new FacetDefinition("spell", "level", Text("Level", "Grad"), [new FacetValueLabel("0", Text("Cantrip", "Zaubertrick"))])],
             PackOrigin.Plugin,
-            WorldFactory.CreatedAt - Duration.FromDays(1));
+            WorldFactory.CreatedAt - Duration.FromDays(1),
+            values: [new ValueLabel("lantern.charges", Text("Charges", "Ladungen"))]);
 
         await repository.SaveAsync(pack, Token);
         await repository.SaveAsync(pack, Token);
@@ -863,6 +872,8 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         Assert.Equal((pack.Origin, pack.FirstImportedAt), (loaded.Origin, loaded.FirstImportedAt));
         Assert.Equal(new ImageId?[] { cover, null }, loaded.Sources.Select(source => source.Cover));
         Assert.Equal(SourceKind.Book, loaded.Sources[0].Kind);
+        var value = Assert.Single(loaded.Values);
+        Assert.Equal(("lantern.charges", "Ladungen"), (value.Key, value.Label.Texts["de"]));
         var facet = Assert.Single(loaded.Facets);
         Assert.Equal(("spell", "level", "Zaubertrick"), (facet.Type, facet.Key, Assert.Single(facet.Values).Label.Texts["de"]));
         Assert.Equal(1, await database.GetCollection<ContentPackDocument>(ContentPackDocument.CollectionName)

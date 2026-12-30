@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 
 import { ToolRail, ToolRailButton } from '@lorewyrm/design-system';
 
+import { ariaShortcut, shortcutText } from '../platform/shortcut';
 import { sideToolButtonId, sideToolPanelId } from './side-tool-elements';
 import { useSideTools } from './side-tools-context';
 
@@ -9,7 +10,7 @@ export function SideToolButtons() {
   const { i18n } = useLingui();
   const { tools, shown, isSheet, openTool, close } = useSideTools();
 
-  return tools.map(({ id, icon, title }) => {
+  return tools.map(({ id, icon, title, shortcut }) => {
     const isActive = shown?.toolId === id;
 
     return (
@@ -18,6 +19,8 @@ export function SideToolButtons() {
         id={sideToolButtonId(id)}
         label={i18n._(title)}
         icon={icon}
+        shortcut={shortcut && shortcutText(shortcut)}
+        aria-keyshortcuts={shortcut && ariaShortcut(shortcut)}
         active={isActive}
         tooltipSide={isSheet ? 'bottom' : 'left'}
         aria-pressed={isSheet ? isActive : undefined}

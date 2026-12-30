@@ -31,6 +31,8 @@ export type MarkdownFieldProps = {
   id?: string;
   className?: string;
   defaultMode?: MarkdownFieldMode;
+  mode?: MarkdownFieldMode;
+  onModeChange?: (mode: MarkdownFieldMode) => void;
   extensions?: Extension;
   remarkPlugins?: Options['remarkPlugins'];
   components?: Components;
@@ -53,12 +55,15 @@ export function MarkdownField({
   id,
   className,
   defaultMode = MarkdownFieldMode.Write,
+  mode: controlledMode,
+  onModeChange,
   extensions,
   remarkPlugins,
   components,
   renderPreview,
 }: MarkdownFieldProps) {
-  const [mode, setMode] = useState<MarkdownFieldMode>(defaultMode);
+  const [ownMode, setOwnMode] = useState<MarkdownFieldMode>(defaultMode);
+  const mode = controlledMode ?? ownMode;
   const isPreview = mode === MarkdownFieldMode.Preview;
 
   return (
@@ -68,7 +73,10 @@ export function MarkdownField({
           aria-label={modeLabel}
           size={ControlSize.Small}
           value={mode}
-          onValueChange={(next) => setMode(next as MarkdownFieldMode)}
+          onValueChange={(next) => {
+            setOwnMode(next as MarkdownFieldMode);
+            onModeChange?.(next as MarkdownFieldMode);
+          }}
           options={[
             { value: MarkdownFieldMode.Write, label: writeLabel },
             { value: MarkdownFieldMode.Preview, label: previewLabel },

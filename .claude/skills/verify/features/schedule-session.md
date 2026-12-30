@@ -9,6 +9,7 @@ A game master lets the players vote on dates and fixes one. Everybody hears abou
 - `poll-vote` and `poll-propose` let players vote and propose another date.
 - `poll-fix` makes a proposal the date of the session.
 - `notification-bell` tells the others. Everything counts as read once the bell was open, and the news of a session once that session was open.
+- `notification-cancelled` takes back the news of a deleted session. Who knew of it reads only that it is cancelled, `Undo` brings the news back.
 - `notification-delete` deletes one notification or all of them, with `Undo`.
 - `session-mail` tells the others by mail about a new, moved or cancelled session, a new poll and a fixed date, unless they switched that kind off.
 - `calendar-file` adds the date to the calendar of the reader: as a file of the mail, which later mails move or remove, and as a download.
@@ -208,12 +209,59 @@ see list /^Sessions in /
 unscrolled main
 shot calendar-phone
 size 1440 900
-click in table /\d{4}$/ first link /Calendar night, Scheduled/
-click button "Delete Calendar night"
-see table /\d{4}$/
 click radio "List"
 see list "Upcoming"
 url "view=list"
+```
+
+- **A deleted session takes its news back.** The mail proves that the quiet period is over, so the player knows of `Calendar night`. Taking its deletion
+  back leaves the bell as it was. `Hasty night` is gone before anybody knew of it.
+
+```steps player on web
+signin
+mail "New session “Calendar night”"
+see h2 "Calendar night"
+```
+
+```steps gm
+signin
+click link /^The Dimming Lamps/
+see h1 "The Dimming Lamps"
+click in navigation "Campaign modes" link "Sessions"
+click link /Calendar night/
+click button "Delete Calendar night"
+click button "Undo"
+see link /Calendar night/
+click link "New session"
+fill in form "New session" textbox /^Title/ "Hasty night"
+click in form "New session" button "Create"
+click button "Delete Hasty night"
+see h1 "Sessions"
+gone link /Hasty night/
+```
+
+```steps player
+signin
+click button /^Notifications/
+see in dialog "Notifications" button /^New session: Calendar night on/
+gone in dialog "Notifications" button /^Calendar night on .* is cancelled/
+gone in dialog "Notifications" button /Hasty night/
+shot notifications-restored
+settle
+graphql { notificationCenter { totalCount unreadCount notifications { kind session { title } } } }
+answer /"totalCount":\s*1,\s*"unreadCount":\s*0/
+lacks "Hasty night"
+```
+
+```steps gm
+signin
+click link /^The Dimming Lamps/
+see h1 "The Dimming Lamps"
+click in navigation "Campaign modes" link "Sessions"
+click link /Calendar night/
+click button "Delete Calendar night"
+see h1 "Sessions"
+gone link /Calendar night/
 ```
 
 - **Move the date.** The time changes and the day stays.
@@ -247,6 +295,8 @@ see h2 "Poll night"
 no-mail "is cancelled"
 click button /^Notifications, \d+ unread$/
 see in dialog "Notifications" button /^Calendar night on .* is cancelled.*\(new\)/
+gone in dialog "Notifications" button /^New session: Calendar night on/
+gone in dialog "Notifications" button /Hasty night/
 see in dialog "Notifications" button /^Poll night has moved to/
 gone in dialog "Notifications" button /^Poll night has moved to .*\(new\)/
 shot notifications-moved
@@ -268,7 +318,10 @@ answer /"mutedMails":\s*\[\s*\]/
 - Everybody else also gets a mail about a new, moved or cancelled session, a fixed date and a new poll, but not about a proposal.
   Several changes give one mail, 5 seconds after the last one here and 5 minutes in production.
 - The time in a calendar file has no zone, and a session there lasts four hours. Every mail about a session has the same `UID` in it.
-- A session that is deleted counts as cancelled. `no-mail` proves nothing before a later mail has arrived.
+- A session that is deleted counts as cancelled, but only for who knew of it: they had read its news, or the news was as old as the mails wait.
+- `Undo` within that time takes the cancellation away. Later everybody reads that the session takes place again.
+- A deleted draft, a played session or one in the past gives no new notification.
+- `no-mail` proves nothing before a later mail has arrived.
 - The bell looks for news on load, when it is opened, when the tab becomes visible and, while it is visible, every 60 seconds.
 - A game master cannot vote, and who acts gets no notification.
 - A proposal counts as a vote for it. Two dates share `Most votes` here, hence `first`.

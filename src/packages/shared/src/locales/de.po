@@ -2328,6 +2328,10 @@ msgstr "Werkzeugleiste schliessen"
 msgid "Clues"
 msgstr "Hinweise"
 
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "Collapse all"
+msgstr "Alle zuklappen"
+
 #: src/packages/shared/src/appearance/appearance-fields.tsx
 msgid "Colour"
 msgstr "Farbe"
@@ -3363,6 +3367,10 @@ msgstr "Alle Drucke werden für dieses Format gesetzt."
 #: src/packages/shared/src/pages/campaigns/new-campaign-page.tsx
 msgid "Existing world"
 msgstr "Bestehende Welt"
+
+#: src/packages/shared/src/articles/article-tree-panel.tsx
+msgid "Expand all"
+msgstr "Alle aufklappen"
 
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Expected in this session"
@@ -4462,7 +4470,7 @@ msgstr "Liste"
 
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-run/live-notes.tsx
-#: src/packages/shared/src/session-run/session-runner.tsx
+#: src/packages/shared/src/side-tools/core-side-tools.tsx
 msgid "Live notes"
 msgstr "Live-Notizen"
 
@@ -6665,6 +6673,7 @@ msgid "Points spent: {cost}"
 msgstr "Ausgegebene Punkte: {cost}"
 
 #: src/packages/shared/src/session-run/running-fight.tsx
+#: src/packages/shared/src/sessions/session-detail.tsx
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Preparation"
 msgstr "Vorbereitung"

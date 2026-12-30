@@ -57,6 +57,32 @@ public sealed class MongoCampaignRepositoryTests(MongoFixture mongo) : IClassFix
     }
 
     [Fact]
+    public async Task StoresWhetherTheRhythmWasChosenAndLoadsDocumentsWithoutIt()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoCampaignRepository(database);
+        var gameMaster = UserId.New();
+        var byArrangement = CampaignFactory.Start(WorldFactory.Own(gameMaster), gameMaster);
+        var weekly = CampaignFactory.Start(WorldFactory.Own(gameMaster), gameMaster);
+        byArrangement.ChangeRhythm(Rhythm.ByArrangement, WorldFactory.CreatedAt);
+        weekly.ChangeRhythm(
+            Rhythm.Create(RhythmKind.Weekly, [new RhythmSlot(IsoDayOfWeek.Friday, new LocalTime(19, 30), [])]),
+            WorldFactory.CreatedAt);
+        await repository.AddAsync(byArrangement, Token);
+        await repository.AddAsync(weekly, Token);
+
+        Assert.True((await repository.FindByIdAsync(byArrangement.Id, Token))!.IsRhythmChosen);
+
+        await database.GetCollection<CampaignDocument>(CampaignDocument.CollectionName).UpdateManyAsync(
+            Builders<CampaignDocument>.Filter.Empty,
+            Builders<CampaignDocument>.Update.Unset(document => document.IsRhythmChosen),
+            cancellationToken: Token);
+
+        Assert.False((await repository.FindByIdAsync(byArrangement.Id, Token))!.IsRhythmChosen);
+        Assert.True((await repository.FindByIdAsync(weekly.Id, Token))!.IsRhythmChosen);
+    }
+
+    [Fact]
     public async Task ListsTheCampaignsOfOneMajorOrOfAll()
     {
         var repository = await CreateAsync();

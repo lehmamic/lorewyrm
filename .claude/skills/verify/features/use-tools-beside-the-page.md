@@ -20,6 +20,7 @@ A person looks something up beside the page without leaving it, and fetches the 
 - Navigation `Tools`: `Compendium`, `Books` and `Details`. On a phone the button `Tools`.
 - Command bar: `Open tool: Compendium`, `Open tool: Books`, `Close the tool panel`.
 - A linked name in a text, a row of the compendium, or a hit from the compendium in the command bar.
+- In a running session also `Live notes`, ⌘J or Ctrl J, see [Run a session with a fight](run-session.md).
 - In a running session also a card, or a hit in the command bar that belongs to the campaign.
 - Refresh: the button, ⌘R or Ctrl R, or the command.
 

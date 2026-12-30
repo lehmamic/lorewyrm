@@ -870,6 +870,52 @@ It does not check prices or limits, players edit play values freely.
 
 Add a golden case of `holding`, `plugin test` asks for it.
 
+## Hazards
+
+A game master puts traps, environmental effects and siege weapons into an encounter. These are compendium entries without a stat block. API `1.58`
+adds it, so name it in `manifest.json`. The app knows no type of them: without `hazards` in the pack it offers nothing.
+
+```json
+"hazards": { "entryTypes": ["snare", "war-engine"], "hitPoints": "frame.hitPoints" }
+```
+
+- `entryTypes` are the types the game master can add.
+- `hitPoints` is the path in the data of the entry to its maximum hit points, an integer. An entry without a value there has none.
+- Armor class, thresholds and other values are shown by the facts of `entryViews`, as in the compendium.
+
+Hazards do not count towards the difficulty of an encounter. In a fight each one has the initiative that the game master gave it, nobody rolls one.
+
+The hook `hazard` is optional. Without it an entry stands as it is. With it, one entry can change with the levels of the party. The app calls it only
+for the types of `entryTypes`, with the entry, the `party` and the `level` that the game master chose.
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+export const hazard: NonNullable<PluginV1['hazard']> = ({ data, party, level }) => {
+  const highest = Math.max(1, ...party.map((member) => member.level));
+  const chosen = level ?? highest;
+  const isHard = chosen >= 5;
+  return {
+    level: isHard ? 5 : 1,
+    levels: [
+      { min: 1, max: 4 },
+      { min: 5, max: 10 },
+    ],
+    data: { ...data, difficulty: isHard ? 15 : 12 },
+  };
+};
+```
+
+- `data`, `rolls` and `description` take the place of those of the entry, so facts, hit points and rolls follow. Leave out what stays.
+- `levels` are the ranges the game master may choose from, ascending and without overlap. Choosing one saves its `min`, which the next call gets as
+  `level`.
+- `level` is the level that counts now. With `levels` it must lie in one of them.
+- How the levels of a party combine is up to you.
+
+`description` of the request and of the answer is in the language of the reader, use `host.localize` for your own texts.
+
+Add a golden case of `hazard`, `plugin test` asks for it.
+
 ## Choices that change at a rest
 
 `changeAt` (API `1.23`) on a choice of the type `pick` names ids of `sheet.rests`. After such a rest the sheet offers to change the choice of a
@@ -1586,6 +1632,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.57.x` describes API `1.57`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.58.x` describes API `1.58`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

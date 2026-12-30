@@ -9,12 +9,14 @@ export type EntryLookup = (id: string) => string | null;
 export type ScriptHost = {
   register: (manifest: Pick<PluginManifest, 'id' | 'api'>, script: string) => void;
   dispatch: (pluginId: string, operation: PluginOperation, inputJson: string, seed: number, locale?: string) => string;
+  hasHook: (pluginId: string, hook: PluginOperation) => boolean;
   hostApi: (major: number, seed?: number, locale?: string) => HostApiV1;
 };
 
 type HostExports = {
   register: (manifest: Pick<PluginManifest, 'id' | 'api'>, factory: (...parameters: unknown[]) => void) => void;
   dispatch: ScriptHost['dispatch'];
+  hasHook: ScriptHost['hasHook'];
   shims: Record<string, { host: HostApiV1 } | undefined>;
   primitives: { reset: (seed: number, locale?: string) => void };
 };
@@ -31,7 +33,7 @@ export function createScriptHost(scripts: HostScripts, getEntry: EntryLookup): S
   const body = [
     scripts.primitives,
     ...scripts.shims,
-    'return { register: __register, dispatch: __dispatch, shims: __shims, primitives: __primitives };',
+    'return { register: __register, dispatch: __dispatch, hasHook: __hasHook, shims: __shims, primitives: __primitives };',
   ].join('\n;\n');
   const exports = new NativeFunction('__hostGetEntry', body)(getEntry) as HostExports;
 
@@ -44,6 +46,7 @@ export function createScriptHost(scripts: HostScripts, getEntry: EntryLookup): S
     },
     dispatch: (pluginId, operation, inputJson, seed, locale) =>
       exports.dispatch(pluginId, operation, inputJson, seed, locale ?? 'en'),
+    hasHook: (pluginId, hook) => exports.hasHook(pluginId, hook),
     hostApi: (major, seed = 0, locale = 'en') => {
       const shim = exports.shims[String(major)];
       if (!shim) {

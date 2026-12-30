@@ -183,6 +183,7 @@
         "loot": { "$ref": "#/$defs/Loot" },
         "crafting": { "$ref": "#/$defs/Crafting" },
         "holding": { "$ref": "#/$defs/Holding" },
+        "hazards": { "$ref": "#/$defs/Hazards" },
         "attribution": {
           "$ref": "#/$defs/LocalizedText",
           "description": "Markdown. Names the source and the license of the entries, shown with the character."
@@ -2641,6 +2642,25 @@
         }
       }
     },
+    "Hazards": {
+      "description": "Lets a game master put entries without a stat block, such as traps and siege weapons, into an encounter. Without it the app offers none. Since API 1.58.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entryTypes"],
+      "properties": {
+        "entryTypes": {
+          "description": "Compendium entry types offered as hazards.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Slug" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "hitPoints": {
+          "description": "The maximum hit points, an integer in the data of the entry. An entry without a value there has none.",
+          "$ref": "#/$defs/DataPath"
+        }
+      }
+    },
     "Rarity": {
       "description": "Which key in the data of an entry holds its rarity, and what its values mean. The platform owns the colors of the levels.",
       "type": "object",
@@ -3715,6 +3735,75 @@
         }
       ]
     },
+    "HazardRequest": {
+      "description": "Asks what a hazard is for one party. Only for the entry types of hazards in the pack. Since API 1.58.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entry", "name", "type", "party"],
+      "properties": {
+        "entry": { "$ref": "#/$defs/EntryId" },
+        "name": { "type": "string", "maxLength": 200 },
+        "type": { "$ref": "#/$defs/Slug" },
+        "description": { "description": "In the language of the reader.", "type": "string" },
+        "data": { "$ref": "#/$defs/SystemData" },
+        "rolls": { "type": "array", "items": { "$ref": "#/$defs/Roll" } },
+        "party": {
+          "description": "The characters who face the hazard. The plugin decides how their levels combine.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["level"],
+            "properties": { "level": { "type": "integer", "minimum": 0 } }
+          },
+          "maxItems": 200
+        },
+        "level": {
+          "description": "What the game master chose, the min of one of the levels of the answer. Left out while nothing is chosen.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      }
+    },
+    "HazardAnswer": {
+      "description": "What differs from the entry for the level that counts. A part that is left out stays as the entry has it. Since API 1.58.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "data": { "description": "In place of the data of the entry.", "$ref": "#/$defs/SystemData" },
+        "rolls": {
+          "description": "In place of the rolls of the entry.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Roll" }
+        },
+        "description": {
+          "description": "In place of the description, in the language of the request.",
+          "type": "string"
+        },
+        "level": {
+          "description": "The level that counts now. With levels it is required and lies in one of them.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "levels": {
+          "description": "The ranges the game master may choose from, ascending and without overlap.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/HazardLevelRange" },
+          "maxItems": 20
+        }
+      }
+    },
+    "HazardLevelRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "max": { "type": "integer", "minimum": 0, "maximum": 1000 }
+      }
+    },
     "PluginOperation": {
       "enum": [
         "deriveStats",
@@ -3732,7 +3821,8 @@
         "migrateStatblock",
         "statblockChoices",
         "crafting",
-        "holding"
+        "holding",
+        "hazard"
       ]
     },
     "GoldenCase": {

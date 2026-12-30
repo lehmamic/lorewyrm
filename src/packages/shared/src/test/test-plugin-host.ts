@@ -168,6 +168,7 @@ export function createTestPluginHost(
     describeOptions: (id, request, options) => call(id, 'describeOptions', request, options),
     crafting: (id, request, options) => call(id, 'crafting', request, options),
     holding: (id, request, options) => call(id, 'holding', request, options),
+    hazard: (id, request, options) => call(id, 'hazard', request, options),
     migrate: (id, request, options) => migrateChoices(request, (choices) => call(id, 'migrate', choices, options)),
     dispose: () => undefined,
     ...overrides,

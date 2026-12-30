@@ -100,6 +100,7 @@ export function createPluginActivity(report: (problem: PluginProblem) => void): 
       describeOptions: watched('describeOptions', host.describeOptions),
       crafting: watched('crafting', host.crafting),
       holding: watched('holding', host.holding),
+      hazard: watched('hazard', host.hazard),
       migrate: watched('migrate', host.migrate),
       dispose: () => {
         revisions.delete(observed);

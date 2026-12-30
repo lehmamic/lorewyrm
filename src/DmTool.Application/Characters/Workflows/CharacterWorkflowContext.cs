@@ -137,7 +137,7 @@ internal sealed class CharacterWorkflowContext
     public JsonElement? ValueDefinition(string key) => PluginTexts.Field(PluginTexts.Field(_pack, "values"), key);
 
     public string ValueLabel(string key) =>
-        PluginTexts.In(PluginTexts.Field(ValueDefinition(key), "label"), Locale) ?? _names.Find(key, Locale) ?? key;
+        PluginTexts.ValueLabel(_pack, key, Locale) ?? _names.Find(key, Locale) ?? key;
 
     public async Task<BigInteger> SpentAsync(CharacterShop shop)
     {

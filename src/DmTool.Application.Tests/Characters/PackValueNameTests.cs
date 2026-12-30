@@ -1,4 +1,5 @@
 using DmTool.Application.Characters.Commands.ChangeCharacterItems;
+using DmTool.Testing;
 using static DmTool.Application.Tests.Characters.CharacterPlayToolsFixture;
 using static DmTool.Application.Tests.RulePlugins.RulePluginBundles;
 
@@ -46,6 +47,18 @@ public sealed class PackValueNameTests
         Assert.Equal("Sparks", Assert.Single(play.Resources, resource => resource.Key == "sparks").Label);
     }
 
+    [Fact]
+    public async Task AnActivePackNamesAKeyBeforeARetiredOne()
+    {
+        await _fixture.Context.ContentPacks.SaveAsync(
+            NamingPack("lamps", ("sparks", "Sparks", "Funken")).Retire(WorldFactory.CreatedAt), Token);
+        await _fixture.NameValuesAsync("wicks", ("sparks", "Embers", "Glut"));
+
+        var play = await _fixture.GetAsync(_fixture.Finished());
+
+        Assert.Equal("Embers", Assert.Single(play.Resources, resource => resource.Key == "sparks").Label);
+    }
+
     [Theory]
     [InlineData("en", "Renown")]
     [InlineData("de", "Ruhm")]
@@ -56,14 +69,27 @@ public sealed class PackValueNameTests
             """
             {"entries":[],"values":{"might":{"label":{"en":"Might","de":"Kraft"}}},"workflows":[
               {"id":"create","kind":"create","label":{"en":"Create"},"steps":[
-                {"id":"abilities","label":{"en":"Abilities"},"kind":"values","values":["might","renown"]}]}]}
+                {"id":"abilities","label":{"en":"Abilities"},"kind":"values","values":["might","luck","renown"]}]}],
+             "sheet":{"sections":[{"id":"main","label":{"en":"Main"},"fields":[
+              {"id":"luck","widget":"number","bind":"values.luck","label":{"en":"Luck","de":"Glück"}}]}]}}
             """));
         await workflows.Context.ContentPacks.SaveAsync(
-            NamingPack("lamps", ("renown", "Renown", "Ruhm"), ("might", "Force", "Wucht")), Token);
+            NamingPack("lamps", ("renown", "Renown", "Ruhm"), ("might", "Force", "Wucht"), ("luck", "Chance", "Zufall")), Token);
 
         var step = (await workflows.GetAsync(workflows.Start(stepId: "abilities"), locale: locale)).Step;
 
-        Assert.Equal([locale == "de" ? "Kraft" : "Might", renown], step.Values.Select(value => value.Label));
+        string[] ofPlugin = locale == "de" ? ["Kraft", "Glück"] : ["Might", "Luck"];
+        Assert.Equal([.. ofPlugin, renown], step.Values.Select(value => value.Label));
+    }
+
+    [Fact]
+    public async Task TheLabelOfASheetFieldWinsOverTheNameOfAPack()
+    {
+        await _fixture.NameValuesAsync("lamps", ("hits", "Hull", "Rumpf"));
+
+        var play = await _fixture.GetAsync(_fixture.Finished());
+
+        Assert.Equal("Hits", Assert.Single(play.Resources, resource => resource.Key == "hits").Label);
     }
 
     [Fact]

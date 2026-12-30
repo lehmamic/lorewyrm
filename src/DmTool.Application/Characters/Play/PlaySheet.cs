@@ -107,13 +107,7 @@ internal sealed class PlaySheet
             .DistinctBy(group => group.id),
     ];
 
-    public string ValueLabel(string key)
-    {
-        var bound = _fields.Select(found => found.Field).FirstOrDefault(field =>
-            PluginTexts.String(field, "bind") is { } bind
-            && (bind == ValuesBind + key || bind == ResourcesBind + key));
-        return bound.ValueKind == JsonValueKind.Object ? LabelOf(bound, key) : DefinedLabelOf(key) ?? PackLabelOf(key);
-    }
+    public string ValueLabel(string key) => PluginTexts.ValueLabel(_pack, key, _locale) ?? PackLabelOf(key);
 
     private JsonElement? FieldOf(string widget) =>
         _fields.Where(found => PluginTexts.String(found.Field, "widget") == widget)
@@ -121,10 +115,7 @@ internal sealed class PlaySheet
             .FirstOrDefault();
 
     private string LabelOf(JsonElement field, string key) =>
-        DefinedLabelOf(key) ?? PluginTexts.Of(field, "label", _locale) ?? PackLabelOf(key);
+        PluginTexts.DefinedLabel(_pack, key, _locale) ?? PluginTexts.Of(field, "label", _locale) ?? PackLabelOf(key);
 
     private string PackLabelOf(string key) => _names.Find(key, _locale) ?? key;
-
-    private string? DefinedLabelOf(string key) =>
-        PluginTexts.In(PluginTexts.Field(PluginTexts.Field(PluginTexts.Field(_pack, "values"), key), "label"), _locale);
 }

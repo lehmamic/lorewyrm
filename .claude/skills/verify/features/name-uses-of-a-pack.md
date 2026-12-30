@@ -93,13 +93,15 @@ shot print-de
 - **An agent** gets the names in the language it asks for.
 
 ```steps player
-mcp get_character_play {"characterId":"<tilda>","locale":"en"}
+mcp list_my_characters
+keep tildaPlain "Tilda Wade" id
+mcp get_character_play {"characterId":"<tildaPlain>","locale":"en"}
 answer "Lantern charges"
 answer "Tide bells"
 answer "Grit"
 lacks "Nerve"
 lacks /"label":\s*"(lanternCharges|tideBells)"/
-mcp get_character_play {"characterId":"<tilda>","locale":"de"}
+mcp get_character_play {"characterId":"<tildaPlain>","locale":"de"}
 answer "Laternenladungen"
 answer "Gezeitenglocken"
 answer "Schneid"

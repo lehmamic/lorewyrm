@@ -4,11 +4,17 @@ export type PackValues = NonNullable<PluginPack['values']>;
 
 const named = new WeakMap<PluginPack, Map<string, PluginPack>>();
 
-// Why: a pack of content only names values, the plugin's own definition of a key always wins.
+// Why: a content pack only names values, a name of the plugin always wins, also one at a field of the sheet.
 export function withPackValues(pack: PluginPack, values: PackValues): PluginPack {
-  return Object.keys(values).every((key) => pack.values?.[key])
-    ? pack
-    : { ...pack, values: { ...values, ...pack.values } };
+  if (Object.keys(values).every((key) => pack.values?.[key])) {
+    return pack;
+  }
+  const fields = pack.sheet?.sections.flatMap((section) => section.fields) ?? [];
+  const names = Object.entries(values).map(([key, value]) => {
+    const field = fields.find(({ label, bind }) => label && (bind === `values.${key}` || bind === `resources.${key}`));
+    return [key, field?.label ? { label: field.label } : value] as const;
+  });
+  return { ...pack, values: { ...Object.fromEntries(names), ...pack.values } };
 }
 
 // The same pack for the same names, so that the rules see one object.

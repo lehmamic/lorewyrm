@@ -191,7 +191,7 @@ function LoadedSheet({ loaded, ...sheet }: LoadedSheetProps) {
     () => createLocalRuleEntries({ pack: bundle.pack, compendium, locale }),
     [bundle.pack, compendium, locale],
   );
-  // Why: the first pack that names a value wins, as on the server.
+  // Why: the first pack that names a value wins.
   const pack = useMemo(
     () => withPackValues(bundle.pack, Object.assign({}, ...compendium.map((part) => part.values).reverse())),
     [bundle.pack, compendium],

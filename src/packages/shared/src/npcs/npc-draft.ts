@@ -15,7 +15,7 @@ export type NpcDraft = {
   loot: LootItem[];
 };
 
-export function statblockChoiceOf({ statblock }: NpcData): NpcStatblockChoice | null {
+export function statblockChoiceOf({ statblock }: Pick<NpcData, 'statblock'>): NpcStatblockChoice | null {
   if (statblock?.entryId) {
     return { kind: StatblockSourceKind.Entry, id: statblock.entryId, name: null };
   }

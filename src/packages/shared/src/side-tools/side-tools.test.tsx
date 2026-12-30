@@ -254,13 +254,13 @@ describe('tool of a host app', () => {
 
     await user.click(await railButton('Compendium'));
     await findCompendium();
-    expect(widthHandle()).toHaveAttribute('aria-valuenow', '400');
+    expect(widthHandle()).toHaveAttribute('aria-valuenow', '480');
     fireEvent.keyDown(widthHandle(), { key: 'ArrowRight' });
     await user.click(await railButton('Workbench'));
 
     expect(widthHandle()).toHaveAttribute('aria-valuenow', '684');
     expect(window.localStorage.getItem('workbench-width')).toBe('684');
-    expect(window.localStorage.getItem(sideToolWidth.storageKey)).toBe('376');
+    expect(window.localStorage.getItem(sideToolWidth.storageKey)).toBe('456');
   });
 
   it.each([

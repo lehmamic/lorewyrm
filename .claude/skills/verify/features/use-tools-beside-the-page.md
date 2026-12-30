@@ -66,12 +66,12 @@ value in complementary "Tool: Compendium" searchbox "Search the compendium" "emb
 shot refreshed
 ```
 
-- **Width.** The edge follows the mouse.
+- **Width.** The panel starts with 480 px, and the edge follows the mouse.
 
 ```steps gm
-style complementary "Tool: Compendium" width "400px"
+style complementary "Tool: Compendium" width "480px"
 drag separator "Width of the tool panel" by -100 0
-style complementary "Tool: Compendium" width "500px"
+style complementary "Tool: Compendium" width "580px"
 ```
 
 - **After a reload** the panel is still open and as wide as before, and once closed it stays closed. `Home` gives it the smallest width.
@@ -79,7 +79,7 @@ style complementary "Tool: Compendium" width "500px"
 ```steps gm
 reload
 see complementary "Tool: Compendium"
-style complementary "Tool: Compendium" width "500px"
+style complementary "Tool: Compendium" width "580px"
 focus separator "Width of the tool panel"
 press "Home"
 style complementary "Tool: Compendium" width "320px"

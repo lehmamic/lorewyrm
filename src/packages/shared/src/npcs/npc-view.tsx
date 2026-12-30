@@ -5,11 +5,10 @@ import { DocumentAside, DocumentLayout, DocumentMain, Heading, HeadingSize } fro
 
 import type { ArticleData } from '../articles/article-data';
 import type { ArticleListItem } from '../articles/article-list-item';
-import { ArticleReading } from '../articles/article-reading';
+import { ArticleReading, NpcDetails } from '../articles/article-reading';
 import { LinkScopeKind } from '../links/can-link';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
-import { StatblockSourceKind } from '../statblocks/statblock-source';
 import { NpcSecrets, NpcSecretsHeader } from './npc.styled';
 import { NpcAppearances } from './npc-appearances';
 import { NpcBoundary } from './npc-boundary';
@@ -24,7 +23,7 @@ import { NpcSheet } from './npc-sheet';
 import { NpcStatblockControl } from './npc-statblock-control';
 import { NpcStatblockSection } from './npc-statblock-section';
 import { NpcTexts } from './npc-texts';
-import { hasVitals, vitalsOf } from './npc-vitals-values';
+import { sheetVitalsOf, vitalsOf } from './npc-vitals-values';
 
 export type NpcViewProps = {
   campaignId: string;
@@ -42,23 +41,22 @@ export function NpcView({ campaignId, article, npc, articles, toolbar, facts, on
   const statblock = useMemo(() => statblockChoiceOf(npc), [npc]);
   const canEdit = article.viewerCanEdit;
   const vitals = useMemo(() => (npc.vitals ? vitalsOf(npc.vitals) : null), [npc.vitals]);
-  const hasSheet =
-    canEdit && vitals && statblock?.kind !== StatblockSourceKind.Character && (statblock || hasVitals(vitals));
+  const sheetVitals = sheetVitalsOf(canEdit, vitals, statblock);
   const picks = npc.statblock?.choices ?? [];
 
   return (
     <LinkScope scope={LinkScopeKind.Campaign} self={{ kind: LinkKind.Article, id: article.id }}>
       <DocumentLayout>
         <DocumentMain>
-          <ArticleReading article={article} campaignId={campaignId} showNpcDetails={false} />
-          {hasSheet && (
+          <ArticleReading article={article} campaignId={campaignId} npcDetails={NpcDetails.None} />
+          {sheetVitals && (
             <NpcSheet
               key={article.id}
               campaignId={campaignId}
               articleId={article.id}
               name={article.name}
               role={article.role ?? null}
-              vitals={vitals}
+              vitals={sheetVitals}
               choice={statblock}
               picks={picks}
             />

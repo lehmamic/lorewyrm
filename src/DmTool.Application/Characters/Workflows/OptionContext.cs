@@ -9,4 +9,5 @@ internal sealed record OptionContext(
     IReadOnlyCollection<string>? Replaces = null,
     IReadOnlyList<OwnedOption>? FixedOwned = null,
     Func<string, bool>? CanRetake = null,
-    bool IgnoresOwned = false);
+    bool IgnoresOwned = false,
+    bool AllowsRepeats = false);

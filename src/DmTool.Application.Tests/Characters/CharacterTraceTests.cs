@@ -70,6 +70,11 @@ public sealed class CharacterTraceTests
             source["role"] = role;
         }
 
+        if (origin.Pick > 1)
+        {
+            source["pick"] = origin.Pick;
+        }
+
         return source;
     }
 }

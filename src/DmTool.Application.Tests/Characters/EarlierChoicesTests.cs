@@ -19,6 +19,10 @@ public sealed class EarlierChoicesTests
     private const string Unlocked = "create#unlocked";
     private const string Repeated = "create#repeated";
     private const string Rise = "grow#rise";
+    private const string Gift = "create#gift";
+    private const string Aim = "create#aim";
+    private const string SecondAim = Aim + "@2";
+    private const string ThirdAim = Aim + "@3";
 
     private readonly CharacterWorkflowFixture _fixture = new();
     private bool _offersSwap = true;
@@ -157,6 +161,74 @@ public sealed class EarlierChoicesTests
             Locked, () => _fixture.ChooseAsync(character, "traits", new StepChoiceChange(Locked, Options: ["b"])));
     }
 
+    [Theory]
+    [InlineData("b", null, "b", null)]
+    [InlineData("a", "b", "b", null)]
+    public async Task RemovingAPickMovesTheAnswersOfTheLaterOne(
+        string first, string? second, string movedFirst, string? movedSecond)
+    {
+        var character = LevelingUp(Gifts(2, first, second));
+
+        await SaveGiftsAsync(character, 1, movedFirst, movedSecond);
+
+        Assert.Equal(movedFirst, Made(character, Aim));
+    }
+
+    [Fact]
+    public async Task ARemovedPickAlsoMovesAnswersWhoseNumberStays()
+    {
+        var character = LevelingUp(Gifts(3, "a", "b", "c"));
+
+        await SaveGiftsAsync(character, 2, "b", "c");
+
+        Assert.Equal(("b", "c"), (Made(character, Aim), Made(character, SecondAim)));
+    }
+
+    [Theory]
+    [InlineData("b", "a", Aim)]
+    [InlineData("a", "c", SecondAim)]
+    public async Task AnswersOfLockedPicksDoNotChangeWhileNoPickGoes(string first, string second, string refused)
+    {
+        var character = LevelingUp(Gifts(2, "a", "b"));
+
+        await RefusedAsync(refused, () => SaveGiftsAsync(character, 2, first, second));
+    }
+
+    [Fact]
+    public async Task ARemovedPickOpensNoOtherAnswer()
+    {
+        var character = LevelingUp(Gifts(2, "a", "b"));
+
+        await RefusedAsync(Aim, () => SaveGiftsAsync(character, 1, "c", null));
+    }
+
+    [Fact]
+    public async Task AnInventedPickOpensNoEarlierAnswer()
+    {
+        var character = LevelingUp(Gifts(1, "a"));
+
+        await RefusedAsync(Aim, () => SaveGiftsAsync(character, 1, "c", "a"));
+    }
+
+    private static string Gifts(int picks, params string?[] answers) =>
+        new JsonObject(
+        [
+            KeyValuePair.Create(Gift, (JsonNode?)Selection([.. Enumerable.Repeat("a", picks)])),
+            .. answers.Index().Where(answer => answer.Item is not null).Select(answer => KeyValuePair.Create(
+                new[] { Aim, SecondAim, ThirdAim }[answer.Index], (JsonNode?)Selection(answer.Item!))),
+        ]).ToJsonString();
+
+    private static JsonObject Selection(params string[] options) =>
+        new() { ["options"] = new JsonArray([.. options.Select(option => (JsonNode)option)]) };
+
+    private Task SaveGiftsAsync(Character character, int picks, params string?[] answers)
+    {
+        var state = JsonNode.Parse(character.WorkflowBase!)!;
+        state["level"] = DraftOf(character)["level"]!.DeepClone();
+        state["choices"] = JsonNode.Parse(Gifts(picks, answers));
+        return _fixture.SaveAsync(character, "traits", state.ToJsonString());
+    }
+
     private static string Made(Character character, string key) =>
         DraftOf(character)["choices"]![key]!["options"]![0]!.GetValue<string>();
 
@@ -226,6 +298,13 @@ public sealed class EarlierChoicesTests
             offered.Add(Choice(FollowUp));
         }
 
+        if (made.TryGetProperty(Gift, out var gifts))
+        {
+            offered.Add(Choice(Gift, "grow", count: 3));
+            offered.AddRange(new[] { Aim, SecondAim, ThirdAim }.Take(gifts.GetProperty("options").GetArrayLength()).Select(
+                key => Choice(key)));
+        }
+
         if (!made.TryGetProperty(Locked, out _))
         {
             offered.Add(Choice(Unlocked));
@@ -240,7 +319,7 @@ public sealed class EarlierChoicesTests
     private static string Choice(string key, string? changesAt = null, int count = 1)
     {
         var changes = changesAt is null ? "" : $$""","changes":[{"at":"{{changesAt}}"}]""";
-        var id = key.Split('#')[1];
+        var id = key.Split('#')[1].Split('@')[0];
         return $$$"""{"key":"{{{key}}}","choice":{"id":"{{{id}}}","type":"pick","count":{{{count}}}{{{changes}}},"options":[{"id":"a"},{"id":"b"}]} }""";
     }
 }

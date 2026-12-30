@@ -25,14 +25,19 @@ internal static class OptionStatus
             : fixedOwn is not null && context.CanRetake?.Invoke(id) != true;
         var confirm = PluginTexts.Field(own, "confirm");
 
+        // For a picked option it is what stands against another pick, the present one stays
+        var blocked = isTaken ? Taken((stated ?? fixedOwn)!.Origin) : BrokenLimit(id, context);
+
         return new OptionView(
-            isPicked ? null : isTaken ? Taken((stated ?? fixedOwn)!.Origin) : BrokenLimit(id, context),
+            isPicked ? null : blocked,
             PluginTexts.Flag(own, "recommended"),
             PluginTexts.String(own, "description") ?? stated?.Description,
             isPicked || confirm is null
                 ? null
                 : string.Join(" ", new[] { PluginTexts.String(confirm, "title"), PluginTexts.String(confirm, "description") }
-                    .Where(text => text is not null)));
+                    .Where(text => text is not null)),
+            context.AllowsRepeats && PluginTexts.Flag(own, "repeatable"),
+            isPicked ? blocked : null);
     }
 
     private static string Taken(string? origin) =>

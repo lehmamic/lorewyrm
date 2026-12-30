@@ -54,6 +54,16 @@ internal sealed class CharacterWorkflowFixture
               ] },
             { "id": "orchard-game:kind:bush", "type": "kind", "name": { "en": "Bush" } },
             { "id": "orchard-game:tool:rake", "type": "tool", "name": { "en": "Rake" } },
+            { "id": "orchard-game:yard:drill", "type": "yard", "name": { "en": "Yard" },
+              "choices": [
+                { "id": "drills", "type": "pick", "count": { "min": 0, "max": 3 }, "options": [
+                  { "id": "bold", "label": { "en": "Bold" }, "grants": [ { "type": "choice", "choice":
+                    { "id": "focus", "type": "pick", "count": 1, "options": [ { "id": "left" }, { "id": "right" } ] } } ] },
+                  { "id": "calm", "label": { "en": "Calm" } } ] },
+                { "id": "boons", "type": "pick", "count": { "min": 0, "max": 3 }, "from": { "types": ["boon"] } }
+              ] },
+            { "id": "orchard-game:boon:spark", "type": "boon", "name": { "en": "Spark" },
+              "choices": [ { "id": "aim", "type": "pick", "count": 1, "options": [ { "id": "high" }, { "id": "low" } ] } ] },
             { "id": "orchard-game:goods:arrow", "type": "goods", "name": { "en": "Arrow" },
               "data": { "cost": { "amount": 1, "currency": "mk" },
                 "packs": [ { "n": 20, "cost": { "amount": 2, "currency": "mk" } } ] } },

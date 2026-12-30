@@ -35,6 +35,8 @@ internal static class EarlierChoices
         var start = JsonNode.Parse(CharacterState.ForWorkflow(finished, workflow))![Choices]!.AsObject();
         var draft = JsonNode.Parse(sent)!.AsObject();
         var made = draft[Choices]!.AsObject();
+        var wanted = made.DeepClone().AsObject();
+        var applied = new List<(string Key, JsonNode? Selection, JsonNode? Before)>();
         var pending = start
             .Where(choice => !made.TryGetPropertyValue(choice.Key, out var selection)
                              || !JsonNode.DeepEquals(choice.Value, selection))
@@ -60,15 +62,17 @@ internal static class EarlierChoices
         var unchanged = await OfferedAsync();
         var offered = unchanged;
         while (pending
-                   .Where(change => offered.TryGetValue(change.Key, out var choice)
-                                    && (ChoiceChanges.Of(choice).Any(at => at.At == workflow.Id)
-                                        || !unchanged.TryGetValue(change.Key, out var before)
-                                        || !JsonElement.DeepEquals(before, choice)))
+                   .Where(change => MovedAnswers.Explains(change.Key, start, wanted, applied)
+                                    || (offered.TryGetValue(change.Key, out var choice)
+                                        && (ChoiceChanges.Of(choice).Any(at => at.At == workflow.Id)
+                                            || !unchanged.TryGetValue(change.Key, out var before)
+                                            || !JsonElement.DeepEquals(before, choice))))
                    .ToList() is { Count: > 0 } due)
         {
             foreach (var change in due)
             {
                 pending.Remove(change);
+                applied.Add(change);
                 if (change.Selection is null)
                 {
                     made.Remove(change.Key);

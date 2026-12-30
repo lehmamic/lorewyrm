@@ -150,7 +150,7 @@ public sealed class ChangeCharacterStepTests
 
     [Theory]
     [InlineData(Herb, "sage,mint,rue", "takes at most 2")]
-    [InlineData(Herb, "sage,sage", "cannot take the same option twice")]
+    [InlineData(Herb, "sage,sage", "cannot be taken again")]
     [InlineData(Herb, "thyme", "does not offer the option 'thyme'")]
     [InlineData(Tree + "#other", "sage", "does not offer the choice")]
     public async Task APickIsRefused(string key, string options, string reason)

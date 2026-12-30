@@ -12,4 +12,6 @@ public sealed record WorkflowOptionResponse(
     string? Confirm = null,
     bool? IsEquipped = null,
     string? Roll = null,
-    IReadOnlyList<WorkflowPriceResponse>? Prices = null);
+    IReadOnlyList<WorkflowPriceResponse>? Prices = null,
+    bool IsRepeatable = false,
+    string? RepeatReason = null);

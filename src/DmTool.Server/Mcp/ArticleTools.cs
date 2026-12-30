@@ -177,7 +177,7 @@ public sealed class ArticleTools(IMediator mediator)
             cancellationToken));
 
     [McpServerTool(Name = "list_assigned_npcs", ReadOnly = true)]
-    [Description("Lists the NPCs of a plot or a scene, with those of the plots above it and where each comes from (game master; empty for players).")]
+    [Description("Lists the NPCs of a plot or a scene, with those of the plots above it, for a plot also those of the plots and scenes below it, and where each comes from (game master; empty for players). An NPC from below does not belong to the other scenes of the plot.")]
     public async Task<IReadOnlyList<AssignedNpcResponse>> ListAssignedNpcs(
         [Description("The id of the plot or scene (a UUID).")] Guid articleId, CancellationToken cancellationToken) =>
         await McpErrors.TranslateAsync(() => mediator.Send(new ListAssignedNpcsQuery(ArticleId.From(articleId)), cancellationToken));

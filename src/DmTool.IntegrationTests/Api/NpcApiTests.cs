@@ -228,34 +228,41 @@ public sealed class NpcApiTests(SharedApi factory)
 
         await MutateAsync(gameMaster, "setArticleNpc", assign, new { id = plot, npcId = abel, isAssigned = true });
         await MutateAsync(gameMaster, "setArticleNpc", assign, new { id = scene, npcId = vex, isAssigned = true });
+        await MutateAsync(gameMaster, "setArticleRelease", "article { isReleased }", new { id = plot, isReleased = true });
         await MutateAsync(gameMaster, "setArticleRelease", "article { isReleased }", new { id = scene, isReleased = true });
         await MutateAsync(gameMaster, "setArticleRelease", "article { isReleased }", new { id = vex, isReleased = true });
 
         const string query =
-            "query($scene: ID!, $npc: ID!) { scene: node(id: $scene) { ... on Article { assignedNpcs { npcId name sourceId sourceName } } } "
+            "query($plot: ID!, $scene: ID!, $npc: ID!) { scene: node(id: $scene) { ... on Article { assignedNpcs { npcId name sourceId sourceName } } } "
+            + "plot: node(id: $plot) { ... on Article { assignedNpcs { npcId name sourceId sourceName } } } "
             + "npc: node(id: $npc) { ... on Article { appearsIn { assignedArticleIds } } } }";
-        var variables = new { scene, npc = vex };
+        var variables = new { plot, scene, npc = vex };
         var seen = (await gameMaster.GraphQLAsync(query, variables)).GetProperty("data");
         Assert.Equal(
-            [(abel, "Abel", plot, "The saga"), (vex, "Vex", scene, "The pier")],
-            seen.GetProperty("scene").GetProperty("assignedNpcs").EnumerateArray().Select(npc => (
-                npc.GetProperty("npcId").GetString()!,
-                npc.GetProperty("name").GetString()!,
-                npc.GetProperty("sourceId").GetString()!,
-                npc.GetProperty("sourceName").GetString()!)));
+            [(abel, "Abel", plot, "The saga"), (vex, "Vex", scene, "The pier")], Assigned(seen.GetProperty("scene")));
+        Assert.Equal(
+            [(abel, "Abel", plot, "The saga"), (vex, "Vex", scene, "The pier")], Assigned(seen.GetProperty("plot")));
         Assert.Equal(
             scene,
             Assert.Single(seen.GetProperty("npc").GetProperty("appearsIn").GetProperty("assignedArticleIds").EnumerateArray())
                 .GetString());
 
         var hidden = (await player.GraphQLAsync(query, variables)).GetProperty("data");
-        Assert.Empty(hidden.GetProperty("scene").GetProperty("assignedNpcs").EnumerateArray());
+        Assert.Empty(Assigned(hidden.GetProperty("scene")));
+        Assert.Empty(Assigned(hidden.GetProperty("plot")));
         Assert.Equal(JsonValueKind.Null, hidden.GetProperty("npc").GetProperty("appearsIn").ValueKind);
         var refused = await player.GraphQLAsync(
             "mutation($input: SetArticleNpcInput!) { setArticleNpc(input: $input) { article { id } } }",
             new { input = new { id = scene, npcId = vex, isAssigned = false } },
             allowErrors: true);
         Assert.True(refused.TryGetProperty("errors", out _), refused.ToString());
+
+        static IEnumerable<(string Id, string Name, string SourceId, string SourceName)> Assigned(JsonElement article) =>
+            article.GetProperty("assignedNpcs").EnumerateArray().Select(npc => (
+                npc.GetProperty("npcId").GetString()!,
+                npc.GetProperty("name").GetString()!,
+                npc.GetProperty("sourceId").GetString()!,
+                npc.GetProperty("sourceName").GetString()!));
     }
 
     [Fact]

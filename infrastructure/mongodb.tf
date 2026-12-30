@@ -7,6 +7,7 @@ resource "mongodbatlas_project" "lorewyrm" {
   org_id = var.atlas_org_id
 }
 
+# Not used by the server any more, kept for a while as the way back.
 # M0: free shared tier, no backups. Frankfurt is the AWS region closest to the k3s node in Nuremberg.
 resource "mongodbatlas_advanced_cluster" "lorewyrm" {
   project_id   = mongodbatlas_project.lorewyrm.id
@@ -32,6 +33,16 @@ data "terraform_remote_state" "cluster" {
   config = {
     organization = "lehmamic"
     workspaces   = { name = "infrastructure-as-code" }
+  }
+}
+
+# The database of the server runs in the cluster and is set up there
+data "terraform_remote_state" "platform" {
+  backend = "remote"
+
+  config = {
+    organization = "lehmamic"
+    workspaces   = { name = "platform" }
   }
 }
 

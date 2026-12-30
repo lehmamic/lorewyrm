@@ -12,7 +12,7 @@ flowchart LR
         KC --> PG[(PostgreSQL)]
     end
     Tunnel --> Ingress
-    API --> Mongo[("MongoDB Atlas<br/>M0, Frankfurt")]
+    API --> Mongo[("MongoDB<br/>in the cluster")]
     API -- SMTP --> Mail[Mailtrap]
     KC -- SMTP --> Mail
 ```
@@ -21,8 +21,8 @@ flowchart LR
 
 | What | With | Where |
 |---|---|---|
-| Cluster, Keycloak, PostgreSQL, DNS, tunnel, pull secret for the images | Terraform | repository `infrastructure-as-code` |
-| Keycloak realms and clients, MongoDB Atlas | Terraform | [`infrastructure/`](../infrastructure/README.md) |
+| Cluster, Keycloak, PostgreSQL, MongoDB and its backup, DNS, tunnel, pull secret for the images | Terraform | repository `infrastructure-as-code` |
+| Keycloak realms and clients | Terraform | [`infrastructure/`](../infrastructure/README.md) |
 | Deployment, service and ingress of the server | Aspire, as a Helm chart | `src/DmTool.AppHost` |
 
 ## Environments
@@ -31,7 +31,7 @@ flowchart LR
 |---|---|---|
 | Address | `https://lorewyrm.lehmamic.ch` | `http://localhost:5173` |
 | Web app | static files in the server image | Vite dev server, forwards API calls to the server |
-| Database | MongoDB Atlas | MongoDB container |
+| Database | MongoDB in the cluster | MongoDB container |
 | Keycloak realm on `auth.lehmamic.ch` | `lorewyrm` | `lorewyrm-local` |
 | Mail | Mailtrap | Mailpit |
 
@@ -62,5 +62,5 @@ To turn it on again, set the value to `true`.
 
 ## Limits
 
-- MongoDB Atlas M0 has 512 MB of storage and no backups, and we make none ourselves.
+- MongoDB runs with one member. It is backed up every night, so a loss of its volume costs at most one day.
 - The server runs with one replica.

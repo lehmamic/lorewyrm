@@ -4502,6 +4502,7 @@ msgstr "Mehr laden"
 
 #: src/packages/shared/src/app/app-root.tsx
 #: src/packages/shared/src/character-sheet/condition-overview.tsx
+#: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/characters/draft-player-field.tsx

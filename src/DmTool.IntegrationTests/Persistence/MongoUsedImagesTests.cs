@@ -63,14 +63,14 @@ public sealed class MongoUsedImagesTests(MongoFixture mongo) : IClassFixture<Mon
     public async Task PicturesOfTheCompendiumAreUsedAlsoInRemovedLayersAndSections()
     {
         var (live, removed) = (Image(), Image());
-        await new MongoCompendiumRepository(_database).SaveAsync(
+        await new MongoCompendiumRepository(_database, new CompendiumEntryCache()).SaveAsync(
             [Layered("dnd-2024:item:lamp", Layer(image: live), Layer("other", image: removed, removedAt: Now)), Entry()], Token);
         var section = new BookSectionImage("map.png", ImageId.New());
         var books = new MongoBookContentRepository(_database);
         await books.SaveAsync([Section(images: [section])], Token);
         await books.SetRetiredAsync(ContentPackId.From("dnd-2024-sample"), Now, Token);
         var cover = ImageId.New();
-        await new MongoContentPackRepository(_database).SaveAsync(PackWithCover(cover), Token);
+        await new MongoContentPackRepository(_database, new ContentPackCache()).SaveAsync(PackWithCover(cover), Token);
 
         Assert.Equivalent(new[] { live.ImageId, removed.ImageId, section.ImageId, cover }, await UsedAsync(), strict: true);
     }

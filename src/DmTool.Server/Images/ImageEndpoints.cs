@@ -35,11 +35,20 @@ internal static class ImageEndpoints
         try
         {
             CampaignId? campaign = campaignId is { } value ? CampaignId.From(value) : null;
-            var image = await mediator.Send(new GetImageQuery(ImageId.From(id), campaign), cancellationToken);
+            var tag = new EntityTagHeaderValue($"\"{id:N}\"");
+            var hasIt = context.Request.GetTypedHeaders().IfNoneMatch.Any(
+                known => known.Equals(EntityTagHeaderValue.Any) || known.Compare(tag, useStrongComparison: false));
+            var image = await mediator.Send(new GetImageQuery(ImageId.From(id), campaign, hasIt), cancellationToken);
             context.Response.Headers[HeaderNames.CacheControl] = image.NeedsLicense ? CheckedOnEveryUse : Immutable;
             context.Response.Headers[HeaderNames.XContentTypeOptions] = "nosniff";
 
-            return Results.File(image.Data, image.ContentType, entityTag: new EntityTagHeaderValue($"\"{id:N}\""));
+            if (image.Data is null)
+            {
+                context.Response.GetTypedHeaders().ETag = tag;
+                return Results.StatusCode(StatusCodes.Status304NotModified);
+            }
+
+            return Results.File(image.Data, image.ContentType, entityTag: tag);
         }
         catch (ResourceNotFoundException)
         {

@@ -10,6 +10,7 @@ import {
   listAtRest,
   listsOfFeature,
   offeredRows,
+  settledBy,
   sharedOccasions,
   sharersOf,
   withSharers,
@@ -279,5 +280,13 @@ describe('Lists with the same name and other offers', () => {
     expect(rows(rope, small, great)).toEqual([['rope'], ['small', 'great']]);
     expect(rows({ ...small, feature: undefined }, great)).toEqual([['small', 'great']]);
     expect(rows(small, { ...great, list: 'others' })).toEqual([['small'], ['great']]);
+  });
+
+  it('are not offered again after a rest when another choice of the list comes or goes', () => {
+    const own = { ...great, feature: 'x:feature:own' };
+    const settled = settledBy(offeredRows(listsOf([small]))[0]!);
+
+    expect(offeredRows(listsOf([own, small]), settled)).toEqual([]);
+    expect(offeredRows(listsOf([own, rope]), settled).map(({ lists: found }) => namesOf(found))).toEqual([['rope']]);
   });
 });

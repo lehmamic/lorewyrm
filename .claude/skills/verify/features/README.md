@@ -95,6 +95,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 56 | [Keep secrets on a character](keep-secrets.md) | write, private, share, bell, take back, delete and undo, filter, command, phone, German, leaving | after 1 to 53, or alone |
 | 57 | [Gain levels in two callings and rest with both dice](level-two-trades.md) | second calling, own levels, switch, once only, rest with d8 and d10, undo, phone, German | after 1 to 56, or alone |
 | 57 | [Read what a book does not have from the free rules](complete-from-the-srd.md) | text, picture, notice with license, omitted parts, search, MCP, dark, phone, German, without the book | after 1 to 56, or alone |
+| 58 | [Swap one pick of a list after a rest](swap-one-of-a-list.md) | shared amount, own options, lock and free, pencil, undo, phone, German | after 1 to 57, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

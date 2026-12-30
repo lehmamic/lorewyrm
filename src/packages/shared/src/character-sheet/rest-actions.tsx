@@ -8,7 +8,7 @@ import type { CharacterDraft, DerivedStats, PluginPack, SheetRest } from '@lorew
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
 import { useListsName } from '../characters/use-lists-name';
-import { changesAt, type ChosenList, type OfferedRow, offeredRows } from '../features/chosen-lists';
+import { changesAt, type ChosenList, type OfferedRow, offeredRows, settledBy } from '../features/chosen-lists';
 import { useLocalize } from '../rule-engine/use-localize';
 import { valueLabel } from '../rule-engine/value-label';
 import { rollDie } from '../workflows/roll-dice';
@@ -35,7 +35,7 @@ type RestOfferProps = {
   rows: readonly OfferedRow[];
   nameOf: (lists: readonly ChosenList[]) => string;
   onChange: (row: OfferedRow) => void;
-  onKeep: (id: string) => void;
+  onKeep: (row: OfferedRow) => void;
 };
 
 function RestOffer({ rest, rows, nameOf, onChange, onKeep }: RestOfferProps) {
@@ -55,7 +55,7 @@ function RestOffer({ rest, rows, nameOf, onChange, onKeep }: RestOfferProps) {
                 <Button aria-label={t`Change ${name}`} onClick={() => onChange(row)}>
                   {t`Change`}
                 </Button>
-                <Button variant={ButtonVariant.Ghost} aria-label={t`Keep ${name}`} onClick={() => onKeep(row.id)}>
+                <Button variant={ButtonVariant.Ghost} aria-label={t`Keep ${name}`} onClick={() => onKeep(row)}>
                   {t`Keep`}
                 </Button>
               </div>
@@ -77,10 +77,12 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
   const buttons = useMemo(() => new Map((rests ?? []).map(({ id }) => [id, createRef<HTMLButtonElement>()])), [rests]);
   const nameOf = useListsName(pack);
   const [offer, setOffer] = useState<Offer | null>(null);
-  const settle = (id: string) => setOffer((current) => current && { ...current, settled: [...current.settled, id] });
+  const settle = (row: OfferedRow) =>
+    setOffer((current) => current && { ...current, settled: [...current.settled, ...settledBy(row)] });
   const offered = offer
-    ? offeredRows(changes.changeable.filter((list) => changesAt(list, offer.rest.id))).filter(
-        ({ id }) => !offer.settled.includes(id),
+    ? offeredRows(
+        changes.changeable.filter((list) => changesAt(list, offer.rest.id)),
+        offer.settled,
       )
     : [];
 
@@ -181,7 +183,7 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
           onChange={(row) =>
             changes.change(row.lists, {
               rest: offer.rest,
-              onSaved: () => settle(row.id),
+              onSaved: () => settle(row),
               fallbackFocus: buttons.get(offer.rest.id),
             })
           }

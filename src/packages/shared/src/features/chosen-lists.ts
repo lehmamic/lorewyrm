@@ -231,9 +231,14 @@ export function sharedOccasions(sharers: readonly ChosenList[]): Occasion[] {
 
 export type OfferedRow = { id: string; lists: ChosenList[] };
 
-export function offeredRows(lists: readonly ChosenList[]): OfferedRow[] {
+// A row can get another id when a choice of its list comes or goes, so the names of its lists are settled too.
+export function settledBy({ id, lists }: OfferedRow): string[] {
+  return [id, ...lists.flatMap(({ list }) => list ?? [])];
+}
+
+export function offeredRows(lists: readonly ChosenList[], settled: readonly string[] = []): OfferedRow[] {
   const rows: OfferedRow[] = [];
-  for (const list of lists) {
+  for (const list of lists.filter((one) => one.list === null || !settled.includes(one.list))) {
     const id = list.featureId ?? list.id;
     const row = rows.find((one) => sharersOf(one.lists, list).length > 0) ?? rows.find((one) => one.id === id);
     if (row) {
@@ -242,7 +247,7 @@ export function offeredRows(lists: readonly ChosenList[]): OfferedRow[] {
       rows.push({ id, lists: [list] });
     }
   }
-  return rows;
+  return rows.filter(({ id }) => !settled.includes(id));
 }
 
 export function changesAt({ occasions }: ChosenList, restId: string): boolean {

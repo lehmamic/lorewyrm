@@ -85,13 +85,13 @@ function ListField({ shown, allShown, offered, opened, draft, issues, sheet, dis
   const former = joinedPicks(members, opened.choices);
   const budget = newPicksBudget(allShown, shown, props.rest, { choices: draft.choices, former: opened.choices });
   const reasonOf = ({ max, sharers }: NewPicksBudget) => {
-    if (sharers.length === 1) {
+    const names = listLabels(sharers.map((sharer) => sharer.list));
+    if (names === listLabels([shown.list])) {
       return t`${plural(max, {
         one: 'Only # new pick is possible on this occasion.',
         other: 'Only # new picks are possible on this occasion.',
       })}`;
     }
-    const names = listLabels(sharers.map((sharer) => sharer.list));
     return t`${plural(max, {
       one: `Only # new pick is possible on this occasion for ${names} together.`,
       other: `Only # new picks are possible on this occasion for ${names} together.`,

@@ -173,6 +173,15 @@ describe('Choices of one list with other options', () => {
     expect(isLocked(shown.getByRole('radio', { name: /Storm crown/ }))).toBe(true);
   });
 
+  it('say the plain amount when both have the same name', async () => {
+    const { user } = setUp(withGreatKnot({ label: { en: 'Small knot' } }));
+    const shown = await changeAfterNight(user, 'Practised fingers');
+
+    expect(
+      shown.getAllByText('Only 1 new pick is possible on this occasion.', { ignore: '.sr-only, [hidden]' }),
+    ).toHaveLength(1);
+  });
+
   it('are named in German', async () => {
     const { user } = setUp(loft, Locale.German);
 

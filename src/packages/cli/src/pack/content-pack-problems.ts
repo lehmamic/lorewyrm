@@ -7,6 +7,7 @@ import {
   type BookContent,
   type BookSection,
   type ContentPack,
+  type ContentPackManifest,
   contentsErrors,
   type Entry,
   entryFacetErrors,
@@ -95,6 +96,7 @@ export function contentPackProblems(directory: string): string[] {
     problems.push(`the facet ${facet} is declared twice`);
   }
   problems.push(...entryFacetErrors(manifest.facets ?? []));
+  problems.push(...valueNameProblems(manifest.values ?? {}, manifest.languages));
 
   for (const source of duplicates((books ?? []).map((book) => book.source))) {
     problems.push(`${source}: the book is in the pack twice`);
@@ -107,6 +109,14 @@ export function contentPackProblems(directory: string): string[] {
   }
 
   return problems;
+}
+
+function valueNameProblems(values: NonNullable<ContentPackManifest['values']>, languages: string[]): string[] {
+  return Object.entries(values).flatMap(([key, { label }]) =>
+    languages
+      .filter((language) => !(label as Record<string, string>)[language]?.trim())
+      .map((language) => `the value ${key}: the name has no ${language} text`),
+  );
 }
 
 function isPublicationDate(text: string): boolean {

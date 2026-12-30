@@ -11,6 +11,7 @@ import { repositoryRoot } from '@lorewyrm/plugin-api/testing/repository';
 
 import { campaignFixture, characterFixture, createFixtureApi } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
+import { findDetails } from '../../test/find-details';
 import { renderApp } from '../../test/render-app';
 import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
 
@@ -304,6 +305,20 @@ describe('A holding on the character sheet', () => {
       'Water trough',
     );
     await waitFor(() => expect(holding().partners).toEqual({ 'character-2': true }));
+  });
+
+  it('opens the connected character beside the page when its own sheet is there', async () => {
+    const { user, router } = setUp({
+      path: '?tool=details&entry=character%3Acharacter-1',
+      play: { holding: { facilities: { mill }, partners: { 'character-2': true } } },
+      otherPlay: { holding: { facilities: { trough }, partners: { 'character-1': true } } },
+    });
+    const panel = await findDetails('Sefa Reed');
+
+    await user.click(await within(panel).findByRole('link', { name: 'Ilo Marsh' }));
+
+    await findDetails('Ilo Marsh');
+    expect(router.state.location.pathname).toBe('/campaigns/campaign-1');
   });
 });
 

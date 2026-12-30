@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { graphql } from 'react-relay';
+import { Link } from 'react-router';
 
 import { Text } from '@lorewyrm/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
 import { LinkKind } from '../links/link-kind';
-import { PageOrPanelLink } from '../links/page-or-panel-link';
+import { useOpenInPanel } from '../links/use-open-in-panel';
 import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { campaignStatblocksPath } from '../routing/app-path';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
@@ -30,6 +31,7 @@ function OwnStatblockBody({ pluginId, source }: { pluginId: string; source: stri
 
 function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblockId: string }) {
   const { locale } = useLocale();
+  const openInPanel = useOpenInPanel();
   const { campaign, statblock } = useRevisitedQuery<npcStatblockSectionOwnQuery>(
     graphql`
       query npcStatblockSectionOwnQuery($campaignId: ID!, $id: ID!, $locale: String!) {
@@ -61,12 +63,12 @@ function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblo
   return (
     <>
       <Text>
-        <PageOrPanelLink
-          reference={{ kind: LinkKind.Statblock, id: statblock.id }}
-          path={campaignStatblocksPath(campaignId, statblock.id)}
+        <Link
+          to={campaignStatblocksPath(campaignId, statblock.id)}
+          onClick={openInPanel({ kind: LinkKind.Statblock, id: statblock.id })}
         >
           {statblock.name}
-        </PageOrPanelLink>
+        </Link>
       </Text>
       {statblock.view?.isBaseAvailable === false && <BaseMissingAlert />}
       <RulesBoundary plugin={campaign?.rulePlugin} needsClientUpdate={campaign?.rulePluginNeedsClientUpdate ?? false}>

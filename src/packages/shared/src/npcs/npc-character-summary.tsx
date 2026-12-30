@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { graphql } from 'react-relay';
+import { Link } from 'react-router';
 
 import { Alert, AvatarSize, Text, TextColor, TextSize, Tone } from '@lorewyrm/design-system';
 import type { CharacterDraft, CharacterPlay, DerivedStats } from '@lorewyrm/plugin-api';
@@ -12,7 +13,7 @@ import { type AddedEntry, characterDraftOf } from '../characters/character-draft
 import { CharacterStatus } from '../characters/character-status';
 import { useCharacterLabels } from '../characters/use-character-labels';
 import { LinkKind } from '../links/link-kind';
-import { PageOrPanelLink } from '../links/page-or-panel-link';
+import { useOpenInPanel } from '../links/use-open-in-panel';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { characterPath, characterWorkflowPath } from '../routing/app-path';
@@ -64,6 +65,7 @@ export type NpcCharacterSummaryProps = { campaignId: string; characterId: string
 export function NpcCharacterSummary({ campaignId, characterId, sectionLevel }: NpcCharacterSummaryProps) {
   const { t } = useLingui();
   const { characterName } = useCharacterLabels();
+  const openInPanel = useOpenInPanel();
   const { character } = useRevisitedQuery<npcCharacterSummaryQuery>(
     graphql`
       query npcCharacterSummaryQuery($characterId: ID!) {
@@ -110,12 +112,12 @@ export function NpcCharacterSummary({ campaignId, characterId, sectionLevel }: N
       <CharacterIdentity>
         <CharacterAvatar character={character} size={AvatarSize.Medium} />
         <Text>
-          <PageOrPanelLink
-            reference={{ kind: LinkKind.Character, id }}
-            path={isDraft ? characterWorkflowPath(campaignId, id) : characterPath(campaignId, id)}
+          <Link
+            to={isDraft ? characterWorkflowPath(campaignId, id) : characterPath(campaignId, id)}
+            onClick={openInPanel({ kind: LinkKind.Character, id })}
           >
             {characterName(character.name)}
-          </PageOrPanelLink>
+          </Link>
           {level !== undefined && ` · ${t`Level ${level}`}`}
         </Text>
       </CharacterIdentity>

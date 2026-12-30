@@ -397,7 +397,7 @@ see in complementary "Tool: Details" h2 "Nils Tallow"
 shot run-characters
 click in complementary "Tool: Details" button "Close"
 click tab "Scene"
-click in region "Characters" link "Nils Tallow"
+click in region ="Characters" link "Nils Tallow"
 see in complementary "Tool: Details" h2 "Nils Tallow"
 see h2 "The cellar door"
 click in complementary "Tool: Details" button "Close"
@@ -406,7 +406,7 @@ click in toolbar "Here in this session" button "Nils Tallow"
 see text "Nobody is here in this session."
 click tab "Scene"
 see region "NPCs"
-gone region "Characters"
+gone region ="Characters"
 click tab "Characters"
 settle
 reload

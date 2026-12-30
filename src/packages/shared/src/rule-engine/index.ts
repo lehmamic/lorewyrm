@@ -1,4 +1,5 @@
 export { migrateChoices } from './migrate-choices';
+export { type PackValues, withPackValues } from './pack-values';
 export { type FailedPlugin, PluginError } from './plugin-error';
 export { PluginErrorKind } from './plugin-error-kind';
 export type {

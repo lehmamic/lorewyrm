@@ -3,6 +3,7 @@ import { graphql, useFragment } from 'react-relay';
 import type { PluginManifest, PluginPack } from '@lorewyrm/plugin-api';
 
 import type { useRules_plugin$key } from './__generated__/useRules_plugin.graphql';
+import { packWithValuesOf } from './pack-values';
 import { packOf } from './parse-pack';
 import type { ReplacedEntry } from './rule-entries/rule-entry';
 import { usePluginSource } from './use-plugin-source';
@@ -23,6 +24,7 @@ export function useRules(plugin: useRules_plugin$key | null | undefined): Rules 
       fragment useRules_plugin on RulePlugin {
         systemId
         version
+        packValues
         replacedEntries {
           from
           to
@@ -36,5 +38,8 @@ export function useRules(plugin: useRules_plugin$key | null | undefined): Rules 
 
   const api = source ? (JSON.parse(source.manifest) as PluginManifest).api : null;
 
-  return { status, pluginId, api, pack: packOf(source), replacedEntries: data?.replacedEntries ?? [], error };
+  const plain = packOf(source);
+  const pack = plain && packWithValuesOf(plain, data?.packValues);
+
+  return { status, pluginId, api, pack, replacedEntries: data?.replacedEntries ?? [], error };
 }

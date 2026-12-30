@@ -992,6 +992,28 @@
         "en": "Chance tables",
         "de": "Zufallstabellen"
       }
+    },
+    {
+      "type": "station-room",
+      "name": {
+        "en": "Station room",
+        "de": "Stationsraum"
+      },
+      "plural": {
+        "en": "Station rooms",
+        "de": "Stationsräume"
+      }
+    },
+    {
+      "type": "station-rule",
+      "name": {
+        "en": "Station rule",
+        "de": "Stationsregel"
+      },
+      "plural": {
+        "en": "Station rules",
+        "de": "Stationsregeln"
+      }
     }
   ],
   "loot": {
@@ -1022,6 +1044,40 @@
           "en": "1d6",
           "de": "1W6"
         }
+      }
+    ]
+  },
+  "holding": {
+    "name": {
+      "en": "Way station",
+      "de": "Wegstation"
+    },
+    "plural": {
+      "en": "Way stations",
+      "de": "Wegstationen"
+    },
+    "facilities": {
+      "types": ["station-room"]
+    },
+    "rules": {
+      "types": ["station-rule"]
+    },
+    "currencies": [
+      {
+        "key": "coins",
+        "label": {
+          "en": "MK",
+          "de": "MK"
+        },
+        "value": 10
+      },
+      {
+        "key": "knots",
+        "label": {
+          "en": "kn",
+          "de": "Kn"
+        },
+        "value": 1
       }
     ]
   }

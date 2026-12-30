@@ -41,6 +41,17 @@ public sealed class PluginPackReferencesTests
     }
 
     [Fact]
+    public void ChecksTheCoinsOfTheHolding()
+    {
+        var currencies = new[] { new { key = "crowns", label = new { en = "Coin" }, value = 10 } };
+        var pack = JsonSerializer.SerializeToElement(new { entries = Array.Empty<object>(), holding = new { currencies } });
+
+        Assert.Equal(
+            ["holding.currencies: no coin has the value 1, give the values in the smallest unit."],
+            PluginPackReferences.Errors(pack));
+    }
+
+    [Fact]
     public void NamesASectionThatTheLayoutPlacesTwice() =>
         Assert.Equal(
             ["sheet section 'more' is placed twice in the sheet header layout"],

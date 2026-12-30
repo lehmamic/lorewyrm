@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { Check, CircleAlert, CircleCheck, Hammer, X } from 'lucide-react';
+import { CircleAlert, CircleCheck, Hammer } from 'lucide-react';
 import { useId, useState } from 'react';
 
 import {
@@ -7,11 +7,8 @@ import {
   Button,
   ButtonVariant,
   Combobox,
-  DescriptionDetails,
-  DescriptionItem,
   DescriptionList,
   DescriptionListLayout,
-  DescriptionTerm,
   Dialog,
   DialogBody,
   DialogDescription,
@@ -40,17 +37,12 @@ import {
 import { useMeasures } from '../../measures/use-measures';
 import { OfferStatus } from '../../rule-engine/rule-entries/use-offered-entries';
 import { useLocalize } from '../../rule-engine/use-localize';
+import { priceOfWorth, purseOf } from '../purse-patches';
+import { Fact, missingLineIds, RequirementLines } from '../requirement-lines';
 import { useSheetPlay } from '../sheet-play';
 import { useEntryOptions } from '../widgets/use-entry-options';
-import {
-  CraftingDialogContent,
-  RecipePlaceholder,
-  RecipeResult,
-  Requirement,
-  RequirementList,
-  Verdict,
-} from './crafting.styled';
-import { type CraftingContent, priceOfWorth, purseOf, startWork } from './crafting-patches';
+import { CraftingDialogContent, RecipePlaceholder, RecipeResult, Verdict } from './crafting.styled';
+import { type CraftingContent, startWork } from './crafting-patches';
 import { useMayChangeTerms } from './crafting-terms';
 import { TermsFields } from './terms-fields';
 import { useCraftingRecipe } from './use-crafting-recipe';
@@ -131,7 +123,6 @@ export function CraftItemDialog({
   const shown = chosen();
   const isLoading = entryId !== null && asked.status === OfferStatus.Loading;
   const cannot = entryId !== null && asked.status === OfferStatus.Ready && !recipe;
-  const missing = (shown?.lines ?? []).flatMap(({ met }, index) => (met ? [] : [`${missingId}-${index}`]));
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -196,19 +187,7 @@ export function CraftItemDialog({
           )}
           {shown && (
             <RecipeResult>
-              {shown.lines.length > 0 && (
-                <RequirementList aria-label={t`Requirements`}>
-                  {shown.lines.map(({ text, met }, index) => (
-                    <Requirement key={index} id={`${missingId}-${index}`} $isMet={met}>
-                      {met ? <Check aria-hidden /> : <X aria-hidden />}
-                      <span>
-                        <VisuallyHidden>{met ? t`Met:` : t`Missing:`} </VisuallyHidden>
-                        {text}
-                      </span>
-                    </Requirement>
-                  ))}
-                </RequirementList>
-              )}
+              <RequirementLines lines={shown.lines} idPrefix={missingId} />
               {mayChangeTerms && (
                 <TermsFields
                   coin={texts.coinName(shown.cost.currency)}
@@ -225,18 +204,7 @@ export function CraftItemDialog({
               />
               <DescriptionList layout={DescriptionListLayout.Inline}>
                 {!mayChangeTerms && <Fact term={t`Material cost`} value={texts.price(shown.recipe.cost)} />}
-                <Fact
-                  term={t`In your purse`}
-                  value={[...purse.currencies]
-                    .sort((first, second) => second.value - first.value)
-                    .map(({ key }) =>
-                      texts.price({
-                        amount: purse.budget.find(({ currency }) => currency === key)?.amount ?? 0,
-                        currency: key,
-                      }),
-                    )
-                    .join(', ')}
-                />
+                <Fact term={t`In your purse`} value={texts.purse(purse)} />
                 {shown.days !== null && (!mayChangeTerms || shown.helpers > 0) && (
                   <Fact
                     term={t({ message: 'Time', context: 'duration of crafting' })}
@@ -272,7 +240,7 @@ export function CraftItemDialog({
             iconStart={<Hammer aria-hidden />}
             disabled={!shown?.canStart}
             isLoading={paidFrom !== null}
-            aria-describedby={missing.join(' ') || undefined}
+            aria-describedby={missingLineIds(shown?.lines ?? [], missingId)}
             onClick={shown?.start}
           >
             {t`Start crafting`}
@@ -280,15 +248,6 @@ export function CraftItemDialog({
         </DialogFooter>
       </CraftingDialogContent>
     </Dialog>
-  );
-}
-
-function Fact({ term, value }: { term: string; value: string }) {
-  return (
-    <DescriptionItem>
-      <DescriptionTerm>{term}</DescriptionTerm>
-      <DescriptionDetails>{value}</DescriptionDetails>
-    </DescriptionItem>
   );
 }
 

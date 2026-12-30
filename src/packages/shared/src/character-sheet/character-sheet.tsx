@@ -1,8 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
-import { createRef, useEffect, useMemo, useState } from 'react';
+import { createRef, useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
   Alert,
+  HeadingSize,
   MarkdownView,
   Spinner,
   Tabs,
@@ -17,6 +18,7 @@ import type { CharacterDraft, PluginPack, SheetSection as SheetSectionData } fro
 import { detailGroups, ownFields, ruleFields } from '../details/detail-groups';
 import { useTextDrafts } from '../details/use-text-drafts';
 import { QuietLinksProvider } from '../links/quiet-links-context';
+import { HeaderLineHeading } from '../plugin-display/header-line.styled';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { LoadStatus } from '../rule-engine/rule-entries/load-status';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
@@ -52,6 +54,8 @@ import { looseChoices } from './features/loose-choices';
 import { SheetFeaturesProvider } from './features/sheet-features-context';
 import { useSheetLists } from './features/use-sheet-lists';
 import { CharacterSheetHead } from './header/character-sheet-head';
+import { useHolding } from './holding/use-holding';
+import { useHoldingTab } from './holding/use-holding-tab';
 import { InventoryViewProvider } from './inventory-view-context';
 import { MissingChoices } from './missing-choices';
 import { type NoteCommand, NoteCommands } from './note-commands';
@@ -60,7 +64,7 @@ import { packOfSheet } from './preview-sections';
 import { RestActions } from './rest-actions';
 import { sheetColumnsWidth } from './sheet-columns-width';
 import { type ShownDetails, shownFields, usedEntries } from './sheet-content';
-import { arrangeSections, openPanel, panelIds, sheetLayout, startTabId } from './sheet-layout';
+import { arrangeSections, holdingTabId, openPanel, panelIds, sheetLayout, startTabId, withTab } from './sheet-layout';
 import {
   earlierSectionId,
   lastNotesTab,
@@ -71,6 +75,7 @@ import {
 } from './sheet-notes';
 import { useSheetPlay } from './sheet-play';
 import { SheetSection, type SheetSectionLevel } from './sheet-section';
+import { SectionRoot } from './sheet-section.styled';
 import { type CharacterSheetData, needsRolls, useCharacterSheet } from './use-character-sheet';
 import { sheetRootAttribute } from './use-focus-when-removed';
 import { useIsNarrow } from './use-is-narrow';
@@ -213,7 +218,22 @@ export function CharacterSheet({
     of && data ? sheetLayout(of, { character, data, find, details: shown, groupedKeys }, keptTab) : null;
   const layout = layoutWith(sheet, details, shownExtra && extraTab);
   const screenLayout = isPrinting ? layoutWith(screenSheet, detailsFor(editing), extraTab) : layout;
-  const onScreen = screenLayout && arrangeSections(screenLayout, isNarrow ?? false);
+  const asked = useHolding(pack, pluginId, character);
+  const ownScreen = screenLayout && arrangeSections(screenLayout, isNarrow ?? false);
+  const onScreen = ownScreen && asked && data ? withTab(ownScreen, holdingTabId, asked.holding.name) : ownScreen;
+  const hasTabs = Boolean(ownScreen && ownScreen.panels.length > 0);
+  const showHolding = useCallback(() => {
+    if (hasTabs) {
+      onShowSection?.(holdingTabId);
+    }
+  }, [hasTabs, onShowSection]);
+  const holding = useHoldingTab({
+    asked,
+    pack,
+    content: data && { character, data, find },
+    play,
+    onShow: onShowSection ? showHolding : null,
+  });
   const arrangement = layout && isPrinting ? arrangeSections(layout, false) : onScreen;
   const tabsShown = onScreen && isNarrow !== null ? JSON.stringify(panelIds(onScreen)) : null;
 
@@ -333,6 +353,7 @@ export function CharacterSheet({
           {panels.map((tab) => (
             <TabsContent key={tab.id} value={tab.id}>
               <SheetPanel>
+                {tab.id === holdingTabId && holding?.panel(headingLevel)}
                 {!isPrinting &&
                 ((shownExtra && tab.id === extraTab) ||
                   tab.sections.some(
@@ -385,6 +406,7 @@ export function CharacterSheet({
                     />
                   )}
                   {extraCommand}
+                  {!isPrinting && holding?.commands}
                   <PluginDisplay theme={pack.theme}>
                     <SheetRoot ref={rootRef} {...{ [sheetRootAttribute]: true }}>
                       {placed && (
@@ -425,6 +447,14 @@ export function CharacterSheet({
                           {main}
                           {side.length > 0 && <SheetSide>{render(side)}</SheetSide>}
                         </SheetBody>
+                      )}
+                      {!isPrinting && !hasTabs && asked && holding && (
+                        <SectionRoot aria-label={localize(asked.holding.name)}>
+                          <HeaderLineHeading level={headingLevel} size={HeadingSize.Medium}>
+                            {localize(asked.holding.name)}
+                          </HeaderLineHeading>
+                          {holding.panel(Math.min(headingLevel + 1, 5) as SheetSectionLevel)}
+                        </SectionRoot>
                       )}
                       {extraBelow}
                       {pack.attribution && (

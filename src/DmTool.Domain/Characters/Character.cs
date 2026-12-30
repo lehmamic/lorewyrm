@@ -13,7 +13,7 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
 {
     public const int NameMaxLength = 120;
     public const int StateMaxLength = 200_000;
-    public const int PlayMaxLength = 100_000;
+    public const int PlayMaxLength = 200_000;
 
     public const int AdditionNoteMaxLength = 200;
     public const int MaxAdditions = 100;

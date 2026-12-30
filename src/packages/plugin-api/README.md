@@ -790,6 +790,86 @@ freely.
 
 Add a golden case of `crafting`, `plugin test` asks for it.
 
+## Holdings
+
+Characters own a holding with facilities, such as a stronghold or a way station. Facilities take orders, and time passes in turns that the game
+master calls. API `1.56` adds it, so name it in `manifest.json`. The app has no name and no rule for it: without `holding` in the pack it shows
+nothing.
+
+```json
+"holding": {
+  "name": { "en": "Way station" },
+  "plural": { "en": "Way stations" },
+  "facilities": { "types": ["station-room"] },
+  "rules": { "types": ["station-rule"] },
+  "currencies": [
+    { "key": "coins", "label": { "en": "MK" }, "value": 10 },
+    { "key": "knots", "label": { "en": "kn" }, "value": 1 }
+  ]
+}
+```
+
+- `facilities` selects the entries a holding can have, `rules` the entries that hold its rules. Both may come from a content pack.
+- `currencies` are the values of the character that pay, as in [Crafting](#crafting).
+
+The hook `holding` gets the character and the ids of the `facilities` and `rules` it may use. A rule entry from a book without a license is not
+among them. Answer `{}` when the character may not have a holding, so it stays hidden until then.
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+export const holding: NonNullable<PluginV1['holding']> = ({ character, facilities, rules }, host) => {
+  if (rules.length === 0 || (character.level ?? 1) < 2) {
+    return {};
+  }
+  return {
+    holding: {
+      turnDays: 7,
+      limits: [{ id: 'rooms', label: host.localize({ en: 'Rooms' }), max: 2 }],
+      facilities: Object.fromEntries(
+        facilities.map((id) => [
+          id,
+          {
+            limit: 'rooms',
+            requirements: [{ text: host.localize({ en: 'At least level 2' }), met: true }],
+            sizes: [
+              { id: 'small', name: { en: 'Small' }, cost: { amount: 5, currency: 'coins' }, days: 7 },
+            ],
+            orders: [
+              {
+                id: 'market',
+                name: { en: 'Sell at the market' },
+                days: 14,
+                yields: [{ money: '2d6', currency: 'coins' }],
+              },
+            ],
+          },
+        ]),
+      ),
+      events: ['my-system:table:road-news'],
+    },
+  };
+};
+```
+
+- `limits` say how many facilities the holding may have. A facility names the one it counts for in `limit`. `copies` is how often a holding may
+  have the same facility, 1 without it.
+- `requirements` of a facility or an order are shown with what is met and what is missing. Localize them, every `label`, `description` and `note`
+  yourself. The `name` of a size or an order and a `text` it yields are saved with the character, so give them in every language.
+- `sizes` go from the smallest to the largest. `days` is the time to build one, 0 when it is there at once. `enlarge` is what it takes from the
+  size before. While that runs, the facility works in its old size.
+- An order takes `days` and is done with the turn that reaches them. `sizes` limits it to some sizes of the facility. `cost` is paid when it
+  starts.
+- `yields` go to the character when the order is done: an `entry` into the inventory, `money` into the purse and a `text` into the history. The
+  app rolls the dice of `count` and `money`.
+- `events` are entries with a [random table](#random-tables). The game master or the player rolls on them once per turn.
+
+Everything is kept in `play.holding`. A running order is a snapshot: it goes on by its own terms when your rules answer differently later. A
+facility your hook no longer answers stays, but takes no new orders. In a campaign only a game master calls the next turn, the server checks that.
+It does not check prices or limits, players edit play values freely.
+
+Add a golden case of `holding`, `plugin test` asks for it.
+
 ## Choices that change at a rest
 
 `changeAt` (API `1.23`) on a choice of the type `pick` names ids of `sheet.rests`. After such a rest the sheet offers to change the choice of a
@@ -1466,6 +1546,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.55.x` describes API `1.55`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.56.x` describes API `1.56`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

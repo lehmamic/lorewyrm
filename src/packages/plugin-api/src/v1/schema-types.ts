@@ -116,7 +116,7 @@ export type PickChoice = ChoiceBase & {
    */
   changes?: ChoiceChange[];
   /**
-   * Choices of the same name within a character are shown and changed as one list. They offer the same options. Since API 1.28.
+   * Choices of the same name within a character are one list and share the amount of `changes`. The ones that offer the same options are one field. Since API 1.28. Since API 1.53 they may offer different options, each choice then keeps its own field.
    */
   list?: string;
 } & PickChoice1;
@@ -904,7 +904,7 @@ export interface ContentsPart {
   quantity: number;
 }
 /**
- * A random table of an entry: the game master rolls the dice and the app reads the row of the total. Since API 1.53.
+ * A random table of an entry: the game master rolls the dice and the app reads the row of the total. Since API 1.54.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "RollTable".

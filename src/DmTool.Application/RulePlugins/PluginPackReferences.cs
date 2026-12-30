@@ -73,7 +73,6 @@ internal static partial class PluginPackReferences
         CheckChanges(pack, declared, errors);
         CheckEntryLevels(workflows, errors);
         CheckFeatures(pack, declared, errors);
-        CheckLists(declared, errors);
         CheckDetails(pack, errors);
         CheckPreviewSections(pack, errors);
         CheckAliases(pack, errors);
@@ -625,42 +624,6 @@ internal static partial class PluginPackReferences
                 .Where(feature => !entries.Contains(feature))
                 .Select(feature => $"{item.What} names the feature '{feature}', which the pack does not have"));
         }
-    }
-
-    private static void CheckLists(IReadOnlyList<DeclaredChoice> declared, List<string> errors)
-    {
-        var firstOfList = new Dictionary<string, DeclaredChoice>(StringComparer.Ordinal);
-        foreach (var item in declared)
-        {
-            if (Text(item.Choice, "type") != "pick" || Text(item.Choice, "list") is not { } list)
-            {
-                continue;
-            }
-
-            if (!firstOfList.TryGetValue(list, out var first))
-            {
-                firstOfList.Add(list, item);
-            }
-            else if (OfferOf(first.Choice) != OfferOf(item.Choice))
-            {
-                errors.Add($"choices of the list '{list}' offer different options: {first.What} and {item.What}");
-            }
-        }
-    }
-
-    private static string OfferOf(JsonElement choice)
-    {
-        static string[]? Sorted(IEnumerable<string>? items) => items?.Order(StringComparer.Ordinal).ToArray();
-        var options = choice.TryGetProperty("options", out _) ? Sorted(Items(choice, "options").Select(Id)) : null;
-        var from = choice.TryGetProperty("from", out var filter)
-            ? new[] { "types", "tags", "anyTags", "ids", "exceptIds" }
-                .Select(name => filter.TryGetProperty(name, out _)
-                    ? Sorted(Items(filter, name).Select(item => item.GetString()!))
-                    : null)
-                .ToArray()
-            : null;
-
-        return JsonSerializer.Serialize(new { options, from });
     }
 
     internal static IEnumerable<JsonElement> EntryChoices(JsonElement entry)

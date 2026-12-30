@@ -699,13 +699,10 @@ describe('packReferenceErrors', () => {
     ]);
   });
 
-  it('accepts choices of one list with the same options and names different ones', () => {
-    const same = [listed('first', ['oar', 'pole']), listed('second', ['pole', 'oar'], { count: 2 })];
+  it('accepts choices of one list with the same and with different options', () => {
+    const choices = [listed('first', ['oar', 'pole']), listed('second', ['pole', 'oar']), listed('third', ['oar'])];
 
-    expect(changeErrorsOf([{ ...entry, choices: same }])).toEqual([]);
-    expect(changeErrorsOf([{ ...entry, choices: [...same, listed('third', ['oar'])] }])).toEqual([
-      "choices of the list 'calls' offer different options: choice 'first' of entry 'x:crew:a' and choice 'third' of entry 'x:crew:a'",
-    ]);
+    expect(changeErrorsOf([{ ...entry, choices }])).toEqual([]);
   });
 
   it('explains changes together with changeAt, wherever the choice stands', () => {

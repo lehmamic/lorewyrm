@@ -315,6 +315,10 @@ msgid "{lockedCount, plural, one {# locked entry is not printed} other {# locked
 msgstr "{lockedCount, plural, one {# gesperrter Eintrag wird nicht gedruckt} other {# gesperrte Einträge werden nicht gedruckt}}"
 
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
+msgid "{max, plural, one {Only # new pick is possible on this occasion for {names} together.} other {Only # new picks are possible on this occasion for {names} together.}}"
+msgstr "{max, plural, one {Bei diesem Anlass ist für {names} zusammen nur # neue Wahl möglich.} other {Bei diesem Anlass sind für {names} zusammen nur # neue Wahlen möglich.}}"
+
+#: src/packages/shared/src/characters/change-choice-dialog.tsx
 msgid "{max, plural, one {Only # new pick is possible on this occasion.} other {Only # new picks are possible on this occasion.}}"
 msgstr "{max, plural, one {Bei diesem Anlass ist nur # neue Wahl möglich.} other {Bei diesem Anlass sind nur # neue Wahlen möglich.}}"
 

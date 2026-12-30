@@ -135,6 +135,8 @@ export const CommandItemDescription = styled.span`
   font-size: var(--font-size-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* Fades with the background of the row, else it is too pale on it for a moment. */
+  transition: var(--transition-colors);
 
   [data-selected='true'] > & {
     color: var(--text-2);

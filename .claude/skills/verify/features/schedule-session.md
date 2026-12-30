@@ -243,7 +243,7 @@ gone link /Hasty night/
 ```steps player
 signin
 click button /^Notifications/
-see in dialog "Notifications" button /^Calendar night takes place on/
+see in dialog "Notifications" button /^New session: Calendar night on/
 gone in dialog "Notifications" button /^Calendar night on .* is cancelled/
 gone in dialog "Notifications" button /Hasty night/
 shot notifications-restored
@@ -295,7 +295,7 @@ see h2 "Poll night"
 no-mail "is cancelled"
 click button /^Notifications, \d+ unread$/
 see in dialog "Notifications" button /^Calendar night on .* is cancelled.*\(new\)/
-gone in dialog "Notifications" button /^Calendar night takes place on/
+gone in dialog "Notifications" button /^New session: Calendar night on/
 gone in dialog "Notifications" button /Hasty night/
 see in dialog "Notifications" button /^Poll night has moved to/
 gone in dialog "Notifications" button /^Poll night has moved to .*\(new\)/

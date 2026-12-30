@@ -12,13 +12,32 @@ import {
 } from '@lorewyrm/plugin-api';
 
 const rareTongues = ['reed-ferry:tongue:heron-call', 'reed-ferry:tongue:eel-murmur', 'reed-ferry:tongue:drowned-court'];
+const learnedKey = 'level-up#learned';
 const rivalTongues = ['reed-ferry:tongue:marsh-cant', 'reed-ferry:tongue:bargee-talk'];
 
 function say(host: HostApiV1, en: string, de: string): string {
   return host.localize({ en, de });
 }
 
-function tongueState({ ruleOptions }: StepRequest, host: HostApiV1): ChoiceState {
+// Tongues of a content pack count too, so none is named here
+function demandingTongues({ offered, character }: StepRequest, key: string, host: HostApiV1): OptionLimit[] {
+  const reach = reachOf(character, host);
+  return (offered?.[key] ?? []).flatMap((id) => {
+    const needed = host.entries.get<Entry>(id)?.data?.reach;
+    return typeof needed === 'number' && needed > reach
+      ? [
+          {
+            options: [id],
+            max: 0,
+            reason: say(host, `This tongue needs a reach of ${needed}.`, `Diese Sprache braucht Reichweite ${needed}.`),
+          },
+        ]
+      : [];
+  });
+}
+
+function tongueState(request: StepRequest, key: string, host: HostApiV1): ChoiceState {
+  const { ruleOptions } = request;
   const permission: OptionLimit[] = ruleOptions?.['rare-tongues']
     ? []
     : [
@@ -45,6 +64,7 @@ function tongueState({ ruleOptions }: StepRequest, host: HostApiV1): ChoiceState
           'Marschvolk und Kahnleute teilen nie ein Feuer: Lerne nur eine ihrer Sprachen.',
         ),
       },
+      ...demandingTongues(request, key, host),
     ],
   };
 }
@@ -85,15 +105,16 @@ export default definePlugin({
       ({ choice }) => choice.id !== 'river-lore' || request.ruleOptions?.['river-lore'],
     );
     if (request.step === 'tongues') {
-      const state = tongueState(request, host);
       return {
         choices: offered,
         states: Object.fromEntries(
-          offered.filter(({ choice }) => choice.id === 'tongues').map(({ key }) => [key, state]),
+          offered
+            .filter(({ choice }) => choice.id === 'tongues')
+            .map(({ key }) => [key, tongueState(request, key, host)]),
         ),
       };
     }
-    return request.step === 'learn' ? { states: { 'level-up#learned': tongueState(request, host) } } : {};
+    return request.step === 'learn' ? { states: { [learnedKey]: tongueState(request, learnedKey, host) } } : {};
   },
 
   validateStep({ step, character }, host) {

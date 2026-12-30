@@ -81,6 +81,36 @@ const migratingPlugin = scriptBundle(
   });`,
 );
 
+function offeringPlugin(id: string, offeredEntries: boolean, picks = 1): PluginBundle {
+  const { manifest, ...bundle } = scriptBundle(
+    id,
+    `definePlugin({
+      deriveStats() { return { values: {} }; },
+      resolveRoll() { return { dice: [] }; },
+      options({ offered }, host) {
+        if (!offered) return {};
+        new Set(Object.values(offered).flat()).forEach((id) => host.entries.get(id));
+        return { states: Object.fromEntries(Object.entries(offered).map(([key, ids]) => [key, { limits: [{ options: ids, max: 0 }] }])) };
+      },
+      validateStep({ offered }) {
+        return offered ? [{ code: 'offered', message: offered['create#loot'].join() }] : [];
+      },
+    });`,
+  );
+  const choices = Array.from({ length: picks }, (_, index) => ({
+    id: index === 0 ? 'loot' : `loot-${index}`,
+    type: 'pick' as const,
+    count: 1,
+    from: { types: ['item'] },
+  }));
+  const step = { id: 'loot', kind: 'choices' as const, label: { en: 'Loot' }, choices };
+  return {
+    ...bundle,
+    manifest: { ...manifest, ...(offeredEntries && { offeredEntries }) },
+    pack: { entries: [], workflows: [{ id: 'create', kind: 'create', label: { en: 'Create' }, steps: [step] }] },
+  };
+}
+
 const numbered: Record<string, Entry> = {
   'x:item:a': { id: 'x:item:a', type: 'item', name: { en: 'A' }, data: { n: 2, next: 'x:item:b' } },
   'x:item:b': { id: 'x:item:b', type: 'item', name: { en: 'B' }, data: { n: 3 } },
@@ -429,6 +459,55 @@ describe('createWorkerPluginHost', () => {
 
     expect(asked).toEqual([['x:item:a', 'x:item:gone'], ['x:item:b']]);
     expect(workers[0]!.requests.filter((request) => request.type === 'call')).toHaveLength(4);
+  });
+
+  it('gives the offered entries only to a plugin that asks for them', async () => {
+    const search = vi.fn(() => Promise.resolve([{ entry: numbered['x:item:b']! }, { entry: numbered['x:item:a']! }]));
+    const entries: RuleEntrySource = { resolve: () => Promise.resolve({}), search };
+    const { host, workers } = hostWithFakes();
+    const plain = offeringPlugin('plain', false);
+    const asking = offeringPlugin('asking', true);
+    await host.load(plain);
+    await host.load(asking);
+    const request = { workflow: 'create', step: 'loot', character: noInput };
+    const locked = { states: { 'create#loot': { limits: [{ options: ['x:item:a', 'x:item:b'], max: 0 }] } } };
+
+    await expect(host.options(keyOf(plain), request, { entries })).resolves.toEqual({});
+    await expect(host.validateStep(keyOf(plain), request, { entries })).resolves.toEqual([]);
+    expect(search).not.toHaveBeenCalled();
+    expect(workers[0]!.requests.flatMap((sent) => (sent.type === 'call' ? [sent.operation] : []))).toEqual([
+      'options',
+      'validateStep',
+    ]);
+
+    await expect(host.options(keyOf(asking), request, { entries })).resolves.toEqual(locked);
+    await expect(host.validateStep(keyOf(asking), request, { entries })).resolves.toEqual([
+      { code: 'offered', message: 'x:item:a,x:item:b' },
+    ]);
+  });
+
+  it('answers a plugin that loads every entry of twenty long lists', async () => {
+    const trinkets = Array.from({ length: 500 }, (_, index): Entry => {
+      const id = `x:item:trinket-${String(index).padStart(4, '0')}` as const;
+      return { id, type: 'item', name: { en: id }, description: { en: 'x'.repeat(1000) }, data: { n: index } };
+    });
+    const byId = new Map<string, Entry>(trinkets.map((entry) => [entry.id, entry]));
+    const entries: RuleEntrySource = {
+      resolve: (ids) => Promise.resolve(Object.fromEntries(ids.map((id) => [id, byId.get(id) ?? null]))),
+      search: () => Promise.resolve(trinkets.map((entry) => ({ entry }))),
+    };
+    const { host, workers } = hostWithFakes();
+    const plugin = offeringPlugin('trinkets', true, 20);
+    await host.load(plugin);
+
+    const { states } = await host.options(
+      keyOf(plugin),
+      { workflow: 'create', step: 'loot', character: noInput },
+      { entries },
+    );
+
+    expect(Object.values(states!).map(({ limits }) => limits![0]!.options.length)).toEqual(Array(20).fill(500));
+    expect(workers[0]!.requests.filter((sent) => sent.type === 'call')).toHaveLength(2);
   });
 
   it('never shows the entries of one source in a call with another', async () => {

@@ -19,12 +19,6 @@ output "local_test_user_password" {
 
 output "mongodb_connection_string" {
   description = "Value of the deploy parameter dmtool (ConnectionStrings__dmtool)"
-  value = format(
-    "mongodb+srv://%s:%s@%s/%s?retryWrites=true&w=majority&appName=lorewyrm",
-    mongodbatlas_database_user.server.username,
-    random_password.mongodb_server.result,
-    trimprefix(mongodbatlas_advanced_cluster.lorewyrm.connection_strings.standard_srv, "mongodb+srv://"),
-    local.mongodb_database,
-  )
-  sensitive = true
+  value       = data.terraform_remote_state.platform.outputs.lorewyrm_mongodb_connection_string
+  sensitive   = true
 }

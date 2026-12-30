@@ -12,7 +12,7 @@ Read the page before you work on its topic:
 | Content packs and upload | `docs/03-content-packs.md` |
 | Import of a wiki or prototype campaigns | `docs/04-import.md` |
 | Release of the Studio | `docs/05-studio-release.md` |
-| Deployment, Keycloak, MongoDB Atlas | `docs/07-deployment.md`, `infrastructure/README.md` |
+| Deployment, Keycloak, MongoDB | `docs/07-deployment.md`, `infrastructure/README.md` |
 | Rule plugins | `src/packages/cli/README.md`, `src/packages/plugin-api/README.md` |
 | Design system | `src/packages/design-system/README.md` |
 | Commands of the app, routes, undo | `src/packages/shared/README.md` |

@@ -808,6 +808,10 @@ msgstr "A4"
 msgid "Abilities"
 msgstr "Abilities"
 
+#: src/packages/shared/src/session-run/scene-now.tsx
+msgid "About the NPCs"
+msgstr "About the NPCs"
+
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "Above High"
 msgstr "Above High"
@@ -827,6 +831,7 @@ msgstr "Accepted"
 #: src/packages/shared/src/characters/character-facts.tsx
 #: src/packages/shared/src/npcs/npc-group.tsx
 #: src/packages/shared/src/session-run/characters-tab.tsx
+#: src/packages/shared/src/session-run/scene-characters.tsx
 msgid "Accompanies the group"
 msgstr "Accompanies the group"
 
@@ -937,6 +942,7 @@ msgid "Add an item"
 msgstr "Add an item"
 
 #: src/packages/shared/src/npcs/npc-picker.tsx
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "Add an NPC"
 msgstr "Add an NPC"
 
@@ -1910,6 +1916,7 @@ msgstr "Character sheet"
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/roll-tables/campaign-loot-targets.tsx
 #: src/packages/shared/src/session-run/give-loot-popover.tsx
+#: src/packages/shared/src/session-run/scene-characters.tsx
 #: src/packages/shared/src/session-run/session-runner.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
 msgid "Characters"
@@ -2939,7 +2946,7 @@ msgstr "Encounter {number}"
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 #: src/packages/shared/src/roll-tables/campaign-loot-targets.tsx
-#: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/session-run/scene-encounters.tsx
 #: src/packages/shared/src/shell/campaign-plan-navigation.tsx
 msgid "Encounters"
 msgstr "Encounters"
@@ -4167,6 +4174,7 @@ msgstr "Load more"
 #: src/packages/shared/src/session-run/npc-cards.tsx
 #: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
 #: src/packages/shared/src/side-tools/tool-query-boundary.tsx
 msgid "Loading"
 msgstr "Loading"
@@ -4508,7 +4516,7 @@ msgstr "More about it: {label}"
 msgid "More dates"
 msgstr "More dates"
 
-#: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/session-run/scene-encounters.tsx
 msgid "More encounters of this session"
 msgstr "More encounters of this session"
 
@@ -5022,7 +5030,6 @@ msgid "No NPC here yet."
 msgstr "No NPC here yet."
 
 #: src/packages/shared/src/session-run/npcs-tab.tsx
-#: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "No NPC in this scene yet."
 msgstr "No NPC in this scene yet."
 
@@ -5485,6 +5492,7 @@ msgstr "Now"
 
 #: src/packages/shared/src/encounters/use-combatant-kind.ts
 #: src/packages/shared/src/links/use-target-kind-label.ts
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "NPC"
 msgstr "NPC"
 
@@ -6182,9 +6190,11 @@ msgid "Played"
 msgstr "Played"
 
 #. placeholder {0}: character.owner.displayName
+#. placeholder {0}: owner.displayName
 #. placeholder {0}: personName(owner)
 #: src/packages/shared/src/characters/character-facts.tsx
 #: src/packages/shared/src/session-run/characters-tab.tsx
+#: src/packages/shared/src/session-run/scene-characters.tsx
 msgid "Played by {0}"
 msgstr "Played by {0}"
 
@@ -7108,12 +7118,12 @@ msgstr "Rules"
 msgid "Rumours"
 msgstr "Rumours"
 
-#: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/session-run/scene-encounters.tsx
 msgid "Run initiative"
 msgstr "Run initiative"
 
 #. placeholder {0}: encounter.title
-#: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/session-run/scene-encounters.tsx
 msgid "Run initiative: {0}"
 msgstr "Run initiative: {0}"
 
@@ -8711,6 +8721,7 @@ msgstr "This could not be finished"
 #: src/packages/shared/src/session-run/npc-cards.tsx
 #: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
 #: src/packages/shared/src/side-tools/tool-query-boundary.tsx
 msgid "This could not be loaded"
 msgstr "This could not be loaded"

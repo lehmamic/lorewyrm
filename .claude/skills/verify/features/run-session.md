@@ -11,6 +11,8 @@ reload, and start the session log.
 - `encounter-scenes` links one encounter to several scenes.
 - `scene-run` starts with a scene, goes on to the next one and keeps the path and the live notes.
 - `scene-npcs` shows the NPCs of the running scene and adds one, for this session only or for good.
+- `scene-side` keeps the NPCs, the present characters and the encounters at the top of the columns beside the scene. From 1024 px of the main
+  area "Where from" is left and "Where to" right of it, from 640 px both are right of it, below that they follow the scene.
 - `log-draft` fills a new log with the scenes and the live notes.
 - `fight-run` rolls initiative, starts rounds and records damage.
 - `fight-temporary` gives, changes and removes temporary hit points of a monster and of a character. A lower value is
@@ -46,8 +48,8 @@ reload, and start the session log.
 - Encounter, `Loot` at a row: `Each` or `Only some`, from two opponents in the row.
 - Tab `Encounter` in a running fight: `Loot` in the bar. After the end the loot stands below `This fight has ended`.
 - `Run session` on the page of the session. An encounter linked to it offers `Run initiative`.
-- A running session, tab `Scene`: `Other scene`, a scene under `Where to`, `Live notes`, and in `NPCs` the field `Add an NPC` with
-  `This session` or `Always in this scene`.
+- A running session, tab `Scene`: `Other scene`, a scene under `Where to`, `Live notes`. In `NPCs` the button `Add an NPC` opens the field
+  `NPC` with `This session` or `Always in this scene`. `Characters` and `Encounters` stand beside the scene.
 - A running session, tabs `NPCs` and `Characters`: a card opens the NPC or the sheet beside the page, `Here in this session` says who is there.
 - Page of the encounter: `Add a scene` under `Scenes`.
 - Page of the session, region `Session log`, `Write log`.
@@ -127,9 +129,10 @@ shot scenes
   added for good. Taking it out of the scene again leaves the one of this session, and `Undo` brings it back.
 
 ```steps gm
-see in region "NPCs" text "No NPC in this scene yet."
-checked in region "NPCs" radio "This session"
+see in region "NPCs" button "Add an NPC"
 click in region "NPCs" button "Add an NPC"
+checked in region "NPCs" radio "This session"
+click in region "NPCs" button ="NPC"
 click option /^Tallow/
 see in region "NPCs" text "Only this session"
 settle
@@ -139,8 +142,9 @@ see in region "NPCs" link "Tallow"
 see in region "NPCs" text "Only this session"
 see in region "NPCs" button "Remove Tallow from this session"
 text in region "Live notes" textbox "Notes of this session" "The miller lied about the keys."
-click in region "NPCs" radio "Always in this scene"
 click in region "NPCs" button "Add an NPC"
+click in region "NPCs" radio "Always in this scene"
+click in region "NPCs" button ="NPC"
 click option /^Tallow/
 see in region "NPCs" button "Remove Tallow from this scene"
 gone in region "NPCs" text "Only this session"
@@ -174,8 +178,45 @@ shot run-npcs
 click tab "Scene"
 see in complementary "Tool: Details" h2 "Tallow"
 value textbox "Improvised…" "The bell rings"
-fill textbox "Improvised…" ""
 click in complementary "Tool: Details" button "Close"
+```
+
+- **The columns beside the scene.** Three columns, with the lists of the scene on top. With `Tallow` open the scene stays left and all lists stand
+  right of it. On a phone they follow the scene. What is typed stays, and closing the panel gives the keyboard back to the link.
+
+```steps gm
+gone complementary "Tool: Details"
+beside region "NPCs" region "The cellar door" 40
+beside region "The cellar door" region ="Encounters" 40
+above region "NPCs" region "Where from"
+above region ="Encounters" region "Where to"
+click in region "NPCs" link "Tallow"
+see in complementary "Tool: Details" h2 "Tallow"
+beside region "The cellar door" region "NPCs" 40
+flush region "NPCs" region ="Encounters"
+above region "NPCs" region ="Encounters"
+above region "Where to" region "Where from"
+value textbox "Improvised…" "The bell rings"
+unscrolled main
+axe main
+shot scene-columns-open
+click in complementary "Tool: Details" button "Close"
+focused in region "NPCs" link "Tallow"
+size 688 900
+beside region "The cellar door" region "NPCs" 40
+click in region "NPCs" button "Add an NPC"
+unscrolled main
+shot scene-columns-narrow
+size 390 844
+above region "The cellar door" region "NPCs"
+above region "NPCs" region ="Encounters"
+above region ="Encounters" region "Where to"
+above region "Where to" region "Where from"
+unscrolled region "NPCs"
+unscrolled region ="Encounters"
+shot scene-columns-phone
+size 1440 900
+fill textbox "Improvised…" ""
 ```
 
 - **Start the fight.**
@@ -355,8 +396,18 @@ click in listitem "Nils Tallow" link "Nils Tallow"
 see in complementary "Tool: Details" h2 "Nils Tallow"
 shot run-characters
 click in complementary "Tool: Details" button "Close"
+click tab "Scene"
+click in region ="Characters" link "Nils Tallow"
+see in complementary "Tool: Details" h2 "Nils Tallow"
+see h2 "The cellar door"
+click in complementary "Tool: Details" button "Close"
+click tab "Characters"
 click in toolbar "Here in this session" button "Nils Tallow"
 see text "Nobody is here in this session."
+click tab "Scene"
+see region "NPCs"
+gone region ="Characters"
+click tab "Characters"
 settle
 reload
 see text "Nobody is here in this session."

@@ -16,6 +16,9 @@ public interface ICharacterRepository
 
     Task<IReadOnlyList<Character>> ListByCampaignAsync(CampaignId campaignId, CancellationToken cancellationToken);
 
+    // For lists: without values, draft and additions, the state is only a placeholder. Saving such a character fails.
+    Task<IReadOnlyList<Character>> ListOutlinesByCampaignAsync(CampaignId campaignId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Character>> ListByOwnerAsync(UserId ownerId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Character>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken);

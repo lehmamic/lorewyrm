@@ -26,12 +26,12 @@ public sealed class ListCampaignNpcsQueryHandler(
 
         var seesOnlyPublished = !policy.Can(campaign.Members, CampaignPermission.ViewSecrets);
         var scope = ArticleScope.OfCampaign(campaign.WorldId, campaign.Id);
-        var companions = (await characters.ListByCampaignAsync(campaign.Id, cancellationToken))
+        var companions = (await characters.ListOutlinesByCampaignAsync(campaign.Id, cancellationToken))
             .Where(character => character.IsCompanion && access.CanRead(character, campaign, policy))
             .Select(character => character.CompanionArticleId)
             .ToHashSet();
         var reader = await readers.GetAsync(cancellationToken);
-        var npcs = (await articles.ListByScopeAsync(scope, cancellationToken))
+        var npcs = (await articles.ListOutlinesByScopeAsync(scope, cancellationToken))
             .Where(article => article.IsNpc && (!seesOnlyPublished || article.IsPublished) && !companions.Contains(article.Id))
             .OrderBy(article => article.TextFor(reader).Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();

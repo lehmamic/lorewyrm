@@ -6,12 +6,28 @@ using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace DmTool.Infrastructure.Persistence.Characters;
 
 internal sealed class MongoCharacterRepository(IMongoDatabase database) : ICharacterRepository
 {
+    private static readonly BsonDocument[] ToOutline =
+    [
+        new("$set", new BsonDocument
+        {
+            // Whether there is a state decides who sees the character
+            ["state"] = new BsonDocument("$cond", new BsonArray
+            {
+                new BsonDocument("$eq", new BsonArray { new BsonDocument("$type", "$state"), "string" }), "{}", BsonNull.Value,
+            }),
+            ["draft"] = BsonNull.Value,
+            ["version"] = OutlineVersion.NeverStored,
+        }),
+        new("$unset", new BsonArray { "play", "calculation", "migrationHold", "refusedMigrations", "additions", "removedAdditions" }),
+    ];
+
     private readonly IMongoCollection<CharacterDocument> _characters =
         database.GetCollection<CharacterDocument>(CharacterDocument.CollectionName);
 
@@ -34,6 +50,19 @@ internal sealed class MongoCharacterRepository(IMongoDatabase database) : IChara
         CampaignId? campaign = campaignId;
         var documents = await _characters
             .Find(character => character.DeletedAt == null && character.CampaignId == campaign)
+            .ToListAsync(cancellationToken);
+
+        return [.. documents.Select(document => document.ToCharacter())];
+    }
+
+    public async Task<IReadOnlyList<Character>> ListOutlinesByCampaignAsync(
+        CampaignId campaignId, CancellationToken cancellationToken)
+    {
+        CampaignId? campaign = campaignId;
+        var found = _characters.Aggregate()
+            .Match(character => character.DeletedAt == null && character.CampaignId == campaign);
+        var documents = await ToOutline
+            .Aggregate(found, (stages, stage) => stages.AppendStage<CharacterDocument>(stage))
             .ToListAsync(cancellationToken);
 
         return [.. documents.Select(document => document.ToCharacter())];

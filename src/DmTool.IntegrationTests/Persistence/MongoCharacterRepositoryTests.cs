@@ -64,6 +64,31 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
     }
 
     [Fact]
+    public async Task AnOutlineShowsWhoSeesACharacterAndCannotBeSaved()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoCharacterRepository(database);
+        var campaign = CampaignId.New();
+        var draft = Start(campaign);
+        var active = Start(campaign);
+        active.SaveDraft("review", """{"level":1}""", "Mira", Now);
+        active.CompleteWorkflow(Now);
+        await repository.AddAsync(draft, Token);
+        await repository.AddAsync(active, Token);
+        await database.GetCollection<BsonDocument>(CharacterDocument.CollectionName).UpdateManyAsync(
+            new BsonDocument(), new BsonDocument("$unset", new BsonDocument("status", 1)), cancellationToken: Token);
+
+        var outlines = (await repository.ListOutlinesByCampaignAsync(campaign, Token)).ToDictionary(outline => outline.Id);
+
+        Assert.Equal(
+            (active.OwnerId, "Mira", CharacterStatus.Active, true),
+            (outlines[active.Id].OwnerId, outlines[active.Id].Name, outlines[active.Id].Status, outlines[active.Id].IsShownToTheParty));
+        Assert.Equal((CharacterStatus.Draft, false), (outlines[draft.Id].Status, outlines[draft.Id].IsShownToTheParty));
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(outlines[active.Id], Token));
+        Assert.Equal("""{"level":1}""", (await repository.FindByIdAsync(active.Id, Token))!.State);
+    }
+
+    [Fact]
     public async Task StoresAliasesAndLoadsDocumentsWithoutThem()
     {
         var database = mongo.NewDatabase();

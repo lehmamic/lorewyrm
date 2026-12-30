@@ -1,9 +1,19 @@
 import { useLingui } from '@lingui/react/macro';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 
-import { Heading, HeadingSize, SegmentedControl, Text, TextColor } from '@lorewyrm/design-system';
+import {
+  Button,
+  ControlSize,
+  Heading,
+  HeadingSize,
+  RadioGroup,
+  RadioGroupItem,
+  Spinner,
+  Text,
+  TextColor,
+} from '@lorewyrm/design-system';
 
-import { ArticleMarkdown } from '../articles/article-markdown';
 import { useChangeWithUndo } from '../feedback/use-change-with-undo';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { EntryRefLink } from '../links/entry-ref-link';
@@ -11,11 +21,16 @@ import { useLinkIndex } from '../links/link-index-context';
 import { LinkKind } from '../links/link-kind';
 import { LinkedRow, LinkedSection } from '../lists/linked-list';
 import { LinkedDetail, LinkedItems } from '../lists/linked-list.styled';
+import type { useNpcChoices_campaign$key } from '../npcs/__generated__/useNpcChoices_campaign.graphql';
 import { NpcPicker } from '../npcs/npc-picker';
-import type { NpcChoice } from '../npcs/use-npc-choices';
+import { useNpcChoices } from '../npcs/use-npc-choices';
 import { useSetArticleNpcMutation } from '../npcs/use-set-article-npc-mutation';
-import { type NpcMention, NpcSourceKind, type SceneNpc, sceneNpcs, type SceneNpcSources } from './scene-npcs';
-import { NpcAddRow, NpcAddTarget } from './scene-tab.styled';
+import { QueryBoundary } from '../relay/query-boundary';
+import type { useCompanionIds_campaign$key } from './__generated__/useCompanionIds_campaign.graphql';
+import { type NpcMention, NpcSourceKind, type SceneNpc, sceneNpcs } from './scene-npcs';
+import { NpcAddForm } from './scene-tab.styled';
+import { useCompanionIds } from './use-companion-ids';
+import { useSceneArticle } from './use-scene-article';
 import type { useSessionNpcs } from './use-session-npcs';
 import { useSetSessionNpcMutation } from './use-set-session-npc-mutation';
 
@@ -25,30 +40,24 @@ const AddMode = {
 };
 type AddMode = 'session' | 'scene';
 
-export type SceneNpcBlockProps = {
+type SceneNpcBlockProps = {
   sceneId: string;
-  text: string | null;
-  content: string;
-  language: string | null;
   combatants: readonly NpcMention[];
-  assigned: SceneNpcSources['assigned'];
-  choices: readonly NpcChoice[];
-  companionIds: ReadonlySet<string>;
+  campaign: useNpcChoices_campaign$key & useCompanionIds_campaign$key;
   session: ReturnType<typeof useSessionNpcs>;
 };
 
-export function SceneNpcBlock({
+function SceneNpcList({
   sceneId,
-  text,
-  content,
-  language,
   combatants,
-  assigned,
-  choices,
-  companionIds,
+  campaign,
   session: { sessionId, hasRun, npcs: added },
 }: SceneNpcBlockProps) {
   const { t } = useLingui();
+  const { content, language, assigned } = useSceneArticle(sceneId);
+  const choices = useNpcChoices(campaign);
+  const companionIds = useCompanionIds(campaign);
+  const [isAdding, setIsAdding] = useState(false);
   const index = useLinkIndex();
   const showError = useErrorToast();
   const changeWithUndo = useChangeWithUndo();
@@ -104,12 +113,8 @@ export function SceneNpcBlock({
   };
 
   return (
-    <LinkedSection labelledBy="run-npcs-heading">
-      <Heading level={3} size={HeadingSize.Small} id="run-npcs-heading">
-        {t`NPCs`}
-      </Heading>
-      {text && <ArticleMarkdown language={language}>{text}</ArticleMarkdown>}
-      {npcs.length > 0 ? (
+    <>
+      {npcs.length > 0 && (
         <LinkedItems aria-labelledby="run-npcs-heading">
           {npcs.map((npc) => {
             const role = roles.get(npc.id);
@@ -128,23 +133,47 @@ export function SceneNpcBlock({
             );
           })}
         </LinkedItems>
-      ) : (
-        <Text color={TextColor.Muted}>{t`No NPC in this scene yet.`}</Text>
       )}
-      <NpcAddRow>
-        <SegmentedControl
-          aria-label={t`How long the NPC stays`}
-          options={[
-            { value: AddMode.Session, label: t`This session` },
-            { value: AddMode.Scene, label: t`Always in this scene` },
-          ]}
-          value={mode}
-          onValueChange={(next) => setMode(next as AddMode)}
-        />
-        <NpcAddTarget>
-          <NpcPicker npcs={choices.filter(({ id }) => !unchanged.has(id))} onPick={add} />
-        </NpcAddTarget>
-      </NpcAddRow>
+      <Button
+        size={ControlSize.Small}
+        iconStart={<Plus aria-hidden />}
+        aria-expanded={isAdding}
+        onClick={() => setIsAdding(!isAdding)}
+      >
+        {t`Add an NPC`}
+      </Button>
+      {isAdding && (
+        <NpcAddForm>
+          <RadioGroup
+            aria-label={t`How long the NPC stays`}
+            value={mode}
+            onValueChange={(next) => setMode(next as AddMode)}
+          >
+            <RadioGroupItem value={AddMode.Session} label={t`This session`} />
+            <RadioGroupItem value={AddMode.Scene} label={t`Always in this scene`} />
+          </RadioGroup>
+          <NpcPicker label={t`NPC`} npcs={choices.filter(({ id }) => !unchanged.has(id))} onPick={add} />
+        </NpcAddForm>
+      )}
+    </>
+  );
+}
+
+export function SceneNpcBlock(props: SceneNpcBlockProps) {
+  const { t } = useLingui();
+
+  return (
+    <LinkedSection labelledBy="run-npcs-heading">
+      <Heading level={2} size={HeadingSize.Small} id="run-npcs-heading">
+        {t`NPCs`}
+      </Heading>
+      <QueryBoundary
+        key={props.sceneId}
+        fallback={<Spinner label={t`Loading`} />}
+        errorFallback={<Text color={TextColor.Muted}>{t`This could not be loaded`}</Text>}
+      >
+        <SceneNpcList {...props} />
+      </QueryBoundary>
     </LinkedSection>
   );
 }

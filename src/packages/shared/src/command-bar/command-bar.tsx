@@ -22,8 +22,8 @@ import {
 
 import { type AppCommand, AppCommandSearchKind, type AppCommandValues, useAppCommands } from '../app-commands';
 import { useErrorToast } from '../feedback/use-error-toast';
-import { isApplePlatform } from '../platform/is-apple-platform';
 import { usePlatform } from '../platform/platform-context';
+import { shortcutText } from '../platform/shortcut';
 import { useSession } from '../session/session-context';
 import { CommandActivation } from './command-activation';
 import { CommandBarMode, CommandBarNotice } from './command-bar.styled';
@@ -193,7 +193,7 @@ export function CommandBar() {
       <IconButton
         label={t`Search and commands`}
         icon={<Search aria-hidden />}
-        shortcut={isApplePlatform() ? '⌘P' : 'Ctrl P'}
+        shortcut={shortcutText('p')}
         aria-haspopup="dialog"
         onClick={() => toggle(false)}
       />
@@ -263,6 +263,7 @@ export function CommandBar() {
                   value={item.key}
                   icon={item.icon}
                   description={item.description}
+                  shortcut={item.command.shortcut}
                   onSelect={() => activate(item)}
                 >
                   <CommandHighlight text={item.title} positions={item.positions} />

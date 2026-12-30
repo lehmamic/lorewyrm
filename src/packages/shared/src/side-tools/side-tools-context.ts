@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 
 import type { PeekOptions } from '../links/entry-peek-context';
 import type { SideTool } from './side-tool';
@@ -25,4 +25,17 @@ export function useSideTools(): SideTools {
     throw new Error('useSideTools needs a SideToolsProvider');
   }
   return sideTools;
+}
+
+export type OfferSideTool = (toolId: string) => () => void;
+
+export const OfferSideToolContext = createContext<OfferSideTool | null>(null);
+
+export function useOfferSideTool(toolId: string) {
+  const offer = useContext(OfferSideToolContext);
+
+  if (!offer) {
+    throw new Error('useOfferSideTool needs a SideToolsProvider');
+  }
+  useEffect(() => offer(toolId), [offer, toolId]);
 }

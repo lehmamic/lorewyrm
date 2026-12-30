@@ -1,25 +1,18 @@
 import { useLingui } from '@lingui/react/macro';
 import { MapPinned, Swords, UserRound, Users } from 'lucide-react';
-import { type ReactNode, useCallback } from 'react';
+import { type ReactNode, useCallback, useEffect } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import {
-  ContentArea,
-  Heading,
-  HeadingSize,
-  Switch,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@lorewyrm/design-system';
+import { ContentArea, Heading, HeadingSize, Tabs, TabsContent, TabsList, TabsTrigger } from '@lorewyrm/design-system';
 
 import { KeptView } from '../kept-view/kept-view';
 import { useMutationQueue } from '../relay/use-mutation-queue';
 import { RollTableButton } from '../roll-tables/roll-table-button';
 import { campaignSessionsPath, RunTab } from '../routing/app-path';
 import { choiceParameter, optionalParameter, UrlHistory, type UrlSchema, useUrlState } from '../routing/url-state';
+import { SideToolId } from '../side-tools/side-tool-id';
+import { useOfferSideTool } from '../side-tools/side-tools-context';
 import type { sessionRunner_campaign$key } from './__generated__/sessionRunner_campaign.graphql';
 import type { sessionRunner_session$key } from './__generated__/sessionRunner_session.graphql';
 import { CharacterQueueProvider } from './character-queue';
@@ -27,12 +20,11 @@ import { CharactersTab } from './characters-tab';
 import { InitiativeTab } from './initiative-tab';
 import { NpcsTab } from './npcs-tab';
 import { SceneTab } from './scene-tab';
+import { useSessionNotesActions } from './session-notes-context';
 import { currentScene } from './session-path';
 import { RunnerControls, RunnerHeader, RunnerTitle } from './session-runner.styled';
-import { useNotesVisibility } from './use-notes-visibility';
 import { useRunTabCommands } from './use-run-tab-commands';
 import { useSessionFights } from './use-session-fights';
-import { useSessionNotes } from './use-session-notes';
 import { useSessionPath } from './use-session-path';
 
 const LootView = { Hidden: 'hidden' as LootView, Shown: 'shown' as LootView };
@@ -62,7 +54,6 @@ type SessionRunnerProps = {
 export function SessionRunner({ campaign: campaignRef, session: sessionRef }: SessionRunnerProps) {
   const { t } = useLingui();
   const [{ tab, encounter, loot }, change] = useUrlState(runSchema);
-  const [areNotesVisible, setAreNotesVisible] = useNotesVisibility();
   const campaign = useFragment(
     graphql`
       fragment sessionRunner_campaign on Campaign {
@@ -96,7 +87,7 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
           }
         }
         ...useSessionPath_session
-        ...useSessionNotes_session
+        ...liveNotes_session
         ...useSessionFights_session
         ...sceneTab_session
         ...initiativeTab_session
@@ -107,7 +98,6 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
     sessionRef,
   );
   const path = useSessionPath(session);
-  const notes = useSessionNotes(session);
   const fights = useSessionFights(session);
   const characterQueue = useMutationQueue();
   const { title } = session;
@@ -116,7 +106,14 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
   const running = session.run?.fights.filter(({ endedAt }) => !endedAt) ?? [];
   const preferredEncounterIds = [...running.map(({ encounterId }) => encounterId), ...ofScene.map(({ id }) => id)];
 
-  const { flush } = notes;
+  const { lead, flush } = useSessionNotesActions();
+  useOfferSideTool(SideToolId.Notes);
+  useEffect(() => lead({ id: session.id, session }), [lead, session]);
+  // Also on the way in: notes that failed to save after the page was left are sent again
+  useEffect(() => {
+    flush();
+    return flush;
+  }, [flush]);
   const show = useCallback(
     (next: RunTab, encounterId?: string) => {
       flush();
@@ -138,9 +135,6 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
               </Heading>
             </RunnerTitle>
             <RunnerControls>
-              {tab === RunTab.Scene && (
-                <Switch label={t`Live notes`} checked={areNotesVisible} onCheckedChange={setAreNotesVisible} />
-              )}
               <RollTableButton
                 commandId="session.rollTable"
                 campaignId={campaign.id}
@@ -168,7 +162,6 @@ export function SessionRunner({ campaign: campaignRef, session: sessionRef }: Se
               campaign={campaign}
               session={session}
               path={path}
-              notes={areNotesVisible ? notes : null}
               onRunEncounter={(encounterId) => show(RunTab.Initiative, encounterId)}
             />
           </RunTabContent>

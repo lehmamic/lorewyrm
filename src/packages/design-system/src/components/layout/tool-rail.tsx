@@ -14,11 +14,19 @@ export type ToolRailButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   icon: ReactNode;
   active?: boolean;
   tooltipSide?: ComponentProps<typeof Tooltip>['side'];
+  shortcut?: string;
 };
 
-export function ToolRailButton({ label, icon, active = false, tooltipSide = 'left', ...props }: ToolRailButtonProps) {
+export function ToolRailButton({
+  label,
+  icon,
+  active = false,
+  tooltipSide = 'left',
+  shortcut,
+  ...props
+}: ToolRailButtonProps) {
   return (
-    <Tooltip content={label} side={tooltipSide}>
+    <Tooltip content={label} shortcut={shortcut} side={tooltipSide}>
       <ToolRailButtonRoot
         type="button"
         aria-label={label}

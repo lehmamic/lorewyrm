@@ -10,7 +10,8 @@ export function isKeepingEscape(target: EventTarget | null): boolean {
 
 export function focusShownTool(content: HTMLElement | null): void {
   const target = content?.querySelector<HTMLElement>(':scope > [data-side-tool]:not([hidden]) [data-takes-focus]');
-  (target ?? content)?.focus({ preventScroll: true });
+  const field = target?.querySelector<HTMLElement>('[contenteditable="true"]') ?? target;
+  (field ?? content)?.focus({ preventScroll: true });
 }
 
 export function isInSideTool(element: Element, toolId: string): boolean {

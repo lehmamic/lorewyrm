@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft, ArrowRight, BookLock } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+import { NavigationType, useNavigationType } from 'react-router';
 
 import { Badge, Button, EmptyState, Heading } from '@lorewyrm/design-system';
 import { headingSlugs } from '@lorewyrm/markdown-headings';
@@ -62,6 +63,7 @@ export function BookSectionView({
   const measures = useMeasures();
   const imageUrl = useImageUrl();
   const isAdministrator = useIsAdministrator();
+  const navigationType = useNavigationType();
   const { savePosition } = useBookPositions(campaignId);
   const title = useRef<HTMLHeadingElement>(null);
   const text = useRef<HTMLDivElement>(null);
@@ -167,20 +169,32 @@ export function BookSectionView({
     shownSpot.current = { place, heading };
     const target = heading ? headingElement(heading) : undefined;
 
+    // Why: on Back within a section the browser restores the place of the page, but not that of the panel.
+    if (!isNew || (isWithin && !isInPanel && navigationType === NavigationType.Pop)) {
+      return;
+    }
+
     if (target) {
-      if (isNew) {
-        jumpTo(target, { isInstant: !isWithin });
-      }
-    } else if (isWithin && isNew) {
-      // Why: on the page the browser restores the place on Back, the panel has to do it itself.
-      if (isInPanel && title.current) {
-        jumpTo(title.current);
-      }
-    } else if (moveFocus) {
+      jumpTo(target, { isInstant: !isWithin });
+    } else if (isWithin && isInPanel && title.current) {
+      jumpTo(title.current);
+    } else if (!isWithin && moveFocus) {
       document.documentElement.scrollTop = 0;
       title.current?.focus({ preventScroll: true });
     }
-  }, [exists, bookId, chapterId, sectionId, heading, headingElement, jumpTo, savePosition, moveFocus, isInPanel]);
+  }, [
+    exists,
+    bookId,
+    chapterId,
+    sectionId,
+    heading,
+    headingElement,
+    jumpTo,
+    savePosition,
+    moveFocus,
+    isInPanel,
+    navigationType,
+  ]);
 
   if (!section) {
     return (

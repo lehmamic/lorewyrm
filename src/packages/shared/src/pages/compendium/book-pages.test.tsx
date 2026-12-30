@@ -308,6 +308,48 @@ describe('a link to a heading', () => {
     expect(document.documentElement.scrollTop).toBe(400);
     expect(spy).not.toHaveBeenCalled();
   });
+
+  it('leaves the place to the browser on the way back from one heading to another', async () => {
+    const user = userEvent.setup();
+    const { router } = renderBooks(`${reader}/deep/caves`, true, caves);
+    await user.click(await screen.findByRole('link', { name: 'down here' }));
+    await user.click(screen.getByRole('link', { name: 'the lift' }));
+    const spy = scrolls();
+
+    await act(() => router.navigate(-1));
+
+    expect(decodeURIComponent(router.state.location.hash)).toBe('#über-die-höhle');
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it.each(['', '#30-feet-down'])('keeps the place at "%s" when the language changes', async (hash) => {
+    const user = userEvent.setup();
+    const german = bookQueries(true, 'campaign-1', 'Im Dunkeln.');
+    const english = bookQueries(true, 'campaign-1', caves);
+    const { router } = renderApp({
+      path: `${reader}/magic/schools`,
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture()],
+        onQuery: (name, variables) => (variables.locale === 'de' ? german : english)(name, variables),
+      }),
+    });
+    await screen.findByRole('heading', { level: 1, name: 'Schools' });
+    await act(() => router.navigate(`${reader}/deep/caves${hash}`));
+    await screen.findByText('Wet.');
+    document.documentElement.scrollTop = 400;
+    const spy = scrolls();
+
+    await user.click(screen.getByRole('button', { name: 'Profile and settings' }));
+    (await screen.findByRole('menuitem', { name: 'Language: English' })).focus();
+    await user.keyboard('{ArrowRight}');
+    await waitFor(() => expect(screen.getByRole('menuitemradio', { name: 'Deutsch' })).toHaveFocus());
+    await user.keyboard('{Enter}');
+    await screen.findByText('Im Dunkeln.');
+
+    expect(document.documentElement.scrollTop).toBe(400);
+    expect(spy).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { level: 1, name: 'Caves' })).not.toHaveFocus();
+  });
 });
 
 describe('an administrator in a campaign', () => {

@@ -258,7 +258,8 @@ public sealed class DeletedSessionNotificationsTests
     {
         _context.SignedIn = reader;
         await new MarkNotificationsReadCommandHandler(
-                _context.Notifications, _context.NotificationResponses, _context.CurrentUser, _context.Clock)
+                _context.Notifications, _context.RetractedNotifications, _context.NotificationResponses, _context.CurrentUser,
+                _context.Clock)
             .Handle(new MarkNotificationsReadCommand(null), Token);
     }
 
@@ -266,7 +267,8 @@ public sealed class DeletedSessionNotificationsTests
     {
         _context.SignedIn = reader;
 
-        return await new DeleteNotificationsCommandHandler(_context.Notifications, _context.CurrentUser, _context.Clock)
+        return await new DeleteNotificationsCommandHandler(
+                _context.Notifications, _context.RetractedNotifications, _context.CurrentUser, _context.Clock)
             .Handle(new DeleteNotificationsCommand(null), Token);
     }
 

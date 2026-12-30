@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Worlds;
+using NodaTime;
 
 namespace DmTool.Application.Tests;
 
@@ -49,6 +50,12 @@ internal sealed class InMemorySessionRepository : ISessionRepository
 
     public Task<IReadOnlyList<Session>> ListByGuestWorldAsync(WorldId worldId, CancellationToken cancellationToken) =>
         Find(session => !session.IsDeleted && session.Plan.Value.GuestWorldId == worldId);
+
+    public Task<IReadOnlyDictionary<SessionId, Instant>> ListDeletionsAsync(
+        IReadOnlyCollection<SessionId> ids, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyDictionary<SessionId, Instant>>(_sessions.Values
+            .Where(session => ids.Contains(session.Id) && session.IsDeleted)
+            .ToDictionary(session => session.Id, session => session.DeletedAt!.Value));
 
     public Task AddAsync(Session session, CancellationToken cancellationToken)
     {

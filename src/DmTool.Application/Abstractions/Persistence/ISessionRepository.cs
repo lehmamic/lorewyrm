@@ -1,6 +1,7 @@
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Worlds;
+using NodaTime;
 
 namespace DmTool.Application.Abstractions.Persistence;
 
@@ -16,6 +17,10 @@ public interface ISessionRepository
     Task<IReadOnlyList<PlayedSession>> ListPlayedAsync(CampaignId campaignId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Session>> ListByGuestWorldAsync(WorldId worldId, CancellationToken cancellationToken);
+
+    // Only those of the sessions that are deleted
+    Task<IReadOnlyDictionary<SessionId, Instant>> ListDeletionsAsync(
+        IReadOnlyCollection<SessionId> ids, CancellationToken cancellationToken);
 
     Task AddAsync(Session session, CancellationToken cancellationToken);
 

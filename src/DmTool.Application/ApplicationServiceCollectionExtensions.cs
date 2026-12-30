@@ -88,6 +88,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<SessionLogEditor>();
         services.AddScoped<ContenderLoader>();
         services.AddScoped<NotificationResponses>();
+        services.AddScoped<RetractedNotifications>();
         services.AddScoped<StatblockAccess>();
         services.AddScoped<StatblockRules>();
         services.AddScoped<StatblockResolver>();

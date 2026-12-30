@@ -230,6 +230,8 @@ internal sealed class HandlerContext
 
     public NotificationResponses NotificationResponses => NotificationResponsesWith(Sessions);
 
+    public RetractedNotifications RetractedNotifications => RetractedNotificationsWith(Sessions);
+
     public RecordingLogger<SessionNotifier> NotifierLog { get; } = new();
 
     public SessionNotifier SessionNotifier =>
@@ -242,7 +244,12 @@ internal sealed class HandlerContext
             NotifierLog);
 
     public NotificationResponses NotificationResponsesWith(ISessionRepository sessions) =>
-        new(Notifications, Campaigns, sessions, Characters, CharacterSecrets, Users, CurrentUser, Policy);
+        new(
+            Notifications, Campaigns, sessions, Characters, CharacterSecrets, RetractedNotificationsWith(sessions), Users,
+            CurrentUser, Policy);
+
+    public RetractedNotifications RetractedNotificationsWith(ISessionRepository sessions) =>
+        new(Notifications, sessions, new SessionMailOptions(SessionMailOptions.DefaultQuietPeriod), CurrentUser);
 
     public SessionEditor SessionEditor(ISessionRepository sessions) =>
         new(

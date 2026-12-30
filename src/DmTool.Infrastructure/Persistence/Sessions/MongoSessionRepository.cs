@@ -3,6 +3,7 @@ using DmTool.Domain.Campaigns;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Worlds;
 using MongoDB.Driver;
+using NodaTime;
 
 namespace DmTool.Infrastructure.Persistence.Sessions;
 
@@ -51,6 +52,17 @@ internal sealed class MongoSessionRepository(IMongoDatabase database) : ISession
             .ToListAsync(cancellationToken);
 
         return [.. documents.Select(document => document.ToSession())];
+    }
+
+    public async Task<IReadOnlyDictionary<SessionId, Instant>> ListDeletionsAsync(
+        IReadOnlyCollection<SessionId> ids, CancellationToken cancellationToken)
+    {
+        var deletions = await _sessions
+            .Find(session => ids.Contains(session.Id) && session.DeletedAt != null)
+            .Project(session => new { session.Id, session.DeletedAt })
+            .ToListAsync(cancellationToken);
+
+        return deletions.ToDictionary(deletion => deletion.Id, deletion => deletion.DeletedAt!.Value);
     }
 
     public Task AddAsync(Session session, CancellationToken cancellationToken) =>

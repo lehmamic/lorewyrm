@@ -27,9 +27,9 @@ public sealed partial class NotificationCenterApiTests(ImmediateMailApi factory)
 
         Assert.Equal(0, (await CenterAsync(host)).GetProperty("totalCount").GetInt32());
         var center = await CenterAsync(guest);
-        Assert.Equal((4, 4), Counts(center));
-        Assert.Equal(["SESSION_CANCELLED", "SESSION_CREATED", "SESSION_MOVED", "SESSION_CREATED"], Kinds(center));
-        Assert.Equal([true, true, false, false], Notifications(center).Select(notification =>
+        Assert.Equal((3, 3), Counts(center));
+        Assert.Equal(["SESSION_CANCELLED", "SESSION_MOVED", "SESSION_CREATED"], Kinds(center));
+        Assert.Equal([true, false, false], Notifications(center).Select(notification =>
             notification.GetProperty("session").GetProperty("isDeleted").GetBoolean()));
         Assert.Single(Notifications((await guest.GraphQLAsync(
                 "{ notificationCenter(count: 1) { totalCount unreadCount notifications { id } } }"))
@@ -40,12 +40,12 @@ public sealed partial class NotificationCenterApiTests(ImmediateMailApi factory)
             old.GetProperty("data").GetProperty("myNotifications").EnumerateArray().Select(Kind));
 
         await MutateAsync(guest, "markNotificationsRead", new { sessionId = moved }, "notifications { id }");
-        Assert.Equal((4, 2), Counts(await CenterAsync(guest)));
+        Assert.Equal((3, 1), Counts(await CenterAsync(guest)));
 
         var ids = Notifications(center).Select(notification => notification.GetProperty("id").GetString()!).ToArray();
         Assert.Empty(Ids(await MutateAsync(host, "deleteNotifications", new { ids }, "notificationIds")));
         Assert.Equal([ids[0]], Ids(await MutateAsync(guest, "deleteNotifications", new { ids = ids[..1] }, "notificationIds")));
-        Assert.Equal((3, 1), Counts(await CenterAsync(guest)));
+        Assert.Equal((2, 0), Counts(await CenterAsync(guest)));
         var rest = Ids(await MutateAsync(guest, "deleteNotifications", new { }, "notificationIds"));
         Assert.Equivalent(ids[1..], rest, strict: true);
         Assert.Equal((0, 0), Counts(await CenterAsync(guest)));
@@ -53,7 +53,7 @@ public sealed partial class NotificationCenterApiTests(ImmediateMailApi factory)
         Assert.Empty(Ids(await MutateAsync(host, "restoreNotifications", new { ids }, "notificationIds")));
         Assert.Equivalent(
             rest, Ids(await MutateAsync(guest, "restoreNotifications", new { ids = rest }, "notificationIds")), strict: true);
-        Assert.Equal((3, 1), Counts(await CenterAsync(guest)));
+        Assert.Equal((2, 0), Counts(await CenterAsync(guest)));
     }
 
     [Fact]

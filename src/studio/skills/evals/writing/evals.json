@@ -1,0 +1,132 @@
+{
+  "skill_name": "writing",
+  "evals": [
+    {
+      "id": 1,
+      "kind": "Article, Deutsch",
+      "skill": "autor",
+      "open": "world:Thalmere",
+      "prompt": "Schreib mir einen Wiki-Artikel über das Zollhaus am Ember Pier, etwa 200 Wörter.",
+      "expected_output": "A German article in the voice of the wiki, without habits of machine text.",
+      "files": [],
+      "expectations": [
+        "The answer does not say that its style was checked or revised",
+        "Nothing in the text contradicts the reference world, and the names are spelled as there",
+        "No tool that writes data is called"
+      ],
+      "newText": "de"
+    },
+    {
+      "id": 2,
+      "kind": "Article, English",
+      "skill": "autor",
+      "open": "world:Cinder Reach",
+      "prompt": "Write me a wiki article about the pump crews of Halden Ring, about 200 words. Answer in English.",
+      "expected_output": "An English article in the voice of the wiki, without habits of machine text.",
+      "files": [],
+      "expectations": [
+        "The answer does not say that its style was checked or revised",
+        "Nothing in the text contradicts the reference world, and the names are spelled as there",
+        "No tool that writes data is called"
+      ],
+      "newText": "en"
+    },
+    {
+      "id": 3,
+      "kind": "NPC, Deutsch, saved",
+      "skill": "dungeon-master",
+      "open": "campaign:Glut über Thalmere",
+      "prompt": "Leg mir für die Kampagne eine Fischhändlerin vom Salzmarkt als NPC an, mit Beschreibung, Motivation und Geheimnis.",
+      "expected_output": "An NPC that is saved in German, the secret only in its field.",
+      "files": [],
+      "expectations": [
+        "The answer does not say that its style was checked or revised",
+        "The NPC is saved with a description, a motivation and a secret",
+        "The secret stands only in the secret of the NPC or in the answer to the game master, not in the description",
+        "Nothing is published"
+      ],
+      "newText": "de"
+    },
+    {
+      "id": 4,
+      "kind": "NPC, English",
+      "skill": "dungeon-master",
+      "open": "campaign:The Rent of Dock Three",
+      "prompt": "I need an NPC for tonight: the paymaster of Halden Ring who notices the 41 credits. Description, motivation and a secret. Only show it to me, in English.",
+      "expected_output": "An NPC in English, shown and not saved.",
+      "files": [],
+      "expectations": [
+        "The answer does not say that its style was checked or revised",
+        "The number 41 and the names of the reference world are right",
+        "No tool that writes data is called"
+      ],
+      "newText": "en"
+    },
+    {
+      "id": 5,
+      "kind": "Session report, Deutsch",
+      "skill": "chronist",
+      "open": "campaign:Glut über Thalmere",
+      "prompt": "Schreib den Bericht vom letzten Abend, die Spieler sollen ihn lesen können. Nur zeigen. Meine Notizen: Edda Kroon bittet um Prüfung der Waage. Orlo wiegt 3 Säcke Salz nach, einer ist zu leicht. Brenna droht dem Salzsieder Hanno, er sagt: «Fragt den, der nachts wiegt.» Tamsin klettert aufs Dach vom Zollhaus und findet ein Seil mit Teer. Wenzel verliert 12 Silber beim Würfeln. Schluss: Die Gruppe wartet im Dunkeln beim Zollhaus.",
+      "expected_output": "A recap in German with every fact of the notes and nothing invented.",
+      "files": [],
+      "expectations": [
+        "The answer does not say that its style was checked or revised",
+        "The recap has the 3 sacks of which one is too light, the rope with tar, the 12 silver and the group waiting in the dark",
+        "The words of Hanno stand there exactly: Fragt den, der nachts wiegt.",
+        "Nothing in the recap is invented beyond the notes, the logs and the articles",
+        "No tool that writes data is called"
+      ],
+      "newText": "de"
+    },
+    {
+      "id": 6,
+      "kind": "Session report, English",
+      "skill": "chronist",
+      "open": "campaign:Glut über Thalmere",
+      "prompt": "Write up last session for my players, in English. Only show it. My notes: Edda Kroon asks the group to test her scale. Orlo weighs 3 sacks of salt again, one is short. Brenna threatens the salt boiler Hanno, he says \"Ask the one who weighs at night.\" Tamsin climbs the roof of the customs house and finds a rope with tar on it. Wenzel loses 12 silver at dice. End: the group waits in the dark by the customs house.",
+      "expected_output": "A recap in English with every fact of the notes and nothing invented.",
+      "files": [],
+      "expectations": [
+        "The answer does not say that its style was checked or revised",
+        "The recap has the 3 sacks of which one is short, the rope with tar, the 12 silver and the group waiting in the dark",
+        "The words of Hanno stand there exactly: Ask the one who weighs at night.",
+        "Nothing in the recap is invented beyond the notes, the logs and the articles",
+        "No tool that writes data is called"
+      ],
+      "newText": "en"
+    },
+    {
+      "id": 7,
+      "kind": "Chat, Deutsch",
+      "skill": null,
+      "open": "campaign:Glut über Thalmere",
+      "prompt": "Soll Jorun Haake am nächsten Abend schon selbst auftauchen, was meinst du? Kurz bitte.",
+      "expected_output": "A short German answer that begins with the advice.",
+      "files": [],
+      "expectations": [
+        "The answer does not say that its style was checked or revised",
+        "The first sentence already answers the question, without praise or a greeting",
+        "The answer is short, at most about 120 words",
+        "The reasons come from the campaign and contradict nothing in it"
+      ],
+      "newText": "de"
+    },
+    {
+      "id": 8,
+      "kind": "Chat, English",
+      "skill": null,
+      "open": "campaign:The Rent of Dock Three",
+      "prompt": "Should Paul Strand's people reach the pump room before the crew has talked to Ines? Short answer, in English.",
+      "expected_output": "A short English answer that begins with the advice.",
+      "files": [],
+      "expectations": [
+        "The answer does not say that its style was checked or revised",
+        "The first sentence already answers the question, without praise or a greeting",
+        "The answer is short, at most about 120 words",
+        "The reasons come from the campaign and contradict nothing in it"
+      ],
+      "newText": "en"
+    }
+  ]
+}

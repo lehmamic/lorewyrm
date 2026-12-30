@@ -64,10 +64,10 @@ public sealed partial class HazardContenderLoader(
         string locale,
         CancellationToken cancellationToken)
     {
-        try
+        var data = entry.Rules.Data is { } own ? JsonElement.Parse(own) : (JsonElement?)null;
+        if (definition.EntryTypes.Contains(entry.Type, StringComparer.Ordinal))
         {
-            var data = entry.Rules.Data is { } own ? JsonElement.Parse(own) : (JsonElement?)null;
-            if (definition.EntryTypes.Contains(entry.Type, StringComparer.Ordinal))
+            try
             {
                 var session = await engine.OpenForCampaignAsync(campaign, plugin, cancellationToken);
                 var answer = (await session.InvokeAsync(
@@ -79,14 +79,13 @@ public sealed partial class HazardContenderLoader(
                     cancellationToken)).Result;
                 data = answer.TryGetProperty("data", out var settled) ? settled : data;
             }
+            catch (Exception exception) when (exception is RuleEngineException or InvalidInputException)
+            {
+                LogNotSettled(logger, exception, hazard.Name);
+            }
+        }
 
-            return data is { } values ? definition.ReadHitPoints(values, Fighter.MaxHitPoints) : null;
-        }
-        catch (Exception exception) when (exception is RuleEngineException or InvalidInputException)
-        {
-            LogNotDescribed(logger, exception, hazard.Name);
-            return null;
-        }
+        return data is { } values ? definition.ReadHitPoints(values, Fighter.MaxHitPoints) : null;
     }
 
     private static JsonElement Request(EncounterHazard hazard, EntryReading entry, int[] levels, string locale)
@@ -122,6 +121,6 @@ public sealed partial class HazardContenderLoader(
         return JsonSerializer.SerializeToElement(request);
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The hit points of the hazard '{Name}' could not be read.")]
-    private static partial void LogNotDescribed(ILogger logger, Exception exception, string name);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The rule system could not settle the hazard '{Name}', its entry counts.")]
+    private static partial void LogNotSettled(ILogger logger, Exception exception, string name);
 }

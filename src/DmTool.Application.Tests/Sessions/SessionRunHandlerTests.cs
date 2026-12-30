@@ -180,7 +180,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AHazardWhoseHookFailsHasNoHitPoints()
+    public async Task AHazardWhoseHookFailsHasTheHitPointsOfItsEntry()
     {
         _engine.InvokeAsync(
                 Arg.Any<RulePluginScript>(), Arg.Any<IRuleEntrySource>(), PluginOperation.Hazard,
@@ -190,7 +190,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
         var started = await StartAsync(Trapped(Hazard("snare")).Id);
 
-        Assert.Null(Assert.Single(Assert.Single(started.Run!.Fights).Fighters).MaximumHitPoints);
+        Assert.Equal(40, Assert.Single(Assert.Single(started.Run!.Fights).Fighters).MaximumHitPoints);
     }
 
     [Fact]

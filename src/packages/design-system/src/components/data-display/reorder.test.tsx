@@ -241,12 +241,18 @@ describe('ReorderList', () => {
     expect(stateOf('Rope')).toBe('landed');
     expect(tag()).not.toBeInTheDocument();
 
-    act(() => vi.advanceTimersByTime(900));
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
     fireEvent.keyDown(handleOf('Rope'), { key: 'ArrowUp' });
-    act(() => vi.advanceTimersByTime(900));
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
     expect(stateOf('Rope')).toBe('landed');
 
-    act(() => vi.advanceTimersByTime(200));
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
     expect(stateOf('Rope')).toBeNull();
     vi.useRealTimers();
   });

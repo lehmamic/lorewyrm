@@ -604,6 +604,10 @@ msgstr "{number}/{total}"
 msgid "{openCount} open"
 msgstr "{openCount} open"
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "{pieces, plural, one {# piece} other {# pieces}}"
+msgstr "{pieces, plural, one {# piece} other {# pieces}}"
+
 #: src/packages/shared/src/articles/plot-scenes.tsx
 msgid "{played} of {total} played"
 msgstr "{played} of {total} played"
@@ -4407,6 +4411,15 @@ msgstr "Lengths and weights in rule texts are converted for display."
 msgid "Less"
 msgstr "Less"
 
+#: src/packages/shared/src/compendium/entry-details-table.tsx
+msgctxt "item notes"
+msgid "Less"
+msgstr "Less"
+
+#: src/packages/shared/src/compendium/entry-details-table.tsx
+msgid "Less notes on {title}"
+msgstr "Less notes on {title}"
+
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "Less: {diceLabel}"
 msgstr "Less: {diceLabel}"
@@ -4876,6 +4889,11 @@ msgstr "Monthly"
 msgid "More"
 msgstr "More"
 
+#: src/packages/shared/src/compendium/entry-details-table.tsx
+msgctxt "item notes"
+msgid "More"
+msgstr "More"
+
 #: src/packages/shared/src/workflows/option-more.tsx
 msgid "More about it"
 msgstr "More about it"
@@ -4900,6 +4918,10 @@ msgstr "More entries could not be loaded. Try again"
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "More equipment"
 msgstr "More equipment"
+
+#: src/packages/shared/src/compendium/entry-details-table.tsx
+msgid "More notes on {title}"
+msgstr "More notes on {title}"
 
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "More: {diceLabel}"

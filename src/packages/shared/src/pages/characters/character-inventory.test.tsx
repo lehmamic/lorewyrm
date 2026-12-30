@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -846,5 +846,43 @@ describe('Unpacking in the inventory', () => {
     setUp({ kit: of('roof-kit') }, { viewerCanEdit: false });
     await equipment();
     expect(screen.queryByRole('button', { name: /^Unpack/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('Equal items in the inventory', () => {
+  const rowsOf = async (name: RegExp) => within(await equipment()).getAllByRole('row', { name });
+
+  it('shows their equal notes once, on the first row, and their marks on every copy', async () => {
+    const bondedCoat = { ...of('reed-coat'), states: { bonded: true } };
+    const { user } = setUp({ coats: bondedCoat, spare: bondedCoat }, { bonds: { places: 2 } });
+    const [first, second] = await rowsOf(/Reed Coat/);
+
+    expect(first).toHaveTextContent('Guard: 11');
+    expect(second).not.toHaveTextContent('Guard: 11');
+    expect(first).toHaveTextContent('Bonded');
+    expect(second).toHaveTextContent('Bonded');
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search items' }), 'reed');
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Move / })).not.toBeInTheDocument());
+    const [shownFirst, shownSecond] = await rowsOf(/Reed Coat/);
+    expect(shownFirst).toHaveTextContent('Guard: 11');
+    expect(shownSecond).not.toHaveTextContent('Guard: 11');
+  });
+
+  it('names the number of pieces on the tag of the dragged item', async () => {
+    setUp({ coats: of('reed-coat', 2), candles: of('tallow', 3), vest: of('oak-vest') });
+    await equipment();
+    const drag = (name: string) => {
+      const button = handle(name);
+      fireEvent.pointerDown(button, { pointerId: 1, button: 0, clientY: 0 });
+      fireEvent.pointerMove(button, { pointerId: 1, clientY: 50 });
+      const text = document.querySelector('[data-reorder-tag]')!.textContent;
+      fireEvent.keyDown(button, { key: 'Escape' });
+      return text;
+    };
+
+    expect(drag('Reed Coat')).toBe('Reed Coat2 pieces');
+    expect(drag('Tallow Candle')).toBe('Tallow Candle3 pieces');
+    expect(drag('Oak Vest')).toBe('Oak Vest');
   });
 });

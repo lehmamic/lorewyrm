@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpToLine, GripVertical } from 'lucide-react';
+import { Slot } from 'radix-ui';
 import {
   createContext,
   type KeyboardEvent,
@@ -13,8 +14,6 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-
-import { Slot } from 'radix-ui';
 
 import { usePortalContainer } from '../../theme/portal-container';
 import { ControlSize } from '../core/control-size';

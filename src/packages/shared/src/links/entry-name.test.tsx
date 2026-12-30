@@ -478,7 +478,7 @@ describe('a short term that only counts in a list', () => {
       { id: 'look', label: 'Look', value: 'Glow' },
       { id: 'mark', label: null, value: 'Glow' },
     ];
-    const row = { details: { kind: null, weight: null, price: null, hints }, count: 1, quantity: '1' };
+    const row = { details: { kind: null, weight: null, price: null, hints }, count: 1, quantity: '1', title: 'Lamp' };
     await setUp(
       inIndex(
         <EntryDetailsTable

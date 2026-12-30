@@ -227,6 +227,54 @@ describe('verifyPluginMigrations', () => {
     });
   });
 
+  it('gives validateStep the offered entries of a plugin that asks for them', () => {
+    const { manifest, ...bundle } = plugin(
+      `options: () => ({ choices: [{ key: 'create#own', choice: { id: 'own', type: 'pick', count: 1, from: { types: ['fur'] } } }] }),
+      validateStep: ({ offered }) => [{ code: 'offered', message: JSON.stringify(offered) }],`,
+    );
+    const compendium: Entry[] = ['mouse:fur:red', 'mouse:fur:grey', 'mouse:body:vole'].map((id) => ({
+      id: id as Entry['id'],
+      type: id.split(':')[1]!,
+      name: { en: id },
+    }));
+    const failuresOf = (offeredEntries: boolean) =>
+      verifyPluginMigrations({ ...bundle, manifest: { ...manifest, offeredEntries } }, [snapshot('1.0.0')], {
+        compendium,
+      }).failures;
+
+    expect(failuresOf(true)).toEqual([
+      'mouse / 1.0.0/pip: validateStep create/body: offered ({"create#own":["mouse:fur:grey","mouse:fur:red"]})',
+    ]);
+    expect(failuresOf(false)).toEqual(['mouse / 1.0.0/pip: validateStep create/body: offered (undefined)']);
+  });
+
+  it('names the current entry of a former id in the filter of a choice', () => {
+    const [step] = createWorkflow.steps;
+    const count = 1;
+    const choices: NonNullable<typeof step>['choices'] = [
+      { id: 'named', type: 'pick', count, from: { ids: ['mouse:fur:old-red'] } },
+      { id: 'without', type: 'pick', count, from: { types: ['fur'], exceptIds: ['mouse:fur:old-red'] } },
+    ];
+    const { manifest, ...bundle } = plugin(
+      `validateStep: ({ offered }) => [{ code: 'offered', message: JSON.stringify(offered) }],`,
+      { workflows: [{ ...createWorkflow, steps: [{ ...step!, choices }] }] },
+    );
+    const compendium: Entry[] = [
+      { id: 'mouse:fur:red', type: 'fur', name: label, replaces: ['mouse:fur:old-red'] },
+      { id: 'mouse:fur:grey', type: 'fur', name: label },
+    ];
+
+    const { failures } = verifyPluginMigrations(
+      { ...bundle, manifest: { ...manifest, offeredEntries: true } },
+      [snapshot('1.2.0')],
+      { compendium },
+    );
+
+    expect(failures).toEqual([
+      'mouse / 1.2.0/pip: validateStep create/body: offered ({"create#named":["mouse:fur:red"],"create#without":["mouse:fur:grey"]})',
+    ]);
+  });
+
   it('skips steps that do not apply and workflows that create no character', () => {
     const when = { value: 'pips', min: 1 };
     const [step] = createWorkflow.steps;

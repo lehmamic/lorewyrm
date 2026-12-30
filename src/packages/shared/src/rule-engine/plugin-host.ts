@@ -7,6 +7,7 @@ import type {
   DifficultyRequest,
   DifficultyResult,
   Entry,
+  EntryFilter,
   MigrateRequest,
   OptionDescriptionRequest,
   OptionDescriptions,
@@ -54,6 +55,8 @@ export type {
 
 export type RuleEntrySource = {
   resolve: (ids: readonly string[]) => Promise<Record<string, Entry | null>>;
+  // Without it only the entries of the plugin are offered.
+  search?: (filter: EntryFilter) => Promise<{ entry: Entry }[]>;
 };
 
 export type PluginCallOptions = {

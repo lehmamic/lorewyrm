@@ -140,7 +140,11 @@
           "maxLength": 100
         },
         "authors": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
-        "homepage": { "type": "string", "format": "uri", "maxLength": 500 }
+        "homepage": { "type": "string", "format": "uri", "maxLength": 500 },
+        "offeredEntries": {
+          "description": "The plugin gets the ids of the entries that a choice offers, in StepRequest.offered. Since API 1.55.",
+          "type": "boolean"
+        }
       }
     },
     "PluginPack": {
@@ -494,7 +498,7 @@
           "maxItems": 100
         },
         "values": {
-          "description": "Names for values and uses that the plugin does not name, such as a resource only this pack knows. The name of the plugin wins. Since API 1.55.",
+          "description": "Names for values and uses that the plugin does not name, such as a resource only this pack knows. The name of the plugin wins. Since API 1.56.",
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/ValueKey" },
           "additionalProperties": { "$ref": "#/$defs/PackValueDefinition" },
@@ -503,7 +507,7 @@
       }
     },
     "PackValueDefinition": {
-      "description": "The name a content pack gives a value. Limits, default and entry stay with the plugin. Since API 1.55.",
+      "description": "The name a content pack gives a value. Limits, default and entry stay with the plugin. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "required": ["label"],
@@ -1634,6 +1638,22 @@
         "kept": {
           "$ref": "#/$defs/KeptChoices",
           "description": "Only for a character that was finished before. Since API 1.21."
+        },
+        "offered": {
+          "$ref": "#/$defs/OfferedEntries"
+        }
+      }
+    },
+    "OfferedEntries": {
+      "description": "The ids of the entries that each pick with from offers, sorted, without those of closed books, by the key of the choice. Only for a plugin whose manifest sets offeredEntries. Since API 1.55.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/ChoiceKey"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/EntryId"
         }
       }
     },

@@ -18,7 +18,7 @@ internal sealed class CharacterWorkflowContext
     private readonly JsonElement _pack;
     private readonly PackValueNames _names;
     private readonly EntryLevels? _levels;
-    private readonly Dictionary<string, IReadOnlyList<JsonElement>> _offered = new(StringComparer.Ordinal);
+    private readonly OfferedEntries _offers;
 
     private CharacterWorkflowContext(
         Character character,
@@ -34,6 +34,7 @@ internal sealed class CharacterWorkflowContext
         _options = options;
         _access = access;
         _names = names;
+        _offers = new OfferedEntries(options, character.RuleSystemId, plugin, access, session);
         using var document = JsonDocument.Parse(plugin.Pack);
         _pack = document.RootElement.Clone();
         _levels = EntryLevels.Of(_pack);
@@ -45,7 +46,7 @@ internal sealed class CharacterWorkflowContext
         Locale = locale;
         Cancellation = cancellationToken;
         Workflow = PluginWorkflow.Find(plugin.Pack, draft.WorkflowId);
-        Check = new CharacterStepCheck(session, character, campaign, plugin, Workflow, locale);
+        Check = new CharacterStepCheck(session, character, campaign, plugin, Workflow, _offers, locale);
         var finished = character.State is { } state ? JsonNode.Parse(state)!.AsObject() : null;
         var traced = CharacterAdditions.AddTo(draft.State, character.Additions);
         Editor = new CharacterDraftEditor(
@@ -167,39 +168,12 @@ internal sealed class CharacterWorkflowContext
         }
     }
 
-    public async Task<IReadOnlyList<JsonElement>> OfferedAsync(JsonElement? filter)
-    {
-        // The compendium does not change during one call, only what can be taken of it does
-        var key = filter?.GetRawText() ?? string.Empty;
-        if (!_offered.TryGetValue(key, out var found))
-        {
-            _offered[key] = found = await SearchAsync(filter);
-        }
-
-        return found;
-    }
-
-    private async Task<IReadOnlyList<JsonElement>> SearchAsync(JsonElement? filter)
-    {
-        var (parsed, open) = await _options.OfferedIdsAsync(filter, Character.RuleSystemId, Plugin, _access, Cancellation);
-        await LoadAllAsync(open);
-
-        var offered = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-        foreach (var id in open)
-        {
-            if (await FindAsync(id) is { } entry && Matches(parsed, entry))
-            {
-                offered[entry.GetProperty("id").GetString()!] = entry;
-            }
-        }
-
-        return
-        [
-            .. offered.Values
-                .OrderBy(entry => PluginTexts.Of(entry, "name", Locale), StringComparer.OrdinalIgnoreCase)
-                .ThenBy(entry => entry.GetProperty("id").GetString(), StringComparer.Ordinal),
-        ];
-    }
+    public async Task<IReadOnlyList<JsonElement>> OfferedAsync(JsonElement? filter) =>
+    [
+        .. (await _offers.FindAsync(filter, Cancellation))
+            .OrderBy(entry => PluginTexts.Of(entry, "name", Locale), StringComparer.OrdinalIgnoreCase)
+            .ThenBy(entry => entry.GetProperty("id").GetString(), StringComparer.Ordinal),
+    ];
 
     public async Task<JsonElement> DescribeAsync(IReadOnlyCollection<string> ids)
     {
@@ -224,12 +198,6 @@ internal sealed class CharacterWorkflowContext
         using var document = JsonDocument.Parse(json);
         return document.RootElement.Clone();
     }
-
-    private static bool Matches(PluginEntryFilter filter, JsonElement entry) =>
-        filter.Matches(
-            entry.GetProperty("id").GetString()!,
-            entry.GetProperty("type").GetString()!,
-            PluginTexts.Strings(entry, "tags"));
 
     private Dictionary<string, int> StartValues(JsonObject? finished)
     {

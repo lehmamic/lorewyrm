@@ -1,5 +1,6 @@
 import { type PluginBundle, pluginKey, type PluginOperation } from '@lorewyrm/plugin-api';
 import {
+  askWithOfferedEntries,
   type CharacterDraft,
   type ChoiceIssue,
   type CraftingRecipes,
@@ -21,6 +22,7 @@ import {
   type StatblockView,
   type StepIssue,
   type StepOptions,
+  type StepRequest,
 } from '@lorewyrm/shared/rule-engine';
 
 import type { CallRequest, LoadRequest, WorkerMessage, WorkerRequest, WorkerResponse } from './worker-protocol';
@@ -263,6 +265,18 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
     }
   }
 
+  async function askOptions(pluginId: string, request: StepRequest, callOptions?: PluginCallOptions) {
+    return (await call(pluginId, 'options', request, 0, callOptions)) as StepOptions;
+  }
+
+  async function askStep(pluginId: string, request: StepRequest, callOptions?: PluginCallOptions) {
+    const bundle = bundles.get(pluginId);
+    return (
+      bundle &&
+      askWithOfferedEntries(bundle, request, callOptions?.entries, (asked) => askOptions(pluginId, asked, callOptions))
+    );
+  }
+
   return {
     load: async (bundle) => {
       const key = pluginKey(bundle.manifest);
@@ -280,9 +294,11 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
     difficulty: async (pluginId, request, callOptions) =>
       (await call(pluginId, 'difficulty', request, 0, callOptions)) as DifficultyResult,
     options: async (pluginId, request, callOptions) =>
-      (await call(pluginId, 'options', request, 0, callOptions)) as StepOptions,
-    validateStep: async (pluginId, request, callOptions) =>
-      (await call(pluginId, 'validateStep', request, 0, callOptions)) as StepIssue[],
+      (await askStep(pluginId, request, callOptions))?.options ?? askOptions(pluginId, request, callOptions),
+    validateStep: async (pluginId, request, callOptions) => {
+      const asked = await askStep(pluginId, request, callOptions);
+      return (await call(pluginId, 'validateStep', asked?.request ?? request, 0, callOptions)) as StepIssue[];
+    },
     readStatblock: async (pluginId, request, callOptions) =>
       (await call(pluginId, 'readStatblock', request, 0, callOptions)) as StatblockData,
     statblockChoices: async (pluginId, request, callOptions) =>

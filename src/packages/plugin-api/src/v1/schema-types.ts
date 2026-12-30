@@ -670,6 +670,10 @@ export interface PluginManifest {
   license: string;
   authors?: string[];
   homepage?: string;
+  /**
+   * The plugin gets the ids of the entries that a choice offers, in StepRequest.offered. Since API 1.55.
+   */
+  offeredEntries?: boolean;
 }
 /**
  * Text per locale. English is required, it is the fallback.
@@ -2673,7 +2677,7 @@ export interface ContentPackManifest {
    */
   facets?: FacetDefinition[];
   /**
-   * Names for values and uses that the plugin does not name, such as a resource only this pack knows. The name of the plugin wins. Since API 1.55.
+   * Names for values and uses that the plugin does not name, such as a resource only this pack knows. The name of the plugin wins. Since API 1.56.
    */
   values?: {
     [k: string]: PackValueDefinition;
@@ -2707,7 +2711,7 @@ export interface ContentSource {
   cover?: string;
 }
 /**
- * The name a content pack gives a value. Limits, default and entry stay with the plugin. Since API 1.55.
+ * The name a content pack gives a value. Limits, default and entry stay with the plugin. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "PackValueDefinition".
@@ -2898,6 +2902,7 @@ export interface StepRequest {
     [k: string]: boolean;
   };
   kept?: KeptChoices;
+  offered?: OfferedEntries;
 }
 /**
  * Only for a character that was finished before. Since API 1.21.
@@ -2907,6 +2912,15 @@ export interface KeptChoices {
     [k: string]: ChoiceSelection;
   };
   entries: EntryId[];
+}
+/**
+ * The ids of the entries that each pick with from offers, sorted, without those of closed books, by the key of the choice. Only for a plugin whose manifest sets offeredEntries. Since API 1.55.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "OfferedEntries".
+ */
+export interface OfferedEntries {
+  [k: string]: EntryId[];
 }
 /**
  * What a step offers. Without entries or choices the host offers what the workflow and the entries declare.

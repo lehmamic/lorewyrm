@@ -67,7 +67,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 27 |
 | 29 | [Choose with explanations, locks and what is already there](choose-with-reasons.md) | locks with reasons, confirmation, own things, groups, level up, change, two languages | after 1 to 28 |
 | 30 | [Play from the header of the character sheet](use-sheet-header.md) | head of the plugin, damage, what stands at 0, rests, conditions, value cards, second layout, phone, German | after 1 to 27 |
-| 31 | [Set rule options and give a character more](rule-options-and-additions.md) | options per campaign, locks, kept choices, additions, rights, two languages | after 1 to 30 |
+| 31 | [Set rule options and give a character more](rule-options-and-additions.md) | options per campaign, locks, also of entries of a content pack, kept choices, additions, rights, two languages | after 1 to 30 |
 | 32 | [See the theme of a rule system only in its displays](plugin-displays.md) | sheet, workflow, stat block, entry, print, dark and light | |
 | 33 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 28 |
 | 34 | [Open every page](open-every-page.md) | every route in every width, print views on paper | 1 |

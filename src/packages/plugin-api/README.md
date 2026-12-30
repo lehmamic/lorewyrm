@@ -124,6 +124,45 @@ server refuses the package otherwise.
 A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
 a result must check `options`, not only that the selection exists.
 
+## Entries that a choice offers
+
+A pick with `from` also offers entries of content packs, which your plugin cannot name. To lock or suggest them, ask for their ids
+(API `1.55`): name `1.55` in `manifest.json` and set `"offeredEntries": true` there. An older server refuses the package otherwise.
+
+`request.offered` of `options` and `validateStep` then has, per choice key, the ids of the entries that the app offers. Load what you need
+with `host.entries.get`:
+
+```ts
+import type { Entry, OptionLimit, PluginV1 } from '@lorewyrm/plugin-api';
+
+export const options: NonNullable<PluginV1['options']> = ({ character, offered = {} }, host) => {
+  const reachOf = new Map<string, unknown>();
+  const locksOf = (ids: readonly string[]) =>
+    ids.flatMap((id): OptionLimit[] => {
+      if (!reachOf.has(id)) {
+        reachOf.set(id, host.entries.get<Entry>(id)?.data?.reach ?? 0);
+      }
+      const reach = Number(reachOf.get(id));
+      return reach > (character.values.reach ?? 0) ? [{ options: [id], max: 0, reason: `Needs a reach of ${reach}.` }] : [];
+    });
+  return { states: Object.fromEntries(Object.entries(offered).map(([key, ids]) => [key, { limits: locksOf(ids) }])) };
+};
+```
+
+- **Which choices.** Every pick with `from` that the step declares or that an entry of the character opens, with its key. `select-entry` and
+  `equipment` steps offer entries without a choice, so they get no list.
+- **Which entries.** Those that match `from`, of your pack and of all content packs that the character may use. Entries of a closed book are
+  left out, also where the book has its own version of an entry of your pack. What the character already has is still in the list.
+- **Order.** Sorted by id, so that app and server send the same list.
+- **Choices you build yourself.** The app learns about a pick in the `choices` of your answer only from the answer. When its key is new or its
+  `from` differs, it calls `options` once more with the list for it and uses the second answer. There is no third call. `validateStep` gets the lists of the last call.
+- **In tests.** A golden case can pass `offered` in its input. `plugin test` fills it for the characters of `migrations/fixtures/`, as if
+  every book was open.
+
+A plugin without `offeredEntries` gets no list, and nothing is searched for it. With it, load each entry only once per call, as above:
+`host.entries.get` reads it anew each time, and the server stops a call at 32 MB of allocations. Lists of 20 choices with the same 500 entries are 391 KB. On a
+development machine the server took 60 ms for a call that loads them all, and 25 ms to check the request.
+
 ## Suggest a choice
 
 Since API `1.42` `states` can suggest what to choose, so name `1.42` in `manifest.json`. An older server refuses the package otherwise.
@@ -429,7 +468,7 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 
 A resource is named by `values.<key>.label` of your pack, or by the label of the sheet field that is bound to it. A resource that only a
 content pack knows, such as one that `deriveStats` reads from the `data` of its entries, gets its name from `manifest.values` of that
-pack (API `1.55`):
+pack (API `1.56`):
 
 ```json
 { "values": { "lanternCharges": { "label": { "en": "Lantern charges", "de": "Laternenladungen" } } } }
@@ -1438,6 +1477,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.55.x` describes API `1.55`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.56.x` describes API `1.56`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

@@ -22,11 +22,6 @@ variable "hostname" {
   default     = "lorewyrm.lehmamic.ch"
 }
 
-variable "atlas_org_id" {
-  description = "MongoDB Atlas organization that owns the project lorewyrm"
-  type        = string
-}
-
 variable "mailtrap_api_token" {
   description = "Mailtrap Sending API token with access to the sending domain, the SMTP password"
   type        = string

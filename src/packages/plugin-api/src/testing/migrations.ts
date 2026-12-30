@@ -9,6 +9,7 @@ import type { PluginBundle } from '../v1/contract.ts';
 import type {
   CharacterDraft,
   Entry,
+  EntryFilter,
   MigrateRequest,
   OfferedEntries,
   PluginOperation,
@@ -141,12 +142,12 @@ export function verifyPluginMigrations(
         [...filters].map(([key, from]) => [
           key,
           [...entries.values()]
-            .filter((entry) => matchesFilter(entry, from))
+            .filter((entry) => matchesFilter(entry, withoutReplacedIds(from, replacedIds) as EntryFilter))
             .map(({ id }) => id)
             .sort(),
         ]),
       );
-    const known = knownOfferFilters(pack, request, (id) => entries.get(id) ?? null);
+    const known = knownOfferFilters(pack, request, (id) => entries.get(replacedIds.get(id) ?? id) ?? null);
     const first = { ...request, offered: offered(known) };
     const answered = answeredOfferFilters(known, call('options', first) as StepOptions);
     return answered ? { ...request, offered: offered(answered) } : first;

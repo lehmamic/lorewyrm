@@ -73,10 +73,12 @@ size 1440 900
 ```steps gm
 click first button "Verknüpfung von 3 × Speer lösen"
 press "Escape"
+click button "Beute: 3 × Speer"
 see in list "Beute" link ="Speer"
 settle
 reload
 see h2 "Spear rack"
+click button "Beute: 3 × Speer"
 see in list "Beute" link ="Speer"
 see in list "Beute" first text "3 × Speer"
 shot loot-reloaded

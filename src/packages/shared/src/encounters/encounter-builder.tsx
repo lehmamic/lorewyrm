@@ -3,7 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 import { useNavigate } from 'react-router';
 
-import { ControlSize, IconButton, Switch } from '@lorewyrm/design-system';
+import { ControlSize, Heading, HeadingSize, IconButton, Switch } from '@lorewyrm/design-system';
 
 import { ArticleCategory } from '../articles/article-category';
 import { useErrorToast } from '../feedback/use-error-toast';
@@ -16,12 +16,11 @@ import { EditableTitle } from '../titles/editable-title';
 import type { encounterBuilder_campaign$key } from './__generated__/encounterBuilder_campaign.graphql';
 import type { encounterBuilder_encounter$key } from './__generated__/encounterBuilder_encounter.graphql';
 import {
-  EncounterColumn,
-  EncounterColumns,
   EncounterHeader,
   EncounterHeaderActions,
   EncounterLinks,
   EncounterRoot,
+  EncounterSection,
 } from './encounter-builder.styled';
 import { EncounterCombatants } from './encounter-combatants';
 import { EncounterDifficulty } from './encounter-difficulty';
@@ -137,22 +136,23 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
           />
         </EncounterHeaderActions>
       </EncounterHeader>
-      <EncounterLinks>
-        <EncounterScenesField campaignId={campaign.id} encounter={encounter} scenes={scenes} />
-        <EncounterSessionField
-          campaignId={campaign.id}
-          encounterId={id}
-          sessions={campaign.sessions}
-          session={session ?? null}
-        />
-      </EncounterLinks>
-      <EncounterColumns>
-        <EncounterColumn>
-          <EncounterDifficulty encounter={encounter} />
-          <EncounterParty encounter={encounter} />
-        </EncounterColumn>
-        <EncounterCombatants encounter={encounter} campaign={campaign} npcs={npcs} />
-      </EncounterColumns>
+      <EncounterDifficulty encounter={encounter} />
+      <EncounterParty encounter={encounter} />
+      <EncounterCombatants encounter={encounter} campaign={campaign} npcs={npcs} />
+      <EncounterSection aria-labelledby="links-heading">
+        <Heading level={3} size={HeadingSize.Small} id="links-heading">
+          {t`Scenes and session`}
+        </Heading>
+        <EncounterLinks>
+          <EncounterScenesField campaignId={campaign.id} encounter={encounter} scenes={scenes} />
+          <EncounterSessionField
+            campaignId={campaign.id}
+            encounterId={id}
+            sessions={campaign.sessions}
+            session={session ?? null}
+          />
+        </EncounterLinks>
+      </EncounterSection>
     </EncounterRoot>
   );
 }

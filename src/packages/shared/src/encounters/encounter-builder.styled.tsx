@@ -7,6 +7,7 @@ export const EncounterRoot = styled.article`
   flex-direction: column;
   gap: var(--space-6);
   min-width: 0;
+  max-width: var(--layout-content-max);
 `;
 
 export const EncounterColumns = styled.div`
@@ -18,13 +19,6 @@ export const EncounterColumns = styled.div`
   @container ${mainArea.large} {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
-`;
-
-export const EncounterColumn = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  min-width: 0;
 `;
 
 export const EncounterHeader = styled.header`

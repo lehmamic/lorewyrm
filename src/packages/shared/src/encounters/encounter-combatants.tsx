@@ -20,7 +20,7 @@ import type { encounterCombatants_encounter$key } from './__generated__/encounte
 import type { encounterCombatantsQuery } from './__generated__/encounterCombatantsQuery.graphql';
 import { AddCombatant } from './add-combatant';
 import { CombatantItem } from './combatant-item';
-import { CombatantItems } from './combatant-item.styled';
+import { CombatantCards } from './combatant-item.styled';
 import { combatantInputOf, type CombatantRow, combatantRowsOf, newCombatantRow, withStableKeys } from './combatant-row';
 import { EncounterHint, EncounterSection } from './encounter-builder.styled';
 import { useEncounterQueue } from './encounter-queue';
@@ -201,7 +201,7 @@ export function EncounterCombatantsFields({
         {t`Opponents and allies`}
       </Heading>
       {rows.length > 0 ? (
-        <CombatantItems aria-labelledby="combatants-heading">
+        <CombatantCards aria-labelledby="combatants-heading">
           {withStableKeys(rows).map(({ key, row }, index) => (
             <CombatantItem
               key={key}
@@ -212,7 +212,7 @@ export function EncounterCombatantsFields({
               onRemove={() => remove(index, row)}
             />
           ))}
-        </CombatantItems>
+        </CombatantCards>
       ) : (
         <EncounterHint>{t`Nobody here yet. Add monsters, own stat blocks or NPCs.`}</EncounterHint>
       )}

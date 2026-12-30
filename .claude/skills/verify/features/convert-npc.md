@@ -9,7 +9,8 @@ A game master lets an NPC join the group, on its own or played by a player, and 
 - `npc-secrets-stay` keeps the secrets of the article from the player.
 - `npc-return` makes it an NPC again at once when nobody plays it.
 - `npc-return-asks` asks the player first, who agrees or keeps the character. The game master can withdraw the request.
-- `npc-character-panel` shows the hit points of the character on top of the NPC in the side panel and opens the character there.
+- `npc-character-panel` shows the character on top of the NPC in the side panel, with the hit points that a fight offers, and opens the character
+  there.
 - `npc-ally` lets it fight on the side of the group, once.
 
 ## How to get to it (user POV)
@@ -239,14 +240,13 @@ shot returned-phone
 size 1440 900
 ```
 
-- **Beside another page** the NPC shows the hit points of its character on top, to change there, and the name opens the character in the panel.
+- **Beside another page** the NPC shows its character on top, and the name opens the character in the panel. This rule system keeps no hit points
+  to change outside the sheet, as in a fight.
 
 ```steps gm
 goto /campaigns/<boat>/npcs/<hand>?tool=details&entry=article%3A<sable>
 see in complementary "Tool: Details" h2 "Sable Finch"
-fill in complementary "Tool: Details" spinbutton "Damage or healing for Sable Finch" "1"
-click in complementary "Tool: Details" button "Damage Sable Finch"
-text in complementary "Tool: Details" region ="Stat block" /2\s*\/\s*3/
+text in complementary "Tool: Details" region ="Stat block" "Hit points are on the character sheet"
 above in complementary "Tool: Details" region ="Stat block" in complementary "Tool: Details" text "Ink on both sleeves."
 unscrolled complementary "Tool: Details"
 shot panel-character
@@ -257,8 +257,6 @@ see in complementary "Tool: Details" h2 "Sable Finch"
 see h2 "Dock Hand"
 unscrolled complementary "Tool: Details"
 shot panel-character-sheet
-graphql { character(id: "<finch>") { play } }
-answer /hp/
 ```
 
 ## Gotchas

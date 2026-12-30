@@ -180,8 +180,8 @@ export function FightTracker({
 
   // The levels the rule system fits the hazards to are those of the characters in the fight
   const levels = partyLevels(
-    state.fight.fighters.flatMap(({ characterId }) =>
-      characterId === null ? [] : [{ level: encounter.party.find((one) => one.characterId === characterId)?.level }],
+    state.fight.fighters.flatMap(
+      ({ characterId }) => encounter.party.find((character) => character.characterId === characterId) ?? [],
     ),
   );
 

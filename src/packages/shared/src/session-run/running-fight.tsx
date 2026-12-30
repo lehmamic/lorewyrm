@@ -215,7 +215,7 @@ export function RunningFight({
             <Button
               variant={ButtonVariant.Primary}
               iconStart={<SkipForward aria-hidden />}
-              disabled={fighters.length === 0}
+              disabled={groups.length === 0}
               onClick={() => change(nextTurn)}
             >
               {t`Next turn`}
@@ -226,6 +226,11 @@ export function RunningFight({
       {isLootShown && renderLoot(lootId)}
       {round === 0 && absent && <Text color={TextColor.Muted}>{t`Not in this fight: ${absent}`}</Text>}
       {fighters.length === 0 && <Text color={TextColor.Muted}>{t`Nobody is in this fight any more.`}</Text>}
+      {fighters.length > 0 && groups.length === 0 && (
+        <Text color={TextColor.Muted}>
+          {t`Nobody is in the initiative. Put a hazard into it, or add somebody to the fight.`}
+        </Text>
+      )}
       <NpcVitalsProvider value={state.npcs}>
         <GroupList aria-label={t`Order of initiative`}>
           {groups.map((group) => (

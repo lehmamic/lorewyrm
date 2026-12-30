@@ -120,7 +120,7 @@ function LevelChoice({ name, level, answer: { level: counted, levels }, onChange
           aria-label={t`Level of ${name}`}
           value={level === null ? follows : String(chosen?.min ?? level)}
           options={[
-            { value: follows, label: t`Follows the group` },
+            { value: follows, label: t`Follows the party` },
             ...levels.map((range) => ({ value: String(range.min), label: labelOf(range) })),
           ]}
           onValueChange={(next) => onChange(next === follows ? null : Number(next))}

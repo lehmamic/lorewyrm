@@ -102,8 +102,12 @@ export function FighterRow({
               name={label}
               held={fighter}
               rules={{ ...rules, conditions: null }}
-              isMaximumFixed
-              onChange={(change) => onChange(id, (current) => change(current))}
+              onChange={(change) =>
+                onChange(id, (current) => {
+                  const next = change(current);
+                  return next.maximumHitPoints === null ? current : next;
+                })
+              }
             />
           )
         ) : characterId ? (

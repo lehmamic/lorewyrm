@@ -3544,7 +3544,7 @@ msgid "Follows its base and stores only what differs."
 msgstr "Folgt seiner Basis und speichert nur, was abweicht."
 
 #: src/packages/shared/src/hazards/hazard-details.tsx
-msgid "Follows the group"
+msgid "Follows the party"
 msgstr "Folgt der Gruppe"
 
 #: src/packages/shared/src/character-sheet/crafting/terms-fields.tsx
@@ -5619,6 +5619,10 @@ msgstr "Noch niemand da. Füge Monster, eigene Statblöcke oder NSCs hinzu."
 #: src/packages/shared/src/session-run/characters-tab.tsx
 msgid "Nobody is here in this session."
 msgstr "In dieser Session ist niemand dabei."
+
+#: src/packages/shared/src/session-run/running-fight.tsx
+msgid "Nobody is in the initiative. Put a hazard into it, or add somebody to the fight."
+msgstr "Niemand ist in der Initiative. Nimm eine Gefahr hinein oder füge jemanden zum Kampf hinzu."
 
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Nobody is in this fight any more."

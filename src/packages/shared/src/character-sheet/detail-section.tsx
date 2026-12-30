@@ -26,6 +26,7 @@ import { useMeasures } from '../measures/use-measures';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { valueLabel } from '../rule-engine/value-label';
+import { ValueName } from '../rule-engine/value-name';
 import { bindValue, boundKey } from './bind-value';
 import { boundText } from './bound-text';
 import { DetailBody, FactValue } from './detail-section.styled';
@@ -132,7 +133,11 @@ export function DetailGroupBody({ section, pack, character, data, children }: De
         });
         return {
           id: field.id,
-          label: measured.label,
+          label: (
+            <ValueName pack={pack} valueKey={boundKey(field.bind)}>
+              {measured.label}
+            </ValueName>
+          ),
           value: (
             <FactValue>
               <PluginText>{measured.value}</PluginText>

@@ -1,7 +1,5 @@
 import { css, styled } from 'next-yak';
 
-import { focusRingInset } from '../../styles/focus';
-
 const aboveAction = css`
   & button,
   & a {
@@ -141,25 +139,67 @@ export const StatHint = styled.span`
   }
 `;
 
-export const StatToggleButton = styled.button`
+export const StatToggleCard = styled.div<{ $isPressed: boolean }>`
   ${statCard};
-  font: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
   transition: var(--transition-colors);
-  ${focusRingInset};
 
-  &:hover {
+  &:has(> button:hover) {
     border-color: var(--border-strong);
   }
 
-  &[data-state='on'] {
-    border-color: var(--accent);
-    background: var(--accent-soft);
+  ${({ $isPressed }) =>
+    $isPressed &&
+    css`
+      &,
+      &:has(> button:hover) {
+        border-color: var(--accent);
+      }
+
+      & {
+        background: var(--accent-soft);
+      }
+
+      & > span,
+      & > button > span:last-child {
+        color: var(--text);
+      }
+    `}
+`;
+
+/* Unpositioned, so that the hit area below reaches the whole card. */
+export const StatToggleButton = styled.button`
+  display: grid;
+  grid-row: 2 / -1;
+  grid-column: 1 / -1;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  & > span:last-child {
+    grid-row: 2;
   }
 
-  &[data-state='on'] > span {
-    color: var(--text);
+  &::after {
+    position: absolute;
+    border-radius: var(--radius-md);
+    content: '';
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
 `;
 

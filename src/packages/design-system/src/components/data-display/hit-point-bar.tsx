@@ -15,6 +15,7 @@ import { HitPointMeter } from './hit-point-meter';
 
 export type HitPointBarProps = {
   label: string;
+  shownLabel?: ReactNode;
   current: number;
   max: number;
   valueLabel: string;
@@ -26,6 +27,7 @@ export type HitPointBarProps = {
 
 export function HitPointBar({
   label,
+  shownLabel = label,
   current,
   max,
   valueLabel,
@@ -37,7 +39,7 @@ export function HitPointBar({
   return (
     <HitPointBarRoot className={className}>
       <HitPointBarHeader>
-        {!isLabelHidden && <HitPointBarLabel>{label}</HitPointBarLabel>}
+        {!isLabelHidden && <HitPointBarLabel>{shownLabel}</HitPointBarLabel>}
         <HitPointBarValues>
           <HitPointBarCurrent>{current}</HitPointBarCurrent>
           <HitPointBarMaximum>

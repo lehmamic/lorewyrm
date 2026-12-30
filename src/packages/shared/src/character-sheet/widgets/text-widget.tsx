@@ -3,7 +3,8 @@ import { Tag, Text } from '@lorewyrm/design-system';
 import { PluginLines } from '../../links/plugin-text';
 import { MarkdownText } from '../../markdown/markdown-text';
 import { useMeasures } from '../../measures/use-measures';
-import { bindValue } from '../bind-value';
+import { ValueName } from '../../rule-engine/value-name';
+import { bindValue, boundKey } from '../bind-value';
 import { boundText } from '../bound-text';
 import { isPlayerText } from '../detail-text';
 import { FullRow, TagRow } from '../sheet-field.styled';
@@ -37,7 +38,14 @@ export function TextWidget(props: WidgetProps) {
   const { label, value: text } = isPlayerText(field.bind) ? original : measures.labelled(original);
   const lines = text.split('\n').filter((line) => line.trim() !== '');
   const content = (
-    <Labelled label={label}>
+    <Labelled
+      label={label}
+      shownLabel={
+        <ValueName pack={pack} valueKey={boundKey(field.bind)}>
+          {label}
+        </ValueName>
+      }
+    >
       {field.widget === 'markdown' ? (
         <MarkdownText>{text}</MarkdownText>
       ) : isPlayerText(field.bind) ? (

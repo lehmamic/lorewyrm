@@ -252,6 +252,7 @@ export function DataDisplaySection() {
           <Stat label="Speed" value={9} />
           <StatToggle
             label="Heldenhafte Inspiration"
+            shownLabel={<a href="#data-display">Heldenhafte Inspiration</a>}
             isPressed={isInspired}
             stateLabel={isInspired ? 'On' : 'Off'}
             onPressedChange={setIsInspired}

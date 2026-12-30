@@ -335,6 +335,33 @@
         "en": "How fast you find the trick in a lock, a riddle or a lie.",
         "de": "Wie schnell du den Kniff in einem Schloss, einem Rätsel oder einer Lüge findest."
       }
+    },
+    {
+      "id": "lantern-guild:rule:beacon",
+      "type": "rule",
+      "name": { "en": "Guiding beacon", "de": "Leitfeuer" },
+      "description": {
+        "en": "A beacon you hold ready. Light it once to call the whole watch to you.",
+        "de": "Ein Feuer, das du bereithältst. Entzünde es einmal, um die ganze Wache zu rufen."
+      }
+    },
+    {
+      "id": "lantern-guild:rule:breath",
+      "type": "rule",
+      "name": { "en": "Breath", "de": "Atem" },
+      "description": {
+        "en": "What keeps you on your feet in smoke and fog. At none you sit down.",
+        "de": "Was dich in Rauch und Nebel auf den Beinen hält. Bei null setzt du dich."
+      }
+    },
+    {
+      "id": "lantern-guild:rule:oil",
+      "type": "rule",
+      "name": { "en": "Lamp oil", "de": "Lampenöl" },
+      "description": {
+        "en": "One flask feeds your lantern for a night.",
+        "de": "Eine Flasche speist deine Laterne für eine Nacht."
+      }
     }
   ],
   "values": {
@@ -367,10 +394,13 @@
       "entry": "lantern-guild:rule:watchfulness"
     },
     "passive.hearing": { "label": { "en": "Passive hearing", "de": "Passives Gehör" } },
-    "passive.nose": { "label": { "en": "Passive nose", "de": "Passive Spürnase" } }
+    "passive.nose": { "label": { "en": "Passive nose", "de": "Passive Spürnase" } },
+    "beacon": { "label": { "en": "Guiding beacon", "de": "Leitfeuer" }, "entry": "lantern-guild:rule:beacon" },
+    "breath": { "label": { "en": "Breath", "de": "Atem" }, "entry": "lantern-guild:rule:breath" },
+    "oil": { "label": { "en": "Lamp oil", "de": "Lampenöl" }, "entry": "lantern-guild:rule:oil" }
   },
   "sheet": {
-    "header": { "core": ["round"] },
+    "header": { "hitPoints": "health", "core": ["round"] },
     "sections": [
       {
         "id": "known",
@@ -410,7 +440,8 @@
           { "id": "wit", "widget": "stat", "bind": "values.wit" },
           { "id": "voice", "widget": "stat", "bind": "values.voice" },
           { "id": "watch", "widget": "stat", "bind": "values.passive.watch", "edit": "override" },
-          { "id": "readiness", "widget": "stat", "bind": "values.readiness", "roll": "readiness", "edit": "override" }
+          { "id": "readiness", "widget": "stat", "bind": "values.readiness", "roll": "readiness", "edit": "override" },
+          { "id": "beacon", "widget": "toggle", "bind": "values.beacon" }
         ]
       },
       {
@@ -505,6 +536,18 @@
             "hideEmpty": true
           }
         ]
+      },
+      {
+        "id": "supplies",
+        "label": { "en": "Supplies", "de": "Vorräte" },
+        "area": "side",
+        "layout": "list",
+        "fields": [{ "id": "oil", "widget": "resource-list", "bind": "resources.oil", "hideEmpty": true }]
+      },
+      {
+        "id": "health",
+        "label": { "en": "Health", "de": "Befinden" },
+        "fields": [{ "id": "breath", "widget": "hit-points", "bind": "resources.breath", "hideEmpty": true }]
       }
     ]
   },

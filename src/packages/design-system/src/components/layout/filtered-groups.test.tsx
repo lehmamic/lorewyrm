@@ -60,6 +60,18 @@ describe('FilteredGroups', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('shows the given heading in place of the name, the chip keeps the name', async () => {
+    const { container } = renderGroups({
+      groups: [{ ...groups[0]!, heading: <a href="#rule">At sea</a> }, groups[1]!],
+    });
+
+    expect(screen.getByRole('heading', { name: 'At sea' })).toContainElement(
+      screen.getByRole('link', { name: 'At sea' }),
+    );
+    expect(screen.getByRole('radio', { name: 'At sea' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
   it('takes an unknown value as all and needs two groups for a filter', () => {
     renderGroups({ value: 'air', groups: groups.slice(0, 1) });
 

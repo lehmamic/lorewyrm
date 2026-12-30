@@ -12,12 +12,28 @@ function boxes(container: HTMLElement) {
 }
 
 describe('ConditionMonitor', () => {
-  it('is one image with the value as its name and marks every filled box', async () => {
+  it('is one group with the value as its name and marks every filled box', async () => {
     const { container } = render(<ConditionMonitor label="Physical" value={3} max={10} valueLabel="3 of 10" />);
 
-    expect(screen.getByRole('img', { name: 'Physical: 3 of 10' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Physical: 3 of 10' })).toBeInTheDocument();
     expect(boxes(container)).toEqual({ filled: 3, marks: 3 });
     expect(container.querySelectorAll('button, [tabindex]')).toHaveLength(0);
+    await expectNoAxeViolations(container);
+  });
+
+  it('keeps a link in its label reachable', async () => {
+    const { container } = render(
+      <ConditionMonitor
+        label="Physical"
+        shownLabel={<a href="#rule">Physical</a>}
+        value={3}
+        max={10}
+        valueLabel="3 of 10"
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: 'Physical' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Physical: 3 of 10' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 

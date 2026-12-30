@@ -20,6 +20,7 @@ import { HeaderLineHeading } from '../../plugin-display/header-line.styled';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
+import { ValueName } from '../../rule-engine/value-name';
 import { useSheetFeatures } from '../features/sheet-features-context';
 import { shownFields } from '../sheet-content';
 import { useSheetPlay } from '../sheet-play';
@@ -125,7 +126,13 @@ export function HitPointCard({ points, atZero, level, ...context }: HitPointCard
     <CardRoot aria-labelledby={headingId}>
       <CardHead>
         <HeaderLineHeading level={level} size={HeadingSize.Small} id={headingId}>
-          {shownLabel}
+          {atZeroShown ? (
+            shownLabel
+          ) : (
+            <ValueName pack={pack} valueKey={key}>
+              {shownLabel}
+            </ValueName>
+          )}
         </HeaderLineHeading>
         {hidden && (
           <CardSwitch

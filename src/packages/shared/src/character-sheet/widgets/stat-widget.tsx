@@ -79,13 +79,27 @@ export function StatWidget({ field, isDense, label, source, character, data, pac
   );
 }
 
-export function MonitorWidget({ field, label, source }: WidgetProps) {
+export function MonitorWidget({ field, label, source, pack }: WidgetProps) {
   const { t } = useLingui();
   const value = boundNumber(field.bind, source);
   const max = boundNumber(field.max, source);
 
+  const shownLabel = (
+    <ValueName pack={pack} valueKey={boundKey(field.bind)}>
+      {label}
+    </ValueName>
+  );
+
   if (value === null || max === null) {
-    return <Stat label={label} value={value ?? missingValue} />;
+    return <Stat label={shownLabel} value={value ?? missingValue} />;
   }
-  return <ConditionMonitor label={label} value={value} max={max} valueLabel={t`${value} of ${max}`} />;
+  return (
+    <ConditionMonitor
+      label={label}
+      shownLabel={shownLabel}
+      value={value}
+      max={max}
+      valueLabel={t`${value} of ${max}`}
+    />
+  );
 }

@@ -50,6 +50,10 @@ What the names do not say:
 - `Stat` takes a button or link in its label, value and hint. Each stays above the hit area of the `action`, which covers
   the card.
 - `StatToggle` stands beside `Stat` cards in the same size. Without `onPressedChange` it shows only name and state.
+  A click anywhere on the card toggles, except on a link in `shownLabel`.
+- `StatToggle`, `HitPointBar`, `Pips`, `ConditionMonitor` and `DicePool` take a `shownLabel`, shown instead of `label`,
+  for example as a link. `label` stays the name for assistive technology. A group of `FilteredGroups` takes a `heading`
+  the same way.
 - `ToggleChipGroup` chooses several chips. With `type="single"` it chooses one, which cannot be taken back.
 - `FilteredGroups` takes an `action` per group, which stands beside its heading, and an `aside`, which stands there too
   and wraps below it when narrow. `filters` are further chips that show their own groups.

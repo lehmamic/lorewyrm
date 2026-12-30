@@ -1,17 +1,20 @@
 import { Circle, CircleCheck } from 'lucide-react';
 import { Toggle } from 'radix-ui';
+import type { ReactNode } from 'react';
 
+import { VisuallyHidden } from '../core/visually-hidden';
 import { Stat } from './stat';
-import { StatHint, StatLabel, StatToggleButton, StatToggleMark, StatValue } from './stat.styled';
+import { StatHint, StatLabel, StatToggleButton, StatToggleCard, StatToggleMark } from './stat.styled';
 
 export type StatToggleProps = {
   label: string;
+  shownLabel?: ReactNode;
   isPressed: boolean;
   stateLabel: string;
   onPressedChange?: (isPressed: boolean) => void;
 };
 
-export function StatToggle({ label, isPressed, stateLabel, onPressedChange }: StatToggleProps) {
+export function StatToggle({ label, shownLabel = label, isPressed, stateLabel, onPressedChange }: StatToggleProps) {
   const mark = (
     <StatToggleMark aria-hidden $isPressed={isPressed}>
       {isPressed ? <CircleCheck /> : <Circle />}
@@ -19,17 +22,18 @@ export function StatToggle({ label, isPressed, stateLabel, onPressedChange }: St
   );
 
   if (!onPressedChange) {
-    return <Stat label={label} value={mark} hint={stateLabel} />;
+    return <Stat label={shownLabel} value={mark} hint={stateLabel} />;
   }
   return (
-    <Toggle.Root asChild pressed={isPressed} onPressedChange={onPressedChange}>
-      <StatToggleButton type="button">
-        <StatLabel $hasAction={false}>{label}</StatLabel>
-        <StatValue $hasAction={false} $length={0}>
+    <StatToggleCard $isPressed={isPressed}>
+      <StatLabel $hasAction>{shownLabel}</StatLabel>
+      <Toggle.Root asChild pressed={isPressed} onPressedChange={onPressedChange}>
+        <StatToggleButton type="button">
+          <VisuallyHidden>{label}</VisuallyHidden>
           {mark}
-        </StatValue>
-        <StatHint aria-hidden>{stateLabel}</StatHint>
-      </StatToggleButton>
-    </Toggle.Root>
+          <StatHint aria-hidden>{stateLabel}</StatHint>
+        </StatToggleButton>
+      </Toggle.Root>
+    </StatToggleCard>
   );
 }

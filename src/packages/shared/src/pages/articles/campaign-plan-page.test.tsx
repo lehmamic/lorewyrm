@@ -152,6 +152,17 @@ describe('CampaignPlanPage', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('collapses and expands the whole tree of the plan', async () => {
+    renderPlan('/act-one');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Collapse all' }));
+    const tree = screen.getByRole('tree');
+    expect(within(tree).queryByRole('treeitem', { name: 'Harbour' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Expand all' }));
+    expect(within(tree).getByRole('treeitem', { name: 'Harbour' })).toBeInTheDocument();
+  });
+
   it('opens a scene from the graph inside the plan', async () => {
     const { router } = renderPlan('/act-one');
 

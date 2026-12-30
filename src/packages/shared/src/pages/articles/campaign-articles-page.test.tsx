@@ -94,6 +94,25 @@ describe('CampaignArticlesPage', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('lets players collapse and expand the whole tree', async () => {
+    const user = userEvent.setup();
+    renderApp({
+      path: '/campaigns/campaign-1/articles',
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture(player)],
+        articles: [
+          published({ id: 'heist', name: 'The heist', category: 'PLOT' }),
+          published({ id: 'vault', name: 'The vault', category: 'SCENE', parentId: 'heist' }),
+        ],
+      }),
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Collapse all' }));
+    expect(screen.queryByRole('treeitem', { name: 'The vault' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Expand all' }));
+    expect(screen.getByRole('treeitem', { name: 'The vault' })).toBeInTheDocument();
+  });
+
   it('tells players that nothing is published yet', async () => {
     renderApp({
       path: '/campaigns/campaign-1/articles',

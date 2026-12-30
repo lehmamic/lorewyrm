@@ -4,6 +4,13 @@ export const TreeRoot = styled.div`
   min-width: 0;
 `;
 
+export const TreeActions = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
+`;
+
 export const TreeList = styled.ul`
   display: flex;
   flex-direction: column;

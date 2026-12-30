@@ -4,6 +4,7 @@ import { type ReactNode, useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 import { Badge, EmptyState, Text, TextColor, TextSize } from '@lorewyrm/design-system';
+import type { HazardAnswer } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
 import { useImageUrl } from '../images/image-url-context';
@@ -31,7 +32,7 @@ import { EntryContentKind } from './entry-content-kind';
 import { EntryFacts } from './entry-facts';
 import { EntryRarityBadge } from './entry-rarity';
 import { EntryRelations } from './entry-relations';
-import { EntryRolls } from './entry-rolls';
+import { EntryRolls, SettledRolls } from './entry-rolls';
 import { parseRolls } from './entry-rolls-data';
 import { EntryTypeIcon } from './entry-type-icon';
 import { EntryViewArea } from './entry-view-area';
@@ -91,7 +92,24 @@ export type CompendiumEntryViewProps = {
   isShort?: boolean;
   // Shown instead of the values of the entry and of the rolls made with them
   body?: ReactNode;
+  settled?: SettledEntry;
 };
+
+// What the rule system made of the entry, each part it left out stays as the entry has it.
+export type SettledEntry = Pick<HazardAnswer, 'data' | 'rolls' | 'description'> & { pluginId: string };
+
+function withSettled(entry: EntryData, settled: SettledEntry | undefined, locale: string): EntryData {
+  if (!settled) {
+    return entry;
+  }
+  const { data, rolls, description } = settled;
+  return {
+    ...entry,
+    ...(data ? { data: JSON.stringify(data) } : {}),
+    ...(rolls ? { rolls: JSON.stringify(rolls) } : {}),
+    ...(description === undefined ? {} : { description, language: locale }),
+  };
+}
 
 export function CompendiumEntryView({
   entry: entryKey,
@@ -100,6 +118,7 @@ export function CompendiumEntryView({
   preferredSource,
   isShort,
   body,
+  settled,
 }: CompendiumEntryViewProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
@@ -168,8 +187,9 @@ export function CompendiumEntryView({
   const source = sourceText(entry.sources);
   const typeDefinition = parseEntryTypeDefinition(entry.typeDefinition);
   const picture = entry.imageId ? imageUrl(entry.imageId, entry.imageCampaignId) : entry.imageUrl;
-  const hasRolls = !body && parseRolls(entry.rolls).length > 0;
-  const content = contentOf(entry);
+  const shown = withSettled(entry, settled, locale);
+  const hasRolls = !body && parseRolls(shown.rolls).length > 0;
+  const content = contentOf(shown);
   const rollTable = body ? null : parseRollTable(entry.rollTable);
   const canMoveFacts = content.facts.length > 0 && content.body !== '';
   const preferredSide = picture
@@ -193,7 +213,7 @@ export function CompendiumEntryView({
                   {typeLabel(entry.type, typeDefinition)}
                 </Badge>
                 <EntryRarityBadge rarity={entry.rarity} />
-                {entry.language !== locale && <Badge>{t`Not translated`}</Badge>}
+                {shown.language !== locale && <Badge>{t`Not translated`}</Badge>}
                 {entry.removed && <Badge>{t`No longer in the compendium`}</Badge>}
               </EntryBadges>
               <EntryRelations entry={entry} language={entry.language} campaignId={campaignId} isShort={isShort} />
@@ -218,7 +238,7 @@ export function CompendiumEntryView({
           )}
           <EntryViewPart $area={EntryViewArea.Body}>
             {body ?? (
-              <EntryBody content={hasFactsBeside ? { ...content, facts: [] } : content} language={entry.language} />
+              <EntryBody content={hasFactsBeside ? { ...content, facts: [] } : content} language={shown.language} />
             )}
             {rollTable && (
               <RollTable
@@ -232,13 +252,17 @@ export function CompendiumEntryView({
           </EntryViewPart>
           {hasRolls && (
             <EntryViewPart $area={EntryViewArea.Rolls}>
-              <EntryRolls
-                key={entry.id}
-                entryId={entry.id}
-                rolls={entry.rolls}
-                campaignId={campaignId}
-                preferredSource={preferredSource}
-              />
+              {settled ? (
+                <SettledRolls key={entry.id} pluginId={settled.pluginId} rolls={shown.rolls} campaignId={campaignId} />
+              ) : (
+                <EntryRolls
+                  key={entry.id}
+                  entryId={entry.id}
+                  rolls={entry.rolls}
+                  campaignId={campaignId}
+                  preferredSource={preferredSource}
+                />
+              )}
             </EntryViewPart>
           )}
           {(source || entry.completion) && (

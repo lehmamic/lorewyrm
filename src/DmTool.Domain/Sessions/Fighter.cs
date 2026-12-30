@@ -30,6 +30,15 @@ public sealed record Fighter(
 
     public CombatantSource? Source => ReadSource(GroupKey);
 
+    public HazardId? HazardId => HazardGroupKey.Read(GroupKey)?.HazardId;
+
+    // A hazard without an initiative stands in the fight, but not in the turn order.
+    public bool IsWaiting => HazardId is not null && Initiative is null;
+
+    public bool TakesTurns => !IsOut && !IsWaiting;
+
+    public bool IsDown => CharacterId is null && ShownMaximumHitPoints is { } maximum && Damage >= maximum;
+
     // An NPC without a character sheet keeps hit points and conditions on its article.
     public ArticleId? LiveNpcId => CharacterId is null ? Source?.NpcId : null;
 
@@ -65,10 +74,12 @@ public sealed record Fighter(
             : Of(contender, GroupKey, Number, Initiative) with { Id = Id, CombatantId = CombatantId, IsOut = IsOut };
 
     internal string MapGroupKey(EntryReferenceMap map, string path) =>
-        Source?.EntryId is { } entryId ? $"{Side}:{map.Entry(path, entryId)}" : GroupKey;
+        HazardGroupKey.Read(GroupKey) is { } hazard ? HazardGroupKey.Of(hazard.HazardId, map.Entry(path, hazard.EntryId))
+        : Source?.EntryId is { } entryId ? $"{Side}:{map.Entry(path, entryId)}"
+        : GroupKey;
 
     private static CombatantSource? ReadSource(string groupKey) =>
-        groupKey.Split(':', 2) switch
+        HazardGroupKey.Read(groupKey) is { } hazard ? CombatantSource.OfEntry(hazard.EntryId) : groupKey.Split(':', 2) switch
         {
             ["npc", var id] when Guid.TryParse(id, out var npcId) => CombatantSource.OfNpc(ArticleId.From(npcId)),
             [var side, var id] when Enum.TryParse<FighterSide>(side, out _) =>

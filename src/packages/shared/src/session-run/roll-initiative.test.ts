@@ -24,6 +24,7 @@ function fighter(id: string, groupKey: string, overrides: Partial<Fighter> = {})
     temporaryHitPoints: 0,
     conditions: [],
     isOut: false,
+    hazardId: null,
     ...overrides,
   };
 }
@@ -84,5 +85,22 @@ describe('rollInitiative', () => {
     const own = fighter('vex', 'vex', { initiativeDice: '1d20 with disadvantage' });
 
     expect([...rollInitiative([own], { dice: '1d20', withCharacters: false }, () => 5)]).toEqual([['vex', 7]]);
+  });
+});
+
+describe('rollInitiative with hazards', () => {
+  it('rolls for no hazard, neither a waiting one nor one with a fixed value', () => {
+    const fighters = [
+      fighter('goblin-1', 'goblin'),
+      fighter('net-1', 'hazard:net', { hazardId: 'net' }),
+      fighter('gale-1', 'hazard:gale', { hazardId: 'gale', initiative: 20 }),
+    ];
+
+    const rolled = () => rollInitiative(fighters, { dice: '1d20', withCharacters: true }, () => 4);
+
+    expect([...rolled().keys()]).toEqual(['goblin']);
+    fighters[0] = fighter('goblin-1', 'goblin', { initiative: 6 });
+    // Rolling again leaves them alone too
+    expect([...rolled().keys()]).toEqual(['goblin']);
   });
 });

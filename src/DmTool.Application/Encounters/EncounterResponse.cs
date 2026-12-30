@@ -15,4 +15,5 @@ public sealed record EncounterResponse(
     bool IsPlayed,
     Instant CreatedAt,
     Instant? UpdatedAt,
-    IReadOnlyList<EncounterLinkResponse> Scenes);
+    IReadOnlyList<EncounterLinkResponse> Scenes,
+    IReadOnlyList<HazardResponse> Hazards);

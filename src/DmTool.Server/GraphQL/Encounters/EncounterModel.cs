@@ -26,7 +26,9 @@ public sealed record EncounterModel(
     Instant CreatedAt,
     Instant? UpdatedAt,
     [property: GraphQLDescription("The scenes it belongs to, without deleted ones.")]
-    IReadOnlyList<EncounterSceneModel> Scenes)
+    IReadOnlyList<EncounterSceneModel> Scenes,
+    [property: GraphQLDescription("Traps, hazards and objects without a stat block. They do not count towards the difficulty.")]
+    IReadOnlyList<HazardModel> Hazards)
 {
     public static EncounterModel From(EncounterResponse encounter) =>
         new(
@@ -42,5 +44,6 @@ public sealed record EncounterModel(
             encounter.IsPlayed,
             encounter.CreatedAt,
             encounter.UpdatedAt,
-            [.. encounter.Scenes.Select(EncounterSceneModel.From)]);
+            [.. encounter.Scenes.Select(EncounterSceneModel.From)],
+            [.. encounter.Hazards.Select(HazardModel.From)]);
 }

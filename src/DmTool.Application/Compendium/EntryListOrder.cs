@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Globalization;
 using System.Text.Json;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Domain.RulePlugins;
@@ -30,8 +29,17 @@ public sealed class EntryListOrder
     public bool Orders(IReadOnlyList<string> types) =>
         types.Any(type => _types.TryGetValue(type, out var order) && (order.Groups.Count > 0 || order.Sort.Count > 0));
 
-    public bool ReadsData(IReadOnlyList<string> types) =>
-        types.Any(type => _types.TryGetValue(type, out var order) && order.Sort.Count > 0);
+    public IReadOnlyList<string> SortPathsOf(string type) => _types.GetValueOrDefault(type)?.Sort ?? [];
+
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> SortPathsByType(IEnumerable<RulePlugin> plugins) =>
+        plugins.SelectMany(plugin => Of(plugin)._types)
+            .Where(type => type.Value.Sort.Count > 0)
+            .GroupBy(type => type.Key, StringComparer.Ordinal)
+            .ToDictionary(
+                type => type.Key,
+                IReadOnlyList<string> (type) =>
+                    [.. type.SelectMany(order => order.Value.Sort).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
+                StringComparer.Ordinal);
 
     public IReadOnlyList<string> Sort(IReadOnlyList<string> types, IEnumerable<ListedEntry> entries)
     {
@@ -72,42 +80,7 @@ public sealed class EntryListOrder
         var order = position < 0 ? null : _types.GetValueOrDefault(entry.Type);
         var group = order?.Groups.FirstOrDefault(group => group.Matches(entry.Tags))?.Id;
         var section = sections.TryGetValue((entry.Type, group), out var found) ? found : int.MaxValue;
-        return new Ranked(entry, section, position < 0 ? listed.Length : position, Numbers(entry.Data, order?.Sort ?? []));
-    }
-
-    private static double[] Numbers(string? data, IReadOnlyList<string[]> paths)
-    {
-        if (paths.Count == 0)
-        {
-            return [];
-        }
-
-        using var document = JsonDocument.Parse(data ?? "{}");
-        return [.. paths.Select(path => NumberAt(document.RootElement, path))];
-    }
-
-    private static double NumberAt(JsonElement data, string[] path)
-    {
-        var node = data;
-        foreach (var key in path)
-        {
-            if (node.ValueKind == JsonValueKind.Object && node.TryGetProperty(key, out var property))
-            {
-                node = property;
-            }
-            else if (node.ValueKind == JsonValueKind.Array
-                     && int.TryParse(key, NumberStyles.None, CultureInfo.InvariantCulture, out var index)
-                     && index < node.GetArrayLength())
-            {
-                node = node[index];
-            }
-            else
-            {
-                return double.PositiveInfinity;
-            }
-        }
-
-        return node.ValueKind == JsonValueKind.Number ? node.GetDouble() : double.PositiveInfinity;
+        return new Ranked(entry, section, position < 0 ? listed.Length : position, [.. (order?.Sort ?? []).Select(path => entry.SortValues[path])]);
     }
 
     private static TypeOrder Read(JsonElement view) =>
@@ -119,12 +92,12 @@ public sealed class EntryListOrder
                         ContentPackJson.String(group, "id"), Strings(group, "tags"), Strings(group, "anyTags"))),
                 ]
                 : [],
-            [.. Strings(view, "sort")?.Select(path => path.Split('.')) ?? []]);
+            Strings(view, "sort") ?? []);
 
     private static IReadOnlyList<string>? Strings(JsonElement value, string name) =>
         ContentPackJson.Optional(value, name) is { } list ? [.. list.EnumerateArray().Select(item => item.GetString()!)] : null;
 
-    private sealed record TypeOrder(IReadOnlyList<TagGroup> Groups, IReadOnlyList<string[]> Sort);
+    private sealed record TypeOrder(IReadOnlyList<TagGroup> Groups, IReadOnlyList<string> Sort);
 
     private sealed record TagGroup(string Id, IReadOnlyList<string>? Tags, IReadOnlyList<string>? AnyTags)
     {

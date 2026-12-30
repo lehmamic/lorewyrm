@@ -169,7 +169,7 @@ public sealed class RulesContentCacheTests : IClassFixture<MongoFixture>
     {
         await _server.Compendium.SaveAsync([Entry()], Token);
         Assert.Equal("Ember Dart", await NameAsync(_server));
-        await new MongoCompendiumRepository(_database, new CompendiumEntryCache()).SaveAsync([Entry(name: Text("Renamed"), hash: "changed")], Token);
+        await CompendiumRepositories.Mongo(_database).SaveAsync([Entry(name: Text("Renamed"), hash: "changed")], Token);
 
         _clock.Advance(RulesContentCache.MaxAge);
 
@@ -208,7 +208,7 @@ public sealed class RulesContentCacheTests : IClassFixture<MongoFixture>
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => _server.Cache.ChangeAsync(async () =>
         {
-            await new MongoCompendiumRepository(_database, new CompendiumEntryCache()).SaveAsync([Entry(name: Text("Half written"), hash: "changed")], Token);
+            await CompendiumRepositories.Mongo(_database).SaveAsync([Entry(name: Text("Half written"), hash: "changed")], Token);
             throw new InvalidOperationException();
         }));
 
@@ -301,7 +301,7 @@ public sealed class RulesContentCacheTests : IClassFixture<MongoFixture>
             all with { Skip = 2, Take = 1 },
             all with { Access = SourceAccess.OnlyOpen },
         ];
-        var stored = new MongoCompendiumRepository(_database, new CompendiumEntryCache());
+        var stored = CompendiumRepositories.Mongo(_database);
 
         foreach (var search in searches.Concat(searches))
         {
@@ -447,7 +447,7 @@ public sealed class RulesContentCacheTests : IClassFixture<MongoFixture>
         public Server(IMongoDatabase database, IClock clock)
         {
             Cache = new RulesContentCache(database, new ContentPackWriteLock(), clock, NullLogger<RulesContentCache>.Instance);
-            Compendium = new CachedCompendiumRepository(new MongoCompendiumRepository(database, new CompendiumEntryCache()), Cache);
+            Compendium = new CachedCompendiumRepository(CompendiumRepositories.Mongo(database), Cache);
             Packs = new CachedContentPackRepository(new MongoContentPackRepository(database, new ContentPackCache()), Cache);
             Replacements = new CachedEntryReplacementRepository(new MongoEntryReplacementRepository(database), Cache);
             Plugins = new CachedRulePluginRepository(new MongoRulePluginRepository(database, new RulePluginCache()), Cache);

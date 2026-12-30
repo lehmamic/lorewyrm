@@ -28,7 +28,7 @@ internal sealed partial class CompendiumLayerMigration : ICollectionMigration
     }
 
     public static CompendiumEntryDocument Convert(CompendiumEntryDocument former, Instant firstImportedAt) =>
-        CompendiumEntryDocument.From(former.ToEntryOfOneLayer(firstImportedAt));
+        CompendiumEntryDocument.From(former.ToEntryOfOneLayer(firstImportedAt), sortPaths: []);
 
     public async Task MigrateAsync(IMongoDatabase database, CancellationToken cancellationToken)
     {

@@ -109,6 +109,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddScoped<ICleanupJournal, MongoCleanupJournal>();
         builder.Services.AddSingleton<ICollectionIndexes, CleanupIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, CompendiumLayerMigration>();
+        builder.Services.AddSingleton<ICollectionMigration, EntrySortValueMigration>();
         builder.Services.AddScoped<IBookContentRepository, MongoBookContentRepository>();
         builder.Services.AddScoped<IRetiredBookSectionStore>(services => services.GetRequiredService<IBookContentRepository>());
         builder.Services.AddSingleton<ICollectionIndexes, BookSectionIndexes>();

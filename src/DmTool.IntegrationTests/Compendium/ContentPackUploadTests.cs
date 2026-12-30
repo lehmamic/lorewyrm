@@ -6,6 +6,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Compendium;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.IntegrationTests.Api;
+using DmTool.IntegrationTests.Persistence;
 using DmTool.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Driver;
@@ -183,7 +184,7 @@ public sealed class ContentPackUploadTests(SamplePacksFixture fixture) : IClassF
         await using var scope = own.Services.CreateAsyncScope();
         var known = Assert.Single(await scope.ServiceProvider.GetRequiredService<ICompendiumRepository>().FindByIdsAsync([id], Token));
         var otherLayer = known.MainLayer with { PackId = ContentPackId.From("of-another-server") };
-        await new MongoCompendiumRepository(own.Database, new CompendiumEntryCache()).SaveAsync([known.WithLayer(otherLayer)], Token);
+        await CompendiumRepositories.Mongo(own.Database).SaveAsync([known.WithLayer(otherLayer)], Token);
 
         pack["manifest"]!["id"] = "a-second-pack";
         var (status, body) = await Upload(client, ContentPackArchive.Of(new SampleContentPack(pack.ToJsonString(), NoImages)));

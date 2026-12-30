@@ -3,13 +3,15 @@ using DmTool.Application.Compendium;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
+using DmTool.Infrastructure.Persistence.RulePlugins;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using MongoDB.Driver.Linq;
 
 namespace DmTool.Infrastructure.Persistence.Compendium;
 
-internal sealed class MongoCompendiumRepository(IMongoDatabase database, CompendiumEntryCache cache) : ICompendiumRepository
+internal sealed class MongoCompendiumRepository(
+    IMongoDatabase database, CompendiumEntryCache cache, MongoRulePluginRepository plugins) : ICompendiumRepository
 {
     private const int WriteBatchSize = 500;
 
@@ -44,6 +46,18 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database, Compend
             entries = entries.Where(entry => types.Contains(entry.Type));
         }
 
+        string[][] facets =
+        [
+            .. (search.Facets ?? []).Select(facet => facet.Values
+                .Select(value => CompendiumEntryDocument.FacetValue(new EntryFacet(facet.Key, value)))
+                .ToArray()),
+        ];
+        foreach (var values in facets)
+        {
+            // Any layer may match here, so that the index narrows the entries before the shown layer decides.
+            entries = entries.Where(entry => entry.SearchViews!.Any(view => view.FacetValues.Any(value => values.Contains(value))));
+        }
+
         if (search.Text is { } text)
         {
             var normalized = SearchableText.Normalize(text);
@@ -68,11 +82,8 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database, Compend
                     .Concat(entry.SearchViews!.Where(view => view.Kind == SourceKind.Srd))
                     .First()));
 
-        foreach (var facet in search.Facets ?? [])
+        foreach (var values in facets)
         {
-            var values = facet.Values
-                .Select(value => CompendiumEntryDocument.FacetValue(new EntryFacet(facet.Key, value)))
-                .ToArray();
             shown = shown.Where(entry => entry.View.FacetValues.Any(value => values.Contains(value)));
         }
 
@@ -103,11 +114,37 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database, Compend
         if (search.Order is { } order)
         {
             var matches = await shown
-                .Select(entry => new { entry.Id, entry.View.PackId, entry.View.Source, entry.View.Tags, entry.View.SortNames })
+                .Select(entry => new
+                {
+                    entry.Id,
+                    entry.View.PackId,
+                    entry.View.Source,
+                    entry.View.Tags,
+                    entry.View.SortNames,
+                    entry.View.SortValues,
+                })
                 .ToListAsync(cancellationToken);
-            var data = order.ReadsData(search.Types)
-                ? await LoadDataAsync([.. matches.Select(match => (match.Id, match.PackId, match.Source))], cancellationToken)
-                : [];
+            var sortValues = matches.ToDictionary(
+                match => match.Id,
+                IReadOnlyDictionary<string, double> (match) =>
+                    (match.SortValues ?? []).ToDictionary(value => value.Path, value => value.Value, StringComparer.Ordinal),
+                StringComparer.Ordinal);
+
+            // Why: a server of a former release writes no sort values, and those of a new plugin follow after its installation.
+            var outdated = matches
+                .Where(match => !order.SortPathsOf(CompendiumEntryId.From(match.Id).Type).All(sortValues[match.Id].ContainsKey))
+                .Select(match => (match.Id, match.PackId, match.Source))
+                .ToArray();
+            if (outdated.Length > 0)
+            {
+                var data = await LoadDataAsync(outdated, cancellationToken);
+                foreach (var (id, _, _) in outdated)
+                {
+                    sortValues[id] = EntrySortValues.Read(
+                        data.GetValueOrDefault(id), order.SortPathsOf(CompendiumEntryId.From(id).Type));
+                }
+            }
+
             total = matches.Count;
             ids =
             [
@@ -117,7 +154,7 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database, Compend
                             match.Id,
                             CompendiumEntryId.From(match.Id).Type,
                             match.Tags,
-                            data.GetValueOrDefault(match.Id),
+                            sortValues[match.Id],
                             match.SortNames.GetValueOrDefault(language, string.Empty))))
                     .Skip(search.Skip)
                     .Take(search.Take),
@@ -380,6 +417,9 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database, Compend
         ];
     }
 
+    public Task RefreshSortValuesAsync(RuleSystemId systemId, CancellationToken cancellationToken) =>
+        new EntrySortValueRefresh(database, plugins).RunAsync(systemId, cancellationToken);
+
     public async Task<IReadOnlyList<CompendiumEntry>> ListWithRemovedLayersAsync(CancellationToken cancellationToken)
     {
         var documents = await _entries.Find(entry =>
@@ -432,7 +472,15 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database, Compend
 
     public async Task SaveAsync(IReadOnlyCollection<CompendiumEntry> entries, CancellationToken cancellationToken)
     {
-        foreach (var batch in entries.Select(CompendiumEntryDocument.From).Chunk(WriteBatchSize))
+        var paths = new Dictionary<RuleSystemId, IReadOnlyDictionary<string, IReadOnlyList<string>>>();
+        foreach (var systemId in entries.Select(entry => entry.SystemId).Distinct())
+        {
+            paths[systemId] = EntryListOrder.SortPathsByType(await plugins.ListBySystemAsync(systemId, cancellationToken));
+        }
+
+        var documents = entries.Select(entry =>
+            CompendiumEntryDocument.From(entry, paths[entry.SystemId].GetValueOrDefault(entry.Type, [])));
+        foreach (var batch in documents.Chunk(WriteBatchSize))
         {
             await _entries.BulkWriteAsync(
                 batch.Select(document => new ReplaceOneModel<CompendiumEntryDocument>(

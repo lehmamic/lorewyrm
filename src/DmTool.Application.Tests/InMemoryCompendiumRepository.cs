@@ -54,7 +54,11 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
         if (search.Order is { } order)
         {
             var listed = matches.Select(entry => entry.Read(search.Access)).Select(entry => new ListedEntry(
-                entry.Id.Value, entry.Id.Type, entry.Tags, entry.Rules.Data, entry.Name.Resolve(search.Locale, entry.OriginalLanguage).Text.ToLowerInvariant()));
+                entry.Id.Value,
+                entry.Id.Type,
+                entry.Tags,
+                EntrySortValues.Read(entry.Rules.Data, order.SortPathsOf(entry.Id.Type)),
+                entry.Name.Resolve(search.Locale, entry.OriginalLanguage).Text.ToLowerInvariant()));
             matches = [.. order.Sort(search.Types, listed).Select(id => _entries[CompendiumEntryId.From(id)])];
         }
 
@@ -165,6 +169,8 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
                 .Select(entry => new EntryFacetData(
                     entry.Id, [.. entry.Layers.Select(layer => new LayerFacetData(layer.PackId, layer.Facets, layer.Rules.Data))])),
         ]);
+
+    public Task RefreshSortValuesAsync(RuleSystemId systemId, CancellationToken cancellationToken) => Task.CompletedTask;
 
     public Task<IReadOnlyList<CompendiumEntry>> ListWithRemovedLayersAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CompendiumEntry>>([.. _entries.Values.Where(entry => entry.Layers.Any(layer => layer.IsRemoved))]);

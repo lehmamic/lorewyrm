@@ -1086,11 +1086,16 @@
           "type": "integer",
           "minimum": 1
         },
+        "pick": {
+          "description": "Which pick of the same entry in one choice this is, left out for the first one. Since API 1.61.",
+          "type": "integer",
+          "minimum": 2
+        },
         "children": { "type": "array", "items": { "$ref": "#/$defs/CharacterEntry" } }
       }
     },
     "ChoiceSelection": {
-      "description": "What the player chose. The key in CharacterDraft.choices is <entry id>#<choice id>.",
+      "description": "What the player chose. The key in CharacterDraft.choices is <entry id>#<choice id>. An option or entry that is picked several times stands in options or entries once per pick, since API 1.61.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -1130,7 +1135,7 @@
         },
         "choices": {
           "type": "object",
-          "propertyNames": { "type": "string", "pattern": "^[^#]+#[a-z0-9]+(-[a-z0-9]+)*$" },
+          "propertyNames": { "type": "string", "pattern": "^[^#]+#[a-z0-9]+(-[a-z0-9]+)*(@([2-9]|[1-9][0-9]+))?$" },
           "additionalProperties": { "$ref": "#/$defs/ChoiceSelection" }
         },
         "entries": { "type": "array", "items": { "$ref": "#/$defs/CharacterEntry" } },
@@ -1856,6 +1861,15 @@
           "description": "The app marks the option as important, with the name of suggestion.from. Since API 1.42.",
           "type": "boolean"
         },
+        "repeatable": {
+          "description": "The option can be picked several times in this choice, as often as count and limits allow. Each pick has its own choices. Since API 1.61.",
+          "type": "boolean"
+        },
+        "choices": {
+          "description": "Keys of the choices that the plugin makes up for the first pick of this option here. Those of a further pick end with its number, such as @2. With them the answers stay with their pick when another one goes, and leave with it. Since API 1.61.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ChoiceKey" }
+        },
         "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
         "group": { "$ref": "#/$defs/OptionGroup" },
         "confirm": {
@@ -1920,9 +1934,9 @@
       }
     },
     "ChoiceKey": {
-      "description": "<entry id>#<choice id>, or <workflow id>#<choice id> for a choice of a step.",
+      "description": "<entry id>#<choice id>, or <workflow id>#<choice id> for a choice of a step. The own choices of a further pick of the same option end with its number, such as @2, since API 1.61.",
       "type": "string",
-      "pattern": "^[^#]+#[a-z0-9]+(-[a-z0-9]+)*$"
+      "pattern": "^[^#]+#[a-z0-9]+(-[a-z0-9]+)*(@([2-9]|[1-9][0-9]+))?$"
     },
     "StepIssue": {
       "description": "Why a step is not complete. The plugin localizes the message.",

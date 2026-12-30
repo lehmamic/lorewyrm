@@ -300,7 +300,12 @@ describe('traceEntries of the shared cases', () => {
         id,
         known: entry !== null,
         level,
-        sources: sources.map(({ from, root, role }) => ({ from, root, ...(role !== undefined && { role }) })),
+        sources: sources.map(({ from, root, role, pick }) => ({
+          from,
+          root,
+          ...(role !== undefined && { role }),
+          ...(pick !== undefined && { pick }),
+        })),
         choices: choices.map(({ key }) => key),
       })),
     ).toEqual(expected);

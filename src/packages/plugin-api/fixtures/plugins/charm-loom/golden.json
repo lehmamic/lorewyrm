@@ -1,0 +1,283 @@
+[
+  {
+    "name": "each of two echoes keeps its own skill, a spark its own color",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "charm-loom",
+      "level": 1,
+      "values": {},
+      "choices": {
+        "charm-loom:calling:weaver#charms-1": {
+          "entries": ["charm-loom:charm:echo", "charm-loom:charm:kindle", "charm-loom:charm:echo"]
+        },
+        "charm-loom:charm:echo#skill": {
+          "entries": ["charm-loom:skill:singing"]
+        },
+        "charm-loom:charm:echo#skill@2": {
+          "entries": ["charm-loom:skill:climbing"]
+        },
+        "charm-loom:charm:kindle#color-charms-1": {
+          "options": ["gold"]
+        }
+      },
+      "entries": [
+        {
+          "id": "charm-loom:calling:weaver"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "level": 1,
+        "threads": 3
+      },
+      "texts": {
+        "tied": {
+          "en": "Echo (Singing), Echo (Climbing), Kindle (Gold)",
+          "de": "Echo (Singen), Echo (Klettern), Funke (Gold)"
+        }
+      },
+      "entries": [
+        {
+          "id": "charm-loom:calling:weaver"
+        },
+        {
+          "id": "charm-loom:charm:echo"
+        },
+        {
+          "id": "charm-loom:charm:kindle"
+        },
+        {
+          "id": "charm-loom:skill:singing"
+        },
+        {
+          "id": "charm-loom:skill:climbing"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a charm that cannot be repeated is refused by the host",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "charms",
+      "character": {
+        "systemId": "charm-loom",
+        "level": 1,
+        "values": {},
+        "choices": {
+          "charm-loom:calling:weaver#charms-1": {
+            "entries": ["charm-loom:charm:mist", "charm-loom:charm:lantern", "charm-loom:charm:lantern"]
+          },
+          "charm-loom:calling:weaver#gift": {
+            "options": ["pearl", "pearl"]
+          },
+          "charm-loom:calling:weaver#pearl-color": {
+            "options": ["amber"]
+          },
+          "charm-loom:calling:weaver#pearl-color@2": {
+            "options": ["amber"]
+          }
+        },
+        "entries": [
+          {
+            "id": "charm-loom:calling:weaver"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "repeated-option",
+        "message": "An option is chosen more often than allowed.",
+        "choice": "charm-loom:calling:weaver#charms-1"
+      }
+    ]
+  },
+  {
+    "name": "a check rolls two dice",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "tie",
+        "type": "check",
+        "stat": "threads",
+        "difficulty": 8
+      }
+    },
+    "expected": {
+      "type": "check",
+      "total": 6,
+      "dice": [
+        {
+          "sides": 6,
+          "value": 2,
+          "kept": true
+        },
+        {
+          "sides": 6,
+          "value": 4,
+          "kept": true
+        }
+      ],
+      "outcome": "failure"
+    }
+  },
+  {
+    "name": "a level-up names the charms that can be tied again",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "level-up",
+      "step": "charms",
+      "character": {
+        "systemId": "charm-loom",
+        "level": 2,
+        "values": {},
+        "choices": {
+          "charm-loom:calling:weaver#charms-1": {
+            "entries": ["charm-loom:charm:echo", "charm-loom:charm:kindle", "charm-loom:charm:kindle"]
+          },
+          "charm-loom:calling:weaver#gift": {
+            "options": ["bell", "spool"]
+          },
+          "charm-loom:charm:echo#skill": {
+            "entries": ["charm-loom:skill:singing"]
+          },
+          "charm-loom:charm:kindle#color-charms-1": {
+            "options": ["gold"]
+          },
+          "charm-loom:charm:kindle#color-charms-1@2": {
+            "options": ["violet"]
+          },
+          "charm-loom:calling:weaver#charms-2": {
+            "entries": ["charm-loom:charm:echo", "charm-loom:charm:mist"]
+          }
+        },
+        "entries": [
+          {
+            "id": "charm-loom:calling:weaver"
+          }
+        ]
+      },
+      "kept": {
+        "choices": {
+          "charm-loom:calling:weaver#charms-1": {
+            "entries": ["charm-loom:charm:echo", "charm-loom:charm:kindle", "charm-loom:charm:kindle"]
+          },
+          "charm-loom:calling:weaver#gift": {
+            "options": ["bell", "spool"]
+          },
+          "charm-loom:charm:echo#skill": {
+            "entries": ["charm-loom:skill:singing"]
+          },
+          "charm-loom:charm:kindle#color-charms-1": {
+            "options": ["gold"]
+          },
+          "charm-loom:charm:kindle#color-charms-1@2": {
+            "options": ["violet"]
+          }
+        },
+        "entries": ["charm-loom:calling:weaver"]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "charm-loom:calling:weaver#charms-1",
+          "choice": {
+            "id": "charms-1",
+            "type": "pick",
+            "list": "charms",
+            "label": {
+              "en": "Charms",
+              "de": "Zauber"
+            },
+            "count": 3,
+            "from": {
+              "types": ["charm"]
+            },
+            "changes": [
+              {
+                "at": "level-up"
+              }
+            ]
+          }
+        },
+        {
+          "key": "charm-loom:calling:weaver#charms-2",
+          "choice": {
+            "id": "charms-2",
+            "type": "pick",
+            "list": "charms",
+            "label": {
+              "en": "Charms",
+              "de": "Zauber"
+            },
+            "count": 2,
+            "from": {
+              "types": ["charm"]
+            },
+            "changes": [
+              {
+                "at": "level-up"
+              }
+            ]
+          }
+        }
+      ],
+      "states": {
+        "charm-loom:calling:weaver#charms-1": {
+          "options": {
+            "charm-loom:charm:echo": {
+              "repeatable": true
+            },
+            "charm-loom:charm:kindle": {
+              "repeatable": true,
+              "choices": ["charm-loom:charm:kindle#color-charms-1"]
+            }
+          },
+          "limits": [
+            {
+              "options": ["charm-loom:charm:echo"],
+              "max": 2,
+              "reason": "Two echoes at most."
+            },
+            {
+              "options": ["charm-loom:charm:kindle"],
+              "max": 3,
+              "reason": "Three sparks at most."
+            }
+          ]
+        },
+        "charm-loom:calling:weaver#charms-2": {
+          "options": {
+            "charm-loom:charm:echo": {
+              "repeatable": true
+            },
+            "charm-loom:charm:kindle": {
+              "repeatable": true,
+              "choices": ["charm-loom:charm:kindle#color-charms-2"]
+            }
+          },
+          "limits": [
+            {
+              "options": ["charm-loom:charm:echo"],
+              "max": 2,
+              "reason": "Two echoes at most."
+            },
+            {
+              "options": ["charm-loom:charm:kindle"],
+              "max": 3,
+              "reason": "Three sparks at most."
+            }
+          ]
+        }
+      }
+    }
+  }
+]

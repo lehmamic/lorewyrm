@@ -628,7 +628,7 @@ export type GoldenCases = GoldenCase[];
  */
 export type RollDescriptions = RollDescription[];
 /**
- * <entry id>#<choice id>, or <workflow id>#<choice id> for a choice of a step.
+ * <entry id>#<choice id>, or <workflow id>#<choice id> for a choice of a step. The own choices of a further pick of the same option end with its number, such as @2, since API 1.61.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "ChoiceKey".
@@ -2430,7 +2430,7 @@ export interface CharacterDraft {
   additions?: CharacterEntry[];
 }
 /**
- * What the player chose. The key in CharacterDraft.choices is <entry id>#<choice id>.
+ * What the player chose. The key in CharacterDraft.choices is <entry id>#<choice id>. An option or entry that is picked several times stands in options or entries once per pick, since API 1.61.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "ChoiceSelection".
@@ -2463,6 +2463,10 @@ export interface CharacterEntry {
    * Only on a purchase of a shop (as is purchased): bought in bundles of this size, quantity counts the pieces. Since API 1.48.
    */
   bundle?: number;
+  /**
+   * Which pick of the same entry in one choice this is, left out for the first one. Since API 1.61.
+   */
+  pick?: number;
   children?: CharacterEntry[];
 }
 /**
@@ -3236,6 +3240,14 @@ export interface OptionState {
    * The app marks the option as important, with the name of suggestion.from. Since API 1.42.
    */
   recommended?: boolean;
+  /**
+   * The option can be picked several times in this choice, as often as count and limits allow. Each pick has its own choices. Since API 1.61.
+   */
+  repeatable?: boolean;
+  /**
+   * Keys of the choices that the plugin makes up for the first pick of this option here. Those of a further pick end with its number, such as @2. With them the answers stay with their pick when another one goes, and leave with it. Since API 1.61.
+   */
+  choices?: ChoiceKey[];
   description?: string;
   group?: OptionGroup;
   /**

@@ -29,7 +29,7 @@ __shims['1'] = (function () {
   }
 
   var host = Object.freeze({
-    apiVersion: '1.60',
+    apiVersion: '1.61',
     get locale() {
       return __primitives.locale();
     },
@@ -42,6 +42,7 @@ __shims['1'] = (function () {
   });
 
   var limitsSinceMinor = 19;
+  var repeatsSinceMinor = 61;
   var requiredHooks = ['deriveStats', 'resolveRoll'];
   var optionalHooks = [
     'validateChoices',
@@ -162,7 +163,33 @@ __shims['1'] = (function () {
       });
   }
 
-  function limitIssues(plugin, request) {
+  function countOf(ids, wanted) {
+    return ids.filter(function (id) {
+      return id === wanted;
+    }).length;
+  }
+
+  function minus(all, others) {
+    return all.filter(function (one, index) {
+      return others.indexOf(one) < 0 && all.indexOf(one) === index;
+    });
+  }
+
+  function repeatedIssues(state, selection, kept, choice) {
+    var options = state.options || {};
+    var picked = [].concat((selection && selection.options) || [], (selection && selection.entries) || []);
+    var isRefused = picked.some(function (id) {
+      var isRepeatable = options[id] && options[id].repeatable === true;
+      return !isRepeatable && countOf(picked, id) > Math.max(1, countOf(kept, id));
+    });
+    var message = {
+      en: 'An option is chosen more often than allowed.',
+      de: 'Eine Option ist öfter gewählt als erlaubt.',
+    };
+    return isRefused ? [{ code: 'repeated-option', message: host.localize(message), choice: choice }] : [];
+  }
+
+  function limitIssues(plugin, request, minor) {
     var offered = plugin.options(request, host);
     var character = request.character;
     var states = offered.states || {};
@@ -170,10 +197,19 @@ __shims['1'] = (function () {
       return entry.id;
     });
     var kept = request.kept || {};
-    return Object.keys(states).reduce(
+    var offeredKeys = (offered.choices || []).map(function (open) {
+      return open.key;
+    });
+    var keys = Object.keys(states);
+    return keys.concat(minus(offeredKeys, keys)).reduce(
       function (issues, key) {
-        var picked = pickedIds((character.choices || {})[key]);
-        return issues.concat(exceededLimits(states[key], picked, pickedIds((kept.choices || {})[key]), key));
+        var state = states[key] || {};
+        var selection = (character.choices || {})[key];
+        var keptIds = pickedIds((kept.choices || {})[key]);
+        return issues.concat(
+          exceededLimits(state, pickedIds(selection), keptIds, key),
+          minor >= repeatsSinceMinor ? repeatedIssues(state, selection, keptIds, key) : [],
+        );
       },
       exceededLimits(offered.offer, entryIds, kept.entries || []),
     );
@@ -189,7 +225,7 @@ __shims['1'] = (function () {
   }
 
   return {
-    minor: 60,
+    minor: 61,
     host: host,
     validate: validate,
     operations: {
@@ -225,8 +261,9 @@ __shims['1'] = (function () {
       },
       validateStep: function (plugin, request, manifest) {
         var issues = plugin.validateStep ? requireArray(plugin.validateStep(request, host), 'validateStep') : [];
-        var hasLimits = plugin.options && Number(String(manifest.api).split('.')[1]) >= limitsSinceMinor;
-        return hasLimits ? issues.concat(limitIssues(plugin, request)) : issues;
+        var minor = Number(String(manifest.api).split('.')[1]);
+        var hasLimits = plugin.options && minor >= limitsSinceMinor;
+        return hasLimits ? issues.concat(limitIssues(plugin, request, minor)) : issues;
       },
       readStatblock: function (plugin, request) {
         return plugin.readStatblock

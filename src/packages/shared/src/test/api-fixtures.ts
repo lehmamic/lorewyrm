@@ -132,6 +132,7 @@ export function campaignFixture(overrides: Partial<Record<string, unknown>> = {}
     ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'D&D 2024' },
     party: { __typename: 'Party', name: null as string | null, plannedPlayers: [] as string[] },
     rhythm: { __typename: 'Rhythm', kind: 'BY_ARRANGEMENT', slots: [] as unknown[] },
+    isRhythmChosen: false,
     appearance: appearance('INDIGO'),
     membership: membershipFixture('Campaign'),
     books: [] as unknown[],

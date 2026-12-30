@@ -5,7 +5,14 @@ import { useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { Link } from 'react-router';
 
-import { Button, ButtonVariant, IconButton } from '@lorewyrm/design-system';
+import {
+  Button,
+  ButtonVariant,
+  DocumentAside,
+  DocumentLayout,
+  DocumentMain,
+  IconButton,
+} from '@lorewyrm/design-system';
 
 import { EncounterLinkKind } from '../encounters/encounter-link';
 import { LinkedEncounters } from '../encounters/linked-encounters';
@@ -19,14 +26,7 @@ import { DatePoll } from './date-poll';
 import { GuestWorldField, type WorldOption } from './guest-world-field';
 import { PollSetup } from './poll-setup';
 import { SessionDateForm } from './session-date-form';
-import {
-  DetailActions,
-  DetailColumns,
-  DetailFacts,
-  DetailHeader,
-  DetailPreparation,
-  DetailRoot,
-} from './session-detail.styled';
+import { DetailActions, DetailFacts, DetailHeader, DetailPlan, DetailRoot } from './session-detail.styled';
 import { SessionPrepTasks } from './session-prep-tasks';
 import { type SceneOption, SessionScenes } from './session-scenes';
 import { SessionStatus } from './session-status';
@@ -82,18 +82,33 @@ export function SessionDetail({
   );
   const { id, title, status, viewerCanEdit } = session;
   const date = session.date ? parseLocalDateTime(session.date) : null;
+  const isPlayed = status === SessionStatus.Played;
   const isPoll = status === SessionStatus.DatePoll;
   const canSchedule = status === SessionStatus.Draft || status === SessionStatus.Scheduled;
   const actions = useSessionActions({ id, title, onChanged, onGone, onRestored });
 
+  // With keys, so that a log in progress survives the change of the order.
   const logs = (
-    <SessionLogs
-      campaignId={session.campaign.campaignId}
-      sessionId={id}
-      sessionStatus={status}
-      isGameMaster={viewerCanEdit}
-      isWriting={isWritingLog}
-    />
+    <DocumentMain key="logs">
+      <SessionLogs
+        campaignId={session.campaign.campaignId}
+        sessionId={id}
+        sessionStatus={status}
+        isGameMaster={viewerCanEdit}
+        isWriting={isWritingLog}
+      />
+    </DocumentMain>
+  );
+  const preparation = viewerCanEdit && (
+    <DocumentAside key="preparation" label={t`Preparation`} isSticky={false}>
+      <DetailPlan>
+        {/* The start scene of a played session can carry its mark. */}
+        <SessionScenes session={session} scenes={scenes} onSaved={isPlayed ? onChanged : undefined} />
+        <LinkedEncounters campaignId={session.campaign.campaignId} target={{ kind: EncounterLinkKind.Session, id }} />
+        <SessionPrepTasks session={session} />
+        <GuestWorldField session={session} homeWorldName={homeWorldName} worlds={worlds} />
+      </DetailPlan>
+    </DocumentAside>
   );
 
   return (
@@ -146,7 +161,7 @@ export function SessionDetail({
                 {t`Cancel the poll`}
               </Button>
             )}
-            {status === SessionStatus.Played && (
+            {isPlayed && (
               <Button disabled={actions.isProcessing} onClick={() => void actions.planAgain()}>
                 {t`Not played yet`}
               </Button>
@@ -163,27 +178,9 @@ export function SessionDetail({
 
       {isPoll && <DatePoll session={session} onChanged={onChanged} />}
 
-      {viewerCanEdit ? (
-        <DetailColumns>
-          <DetailPreparation>
-            {/* The start scene of a played session can carry its mark. */}
-            <SessionScenes
-              session={session}
-              scenes={scenes}
-              onSaved={status === SessionStatus.Played ? onChanged : undefined}
-            />
-            <LinkedEncounters
-              campaignId={session.campaign.campaignId}
-              target={{ kind: EncounterLinkKind.Session, id }}
-            />
-            <SessionPrepTasks session={session} />
-            <GuestWorldField session={session} homeWorldName={homeWorldName} worlds={worlds} />
-          </DetailPreparation>
-          {logs}
-        </DetailColumns>
-      ) : (
-        logs
-      )}
+      <DocumentLayout isStacked={!viewerCanEdit || !isPlayed}>
+        {isPlayed ? [logs, preparation] : [preparation, logs]}
+      </DocumentLayout>
 
       {isSettingUpPoll && (
         <PollSetup

@@ -531,7 +531,7 @@ describe('SessionRunPage, live notes', () => {
 
     await screen.findByRole('button', { name: 'Details' });
     await waitFor(noNotes);
-    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    expect(screen.queryByRole('complementary', { name: /^Tool:/ })).not.toBeInTheDocument();
     expect(fireEvent.keyDown(document.body, { key: 'j', ctrlKey: true })).toBe(true);
   });
 
@@ -564,7 +564,7 @@ describe('SessionRunPage, live notes', () => {
     await openNotes(user);
 
     await act(() => router.navigate('/campaigns/campaign-1'));
-    await waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: /^Tool:/ })).not.toBeInTheDocument());
     expect(router.state.location.search).toBe('');
     await act(() => router.navigate(path));
 

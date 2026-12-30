@@ -6567,6 +6567,7 @@ msgid "Points spent: {cost}"
 msgstr "Points spent: {cost}"
 
 #: src/packages/shared/src/session-run/running-fight.tsx
+#: src/packages/shared/src/sessions/session-detail.tsx
 #: src/packages/shared/src/sessions/session-prep-tasks.tsx
 msgid "Preparation"
 msgstr "Preparation"

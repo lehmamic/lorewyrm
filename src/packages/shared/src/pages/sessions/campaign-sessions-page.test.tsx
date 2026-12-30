@@ -594,6 +594,25 @@ describe('CampaignSessionsPage', () => {
     expect(inputsOf(calls, 'restoreSession')).toEqual([{ id: 'session-1' }]);
   });
 
+  it('puts the log before the preparation once it was played and keeps the log in progress', async () => {
+    const { user } = openSessions(
+      { sessions: [sessionFixture({ status: 'SCHEDULED', date: fridays[0] })] },
+      '/session-1/logs/new',
+    );
+    const form = await screen.findByRole('form', { name: 'New game master log' });
+    const orderOfLog = () =>
+      screen
+        .getByRole('complementary', { name: 'Preparation' })
+        .compareDocumentPosition(screen.getByRole('region', { name: 'Session log' }));
+
+    expect(orderOfLog()).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await user.click(screen.getByRole('button', { name: 'Mark as played' }));
+    expect(await screen.findByRole('button', { name: 'Status: Played' })).toBeInTheDocument();
+
+    expect(orderOfLog()).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+    expect(screen.getByRole('form', { name: 'New game master log' })).toBe(form);
+  });
+
   it('gives every member the date as a calendar file, as a button and as a command', async () => {
     const calendarFile = 'BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n';
     const { user, platform, container } = openSessions({

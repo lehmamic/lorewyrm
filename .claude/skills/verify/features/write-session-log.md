@@ -6,6 +6,7 @@ After a session the log of the game master opens to the group, its secret part o
 
 - `log-gm-write` writes a log with a secret part.
 - `log-after-session` shows it to the group once the session was played.
+- `log-layout` puts the log below the preparation before the session was played, and beside it afterwards.
 - `log-secret-release` opens the secret part.
 - `log-player-private` keeps a diary entry to its author.
 - `log-player-release` shows it to the group.
@@ -42,6 +43,9 @@ fill in form "New game master log" textbox "Secret part" "The keeper did it."
 click in form "New game master log" button "Create"
 text article "Game master log" "Visible after the session"
 see in article "Game master log" text "Only game masters"
+above complementary "Preparation" region "Session log"
+min-width in article "Game master log" text ="The lamps went out." 700
+shot before-played
 ```
 
 - **Players** do not see it yet.
@@ -63,6 +67,14 @@ gone article "Game master log"
 click button "Mark as played"
 see button "Status: Played"
 text article "Game master log" "Visible to the group"
+beside region "Session log" complementary "Preparation" 40
+unscrolled complementary "Preparation"
+shot after-played
+size 375 800
+above region "Session log" complementary "Preparation"
+unscrolled main
+shot after-played-phone
+size 1440 900
 ```
 
 - **The secret stays secret,** in the app and over MCP.
@@ -71,6 +83,7 @@ text article "Game master log" "Visible to the group"
 reload
 text article "Game master log" "The lamps went out."
 gone region "Secret part"
+min-width in article "Game master log" text ="The lamps went out." 700
 shot secret-hidden
 mcp list_campaigns
 keep campaign "The Dimming Lamps" id

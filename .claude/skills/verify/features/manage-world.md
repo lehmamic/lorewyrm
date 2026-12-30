@@ -75,6 +75,7 @@ see in region "Open invitations" text "player@verify.example"
 signin
 click button "Accept the invitation to Ostmere"
 see h1 "Ostmere"
+min-width text ="Marshes and bells." 1000
 click link "World settings"
 see h1 "Settings of Ostmere"
 gone region "Danger zone"

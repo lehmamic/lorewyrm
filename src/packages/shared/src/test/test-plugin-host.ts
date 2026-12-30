@@ -29,6 +29,7 @@ const directories = {
   'drift-caravan': 'src/packages/plugin-api/fixtures/plugins/drift-caravan',
   'ember-choir': 'src/packages/plugin-api/fixtures/plugins/ember-choir',
   'kite-yard': 'src/packages/plugin-api/fixtures/plugins/kite-yard',
+  'knot-loft': 'src/packages/plugin-api/fixtures/plugins/knot-loft',
   'twin-trades': 'src/packages/plugin-api/fixtures/plugins/twin-trades',
 };
 

@@ -18,6 +18,7 @@ public static class EntryPart
     public const string Params = "params";
     public const string Capacity = "capacity";
     public const string Contents = "contents";
+    public const string RollTable = "rollTable";
 
     public static string Of(string part, string key) => $"{part}.{key}";
 }

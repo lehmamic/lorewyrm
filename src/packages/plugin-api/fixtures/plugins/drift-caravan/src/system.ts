@@ -125,6 +125,29 @@ export default definePlugin({
 
   describeRolls: () => [],
 
+  readStatblock({ data = {} }) {
+    return {
+      ...(typeof data.grit === 'number' ? { grit: data.grit } : {}),
+      ...(typeof data.harm === 'string' ? { harm: data.harm } : {}),
+    };
+  },
+
+  describeStatblock({ data }, host) {
+    const grit = typeof data.grit === 'number' ? String(data.grit) : '';
+    const harm = typeof data.harm === 'string' ? data.harm : '';
+    const label = host.localize({ en: 'Grit', de: 'Zähigkeit' });
+    return {
+      summary: `${label} ${grit}`,
+      facts: [
+        { label, value: grit },
+        { label: host.localize({ en: 'Harm', de: 'Schaden' }), value: harm },
+      ].filter((fact) => fact.value !== ''),
+      scores: [],
+      sections: [],
+      values: {},
+    };
+  },
+
   options({ step, character }, host) {
     const choices = step in stepChoices ? { choices: asked(step, character, host) } : {};
     return step === 'gear' ? { ...choices, shop: shopOf(startingKit(character, host).coins) } : choices;

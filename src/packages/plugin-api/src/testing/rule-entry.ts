@@ -16,6 +16,7 @@ const fields = [
   'params',
   'capacity',
   'contents',
+  'rollTable',
 ] as const;
 
 type RuleEntry = Pick<Entry, (typeof fields)[number]>;

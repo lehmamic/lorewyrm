@@ -2,6 +2,7 @@ import { fixedOptions } from './character-entries.ts';
 import { craftingErrors } from './crafting.ts';
 import { changesOf } from './helpers.ts';
 import { isIconPath } from './icon-path.ts';
+import { rollTableErrors } from './roll-table.ts';
 import type {
   Choice,
   Entry,
@@ -260,38 +261,6 @@ function featureErrors(pack: PluginPack): string[] {
     return [...new Set(features)]
       .filter((feature) => feature !== undefined && !entries.has(feature))
       .map((feature) => `${describeChoice(declared)} names the feature '${feature}', which the pack does not have`);
-  });
-}
-
-function offerOf(choice: Choice): string {
-  if (choice.type !== 'pick') {
-    return choice.type;
-  }
-  const sorted = (items: readonly string[] | undefined) => (items ? [...items].sort() : null);
-  const { types, tags, anyTags, ids, exceptIds } = choice.from ?? {};
-  return JSON.stringify([
-    sorted(choice.options?.map((option) => option.id)),
-    choice.from ? [types, tags, anyTags, ids, exceptIds].map(sorted) : null,
-  ]);
-}
-
-function listErrors(pack: PluginPack): string[] {
-  const firstOfList = new Map<string, DeclaredChoice>();
-  return declaredChoices(pack).flatMap((declared) => {
-    const { choice } = declared;
-    if (choice.type !== 'pick' || choice.list === undefined) {
-      return [];
-    }
-    const first = firstOfList.get(choice.list);
-    if (!first) {
-      firstOfList.set(choice.list, declared);
-      return [];
-    }
-    return offerOf(first.choice) === offerOf(choice)
-      ? []
-      : [
-          `choices of the list '${choice.list}' offer different options: ${describeChoice(first)} and ${describeChoice(declared)}`,
-        ];
   });
 }
 
@@ -669,12 +638,12 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     ...changeErrors(pack),
     ...entryLevelErrors(pack),
     ...featureErrors(pack),
-    ...listErrors(pack),
     ...detailErrors(pack),
     ...previewSectionErrors(pack),
     ...aliasesErrors(pack),
     ...tableErrors(pack),
     ...contentsErrors(pack.entries),
+    ...rollTableErrors(pack.entries),
   ];
 }
 

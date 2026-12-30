@@ -142,7 +142,7 @@
         "authors": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
         "homepage": { "type": "string", "format": "uri", "maxLength": 500 },
         "offeredEntries": {
-          "description": "The plugin gets the ids of the entries that a choice offers, in StepRequest.offered. Since API 1.53.",
+          "description": "The plugin gets the ids of the entries that a choice offers, in StepRequest.offered. Since API 1.55.",
           "type": "boolean"
         }
       }
@@ -242,6 +242,7 @@
           "items": { "$ref": "#/$defs/ContentsPart" },
           "minItems": 1
         },
+        "rollTable": { "$ref": "#/$defs/RollTable" },
         "choices": { "type": "array", "items": { "$ref": "#/$defs/Choice" } },
         "grants": { "type": "array", "items": { "$ref": "#/$defs/Grant" } },
         "progression": { "$ref": "#/$defs/Progression" },
@@ -283,7 +284,7 @@
     "EntryPart": {
       "description": "A part of an entry that applies as a whole: a field, a key at the top of data or one language of a text. Since API 1.49.",
       "type": "string",
-      "pattern": "^(image|tags|wordForms|listForms|choices|grants|rolls|progression|prerequisites|params|capacity|contents|data(\\.[^.]+)?|(name|description|summary)(\\.[a-z]{2}(-[A-Z]{2})?)?)$"
+      "pattern": "^(image|tags|wordForms|listForms|choices|grants|rolls|progression|prerequisites|params|capacity|contents|rollTable|data(\\.[^.]+)?|(name|description|summary)(\\.[a-z]{2}(-[A-Z]{2})?)?)$"
     },
     "ContentsPart": {
       "type": "object",
@@ -293,6 +294,85 @@
         "entry": { "$ref": "#/$defs/EntryId" },
         "quantity": { "type": "integer", "minimum": 1, "maximum": 1000000 }
       }
+    },
+    "RollTable": {
+      "description": "A random table of an entry: the game master rolls the dice and the app reads the row of the total. Since API 1.54.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dice", "rows"],
+      "properties": {
+        "dice": { "$ref": "#/$defs/DiceExpression" },
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/RollTableRow" }, "minItems": 1, "maxItems": 1000 }
+      }
+    },
+    "RollTableRow": {
+      "description": "The results of one total or a range of totals of the dice.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["when", "results"],
+      "properties": {
+        "when": {
+          "oneOf": [
+            { "$ref": "#/$defs/RollTableTotal" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["min", "max"],
+              "properties": {
+                "min": { "$ref": "#/$defs/RollTableTotal" },
+                "max": { "$ref": "#/$defs/RollTableTotal" }
+              }
+            }
+          ]
+        },
+        "results": { "type": "array", "items": { "$ref": "#/$defs/RollTableResult" }, "minItems": 1, "maxItems": 50 }
+      }
+    },
+    "RollTableTotal": { "type": "integer", "minimum": -1000000000, "maximum": 1000000000 },
+    "RollTableResult": {
+      "description": "One thing a row gives: a text, an entry, money or a roll on another table.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": { "text": { "$ref": "#/$defs/LocalizedText" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entry"],
+          "properties": { "entry": { "$ref": "#/$defs/EntryId" }, "count": { "$ref": "#/$defs/RollTableCount" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["money", "currency"],
+          "properties": {
+            "money": { "$ref": "#/$defs/DiceExpression" },
+            "times": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "description": "Multiplies the roll of money, such as 2d6 times 100."
+            },
+            "currency": { "$ref": "#/$defs/LocalizedText" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["table"],
+          "properties": {
+            "table": { "$ref": "#/$defs/EntryId" },
+            "count": { "$ref": "#/$defs/RollTableCount" }
+          }
+        }
+      ]
+    },
+    "RollTableCount": {
+      "description": "How many, a fixed number or dice to roll for it.",
+      "oneOf": [{ "type": "integer", "minimum": 1, "maximum": 10000 }, { "$ref": "#/$defs/DiceExpression" }]
     },
     "EntrySource": {
       "type": "object",
@@ -624,7 +704,7 @@
         },
         "list": {
           "$ref": "#/$defs/Slug",
-          "description": "Choices of the same name within a character are shown and changed as one list. They offer the same options. Since API 1.28."
+          "description": "Choices of the same name within a character are one list and share the amount of `changes`. The ones that offer the same options are one field. Since API 1.28. Since API 1.53 they may offer different options, each choice then keeps its own field."
         }
       },
       "oneOf": [{ "required": ["options"] }, { "required": ["from"] }],
@@ -1549,7 +1629,7 @@
       }
     },
     "OfferedEntries": {
-      "description": "The ids of the entries that each pick with from offers, sorted, without those of closed books, by the key of the choice. Only for a plugin whose manifest sets offeredEntries. Since API 1.53.",
+      "description": "The ids of the entries that each pick with from offers, sorted, without those of closed books, by the key of the choice. Only for a plugin whose manifest sets offeredEntries. Since API 1.55.",
       "type": "object",
       "propertyNames": {
         "$ref": "#/$defs/ChoiceKey"

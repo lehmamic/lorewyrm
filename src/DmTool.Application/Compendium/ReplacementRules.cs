@@ -4,8 +4,8 @@ namespace DmTool.Application.Compendium;
 
 internal static class ReplacementRules
 {
-    public static ReplacementFindings Check(
-        IReadOnlyCollection<ReplacementEntry> incoming, IReadOnlyCollection<ReplacementEntry> installed)
+    public static PackFindings Check(
+        IReadOnlyCollection<PackEntry> incoming, IReadOnlyCollection<PackEntry> installed)
     {
         Claim[] claims =
         [
@@ -37,10 +37,10 @@ internal static class ReplacementRules
                     $"{claim.Replaces} is still an entry of {pack}, so it stays valid there and {claim.By} replaces it only once that entry is gone.")),
         ];
 
-        return new ReplacementFindings([.. problems.Distinct()], [.. warnings.Distinct()]);
+        return new PackFindings([.. problems.Distinct()], [.. warnings.Distinct()]);
     }
 
-    private static IEnumerable<Claim> ClaimsOf(ReplacementEntry entry, bool isIncoming) =>
+    private static IEnumerable<Claim> ClaimsOf(PackEntry entry, bool isIncoming) =>
         entry.Replaces.Select(replaced => new Claim(entry.Id, replaced, entry.Pack, isIncoming));
 
     private static IEnumerable<string> ReplacedTwice(IReadOnlyCollection<Claim> claims) =>

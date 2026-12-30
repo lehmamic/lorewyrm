@@ -5,12 +5,20 @@ import {
   type ChoiceOption,
   type ChoiceSelection,
   countRange,
+  type SheetRest,
   sum,
   type TracedEntry,
 } from '@lorewyrm/plugin-api';
 
 import { nestedChoiceKeys } from '../workflows/nested-choice-keys';
-import type { ChosenList, PickDefinition, PickMember } from './chosen-lists';
+import {
+  amountOf,
+  type ChosenList,
+  type PickDefinition,
+  type PickMember,
+  sharedOccasions,
+  sharersOf,
+} from './chosen-lists';
 import type { OfferedChoice } from './offered-choices';
 
 type Choices = CharacterDraft['choices'];
@@ -210,6 +218,34 @@ export function shownLists(
   });
   const seen = new Set(shown.flatMap(({ members }) => members.map(({ key }) => key)));
   return shown.map((one) => ({ ...one, followUps: followUpsOf(one.members, offered, draft, former, seen) }));
+}
+
+export type NewPicksBudget = { max: number; left: number; sharers: readonly ShownList[] };
+
+// Counted per field: an entry that moves to another field is a new pick there.
+function countNewPicks({ members }: ShownList, choices: Choices, former: Choices): number {
+  const known = joinedPicks(members, former);
+  return joinedPicks(members, choices).filter((id) => !known.includes(id)).length;
+}
+
+export function newPicksBudget(
+  shown: readonly ShownList[],
+  one: ShownList,
+  rest: SheetRest | null,
+  { choices, former }: { choices: Choices; former: Choices },
+): NewPicksBudget | null {
+  const lists = sharersOf(
+    shown.map(({ list }) => list),
+    one.list,
+  );
+  const max = amountOf({ occasions: sharedOccasions(lists) }, rest);
+  if (max === null) {
+    return null;
+  }
+  const sharers = shown.filter(({ list }) => lists.includes(list));
+  const others = sharers.filter(({ list }) => list.id !== one.list.id);
+  const taken = sum(others.map((other) => countNewPicks(other, choices, former)));
+  return { max, left: Math.max(0, max - taken), sharers };
 }
 
 // Only for what is picked again, an answer that the player cleared stays away.

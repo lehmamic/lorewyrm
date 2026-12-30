@@ -27,7 +27,7 @@ public sealed class JintRuleEngineOfferedEntriesTests(ITestOutputHelper output)
         });
         """;
 
-    private static readonly RulePluginScript Plugin = new("offers", "1.0.0", "1.53", Locks);
+    private static readonly RulePluginScript Plugin = new("offers", "1.0.0", "1.55", Locks);
 
     [Theory]
     [InlineData(20, 500)]

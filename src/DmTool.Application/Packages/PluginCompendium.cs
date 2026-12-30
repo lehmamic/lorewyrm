@@ -42,19 +42,19 @@ public sealed class PluginCompendium(ContentPackImporter importer)
         return new PluginCompendiumImport(imports, problems);
     }
 
-    internal async Task<ReplacementFindings> CheckReplacementsAsync(
+    internal async Task<PackFindings> CheckAcrossPacksAsync(
         PluginManifest manifest,
         string pluginPack,
         IReadOnlyList<ContentPackImport> prepared,
         bool bringsCompendium,
         CancellationToken cancellationToken)
     {
-        var fromPlugin = ReplacementEntry.Of(PluginPackEntrySource.Parse(pluginPack), manifest);
+        var fromPlugin = PackEntry.Of(PluginPackEntrySource.Parse(pluginPack), manifest);
         ContentPackImport[] packs = [.. prepared.Where(import => !import.IsOfRetiredPack)];
-        ReplacementEntry[] incoming = [.. fromPlugin, .. packs.SelectMany(import => import.ReplacementEntries)];
+        PackEntry[] incoming = [.. fromPlugin, .. packs.SelectMany(import => import.PackEntries)];
 
         return bringsCompendium
-            ? await importer.CheckReplacementsAsync(
+            ? await importer.CheckAcrossPacksAsync(
                 manifest.SystemId,
                 incoming,
                 packs.Select(import => import.Parsed.Pack.Id).ToHashSet(),

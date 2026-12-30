@@ -127,7 +127,7 @@ a result must check `options`, not only that the selection exists.
 ## Entries that a choice offers
 
 A pick with `from` also offers entries of content packs, which your plugin cannot name. To lock or suggest them, ask for their ids
-(API `1.53`): name `1.53` in `manifest.json` and set `"offeredEntries": true` there. An older server refuses the package otherwise.
+(API `1.55`): name `1.55` in `manifest.json` and set `"offeredEntries": true` there. An older server refuses the package otherwise.
 
 `request.offered` of `options` and `validateStep` then has, per choice key, the ids of the entries that the app offers. Load what you need
 with `host.entries.get`:
@@ -642,7 +642,7 @@ Generated variants of one item, such as a sword with each bonus, would bury ever
 ## Parts that come from the SRD
 
 The compendium pack in `compendium/` whose main source has the kind `srd` completes the entries of books with the same id. What a book
-lacks, such as a picture, a language of a text, `choices` or a key of `data`, comes from your pack as a whole. Your plugin always gets the
+lacks, such as a picture, a language of a text, `choices`, a `rollTable` or a key of `data`, comes from your pack as a whole. Your plugin always gets the
 completed entry and has nothing to do for it.
 
 - An empty list or object counts as missing. An entry names in `omits` (API 1.49) what it leaves out on purpose:
@@ -823,16 +823,20 @@ without `count` and `feature`, so a choice has one of the two.
 
 - `at` is the id of a rest of the sheet, or of a workflow of the kind `advance` for a change that happens at a level-up. The same id must not
   be both. Only rests are offered on the sheet, so a choice that changes only at a level-up cannot be changed there.
-- `count` is the most new picks on that occasion, counted per list. Without it, all of them may change. The server checks neither the rest nor
-  the amount.
+- `count` is the most new picks on that occasion, shared by all choices of the `list`. When they name different amounts, the most generous one
+  counts, and without `count` all picks may change. The server checks neither the rest nor the amount.
 - `feature` on the choice says at which entry of the pack the sheet shows it. Without it, that is the entry that offers the choice. Name it when
   a class stores what one of its features is about.
-- Choices with the same `list` are one list for the player, such as cantrips that two entries give. The name counts within a character, and
-  the choices offer the same `options` or `from`. In a step of the kind `choices` of a workflow and in `Change choices` they are one field
-  with the name and the text of the first one, the sum of their counts and where each part comes from. Choices of the same entry with other
-  names, such as one per level, are all named. When the choice also names a `feature`, entries of its type that the character gets in a role
-  without a choice stand below the choices of the step, not at each of them. The `limits` of each choice count for the whole list. Every pick
+- Choices with the same `list` are one list for the player, such as cantrips that two entries give. The name counts within a character. The
+  ones that offer the same `options` or `from` are one field in a step of the kind `choices` of a workflow and in `Change choices`, with the
+  name and the text of the first one, the sum of their counts and where each part comes from. Choices of the same entry with other names, such
+  as one per level, are all named. When the choice also names a `feature`, entries of its type that the character gets in a role
+  without a choice stand below the choices of the step, not at each of them. The `limits` of each choice count for the whole field. Every pick
   stays stored under its own choice, and goes when the source of that choice goes.
+- Since API `1.53` choices of one `list` may offer different `options` or `from`, such as one small and one great knot. Each stays a field of
+  its own with only its own options. They share the amount of the list and are changed together in one dialog. New picks are counted per
+  field, so an entry that moves to another field is a new pick there. Name `1.53` in `manifest.json`, because an older server refuses the
+  package.
 - Put `changeAt` or `changes` on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A
   choice that only another workflow offers cannot be changed.
 - An optional choice that the player left empty at creation is not offered later and cannot be changed.
@@ -848,7 +852,7 @@ without `count` and `feature`, so a choice has one of the two.
 - `changesOf(choice)` returns both forms as one list.
 
 `plugin test`, `plugin release` and the upload also refuse an action group that is declared twice, an unknown `at`, the same `at` twice, a
-`feature` that the pack does not have, `changes` together with `changeAt`, and choices of one `list` with different options.
+`feature` that the pack does not have, and `changes` together with `changeAt`.
 
 ## Entries with a level of their own
 
@@ -1111,6 +1115,37 @@ Your plugin has to do the rest:
 - Decide whether bought armor counts as worn.
 
 The test kit reports a shop that cannot give change, as `shopErrors` does.
+
+## Random tables
+
+Since API `1.54` an entry can carry a `rollTable`, which the game master rolls in the compendium. Only the game master rolls, and the app
+puts the result into the loot of a fight or an NPC.
+
+```json
+{
+  "id": "demo:table:drawer",
+  "type": "table",
+  "name": { "en": "Drawer", "de": "Schublade" },
+  "rollTable": {
+    "dice": "1d100",
+    "rows": [
+      { "when": { "min": 1, "max": 60 }, "results": [{ "money": "2d6", "times": 10, "currency": { "en": "buttons", "de": "Knöpfe" } }] },
+      { "when": { "min": 61, "max": 99 }, "results": [{ "entry": "demo:goods:twine", "count": "1d4" }] },
+      { "when": 100, "results": [{ "table": "demo:table:keepsakes", "count": 2 }, { "text": { "en": "A key without a lock" } }] }
+    ]
+  }
+}
+```
+
+- `dice` is rolled once, and `when` of a row is a total or a range `{ "min", "max" }` of totals. A row gives all of its `results`.
+- A result is a `text`, an `entry` with an optional `count`, `money` or a `table` to roll on, `count` times. A count is a number or dice.
+- `money` is dice, `times` multiplies the roll. `currency` is the name as shown, and the money becomes a text in the loot.
+- An entry that the reader has not unlocked, or that no installed pack has, shows only its name or its id.
+- `plugin build`, `pack validate` and the server refuse rows that leave a total out, give one twice or lie outside the dice, dice above
+  100 dice or 1000 sides, a `table` of the same pack that has no `rollTable`, and tables that form a circle. An entry that another pack
+  brings only warns.
+
+Name `1.54` in `manifest.json` when you use it, an older server refuses the package otherwise.
 
 ## Notes in groups
 
@@ -1431,6 +1466,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.53.x` describes API `1.53`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.55.x` describes API `1.55`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

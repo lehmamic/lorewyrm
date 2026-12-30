@@ -19,10 +19,12 @@ import { AppCommandsProvider } from '../app-commands';
 import { CoreAppCommands } from '../app-commands/commands/core-app-commands';
 import { UnsavedInputProvider } from '../app-steering/unsaved-input-context';
 import { CommandBar } from '../command-bar/command-bar';
+import { EncounterQueueProvider } from '../encounters/encounter-queue';
 import { LinkIndexProvider } from '../links/link-index-provider';
 import { NotificationBell } from '../notifications/notification-bell';
 import { OfflineNotice } from '../refresh/offline-notice';
 import { RefreshButton } from '../refresh/refresh-button';
+import { RollResultsProvider } from '../roll-tables/roll-results';
 import { AppPath } from '../routing/app-path';
 import type { AppRouteHandle } from '../routing/context-kind';
 import { useActiveContext } from '../routing/use-active-context';
@@ -59,38 +61,42 @@ export function AppShellLayout({ extension, actions, sideTools = noTools }: AppS
     <AppCommandsProvider>
       <UnsavedInputProvider>
         <LinkIndexProvider campaignId={campaignId} worldId={worldId}>
-          <SideToolsProvider tools={tools}>
-            <CoreAppCommands />
-            {extension}
-            <AppShell
-              header={
-                <AppShellHeader>
-                  <AppShellBrand>
-                    <Link to={AppPath.Dashboard} aria-label={t`Lorewyrm home`}>
-                      <Logo size={LogoSize.Small} variant={isPhone ? LogoVariant.Mark : LogoVariant.Full} />
-                    </Link>
-                  </AppShellBrand>
-                  <AreaNavigation />
-                  <AppShellActions>
-                    <CommandBar />
-                    <ToolsButton />
-                    <RefreshButton />
-                    {actions}
-                    <NotificationBell />
-                    <ProfileMenu />
-                  </AppShellActions>
-                </AppShellHeader>
-              }
-              contextBar={context && <ShellContextBar kind={context} />}
-              toolPanel={<SideToolPanel />}
-              toolRail={<SideToolRail />}
-            >
-              <AppShellMain>
-                <Outlet />
-              </AppShellMain>
-            </AppShell>
-            <OfflineNotice />
-          </SideToolsProvider>
+          <EncounterQueueProvider>
+            <RollResultsProvider campaignId={campaignId}>
+              <SideToolsProvider tools={tools}>
+                <CoreAppCommands />
+                {extension}
+                <AppShell
+                  header={
+                    <AppShellHeader>
+                      <AppShellBrand>
+                        <Link to={AppPath.Dashboard} aria-label={t`Lorewyrm home`}>
+                          <Logo size={LogoSize.Small} variant={isPhone ? LogoVariant.Mark : LogoVariant.Full} />
+                        </Link>
+                      </AppShellBrand>
+                      <AreaNavigation />
+                      <AppShellActions>
+                        <CommandBar />
+                        <ToolsButton />
+                        <RefreshButton />
+                        {actions}
+                        <NotificationBell />
+                        <ProfileMenu />
+                      </AppShellActions>
+                    </AppShellHeader>
+                  }
+                  contextBar={context && <ShellContextBar kind={context} />}
+                  toolPanel={<SideToolPanel />}
+                  toolRail={<SideToolRail />}
+                >
+                  <AppShellMain>
+                    <Outlet />
+                  </AppShellMain>
+                </AppShell>
+                <OfflineNotice />
+              </SideToolsProvider>
+            </RollResultsProvider>
+          </EncounterQueueProvider>
         </LinkIndexProvider>
       </UnsavedInputProvider>
     </AppCommandsProvider>

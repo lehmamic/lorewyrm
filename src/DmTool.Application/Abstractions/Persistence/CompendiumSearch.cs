@@ -16,4 +16,5 @@ public sealed record CompendiumSearch(
     IReadOnlyList<string>? Tags = null,
     IReadOnlyList<string>? AnyTags = null,
     EntryListOrder? Order = null,
-    bool HideUnlisted = false);
+    bool HideUnlisted = false,
+    bool OnlyRollTables = false);

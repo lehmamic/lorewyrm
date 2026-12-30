@@ -25,6 +25,10 @@ npx lorewyrm --help
 `plugin build` and `pack validate` warn on stderr about entries without a description and about entries without a `summary`, the short text of
 popovers, lists and print. Warnings do not change the exit code.
 
+Both commands also check the [random tables](https://github.com/lehmamic/lorewyrm/blob/main/src/packages/plugin-api/README.md#random-tables) and
+warn about an entry that a table names and they do not have, since another pack can bring it. With `--plugin <folder>`, `pack validate`
+knows the entries of the plugin, its `compendium/` included, and fails for a circle or a wrong target across both.
+
 `plugin build` also warns about an entry type of the plugin's entries, `compendium/` included, that
 [`entryTypes`](https://github.com/lehmamic/lorewyrm/blob/main/src/packages/plugin-api/README.md#names-and-icons-of-entry-types)
 does not name, and about a name or plural that lacks a language of the manifest. A content pack alone cannot know these names, so
@@ -125,7 +129,7 @@ see "Brina Tallow"
 is the entry under the heading of the choice, `From …`, or in an equipment step the heading it stands under: `choose "Cantrips" from "Magic Initiate" "Light"`.
 `select`, `choose` and `locked` open a collapsed list and the options that are not available yet by themselves. `choose`, `assign`,
 `dice`, `locked` and `gone` open the closed rows of a step, `see`, `type` and `click` do so only when they miss something.
-Choices with the same `list` are one field: it has the name of the first one, and `from` takes any entry that the field counts
+Choices with the same `list` that offer the same options are one field: it has the name of the first one, and `from` takes any entry that the field counts
 (`Choose 3: 2 from …`), also with the option that opened the choice, such as `from "Calling: Seer"` or `from "Calling"`.
 
 A bonus that is handed out on the tiles of the scores, such as the one of a background, is written like any other: `assign "Ability scores"

@@ -45,7 +45,8 @@ internal static partial class CompendiumQueries
         [GraphQLDescription(
             "Leaves out the entries that their rule plugin or content pack marks as unlisted. "
             + "A search, facet or tag filter shows them nevertheless.")]
-        bool hideUnlisted = false)
+        bool hideUnlisted = false,
+        [GraphQLDescription("Only the entries with a random table.")] bool onlyRollTables = false)
     {
         var scope = onlyUnlocked ? SourceScope.Campaign : ScopeOf(includeOwnBooks, onlyAssigned);
         var page = await mediator.Send(
@@ -61,7 +62,8 @@ internal static partial class CompendiumQueries
                 tags,
                 anyTags,
                 scope,
-                hideUnlisted),
+                hideUnlisted,
+                onlyRollTables),
             cancellationToken);
 
         return OffsetCursor.ToConnection(

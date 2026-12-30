@@ -78,6 +78,32 @@ describe('The core values of a character', () => {
     ]);
   });
 
+  it('have a sign where the plugin asks for one', () => {
+    const { pack } = tidewardens;
+    const withoutPreview = { ...pack, workflows: [] };
+    const signs = characterCoreValues(
+      withoutPreview,
+      { character: draftOf(tidewardens), stats: { values: { grit: 3, tide: 2 } } },
+      localizeTo(Locale.English),
+    );
+    const ofStatblock = statblockCoreValues(
+      withoutPreview,
+      { facts: [], values: { grit: 3, tide: 0 } },
+      localizeTo(Locale.English),
+    );
+
+    expect(pairs(signs.values)).toEqual(
+      expect.arrayContaining([
+        ['Grit', '3'],
+        ['Tide sense', '+2'],
+      ]),
+    );
+    expect(pairs(ofStatblock)).toEqual([
+      ['Grit', '3'],
+      ['Tide sense', '+0'],
+    ]);
+  });
+
   it('are empty without a header', () => {
     const { pack } = testBundle('reed-ferry');
     const source = { character: draftOf(testBundle('reed-ferry')), stats: { values: { reach: 2 } } };

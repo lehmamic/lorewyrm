@@ -80,6 +80,45 @@ export const StyledDescriptionList = styled.dl<{ $layout: DescriptionListLayout 
         }
       }
     `}
+
+  ${({ $layout }) =>
+    $layout === DescriptionListLayout.Beside &&
+    css`
+      grid-template-columns: minmax(0, 1fr);
+
+      & > div {
+        min-width: 0;
+        padding-block: var(--space-2);
+        font-size: var(--font-size-sm);
+        overflow-wrap: anywhere;
+      }
+
+      & > div + div {
+        border-top: var(--border-width) solid var(--divider);
+      }
+
+      /* Inline, so that the value follows the last word of a name that wraps. */
+      & dt,
+      & dd {
+        display: inline;
+      }
+
+      & dt {
+        font-weight: var(--font-weight-medium);
+      }
+
+      & dd {
+        margin-inline-start: var(--space-2);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      @media (pointer: coarse) {
+        & > div:has(button, a) {
+          padding-block: calc((var(--space-12) - var(--space-1) - 1lh) / 2);
+        }
+      }
+    `}
 `;
 
 export const DescriptionItem = styled.div``;

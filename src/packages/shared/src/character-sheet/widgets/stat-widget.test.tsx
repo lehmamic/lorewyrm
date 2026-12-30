@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 
 import type { SheetField } from '@lorewyrm/plugin-api';
@@ -118,4 +119,55 @@ it('never rolls a resource', async () => {
 
   expect(await screen.findByText('2')).toBeVisible();
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});
+
+function renderField(field: Partial<SheetField>, character: Partial<WidgetProps['character']> = {}) {
+  const draft = { systemId: 'x', values: { mastery: 2 }, choices: {}, entries: [], ...character };
+  const stats = { values: { ...draft.values, ...draft.play?.overrides }, texts: { rank: { en: 'Adept' } } };
+  const props = {
+    field: { id: 'mastery', widget: 'number', bind: 'values.mastery', ...field },
+    label: 'Mastery',
+    character: draft,
+    pack: { entries: [] },
+    data: { stats, rolls: [], hasFailed: false },
+    source: { character: draft, stats },
+    localize: (text: { en: string }) => text.en,
+  } as unknown as WidgetProps;
+  render(
+    <Providers>
+      <SheetPlayProvider value={editable}>
+        <StatWidget {...props} />
+      </SheetPlayProvider>
+    </Providers>,
+  );
+}
+
+it.each<[string, Partial<SheetField>, number, string]>([
+  ['a sign when the plugin asks for one', { signed: true }, 2, '+2'],
+  ['a sign for nothing', { signed: true }, 0, '+0'],
+  ['the sign of a negative number', { signed: true }, -1, '−1'],
+  ['no sign without it', {}, 2, '2'],
+  ['no sign when the plugin refuses it', { signed: false }, 2, '2'],
+])('shows a number with %s', async (_, field, mastery, shown) => {
+  renderField(field, { values: { mastery } });
+
+  expect(await screen.findByText(shown)).toBeVisible();
+});
+
+it('keeps the sign of a number changed by hand and offers the plain number to change', async () => {
+  const user = userEvent.setup();
+  renderField({ signed: true, edit: 'override' }, { play: { overrides: { mastery: 4 } } });
+
+  expect(await screen.findByText('+4')).toBeVisible();
+  expect(screen.getByText('Changed by hand')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Change Mastery' }));
+  expect(await screen.findByRole('spinbutton', { name: 'Mastery' })).toHaveValue('4');
+});
+
+it('leaves a text as it is, and a missing number too', async () => {
+  renderField({ signed: true, bind: 'texts.rank' });
+  renderField({ signed: true, bind: 'values.unknown' });
+
+  expect(await screen.findByText('Adept')).toBeVisible();
+  expect(await screen.findByText('—')).toBeVisible();
 });

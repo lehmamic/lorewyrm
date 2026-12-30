@@ -364,6 +364,13 @@ describe('steps in a browser', () => {
     expect((await run('goto /cards', 'aligned button "Inside" button "Lower"')).isOk).toBe(false);
   }, 30_000);
 
+  it('tells whether an element starts directly right of another', async () => {
+    expect((await run('goto /cards', 'beside button "On" button "Off" 12')).isOk).toBe(true);
+    expect((await run('goto /cards', 'beside button "Off" button "On" 12')).isOk).toBe(false);
+    expect((await run('goto /cards', 'beside button "Inside" button "Lower" 12')).isOk).toBe(false);
+    expect((await run('goto /layout', 'beside button "Top" button "Far down" 12')).isOk).toBe(false);
+  }, 40_000);
+
   it('tells whether two elements start at the same left edge', async () => {
     expect((await run('goto /layout', 'flush button "Top" button "Far down"')).isOk).toBe(true);
     expect((await run('goto /layout', 'flush button "Top" button "Padded"')).isOk).toBe(false);

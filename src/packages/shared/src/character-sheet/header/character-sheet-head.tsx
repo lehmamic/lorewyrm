@@ -13,7 +13,6 @@ import { shownFields } from '../sheet-content';
 import { useSheetPlay } from '../sheet-play';
 import { type SheetContext, SheetSection, SheetSectionFields, type SheetSectionLevel } from '../sheet-section';
 import { HeadContext } from './head-context';
-import { HeadFrame } from './head-frame.styled';
 import { HitPointCard } from './hit-point-card';
 import { IdentityLine } from './identity-line';
 import { LevelProgress } from './level-progress';
@@ -80,15 +79,17 @@ export function CharacterSheetHead({ header, level, ...context }: CharacterSheet
     if (section === progress) {
       return <ProgressSection section={inHeader(section)} level={level} {...context} />;
     }
-    const content = <SheetSection section={inHeader(section)} level={level} {...context} />;
-    return section.fields.some(({ widget }) => framedWidgets.has(widget)) ? <HeadFrame>{content}</HeadFrame> : content;
+    return <SheetSection section={inHeader(section)} level={level} {...context} />;
   };
+  const isFramed = (section: SheetSectionData) =>
+    section !== identity && section !== progress && section.fields.some(({ widget }) => framedWidgets.has(widget));
 
   return (
     <SheetHead
       layout={layout}
       coverUrl={head?.parts.coverUrl}
       sections={new Map(sections.map((section) => [section.id, drawn(section)]))}
+      framed={new Set(sections.filter(isFramed).map(({ id }) => id))}
       parts={{
         avatar: head?.parts.avatar,
         name: head?.parts.name,

@@ -2189,6 +2189,10 @@
           "description": "How the value can be changed: as an override of the calculation, or as a value tracked while playing.",
           "enum": ["override", "play"]
         },
+        "signed": {
+          "description": "Widgets number, stat, resource and text: writes the sign of a number, such as +2, on the sheet, in its overviews and in print. Since API 1.51.",
+          "type": "boolean"
+        },
         "action": { "$ref": "#/$defs/Roll" },
         "itemState": { "$ref": "#/$defs/ItemState" }
       }

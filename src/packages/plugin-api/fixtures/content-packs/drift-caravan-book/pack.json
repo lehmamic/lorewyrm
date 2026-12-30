@@ -1,0 +1,133 @@
+{
+  "manifest": {
+    "id": "drift-caravan-tales",
+    "system": "drift-caravan",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "drift-caravan-book",
+        "kind": "book",
+        "name": {
+          "en": "Caravan tales (fixture)",
+          "de": "Karawanengeschichten (Fixture)"
+        },
+        "license": "proprietary"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "drift-caravan:goods:star-chart",
+      "type": "goods",
+      "name": {
+        "en": "Star chart",
+        "de": "Sternenkarte"
+      },
+      "summary": {
+        "en": "Shows a route that only works at night.",
+        "de": "Zeigt eine Route, die nur nachts führt."
+      },
+      "description": {
+        "en": "Shows a route that only works at night.",
+        "de": "Zeigt eine Route, die nur nachts führt."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-book"
+        }
+      ]
+    },
+    {
+      "id": "drift-caravan:chance-table:captains-chest",
+      "type": "chance-table",
+      "name": {
+        "en": "Captain's chest",
+        "de": "Truhe der Karawanenführerin"
+      },
+      "summary": {
+        "en": "The chest a caravan captain kept shut.",
+        "de": "Die Truhe, die eine Karawanenführerin verschlossen hielt."
+      },
+      "description": {
+        "en": "The chest a caravan captain kept shut.",
+        "de": "Die Truhe, die eine Karawanenführerin verschlossen hielt."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-book"
+        }
+      ],
+      "rollTable": {
+        "dice": "1d3",
+        "rows": [
+          {
+            "when": 1,
+            "results": [
+              {
+                "entry": "drift-caravan:goods:star-chart"
+              }
+            ]
+          },
+          {
+            "when": 2,
+            "results": [
+              {
+                "money": "5d6",
+                "times": 10,
+                "currency": {
+                  "en": "MK",
+                  "de": "MK"
+                }
+              }
+            ]
+          },
+          {
+            "when": 3,
+            "results": [
+              {
+                "table": "drift-caravan:chance-table:trinkets",
+                "count": 2
+              },
+              {
+                "text": {
+                  "en": "A sealed contract",
+                  "de": "Ein versiegelter Vertrag"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "books": [
+    {
+      "source": "drift-caravan-book",
+      "chapters": [
+        {
+          "id": "treasures",
+          "title": {
+            "en": "Treasures",
+            "de": "Schätze"
+          },
+          "sections": [
+            {
+              "id": "buried",
+              "title": {
+                "en": "Buried loads",
+                "de": "Verschüttete Ladungen"
+              },
+              "text": {
+                "en": "When the drovers dig, roll on the [caravan hoard](entry:drift-caravan:chance-table:hoard). The [captain's chest](entry:drift-caravan:chance-table:captains-chest) is only found once.",
+                "de": "Wenn die Treiber graben, würfle auf den [Karawanenschatz](entry:drift-caravan:chance-table:hoard). Die [Truhe der Karawanenführerin](entry:drift-caravan:chance-table:captains-chest) findet sich nur einmal."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

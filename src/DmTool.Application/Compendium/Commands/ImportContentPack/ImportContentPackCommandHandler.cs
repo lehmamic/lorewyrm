@@ -17,10 +17,10 @@ public sealed class ImportContentPackCommandHandler(
         using var held = await writeLock.AcquireAsync(cancellationToken);
         var import = await importer.PrepareAsync(command, rules: null, cancellationToken);
         var findings = import.IsOfRetiredPack
-            ? ReplacementFindings.None
-            : await importer.CheckReplacementsAsync(
+            ? PackFindings.None
+            : await importer.CheckAcrossPacksAsync(
                 import.Parsed.Pack.SystemId,
-                [.. import.ReplacementEntries],
+                [.. import.PackEntries],
                 new HashSet<ContentPackId> { import.Parsed.Pack.Id },
                 includeInstalledPlugin: true,
                 cancellationToken);

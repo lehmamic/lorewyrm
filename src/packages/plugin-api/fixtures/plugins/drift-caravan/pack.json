@@ -958,5 +958,71 @@
       ],
       "sort": ["weight"]
     }
+  },
+  "entryTypes": [
+    {
+      "type": "creature",
+      "name": {
+        "en": "Creature",
+        "de": "Kreatur"
+      },
+      "plural": {
+        "en": "Creatures",
+        "de": "Kreaturen"
+      }
+    },
+    {
+      "type": "goods",
+      "name": {
+        "en": "Trade good",
+        "de": "Handelsware"
+      },
+      "plural": {
+        "en": "Trade goods",
+        "de": "Handelswaren"
+      }
+    },
+    {
+      "type": "chance-table",
+      "name": {
+        "en": "Chance table",
+        "de": "Zufallstabelle"
+      },
+      "plural": {
+        "en": "Chance tables",
+        "de": "Zufallstabellen"
+      }
+    }
+  ],
+  "loot": {
+    "entryTypes": ["goods"]
+  },
+  "statblock": {
+    "entryTypes": ["creature"],
+    "fields": [
+      {
+        "id": "grit",
+        "label": {
+          "en": "Grit",
+          "de": "Zähigkeit"
+        },
+        "widget": "number",
+        "min": 0,
+        "max": 99,
+        "default": 4
+      },
+      {
+        "id": "harm",
+        "label": {
+          "en": "Harm",
+          "de": "Schaden"
+        },
+        "widget": "text",
+        "placeholder": {
+          "en": "1d6",
+          "de": "1W6"
+        }
+      }
+    ]
   }
 }

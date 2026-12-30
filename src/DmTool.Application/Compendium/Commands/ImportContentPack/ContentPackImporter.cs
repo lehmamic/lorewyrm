@@ -110,9 +110,9 @@ public sealed class ContentPackImporter(
             });
     }
 
-    internal async Task<ReplacementFindings> CheckReplacementsAsync(
+    internal async Task<PackFindings> CheckAcrossPacksAsync(
         RuleSystemId systemId,
-        IReadOnlyCollection<ReplacementEntry> incoming,
+        IReadOnlyCollection<PackEntry> incoming,
         IReadOnlySet<ContentPackId> replacedPacks,
         bool includeInstalledPlugin,
         CancellationToken cancellationToken)
@@ -120,23 +120,29 @@ public sealed class ContentPackImporter(
         var plugin = includeInstalledPlugin
             ? (await plugins.ResolveLatestForSystemAsync(systemId, cancellationToken)).Plugin
             : null;
-        ReplacementEntry[] pluginEntries = plugin is null
+        PackEntry[] pluginEntries = plugin is null
             ? []
-            : [.. ReplacementEntry.Of(PluginPackEntrySource.Of(plugin), plugin.Manifest)];
+            : [.. PackEntry.Of(PluginPackEntrySource.Of(plugin), plugin.Manifest)];
         var stored = await compendium.ListReplacementsAsync(systemId, [], cancellationToken);
 
-        return stored.Claims.Count == 0 && incoming.Concat(pluginEntries).All(entry => entry.Replaces.Count == 0)
-            ? ReplacementFindings.None
-            : ReplacementRules.Check(
-                incoming, [.. pluginEntries, .. await ListActiveAsync(systemId, replacedPacks, cancellationToken)]);
+        if (stored.Claims.Count == 0
+            && incoming.All(entry => entry.RollTable is null)
+            && incoming.Concat(pluginEntries).All(entry => entry.Replaces.Count == 0))
+        {
+            return PackFindings.None;
+        }
+
+        PackEntry[] installed = [.. pluginEntries, .. await ListActiveAsync(systemId, replacedPacks, cancellationToken)];
+        return ReplacementRules.Check(incoming, installed).And(RollTableRules.Check(incoming, installed));
     }
 
-    private async Task<IEnumerable<ReplacementEntry>> ListActiveAsync(
+    private async Task<IEnumerable<PackEntry>> ListActiveAsync(
         RuleSystemId systemId, IReadOnlySet<ContentPackId> replacedPacks, CancellationToken cancellationToken) =>
         (await compendium.ListBySystemAsync(systemId, cancellationToken))
             .SelectMany(entry => entry.Layers
                 .Where(layer => !layer.IsRemoved && !replacedPacks.Contains(layer.PackId))
-                .Select(layer => new ReplacementEntry(entry.Id, $"the content pack {layer.PackId}", layer.Replaces)));
+                .Select(layer => new PackEntry(
+                    entry.Id, $"the content pack {layer.PackId}", layer.Replaces, layer.Rules.RollTable)));
 
     private async Task<IReadOnlyList<RuleConflictResponse>> FindRuleConflictsAsync(
         ContentPack pack,

@@ -108,10 +108,10 @@ public sealed class UploadPackageCommandHandler(
         }
 
         var findings = import.IsOfRetiredPack
-            ? ReplacementFindings.None
-            : await importer.CheckReplacementsAsync(
+            ? PackFindings.None
+            : await importer.CheckAcrossPacksAsync(
                 import.Parsed.Pack.SystemId,
-                [.. import.ReplacementEntries],
+                [.. import.PackEntries],
                 new HashSet<ContentPackId> { import.Parsed.Pack.Id },
                 includeInstalledPlugin: true,
                 cancellationToken);
@@ -168,7 +168,7 @@ public sealed class UploadPackageCommandHandler(
         var installed = await plugins.ListBySystemAsync(manifest.SystemId, cancellationToken);
         var bringsCompendium = updates.BringsCompendium(manifest.Version, installed);
         IReadOnlyList<ContentPackImport> imports = bringsCompendium ? prepared : [];
-        var findings = await compendium.CheckReplacementsAsync(
+        var findings = await compendium.CheckAcrossPacksAsync(
             manifest, install.Pack, prepared, bringsCompendium, cancellationToken);
         EnsureAccepted(findings);
         EnsureNoConflicts([plugin.Conflict, .. imports.Select(import => import.Conflict)]);
@@ -273,7 +273,7 @@ public sealed class UploadPackageCommandHandler(
             : ImportStatus.Updated;
     }
 
-    private static void EnsureAccepted(ReplacementFindings findings)
+    private static void EnsureAccepted(PackFindings findings)
     {
         if (findings.Problems.Count > 0)
         {

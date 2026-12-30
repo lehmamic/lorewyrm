@@ -64,7 +64,8 @@ internal sealed class EntryCompleter
             CompleteRule(EntryPart.Prerequisites, own.Prerequisites, srd.Prerequisites),
             CompleteRule(EntryPart.Params, own.Params, srd.Params),
             CompleteRule(EntryPart.Capacity, own.Capacity, srd.Capacity),
-            CompleteRule(EntryPart.Contents, own.Contents, srd.Contents));
+            CompleteRule(EntryPart.Contents, own.Contents, srd.Contents),
+            CompleteRule(EntryPart.RollTable, own.RollTable, srd.RollTable));
     }
 
     private string? CompleteRule(string part, string? own, string? srd) => Choose(part, own, srd, IsMissing);

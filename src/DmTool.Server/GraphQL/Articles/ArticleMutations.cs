@@ -1,5 +1,6 @@
 using DmTool.Application.Articles;
 using DmTool.Application.Articles.Commands.AssignArticleLanguage;
+using DmTool.Application.Articles.Commands.ChangeNpcLoot;
 using DmTool.Application.Articles.Commands.ChangeNpcVitals;
 using DmTool.Application.Articles.Commands.CreateArticle;
 using DmTool.Application.Articles.Commands.DeleteArticle;
@@ -130,6 +131,17 @@ internal static partial class ArticleMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         ArticleModel.From(await mediator.Send(new SetNpcStatblockCommand(id, statblock), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Adds and removes loot of an NPC, so that changes made meanwhile stay. "
+        + "Takes out the last item equal to each one in `remove` (entry or text and count), then appends `add`.")]
+    public static async Task<ArticleModel> ChangeNpcLootAsync(
+        [ID("Article")] ArticleId id,
+        IReadOnlyList<LootItemData>? add,
+        IReadOnlyList<LootItemData>? remove,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        ArticleModel.From(await mediator.Send(new ChangeNpcLootCommand(id, add ?? [], remove ?? []), cancellationToken));
 
     [Error<ValidationError>]
     [GraphQLDescription("Replaces hit points and conditions of an NPC. A running fight shows the same values. Everything else stays as it is.")]

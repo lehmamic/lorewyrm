@@ -131,7 +131,7 @@ comes from the SRD, for everyone who has the book open:
 | Part | Name in `omits` |
 |---|---|
 | Picture, tags, word forms, list forms | `image`, `tags`, `wordForms`, `listForms` |
-| Rule parts | `choices`, `grants`, `rolls`, `progression`, `prerequisites`, `params`, `capacity`, `contents` |
+| Rule parts | `choices`, `grants`, `rolls`, `progression`, `prerequisites`, `params`, `capacity`, `contents`, `rollTable` |
 | Each top-level key of `data`, with its facet | `data.<key>`, or `data` for all |
 | Each language of a text | `name.<language>`, `description.<language>`, `summary.<language>`, or without a language for all |
 
@@ -151,6 +151,19 @@ comes from the SRD, for everyone who has the book open:
 - Characters are calculated again when a part from the SRD changes.
 
 `lorewyrm plugin preview --with <pack>` and `lorewyrm pack check-options` complete the entries in the same way. `omits` needs plugin API 1.49.
+
+### Random tables
+
+An entry with a `rollTable` is a table that the game master rolls in the compendium, and the result goes into loot. The shape and an example
+are in the [plugin API](../src/packages/plugin-api/README.md#random-tables). This needs plugin API 1.54.
+
+`pack validate` and the server refuse a table whose rows do not cover the dice exactly once, dice above the limits and tables that form a
+circle. A table may name entries of another pack:
+
+- `pack validate` warns about an entry that the pack does not have. With `--plugin <folder>` it knows the entries of the plugin, and it
+  refuses a circle or a wrong target across both.
+- The server compares with the installed packs. An entry that none has, or a `table` target without a `rollTable`, is a warning of the
+  upload, and a circle across packs is refused.
 
 ### Rename an entry
 

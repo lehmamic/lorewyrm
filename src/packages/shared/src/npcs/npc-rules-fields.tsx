@@ -1,14 +1,18 @@
 import { useLingui } from '@lingui/react/macro';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { graphql } from 'react-relay';
 
-import { Alert, Heading, HeadingSize, Spinner, Text, TextColor, Tone } from '@lorewyrm/design-system';
+import { Alert, dismissToast, Heading, HeadingSize, Spinner, Text, TextColor, Tone } from '@lorewyrm/design-system';
 
 import { useEntryNames } from '../compendium/use-entry-names';
 import { LootEditor } from '../loot/loot-editor';
 import { labelledLoot } from '../loot/loot-item';
 import { QueryBoundary } from '../relay/query-boundary';
 import { useRevisitedQuery } from '../relay/use-revisited-query';
+import { lootItemsOfHanded, withoutLoot } from '../roll-tables/loot-changes';
+import type { LootTarget } from '../roll-tables/loot-target';
+import { RollControls } from '../roll-tables/roll-table.styled';
+import { RollTableButton } from '../roll-tables/roll-table-button';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import { useRules } from '../rule-engine/use-rules';
 import type { npcRulesFieldsQuery } from './__generated__/npcRulesFieldsQuery.graphql';
@@ -66,6 +70,38 @@ function LoadedFields({ campaignId, draft, chosenEntryId, isCompanion, onChange 
     [campaignId, pack, systemId],
   );
 
+  // An undo comes later, when the draft may have changed.
+  const latestLoot = useRef(draft.loot);
+  useEffect(() => {
+    latestLoot.current = draft.loot;
+  }, [draft.loot]);
+  const changeLoot = (to: (current: NpcDraft['loot']) => NpcDraft['loot']) => {
+    latestLoot.current = to(latestLoot.current);
+    onChange({ loot: latestLoot.current });
+  };
+  // Why: once the form is closed, an undo would only change a draft that is gone.
+  const undoToastId = useRef<string | null>(null);
+  useEffect(
+    () => () => {
+      if (undoToastId.current) {
+        dismissToast(undoToastId.current);
+      }
+    },
+    [],
+  );
+  const rollTarget: LootTarget = {
+    id: 'npc-draft',
+    onUndoShown: (toastId) => {
+      undoToastId.current = toastId;
+    },
+    name: t`This NPC`,
+    add: (items) => {
+      const added = lootItemsOfHanded(items, null);
+      changeLoot((current) => [...current, ...added]);
+      return Promise.resolve(() => Promise.resolve(changeLoot((current) => withoutLoot(current, added))));
+    },
+  };
+
   if (!campaign) {
     return null;
   }
@@ -106,6 +142,14 @@ function LoadedFields({ campaignId, draft, chosenEntryId, isCompanion, onChange 
           items={loot.map((item) => labelledLoot(item, names))}
           onChange={(next) => onChange({ loot: next })}
         />
+        <RollControls>
+          <RollTableButton
+            commandId="npc.rollTable"
+            campaignId={campaignId}
+            systemId={systemId}
+            targets={{ kind: 'direct', target: rollTarget }}
+          />
+        </RollControls>
       </NpcSection>
     </>
   );

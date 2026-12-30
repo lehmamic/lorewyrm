@@ -22,6 +22,10 @@ public sealed record NpcDetails
 
     public NpcDetails WithStatblock(NpcStatblock? statblock) => new(statblock, Loot.Value);
 
+    public NpcDetails WithChangedLoot(
+        IReadOnlyList<LootItem> remove, IReadOnlyList<LootItem> add, Func<CompendiumEntryId, CompendiumEntryId> currentId) =>
+        new(Statblock?.Value, LootChange.Apply(Loot.Value, remove, item => item.Renamed(currentId), add));
+
     internal NpcDetails WithEntryReferences(EntryReferenceMap map)
     {
         var statblock = Statblock?.Value is { EntryId: { } entryId } kept

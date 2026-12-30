@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { LocalDate } from '@js-joda/core';
 
+import { headingSlugs } from '@lorewyrm/markdown-headings';
 import {
   type BookContent,
   type BookSection,
@@ -107,7 +108,7 @@ export function contentPackProblems(directory: string): string[] {
     if (!sources.has(book.source)) {
       problems.push(`${book.source}: the source ${book.source} is not declared in the manifest`);
     }
-    problems.push(...bookProblems(directory, book, manifest.languages));
+    problems.push(...bookProblems(directory, book, manifest));
   }
 
   return problems;
@@ -130,7 +131,8 @@ function isPublicationDate(text: string): boolean {
   }
 }
 
-function bookProblems(directory: string, book: BookContent, languages: string[]): string[] {
+function bookProblems(directory: string, book: BookContent, manifest: ContentPackManifest): string[] {
+  const { languages } = manifest;
   const problems: string[] = [];
   const chapters = book.chapters.map((chapter) => chapter.id);
   for (const chapter of duplicates(chapters)) {
@@ -142,6 +144,7 @@ function bookProblems(directory: string, book: BookContent, languages: string[])
     problems.push(`${book.source}:${section}: duplicate section`);
   }
 
+  const headingProblem = headingCheck(book, manifest.originalLanguage);
   for (const chapter of book.chapters) {
     for (const section of chapter.sections) {
       const where = `${book.source}:${chapter.id}/${section.id}`;
@@ -153,32 +156,79 @@ function bookProblems(directory: string, book: BookContent, languages: string[])
           problems.push(`${where}: the text has no ${language} text`);
         }
       }
-      problems.push(...targetProblems(directory, where, section, new Set(sections)));
+      problems.push(...targetProblems(directory, where, section, new Set(sections), headingProblem));
     }
   }
   return problems;
 }
 
-function targetProblems(directory: string, where: string, section: BookSection, sections: Set<string>): string[] {
-  const targets = new Set(
-    Object.values(section.text as Record<string, string>).flatMap((text) =>
-      [...text.matchAll(markdownTarget)].map((match) => `${match[1]}${match[2]}`),
+type HeadingProblem = (path: string, language: string, slug: string) => string | null;
+
+// The language of the text the reader shows without the heading, or null when it has it.
+function headingCheck(book: BookContent, originalLanguage: string): HeadingProblem {
+  const texts = new Map(
+    book.chapters.flatMap((chapter) =>
+      chapter.sections.map((section) => [`${chapter.id}/${section.id}`, section.text as Record<string, string>]),
     ),
   );
-  return [...targets].flatMap((target) => {
-    if (target.startsWith('!')) {
-      return target.startsWith('!images/')
-        ? imageProblems(directory, where, target.slice('!images/'.length))
-        : [`${where}: the image ${target.slice(1)} must be a file in images/`];
-    }
+  const slugs = new Map<string, string[]>();
+
+  return (path, language, slug) => {
+    const text = texts.get(path)!;
+    const filled = Object.keys(text).filter((candidate) => text[candidate]!.trim());
+    const shown =
+      [language, language.split('-')[0]!, originalLanguage, 'en'].find((candidate) => filled.includes(candidate)) ??
+      filled.sort()[0]!;
+    const key = `${path} ${shown}`;
+    const found = slugs.get(key) ?? headingSlugs(text[shown] ?? '');
+    slugs.set(key, found);
+    return slug && found.includes(slug) ? null : shown;
+  };
+}
+
+function decoded(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
+function targetProblems(
+  directory: string,
+  where: string,
+  section: BookSection,
+  sections: Set<string>,
+  headingProblem: HeadingProblem,
+): string[] {
+  const targets = Object.entries(section.text as Record<string, string>).flatMap(([language, text]) =>
+    [...text.matchAll(markdownTarget)].map((match) => ({ language, target: `${match[1]}${match[2]}` })),
+  );
+  const images = new Set(targets.map(({ target }) => target).filter((target) => target.startsWith('!')));
+  const problems = targets.flatMap(({ language, target }) => {
     if (target.startsWith('entry:') && !isEntryId(target.slice('entry:'.length))) {
       return [`${where}: ${target} is no link to a compendium entry`];
     }
-    if (target.startsWith('section:') && !sections.has(target.slice('section:'.length))) {
+    if (!target.startsWith('section:')) {
+      return [];
+    }
+
+    const [path = '', ...rest] = target.slice('section:'.length).split('#');
+    if (!sections.has(path)) {
       return [`${where}: ${target} links to no section of the book`];
     }
-    return [];
+    const checked = rest.length > 0 ? headingProblem(path, language, decoded(rest.join('#'))) : null;
+    return checked ? [`${where}: ${target} links to no heading of the '${checked}' text of the section`] : [];
   });
+
+  return [
+    ...[...images].flatMap((target) =>
+      target.startsWith('!images/')
+        ? imageProblems(directory, where, target.slice('!images/'.length))
+        : [`${where}: the image ${target.slice(1)} must be a file in images/`],
+    ),
+    ...new Set(problems),
+  ];
 }
 
 function imageProblems(directory: string, where: string, image: string): string[] {
@@ -203,11 +253,15 @@ function missingLanguage(entry: Entry, language: string): string[] {
   ];
 }
 
+export function invalidContentPack(directory: string, problems: readonly string[]): Error {
+  return new Error(
+    `The content pack in ${displayPath(directory)} is invalid:\n${problems.map((problem) => `- ${problem}`).join('\n')}`,
+  );
+}
+
 export function requireValidContentPack(directory: string): void {
   const problems = contentPackProblems(directory);
   if (problems.length > 0) {
-    throw new Error(
-      `The content pack in ${displayPath(directory)} is invalid:\n${problems.map((problem) => `- ${problem}`).join('\n')}`,
-    );
+    throw invalidContentPack(directory, problems);
   }
 }

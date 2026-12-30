@@ -859,8 +859,8 @@ msgid "A version appears here when a rule plugin is uploaded to the server."
 msgstr "A version appears here when a rule plugin is uploaded to the server."
 
 #: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
-msgid "A version can go when no campaign stands on its major version any more. Deleted campaigns count as long as they can be restored. Its number and checksum are kept, so nobody can install other content under the same number."
-msgstr "A version can go when no campaign stands on its major version any more. Deleted campaigns count as long as they can be restored. Its number and checksum are kept, so nobody can install other content under the same number."
+msgid "A version can go when no campaign stands on its major version any more, or when a higher version of the same major replaces it. Replaced versions go by themselves as soon as nothing needs them. Deleted campaigns count as long as they can be restored. Its number and checksum are kept, so nobody can install other content under the same number."
+msgstr "A version can go when no campaign stands on its major version any more, or when a higher version of the same major replaces it. Replaced versions go by themselves as soon as nothing needs them. Deleted campaigns count as long as they can be restored. Its number and checksum are kept, so nobody can install other content under the same number."
 
 #: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 msgid "A wide cover picture of this character from a tabletop role-playing game."
@@ -2026,6 +2026,7 @@ msgid "Character page"
 msgstr "Character page"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
+#: src/packages/shared/src/npcs/npc-peek-sheet.tsx
 #: src/packages/shared/src/npcs/npc-sheet.tsx
 #: src/packages/shared/src/npcs/use-npc-statblock-name.ts
 #: src/packages/shared/src/print/sheet/print-sheet-fallback.tsx
@@ -2391,6 +2392,7 @@ msgid "Compendium entry"
 msgstr "Compendium entry"
 
 #: src/packages/shared/src/compendium/use-entry-view.ts
+#: src/packages/shared/src/compendium/use-term-lists.ts
 msgid "Components"
 msgstr "Components"
 
@@ -2848,8 +2850,8 @@ msgid "Delete this world"
 msgstr "Delete this world"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
-msgid "Delete what nothing uses any more. Nothing is ever deleted by itself, and every deletion is logged. What is still used stays until you choose a replacement for it: open it to see where. Each number counts objects: an object counts once per place, however often it names an entry, also in the state that taking back a migration would restore."
-msgstr "Delete what nothing uses any more. Nothing is ever deleted by itself, and every deletion is logged. What is still used stays until you choose a replacement for it: open it to see where. Each number counts objects: an object counts once per place, however often it names an entry, also in the state that taking back a migration would restore."
+msgid "Delete what nothing uses any more. Only replaced versions of rule systems are deleted by themselves, and every deletion is logged. What is still used stays until you choose a replacement for it: open it to see where. Each number counts objects: an object counts once per place, however often it names an entry, also in the state that taking back a migration would restore."
+msgstr "Delete what nothing uses any more. Only replaced versions of rule systems are deleted by themselves, and every deletion is logged. What is still used stays until you choose a replacement for it: open it to see where. Each number counts objects: an object counts once per place, however often it names an entry, also in the state that taking back a migration would restore."
 
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Delete world"
@@ -3864,6 +3866,10 @@ msgstr "Go to world wiki"
 msgid "Go to worlds"
 msgstr "Go to worlds"
 
+#: src/packages/shared/src/extensions/use-superseded-reason.ts
+msgid "Goes by itself when the characters and stat blocks are converted."
+msgstr "Goes by itself when the characters and stat blocks are converted."
+
 #: src/packages/shared/src/npcs/npc-group.tsx
 msgid "Group"
 msgstr "Group"
@@ -4310,6 +4316,14 @@ msgstr "Keep editing"
 #: src/packages/shared/src/characters/npc-return-alert.tsx
 msgid "Keep the character"
 msgstr "Keep the character"
+
+#: src/packages/shared/src/extensions/use-superseded-reason.ts
+msgid "Kept because it is not known which version the newest Studio can run."
+msgstr "Kept because it is not known which version the newest Studio can run."
+
+#: src/packages/shared/src/extensions/use-superseded-reason.ts
+msgid "Kept for Studio {keptForStudio}, which cannot run a newer version yet."
+msgstr "Kept for Studio {keptForStudio}, which cannot run a newer version yet."
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
@@ -5084,6 +5098,7 @@ msgstr "New secret"
 
 #: src/packages/shared/src/app-commands/commands/session-commands.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+#: src/packages/shared/src/session-run/run-from-here.tsx
 #: src/packages/shared/src/sessions/new-session.tsx
 msgid "New session"
 msgstr "New session"
@@ -7237,6 +7252,10 @@ msgstr "Replaced by"
 msgid "Replaced by {replacementName}"
 msgstr "Replaced by {replacementName}"
 
+#: src/packages/shared/src/extensions/use-superseded-reason.ts
+msgid "Replaced by a newer version, goes by itself soon."
+msgstr "Replaced by a newer version, goes by itself soon."
+
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "Replaced ids"
 msgstr "Replaced ids"
@@ -7563,6 +7582,14 @@ msgstr "Rules"
 #: src/packages/shared/src/npcs/use-npc-labels.ts
 msgid "Rumours"
 msgstr "Rumours"
+
+#: src/packages/shared/src/session-run/run-from-here.tsx
+msgid "Run from here"
+msgstr "Run from here"
+
+#: src/packages/shared/src/session-run/run-from-here.tsx
+msgid "Run from here: {name}"
+msgstr "Run from here: {name}"
 
 #: src/packages/shared/src/session-run/scene-encounters.tsx
 msgid "Run initiative"
@@ -7968,7 +7995,7 @@ msgstr "Server"
 msgid "Session"
 msgstr "Session"
 
-#: src/packages/shared/src/sessions/new-session.tsx
+#: src/packages/shared/src/sessions/use-next-session-title.ts
 msgid "Session {number}"
 msgstr "Session {number}"
 
@@ -8354,6 +8381,7 @@ msgstr "Starting money: {sum}"
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/links/use-target-kind-label.ts
 #: src/packages/shared/src/migrations/use-migration-labels.ts
+#: src/packages/shared/src/npcs/npc-peek-sheet.tsx
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/npcs/npc-view.tsx
@@ -9976,6 +10004,10 @@ msgstr "Where to"
 #: src/packages/shared/src/loot/loot-search.tsx
 msgid "Which item is «{entered}»?"
 msgstr "Which item is «{entered}»?"
+
+#: src/packages/shared/src/session-run/run-from-here.tsx
+msgid "Which session?"
+msgstr "Which session?"
 
 #: src/packages/shared/src/roll-tables/roll-table.tsx
 msgid "Who can get this could not be loaded"

@@ -1,6 +1,6 @@
 import { css, styled } from 'next-yak';
 
-import { mainArea } from '@lorewyrm/design-system';
+import { mainArea, viewport } from '@lorewyrm/design-system';
 
 import { sheetColumnsWidth } from './sheet-columns-width';
 
@@ -24,6 +24,14 @@ export const TabsScroller = styled.div`
   top: var(--layout-shell-top-height, var(--layout-header-height, 0px));
   z-index: 1;
   background: var(--sheet-surface, var(--bg));
+
+  @media ${viewport.fromTablet} {
+    & > [role='tablist'] {
+      flex-wrap: wrap;
+      row-gap: 0;
+      overflow-x: visible;
+    }
+  }
 `;
 
 export const SheetHeader = styled.div`

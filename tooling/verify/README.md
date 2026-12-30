@@ -20,6 +20,7 @@ Starts an isolated app from this checkout (server, MongoDB, mail and web app wit
 | `recorder.ts` | Console and network of a page |
 | `report.ts` | The result of a drive and its steps |
 | `journeys.ts` | Reads the steps blocks of the feature map in `.claude/skills/verify/features/` |
+| `studio-release.ts` | The stand-in for the newest release of the Studio on GitHub, which decides which plugin versions stay |
 | `issuer.ts` | The stand-in for Keycloak, the three people and the client `lorewyrm-publisher` |
 | `instance.ts` | What is running, `.verify/run/instance.json` |
 

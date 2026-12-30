@@ -96,6 +96,15 @@ answer /create#flag[^}]+red/
 refused "cannot be changed after the character was created" graphql mutation { changeCharacterChoices(input: { id: "<wilma>", changes: [{ key: "create#flag", selection: "{\"options\":[\"blue\"]}" }] }) { errors { ... on Error { message } } } }
 ```
 
+- **The former version is gone.** The published Studio can run neither of the two, so nothing keeps it.
+
+```steps admin
+signin
+goto /admin/extensions/plugins/tin-harbour
+text row /^1\.1\.0/ "Active"
+gone row /^1\.0\.0/
+```
+
 ## Gotchas
 
 - `salt-ledger` asks such a choice too, but its former version is not in the repository.

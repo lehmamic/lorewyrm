@@ -1,9 +1,9 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
-import type { ContentPack, Entry, PluginPack } from '@lorewyrm/plugin-api';
+import type { ContentPack, ContentSource, Entry, PluginPack } from '@lorewyrm/plugin-api';
 
 import packageJson from '../package.json' with { type: 'json' };
 import { runCli } from './run-cli.ts';
@@ -111,6 +111,7 @@ describe('runCli', () => {
     [['inspect', 'one', 'two'], 'Unexpected argument two'],
     [['inspect', 'one', '--with'], 'Usage: lorewyrm inspect'],
     [['pack', 'validate'], 'Usage: lorewyrm pack validate'],
+    [['pack', 'validate', contentPack, '--details'], '--details works only with --plugin <folder>.'],
     [['pack', 'check-options', contentPack], '--plugin <folder> is missing'],
   ])('explains the wrong usage %j', async (args, message) => {
     expect(await runCli(args)).toBe(1);
@@ -180,6 +181,93 @@ describe('runCli', () => {
 
     expect(await runCli(['pack', 'validate', pack, '--plugin', copyOfMausritter()])).toBe(1);
     expect(printed(error)).toContain('the pack belongs to test, the plugin is mausritter');
+  });
+
+  const lantern = 'mausritter:item:lantern';
+  const book: ContentSource = { id: 'field-guide', kind: 'book', name: { en: 'Field guide' }, license: 'invented' };
+
+  function pluginWithFreeRules(): string {
+    const plugin = copyOfMausritter();
+    const free = writePack(
+      [
+        entry(lantern, { tags: ['glow'], data: { price: 41, weight: 1 } }),
+        entry('mausritter:path:keeper', {
+          choices: [{ id: 'light', type: 'pick', count: 1, label: { en: 'Light' }, from: { tags: ['glow'] } }],
+        }),
+      ],
+      { manifest: { id: 'free-rules', system: 'mausritter' } },
+    );
+    cpSync(free, join(plugin, 'compendium/free-rules'), { recursive: true });
+    return plugin;
+  }
+
+  const bookPack = (changes: Partial<Entry>) =>
+    writePack([entry(lantern, { sources: [{ source: 'field-guide' }], ...changes })], {
+      manifest: { id: 'field-guide', system: 'mausritter', sources: [book] },
+    });
+
+  it('shows what a pack overrides, omits and gets from the plugin, without a value', async () => {
+    const pack = bookPack({ data: { price: 73 }, omits: ['data.weight'] });
+    const plugin = pluginWithFreeRules();
+
+    expect(await runCli(['pack', 'validate', pack, '--plugin', plugin])).toBe(0);
+    expect(printed(log).split('\n').slice(1)).toEqual([
+      'field-guide 1.0.0: 1 entry of a book also in the free rules of the plugin',
+      '  field           overridden  omitted  from the plugin',
+      '  data.price               1        0                0',
+      '  data.weight              0        1                0',
+      ...[
+        'description.de',
+        'description.en',
+        'name.de       ',
+        'name.en       ',
+        'summary.de    ',
+        'summary.en    ',
+      ].map((field) => `  ${field}           1        0                0`),
+      '  tags                     0        0                1',
+    ]);
+    expect(printed(log)).not.toMatch(/41|73/);
+
+    log.mockClear();
+    expect(await runCli(['pack', 'validate', pack, '--plugin', plugin, '--details'])).toBe(0);
+    expect(printed(log)).toContain(`\n    overridden: ${lantern}\n`);
+    expect(printed(log)).toContain(`\n    omitted: ${lantern}\n`);
+    expect(printed(log)).toMatch(new RegExp(`\\n    from the plugin: ${lantern}$`));
+    expect(printed(log)).not.toMatch(/41|73/);
+  });
+
+  it('refuses omits without an effect and an unknown field in it', async () => {
+    const plugin = pluginWithFreeRules();
+
+    expect(await runCli(['pack', 'validate', bookPack({ omits: ['data.colour'] }), '--plugin', plugin])).toBe(1);
+    expect(printed(error)).toContain(`is invalid:\n- ${lantern}: data.colour in omits has no effect.`);
+    expect(printed(log)).toBe('');
+
+    error.mockClear();
+    expect(await runCli(['pack', 'validate', bookPack({ omits: ['colour'] }), '--plugin', plugin])).toBe(1);
+    expect(printed(error)).toContain('/entries/0/omits/0');
+  });
+
+  it('warns about an option that drops out of a choice, and fails only with --strict', async () => {
+    const pack = bookPack({ tags: ['own'] });
+    const args = ['pack', 'validate', pack, '--plugin', pluginWithFreeRules()];
+
+    expect(await runCli(args)).toBe(0);
+    expect(printed(error)).toContain(`Warning: field-guide: ${lantern} has no tag glow, which it has in the plugin`);
+    const warnings = printed(error).split('\n').length;
+
+    error.mockClear();
+    expect(await runCli([...args, '--strict'])).toBe(1);
+    expect(printed(error)).toContain(`${warnings} warnings are errors because of --strict.`);
+  });
+
+  it('makes the warnings of a build errors with --strict, and is silent without any', async () => {
+    expect(await runCli(['plugin', 'build', copyOfMausritter(), '--strict'])).toBe(1);
+    expect(printed(error)).toMatch(/\d+ warnings are errors because of --strict\.$/);
+
+    error.mockClear();
+    expect(await runCli(['pack', 'validate', writePack([entry('test:spell:dot')]), '--strict'])).toBe(0);
+    expect(error).not.toHaveBeenCalled();
   });
 
   it('warns about entries without texts and still succeeds', async () => {

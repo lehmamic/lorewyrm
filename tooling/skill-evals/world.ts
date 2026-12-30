@@ -12,6 +12,12 @@ type FixtureArticle = {
   parent?: string;
   status?: string;
   npc?: object;
+  role?: string;
+  aliases?: string[];
+  references?: { field: string; target: string }[];
+  // The language of the text, German by default, and its text in the other one
+  language?: 'de' | 'en';
+  translation?: { name: string; summary: string; content: string; aliases?: string[] };
 };
 type FixtureSession = { title: string; date: string; isPlayed?: boolean; log?: { text: string; secret: string } };
 type FixtureCampaign = {
@@ -34,11 +40,20 @@ export type Place = { kind: 'campaign' | 'world'; id: string; worldId: string; n
 
 const systemId = 'dnd-2024';
 const worldLanguage = 'de';
+const otherLanguage = { de: 'en', en: 'de' } as const;
 export const worldFile = join(repository, 'src/studio/skills/evals/world.json');
 const levelTwentyFile = join(repository, 'src/DmTool.IntegrationTests/RulePlugins/level-20-characters.json');
 
 const idOf = (answer: Answer) => (answer.value as { id: string }).id;
 const globalId = (type: string, uuid: string) => Buffer.from(`${type}:${uuid.replaceAll('-', '')}`).toString('base64');
+
+export function idOfName(names: Map<string, string>, wanted: string): string {
+  const found = [...names].find(([, name]) => name === wanted);
+  if (!found) {
+    throw new Error(`The world of the evals has no "${wanted}".`);
+  }
+  return found[0];
+}
 
 // The choices stand in the order of the levels
 export function stateAtLevel(state: CharacterState, level: number): CharacterState {
@@ -57,15 +72,19 @@ export async function seedWorld(api: Api): Promise<{ places: Map<string, Place>;
 
   async function addArticles(articles: FixtureArticle[], scope: object): Promise<Map<string, string>> {
     const ids = new Map<string, string>();
-    for (const { name, category, summary, content, parent, status, npc } of articles) {
+    for (const article of articles) {
+      const { name, category, summary, content, parent, status, npc, role, aliases, translation } = article;
+      const language = article.language ?? worldLanguage;
       const parentId = parent ? ids.get(parent) : undefined;
-      const articleId = idOf(
-        await call('create_article', { name, category, summary, parentId, language: worldLanguage, ...scope }),
-      );
+      const articleId = idOf(await call('create_article', { name, category, summary, parentId, language, ...scope }));
       ids.set(name, articleId);
       names.set(articleId, name);
-      const text = { name, summary, content, npc, language: worldLanguage };
-      await call('update_article', { articleId, category, parentId, ...text });
+      const references = article.references?.map(({ field, target }) => ({ field, targetId: idOfName(names, target) }));
+      const shared = { articleId, category, parentId, references };
+      await call('update_article', { ...shared, name, summary, content, npc, role, aliases, language });
+      if (translation) {
+        await call('update_article', { ...shared, ...translation, language: otherLanguage[language] });
+      }
       if (status) {
         await call('set_article_status', { articleId, status });
       }

@@ -2117,7 +2117,7 @@ export interface EntryFilter2 {
   exceptIds?: EntryId[];
 }
 /**
- * Lets a game master put entries without a stat block, such as traps and siege weapons, into an encounter. Without it the app offers none. Since API 1.59.
+ * Lets a game master put entries without a stat block, such as traps and siege weapons, into an encounter. Without it the app offers none. Since API 1.60.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Hazards".
@@ -3013,7 +3013,7 @@ export interface BookSection {
   untranslated?: Locale[];
 }
 /**
- * Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>.
+ * Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>, with #<heading> to a heading of it, the GitHub slug of its text in that locale. Since API 1.59.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "BookText".
@@ -3863,7 +3863,7 @@ export interface FacilityOrder {
   sizes?: Slug[];
 }
 /**
- * Asks what a hazard is for one party. Only for the entry types of hazards in the pack. Since API 1.59.
+ * Asks what a hazard is for one party. Only for the entry types of hazards in the pack. Since API 1.60.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HazardRequest".
@@ -3892,7 +3892,7 @@ export interface HazardRequest {
   level?: number;
 }
 /**
- * What differs from the entry for the level that counts. A part that is left out stays as the entry has it. Since API 1.59.
+ * What differs from the entry for the level that counts. A part that is left out stays as the entry has it. Since API 1.60.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HazardAnswer".

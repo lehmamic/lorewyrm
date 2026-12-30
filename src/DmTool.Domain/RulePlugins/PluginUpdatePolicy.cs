@@ -34,23 +34,38 @@ public sealed record PluginUpdatePolicy(bool PreferPrereleases)
     public bool BringsCompendium(PluginVersion version, IEnumerable<RulePlugin> installed) =>
         Accepts(version) && HigherThan(version, installed) is null;
 
-    public static IReadOnlyList<RulePluginReplacement> Superseded(IReadOnlyCollection<RulePlugin> installed, RulePlugin by) =>
+    public static IReadOnlyList<RulePluginReplacement> SupersededReleases(IReadOnlyCollection<RulePlugin> installed) =>
     [
         .. installed
-            .Where(plugin => IsNewerInTheSameMajorLine(by, plugin))
-            .Where(plugin => plugin.Manifest.Version.IsPrerelease || !by.Manifest.Version.IsPrerelease)
+            .Where(plugin => !plugin.Manifest.Version.IsPrerelease)
+            .GroupBy(plugin => (plugin.Manifest.SystemId, plugin.Manifest.Version.MajorLine))
+            .Select(line => (Line: line, Newest: line.MaxBy(plugin => plugin.Manifest.Version)!))
+            .SelectMany(line => line.Line
+                .Where(plugin => plugin.Id != line.Newest.Id)
+                .Select(plugin => new RulePluginReplacement(plugin, line.Newest))),
+    ];
+
+    public static bool IsHighestReleaseFor(
+        PluginCompatibility client, RulePlugin plugin, IEnumerable<RulePlugin> installed) =>
+        new PluginUpdatePolicy(PreferPrereleases: false).Resolve(
+            installed.Where(other => other.Manifest.SystemId == plugin.Manifest.SystemId),
+            plugin.Manifest.Version.MajorLine,
+            client)?.Id == plugin.Id;
+
+    public static IReadOnlyList<RulePluginReplacement> SupersededPrereleases(
+        IReadOnlyCollection<RulePlugin> installed, RulePlugin by) =>
+    [
+        .. installed
+            .Where(plugin => plugin.Manifest.Version.IsPrerelease && IsNewerInTheSameMajorLine(by, plugin))
             .Select(plugin => (Plugin: plugin, By: installed
-                .Where(newer => Supersedes(newer, plugin))
+                .Where(newer => IsNewerInTheSameMajorLine(newer, plugin) && NeedsNoNewerApi(newer, plugin))
                 .MaxBy(newer => newer.Manifest.Version)))
             .Where(replacement => replacement.By is not null)
             .Select(replacement => new RulePluginReplacement(replacement.Plugin, replacement.By!)),
     ];
 
-    private static bool Supersedes(RulePlugin newer, RulePlugin older) =>
-        IsNewerInTheSameMajorLine(newer, older)
-        && (older.Manifest.Version.IsPrerelease || !newer.Manifest.Version.IsPrerelease)
-        && newer.Manifest.Api.Major == older.Manifest.Api.Major
-        && newer.Manifest.Api.Minor <= older.Manifest.Api.Minor;
+    private static bool NeedsNoNewerApi(RulePlugin newer, RulePlugin older) =>
+        newer.Manifest.Api.Major == older.Manifest.Api.Major && newer.Manifest.Api.Minor <= older.Manifest.Api.Minor;
 
     private static bool IsNewerInTheSameMajorLine(RulePlugin newer, RulePlugin older) =>
         newer.Manifest.SystemId == older.Manifest.SystemId

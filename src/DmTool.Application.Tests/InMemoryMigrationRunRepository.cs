@@ -16,6 +16,14 @@ internal sealed class InMemoryMigrationRunRepository(IClock clock) : IMigrationR
 
     public Action<MigrationRun>? BeforeUpdate { get; set; }
 
+    public void FinishAll()
+    {
+        foreach (var run in _runs.Where(run => run.IsMigrating))
+        {
+            run.Finish(new MigrationCounts(), clock.GetCurrentInstant());
+        }
+    }
+
     public Task<bool> AddIfMissingAsync(MigrationRun run, CancellationToken cancellationToken)
     {
         if (_runs.Exists(known => known.Key == run.Key))

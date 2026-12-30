@@ -229,7 +229,10 @@ export function CompendiumEntryView({
               <EntryFacts
                 facts={content.facts}
                 language={entry.language}
-                isLinked={content.kind === EntryContentKind.Statblock}
+                isLinked={
+                  content.kind === EntryContentKind.Statblock ||
+                  (content.kind === EntryContentKind.Card && content.isLinked)
+                }
               />
             </EntryViewPart>
           )}

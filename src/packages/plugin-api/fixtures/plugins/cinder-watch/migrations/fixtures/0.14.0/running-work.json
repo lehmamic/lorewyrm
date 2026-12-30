@@ -1,0 +1,68 @@
+{
+  "systemId": "cinder-watch",
+  "level": 1,
+  "values": {
+    "might": 2,
+    "quickness": 1
+  },
+  "choices": {
+    "cinder-watch:calling:warden#drills": {
+      "entries": ["cinder-watch:tool:fire-hook", "cinder-watch:tool:sling"]
+    },
+    "create#watchword": {
+      "options": ["steady"]
+    },
+    "create#home": {
+      "options": ["tower"]
+    }
+  },
+  "entries": [
+    {
+      "id": "cinder-watch:calling:warden"
+    }
+  ],
+  "play": {
+    "inventory": {
+      "roof-kit-1": {
+        "entry": "cinder-watch:supply:roof-kit",
+        "quantity": 1
+      },
+      "supply-tar-rope-1": {
+        "entry": "cinder-watch:supply:tar-rope",
+        "quantity": 3
+      },
+      "own-1": {
+        "name": "Coil of wet rope",
+        "quantity": 2
+      }
+    },
+    "inventoryOrder": ["own-1", "supply-tar-rope-1", "roof-kit-1"],
+    "values": {
+      "crowns": 9,
+      "bits": 28
+    },
+    "crafting": {
+      "tar-rope-1": {
+        "entry": "cinder-watch:supply:tar-rope",
+        "cost": {
+          "amount": 3,
+          "currency": "crowns"
+        },
+        "days": 5,
+        "done": 2,
+        "helpers": 1,
+        "pace": [2, 3]
+      },
+      "iron-wedge-1": {
+        "entry": "cinder-watch:gear:iron-wedge",
+        "quantity": 4,
+        "cost": {
+          "amount": 12,
+          "currency": "bits"
+        },
+        "days": 1,
+        "done": 0
+      }
+    }
+  }
+}

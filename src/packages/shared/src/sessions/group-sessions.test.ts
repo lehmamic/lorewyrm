@@ -1,7 +1,7 @@
 import { LocalDateTime } from '@js-joda/core';
 import { describe, expect, it } from 'vitest';
 
-import { groupSessions } from './group-sessions';
+import { groupSessions, openSessions } from './group-sessions';
 
 const now = LocalDateTime.of(2026, 12, 18, 21, 0);
 
@@ -32,5 +32,22 @@ describe('groupSessions', () => {
 
     expect(past.map(({ id }) => id)).toEqual(['early', 'forgotten', 'old']);
     expect(upcoming).toEqual([]);
+  });
+});
+
+describe('openSessions', () => {
+  it('keeps the order of the list and leaves out what was played, also with a date to come', () => {
+    const open = openSessions(
+      [
+        { id: 'old', status: 'PLAYED', date: '2026-11-06T19:00:00' },
+        { id: 'forgotten', status: 'SCHEDULED', date: '2026-12-17T19:00:00' },
+        { id: 'draft', status: 'DRAFT', date: null },
+        { id: 'early', status: 'PLAYED', date: '2026-12-25T19:00:00' },
+        { id: 'next', status: 'SCHEDULED', date: '2026-12-19T19:00:00' },
+      ],
+      now,
+    );
+
+    expect(open.map(({ id }) => id)).toEqual(['next', 'draft', 'forgotten']);
   });
 });

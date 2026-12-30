@@ -52,6 +52,8 @@ answer "Die Gezeitenuhr"
 answer /"language":\s*"de"/
 mcp get_article {"articleId":"<article>"}
 answer "at night."
+mcp list_articles {"campaignId":"<campaign>"}
+answer /"languages":\s*\[\s*"de",\s*"en"\s*\]/
 refused "is not supported" mcp update_article {"articleId":"<article>","name":"L'horloge","category":"Item","language":"fr"}
 refused "already has a text" mcp assign_article_language {"articleId":"<article>","from":"de","to":"en"}
 mcp create_article {"campaignId":"<campaign>","name":"The brine scales","category":"Item","language":"de"}

@@ -26,3 +26,9 @@ export function groupSessions<T extends DatedSession>(sessions: readonly T[], no
     past: sessions.filter((session) => isPast(session, now)).sort((first, second) => compareDates(second, first)),
   };
 }
+
+export function openSessions<T extends DatedSession>(sessions: readonly T[], now: LocalDateTime): T[] {
+  const { upcoming, past } = groupSessions(sessions, now);
+
+  return [...upcoming, ...past].filter(({ status }) => status !== SessionStatus.Played);
+}

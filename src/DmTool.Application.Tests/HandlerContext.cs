@@ -149,10 +149,21 @@ internal sealed class HandlerContext
 
     public PluginCompendium PluginCompendium => new(ContentPackImporter, ContentPacks, Clock);
 
-    public RecordingLogger<RulePluginInstaller> InstallerLog { get; } = new();
+    public InMemoryPublishedStudioRepository PublishedStudios { get; } = new();
+
+    public RecordingLogger<SupersededRulePlugins> RemovalLog { get; } = new();
+
+    public SupersededRulePlugins SupersededRulePlugins =>
+        new(RulePlugins, PublishedStudios, MigrationRuns, Updates, Clock, RemovalLog);
+
+    public async Task FinishMigrationsAsync()
+    {
+        MigrationRunRepository.FinishAll();
+        await SupersededRulePlugins.RemoveAsync(CancellationToken.None);
+    }
 
     public RulePluginInstaller RulePluginInstaller =>
-        new(RulePlugins, MigrationRuns, FacetRefresh, Clock, InstallerLog);
+        new(RulePlugins, MigrationRuns, FacetRefresh, SupersededRulePlugins, Clock);
 
     public FacetRefresh FacetRefresh => new(Compendium, ContentPacks, RulePluginSelection, NullLogger<FacetRefresh>.Instance);
 

@@ -27,6 +27,8 @@ import { useHoldingTexts } from '../character-sheet/holding/use-holding-texts';
 import { useSheetPlay } from '../character-sheet/sheet-play';
 import type { SheetSectionLevel } from '../character-sheet/sheet-section';
 import { SectionRoot } from '../character-sheet/sheet-section.styled';
+import { LinkKind } from '../links/link-kind';
+import { useOpenInPanel } from '../links/use-open-in-panel';
 import { HeaderLineHeading } from '../plugin-display/header-line.styled';
 import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { characterPath } from '../routing/app-path';
@@ -53,6 +55,7 @@ export function HoldingPartners({ characterId, campaignId, values, pack, holding
   const headingId = useId();
   const rootRef = useRef<HTMLElement>(null);
   const { characterName } = useCharacterLabels();
+  const openInPanel = useOpenInPanel();
   const find = useFindEntry(pack);
   const texts = useHoldingTexts(holding, find);
   const play = useSheetPlay();
@@ -107,7 +110,9 @@ export function HoldingPartners({ characterId, campaignId, values, pack, holding
             <Partner key={id}>
               <PartnerHead>
                 <span>
-                  <TextLink to={characterPath(campaignId, id)}>{name}</TextLink>{' '}
+                  <TextLink to={characterPath(campaignId, id)} onClick={openInPanel({ kind: LinkKind.Character, id })}>
+                    {name}
+                  </TextLink>{' '}
                   {link !== HoldingLink.Connected && (
                     <Text as={TextElement.Span} size={TextSize.Small} color={TextColor.Muted}>
                       {link === HoldingLink.Asks ? t`wants to connect` : t`has not answered yet`}

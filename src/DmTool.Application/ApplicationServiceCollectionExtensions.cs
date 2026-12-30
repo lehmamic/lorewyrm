@@ -117,6 +117,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ContentPackRetirements>();
         services.AddScoped<PluginCompendium>();
         services.AddScoped<RulePluginInstaller>();
+        services.AddScoped<SupersededRulePlugins>();
         services.AddScoped<RulePluginSelection>();
         services.AddScoped<GoldenCaseRunner>();
         services.AddScoped<ICompendiumSourceAccess, CompendiumSourceAccess>();

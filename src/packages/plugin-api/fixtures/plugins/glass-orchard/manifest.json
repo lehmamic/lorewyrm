@@ -1,6 +1,6 @@
 {
   "id": "glass-orchard",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "api": "1.43",
   "name": { "en": "Glass Orchard (fixture)", "de": "Glasgarten (Fixture)" },
   "languages": ["en", "de"],

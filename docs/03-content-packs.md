@@ -40,6 +40,12 @@ These parts of `pack.json` are optional:
 | `![alt](images/<file>)` | Image of the pack |
 | `[Ember Dart](entry:<system>:<type>:<slug>)` | Opens the entry |
 | `[Resting](section:<chapter>/<section>)` | Another section of the same book |
+| `[Naps](section:<chapter>/<section>#<slug>)` | A heading in a section of the same book, also of the same section |
+
+The slug is the one GitHub gives the heading: lower case, without punctuation, spaces as `-`, and `-1`, `-2` for a heading that is there again.
+`## 30 feet down` is `30-feet-down`, also for a reader who sees metres. It is per language: a link in the `de` text names the `de` heading of
+the target section, or the heading of the original language when the section has no `de` text. The import and `pack validate` report a heading
+that does not exist. This needs plugin API 1.59.
 
 A source of the kind `srd` is open for everyone. With chapters in `books` it is on the shelf as a readable book, with its `license` and
 `attribution`.
@@ -213,6 +219,7 @@ package alone shows.
 
 ```bash
 npm run packs:validate -- <folder>
+npm run packs:validate -- <folder> --plugin src/systems/dnd-2024/dist --details
 ```
 
 `inspect` writes an HTML report of what a pack contains, what is missing and what differs from another version:
@@ -225,6 +232,32 @@ node tooling/lorewyrm.ts inspect <folder> --compare production
 The report of a book pack holds names from the book. Never publish it. All options are in the
 [README of the CLI](../src/packages/cli/README.md#inspect-a-package).
 
+### What a pack overrides and what comes from the SRD
+
+With `--plugin <folder>` the command compares the pack with the free rules of the plugin and counts per [part](#what-a-book-does-not-have):
+
+```
+frost-ledger 1.0.0: 3 entries of a book also in the free rules of the plugin
+  field        overridden  omitted  from the plugin
+  data.season           1        1                1
+  image                 1        0                1
+```
+
+| Column | Entries where the free rules have the part and |
+|---|---|
+| `overridden` | the book has it itself, also with the same content |
+| `omitted` | the pack names it in `omits` |
+| `from the plugin` | the book gets it from the free rules |
+
+- `--details` adds the ids. The command names the pack, ids, parts and tags, never a value.
+- A part that the free rules do not have is not listed, and entries that only the pack has are not counted.
+- An entry with texts of several books counts in each column that holds for one of them.
+- An `omits` that keeps nothing out is an error: the free rules do not have the part, the book has it itself, or a wider name covers it.
+- **Lost tags:** the `tags` of a pack replace those of the plugin. When an entry thereby drops out of a choice that filters by such a tag, a
+  warning names the entry and the tag. Add the tag to the pack, or name `tags` in `omits` to drop all on purpose. The check knows the
+  `pick` choices in entries and workflows, not those that the code of a plugin builds. A pack with other tags on purpose keeps the warning.
+- `--strict` makes every warning an error, for a build that has to stop.
+
 ## 4. Upload
 
 Raise `manifest.version` for every change, also for a small one. Finish a sign-in in the Studio first, because both use the port 47813.
@@ -236,7 +269,8 @@ npm run packs:upload -- <folder> --target production
 ```
 
 The command checks the pack, opens the browser for the sign-in and uploads the pack. It also takes a zip or a rule plugin. With `--dry-run` the
-server checks everything and writes nothing.
+server checks everything and writes nothing. `--details` adds the ids to the overview. `--strict` ends with exit code 1 after a warning. The
+server has written the package by then, so use it together with `--dry-run`.
 
 Do not upload while a new version of the server is being deployed. Uploads wait for each other only within one server, and two servers run
 during a deploy. If two uploads met, upload the packs again one after the other, each with a new version.
@@ -256,6 +290,13 @@ A pack never changes the content of another one. The result lists where they mee
 - `extendedIds`: entries of other packs for which this pack brings its own version.
 - `ruleConflicts`: entries for which another book has other rule data, and which book wins by date. A game master can change the order of
   the books in a campaign.
+- `overview`: [what the pack overrides, omits and gets](#what-a-pack-overrides-and-what-comes-from-the-srd) from the installed version of its
+  plugin, with the ids per part, the lost tags and the `omits` without an effect. The last one is a warning here, not an error, so that a pack
+  the server took before stays valid when a new version of the plugin drops a part. A retired pack has no overview.
+
+A dry run of a rule plugin gives the same overview for every installed pack of the system that is not retired, as `installedPacks`, compared
+with the free rules in the uploaded package, also when a real upload would not import them, as for a prerelease or a lower version. So you see
+before a release which packs lose a tag or get other parts.
 
 A dry run of a rule plugin also tries to migrate every character and stat block of the system with an older `stateVersion`, with the code
 of the real run. The command prints how many are ok, failed and, for characters, waiting for a locked book, then each failed id with its
@@ -372,10 +413,22 @@ pack has.
   ([Rename an entry](#rename-an-entry)).
 - Uploading a retired pack writes nothing and answers `unchanged` with a warning. Restore it first.
 - A pack that came with a plugin cannot be retired. When the plugin no longer brings it, [upload it on its own](#5-read-the-result) first.
-- An upload only replaces plugin versions of the same major. Everything else is deleted by hand under **Administration > Clean up**:
+- Of a plugin at most two releases per major stay (0.x counts as major 1): the newest, and the highest that the newest published Studio can run when
+  that is another one. The rest goes by itself after an install, at the start of the server and after a release of the Studio:
 
-  - What nothing uses goes at once: removed entries, removed layers, retired packs, plugin versions whose major no campaign stands on, and images
-    that nothing shows. **Undo** brings it back for 30 minutes through the message, and every deletion is in the log of the server.
+  - A replaced version waits until its characters and stat blocks are migrated. A failed one does not keep it. It is listed under
+    **Administration > Migrations** and its stored values stay readable.
+  - A Studio that can run no installed version asks for an update and shows the stored values.
+  - The version kept for the Studio has to be deleted on its own, **Delete all unused versions** leaves it out. A replaced version that **Undo**
+    brings back goes again within the hour.
+  - When it is not known which plugin API the newest Studio can run, nothing goes. See [Studio release](05-studio-release.md#2-release-a-version).
+  - A prerelease goes at the install of a higher version of its major that needs no newer API.
+  - **Administration > Extensions** says why a second version is still there. Uploading a version that is gone writes nothing.
+- Everything else is deleted by hand under **Administration > Clean up**:
+
+  - What nothing uses goes at once: removed entries, removed layers, retired packs, images that nothing shows, and plugin versions that a higher one
+    of the same major replaces or whose major no campaign stands on. **Undo** brings it back for 30 minutes through the message, and every deletion
+    is in the log of the server.
   - What is still used stays. Choose a replacement and the references are rewritten in the background, as with `replaces`.
   - Before you delete the last version of a major, take back the conversions to the next major that you do not want. A character without a campaign
     whose conversion is taken back later can be viewed but not changed until a version of its major is installed again.

@@ -23,6 +23,7 @@ internal static class VerificationExtensions
             .Find<ProjectResource>("server")
             .WithFixedPort("http", settings.ServerPort)
             .WithEnvironment("SessionMails__QuietPeriod", "00:00:05")
+            .WithEnvironment("StudioReleases__NewestUrl", settings.StudioReleaseUrl)
             .WithLocalSignIn(settings);
         builder.Find<ViteAppResource>("web").WithFixedPort("http", settings.WebPort).WithBuiltApp(settings);
     }

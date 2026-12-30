@@ -28,6 +28,7 @@ import { ContentPackStatus } from '../../extensions/content-pack-status';
 import { PluginStatusBadge } from '../../extensions/plugin-status-badge';
 import { RequiredPlugin } from '../../extensions/required-plugin';
 import { type ContentPack, type RulePlugin, useExtensions } from '../../extensions/use-extensions';
+import { useSupersededReason } from '../../extensions/use-superseded-reason';
 import { adminContentPackPath, adminPluginPath } from '../../routing/app-path';
 import { choiceParameter, type UrlSchema, useUrlState } from '../../routing/url-state';
 import { PageQueryBoundary } from '../page-query-boundary';
@@ -47,7 +48,10 @@ const kindSchema: UrlSchema<{ kind: KindFilter }> = {
 function PluginRow({ plugin }: { plugin: RulePlugin }) {
   const { t } = useLingui();
   const { systemId, name, versions, current, isActive } = plugin;
-  const more = versions.length - 1;
+  const supersededReason = useSupersededReason();
+  const others = versions.filter((version) => version !== current);
+  const more = others.length;
+  const reason = more === 1 && others[0] ? supersededReason(others[0]) : undefined;
 
   return (
     <TableRow interactive>
@@ -67,6 +71,11 @@ function PluginRow({ plugin }: { plugin: RulePlugin }) {
         {more > 0 && (
           <Text size={TextSize.Small} color={TextColor.Muted}>
             {plural(more, { one: '+# more version', other: '+# more versions' })}
+          </Text>
+        )}
+        {reason && (
+          <Text size={TextSize.Small} color={TextColor.Muted}>
+            {reason}
           </Text>
         )}
       </TableCell>

@@ -63,12 +63,18 @@ Delete the `.p12` afterwards. The values never go into a file of this repository
 |---|---|
 | Check version, notes and secrets | Stops when the branch is not `main`, a secret is missing, the version differs from `src/studio/package.json`, the tag exists or the notes are missing or empty |
 | Checks | The whole workflow `build.yml` |
-| Build, sign and notarize | Packs `.dmg` and `.zip`, then checks signature, ticket, Gatekeeper, both architectures and a terminal in the signed app, and the app inside the `.zip` |
+| Build, sign and notarize | Packs `.dmg` and `.zip`, then checks signature, ticket, Gatekeeper, both architectures and a terminal in the signed app, and the app inside the `.zip`. Writes `studio-plugin-apis.json` |
 | Publish | Creates the tag `v<version>` and the release. A test version becomes a pre-release |
 
 A stable version also gets a copy of its `.dmg` with the fixed name `Lorewyrm-Studio-mac.dmg`. The web app links to
 `https://github.com/lehmamic/lorewyrm/releases/latest/download/Lorewyrm-Studio-mac.dmg`, which GitHub resolves to the newest
 stable release. Never rename that file and never leave it out of a stable release. Test versions do not have it.
+
+Every release also gets `studio-plugin-apis.json` with the versions of the plugin API that this Studio runs, for example
+`{"pluginApis":["1.60"]}`. The server reads it from the newest stable release every hour and after a migration run, and then deletes
+the [versions of rule plugins that nobody needs any more](03-content-packs.md#8-retire-a-pack). Without the file it deletes nothing, except for 0.10.0
+and 0.11.0, which are known to run API 1.48. `StudioReleases:NewestUrl` in the settings of the server says where the newest release is. An empty value
+switches the lookup off, and the last known Studio still counts.
 
 Nothing is published before all checks have passed. After a failure, fix the cause and run the workflow again with the same
 version.

@@ -4,6 +4,10 @@ public sealed record EntryCompletion(ContentPackId PackId, EntrySource Source, I
 {
     internal bool HasImage { get; init; }
 
+    internal IReadOnlyList<string> Overridden { get; init; } = [];
+
+    internal IReadOnlyList<string> Omitted { get; init; } = [];
+
     public IReadOnlyCollection<string> Languages { get; internal init; } = [];
 
     internal EntryCompletion? Shown(bool withImage)

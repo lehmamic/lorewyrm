@@ -549,7 +549,7 @@
       }
     },
     "BookText": {
-      "description": "Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>.",
+      "description": "Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>, with #<heading> to a heading of it, the GitHub slug of its text in that locale. Since API 1.59.",
       "type": "object",
       "required": ["en"],
       "propertyNames": { "$ref": "#/$defs/Locale" },
@@ -2659,7 +2659,7 @@
       }
     },
     "Hazards": {
-      "description": "Lets a game master put entries without a stat block, such as traps and siege weapons, into an encounter. Without it the app offers none. Since API 1.59.",
+      "description": "Lets a game master put entries without a stat block, such as traps and siege weapons, into an encounter. Without it the app offers none. Since API 1.60.",
       "type": "object",
       "additionalProperties": false,
       "required": ["entryTypes"],
@@ -3752,7 +3752,7 @@
       ]
     },
     "HazardRequest": {
-      "description": "Asks what a hazard is for one party. Only for the entry types of hazards in the pack. Since API 1.59.",
+      "description": "Asks what a hazard is for one party. Only for the entry types of hazards in the pack. Since API 1.60.",
       "type": "object",
       "additionalProperties": false,
       "required": ["entry", "name", "type", "party"],
@@ -3786,7 +3786,7 @@
       }
     },
     "HazardAnswer": {
-      "description": "What differs from the entry for the level that counts. A part that is left out stays as the entry has it. Since API 1.59.",
+      "description": "What differs from the entry for the level that counts. A part that is left out stays as the entry has it. Since API 1.60.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

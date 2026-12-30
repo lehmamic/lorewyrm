@@ -105,6 +105,8 @@ public sealed class FacetRefreshTests
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => InstallAsync("1.1.0", FacetPack(Facet("spell", "school", "School"))));
         _context.Compendium.FailAfter = null;
+        _context.PublishedStudios.Has("0.10.0", "1.0");
+        await _context.FinishMigrationsAsync();
 
         var response = await InstallAsync(pack: LevelPack);
 

@@ -78,7 +78,8 @@ internal sealed class CleanupScenario
             .Handle(new DeleteRulePluginVersionsCommand(ids), Token);
 
     public async Task<IReadOnlyList<RulePluginVersionResponse>> ListPluginsAsync() =>
-        await new ListRulePluginVersionsQueryHandler(Context.RulePlugins, PluginUsage, Context.Updates, Context.Policy)
+        await new ListRulePluginVersionsQueryHandler(
+                Context.RulePlugins, PluginUsage, Context.SupersededRulePlugins, Context.Updates, Context.Policy)
             .Handle(new ListRulePluginVersionsQuery("en"), Token);
 
     public async Task<CleanupResponse> DeleteImagesAsync() =>

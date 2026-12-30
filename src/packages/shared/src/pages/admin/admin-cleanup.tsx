@@ -273,7 +273,7 @@ export function AdminCleanup() {
   return (
     <>
       <Text color={TextColor.Muted}>
-        {t`Delete what nothing uses any more. Nothing is ever deleted by itself, and every deletion is logged. What is still used stays until you choose a replacement for it: open it to see where. Each number counts objects: an object counts once per place, however often it names an entry, also in the state that taking back a migration would restore.`}
+        {t`Delete what nothing uses any more. Only replaced versions of rule systems are deleted by themselves, and every deletion is logged. What is still used stays until you choose a replacement for it: open it to see where. Each number counts objects: an object counts once per place, however often it names an entry, also in the state that taking back a migration would restore.`}
       </Text>
       <PageQueryBoundary>
         <CleanupLists />

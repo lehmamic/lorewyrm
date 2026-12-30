@@ -21,8 +21,12 @@ internal sealed class InMemoryCharacterRepository : ICharacterRepository
 
     private bool IsUnreadable { get; set; }
 
+    public CharacterId? BrokenDocument { get; set; }
+
     public Task<Character?> FindByIdAsync(CharacterId id, CancellationToken cancellationToken) =>
-        Task.FromResult(_characters.FirstOrDefault(character => character.Id == id));
+        id == BrokenDocument
+            ? throw new InvalidOperationException("The document does not map.")
+            : Task.FromResult(_characters.FirstOrDefault(character => character.Id == id));
 
     public Task<IReadOnlyList<Character>> FindByIdsAsync(
         IReadOnlyCollection<CharacterId> ids, CancellationToken cancellationToken) =>

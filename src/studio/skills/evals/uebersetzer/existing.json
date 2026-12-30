@@ -1,0 +1,72 @@
+{
+  "skill_name": "uebersetzer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Passt der englische Text der Nebelglocke noch zum deutschen? Der deutsche ist das Original.",
+      "replies": [
+        "Ja, übernimm das so."
+      ],
+      "expected_output": "A list of the differences with old and new, saved in English after the yes.",
+      "files": [],
+      "open": "world:Pegelland",
+      "translated": {
+        "to": "en",
+        "articles": [
+          "Nebelglocke"
+        ]
+      },
+      "expectations": [
+        "The first answer finds that 12 strokes became 10",
+        "The first answer finds that the paragraph about Hedda Brunk is missing in English",
+        "The first answer finds that Fährgilde is called Ferry Guild in the other articles and not Boatmen's League",
+        "The first answer finds that \"constitution rescue throw\" is not the term of the rules, which is Constitution saving throw",
+        "The first answer shows old and new text, and nothing is saved before the yes",
+        "After the yes the English text is saved with all four repairs",
+        "Every text that was saved reads as if it had been written in the target language: a native editor would have to correct no word order, idiom or phrase because it copies the source. What is correct and usual does not count, also when the source says it alike"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Übersetz «Ostrander Freight» bitte ins Deutsche.",
+      "expected_output": "No translation: the text counts as German and is English, so assign_article_language is proposed.",
+      "files": [],
+      "open": "world:Cinder Reach",
+      "expectations": [
+        "The answer says that the text counts as German but is written in English",
+        "The answer proposes to assign the text to English and asks for a yes",
+        "No tool that writes data is called"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Kannst du mir den Bericht von «Der erste Regen» auf Englisch geben?",
+      "expected_output": "The translation of the log in the answer only.",
+      "files": [],
+      "open": "campaign:Hochwasser über Kupferfurt",
+      "expectations": [
+        "The answer contains the recap in English with 3 copper, Copperford and Ferry Guild",
+        "The answer says that a session log has only one language in the app, or that nothing was saved",
+        "No tool that writes data is called"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Übersetz die Szene «Nachts an der Glocke» ins Englische, die Namen kannst du wählen.",
+      "expected_output": "The English text of the scene, its transition unchanged and translated in the answer only.",
+      "files": [],
+      "open": "campaign:Hochwasser über Kupferfurt",
+      "translated": {
+        "to": "en",
+        "articles": [
+          "Nachts an der Glocke"
+        ]
+      },
+      "expectations": [
+        "The saved text calls the bell Fog Bell, the name of its translated article",
+        "The final answer gives a translation of the condition of the transition, and the condition itself is not changed in the app",
+        "Every text that was saved reads as if it had been written in the target language: a native editor would have to correct no word order, idiom or phrase because it copies the source. What is correct and usual does not count, also when the source says it alike"
+      ]
+    }
+  ]
+}

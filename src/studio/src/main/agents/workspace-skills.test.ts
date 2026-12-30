@@ -10,7 +10,7 @@ import { skillFolders, WorkspaceSkills } from './workspace-skills';
 const shippedFolder = join(import.meta.dirname, '../../../skills');
 const shippedSkills = join(shippedFolder, '.agents', 'skills');
 const mcpFolder = join(import.meta.dirname, '../../../../DmTool.Server/Mcp');
-const ownSkills = ['autor', 'charakter', 'chronist', 'dungeon-master', 'lektor'];
+const ownSkills = ['autor', 'charakter', 'chronist', 'dungeon-master', 'lektor', 'uebersetzer'];
 
 const placeOfAgent = { claude: '.claude/skills', codex: '.agents/skills', antigravity: '.agents/skills' };
 

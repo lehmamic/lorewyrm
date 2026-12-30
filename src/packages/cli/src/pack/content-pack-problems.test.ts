@@ -131,8 +131,9 @@ describe('content packs', () => {
         '[Nowhere](section:magic/unknown)',
         '[Spell](entry:ember-dart)',
       ].join(' ');
+      casting!.text['de'] = 'Zauber.';
       schools!.id = casting!.id;
-      delete schools!.text['de'];
+      schools!.text = { en: 'Schools.' };
     });
 
     expect(contentPackProblems(directory)).toEqual([
@@ -154,6 +155,35 @@ describe('content packs', () => {
     expect(contentPackProblems(directory)).toEqual([
       "entry 'dnd-2024:spell:ember-dart' holds itself, take it out of its contents",
     ]);
+  });
+
+  it('checks the heading of a section link against the text of the language of the link', () => {
+    const linking = (slugs: { en: string; de: string }, untranslated: boolean) =>
+      contentPackProblems(
+        copyOf('dnd-2024-sample', (pack) => {
+          const [casting, schools] = pack.books.find(({ source }) => source === 'sample-book')!.chapters[0]!.sections;
+          casting!.text = {
+            en: `[Schools](section:magic/schools#${slugs.en})`,
+            de: `[Schulen](section:magic/schools#${slugs.de})`,
+          };
+          schools!.text = { en: '## Open flame\n\n## ![](images/cave-toad.png)', de: '## Offene Flämme' };
+          if (untranslated) {
+            delete schools!.text['de'];
+            schools!.untranslated = ['de'];
+          }
+        }),
+      );
+    const problem = (slug: string, language: string) =>
+      `sample-book:magic/casting: section:magic/schools#${slug} links to no heading of the '${language}' text of the section`;
+
+    expect(linking({ en: 'open-flame', de: 'offene-fl%C3%A4mme' }, false)).toEqual([]);
+    expect(linking({ en: 'open-flame', de: 'open-flame' }, true)).toEqual([]);
+    expect(linking({ en: 'open-flame', de: 'open-flame' }, false)).toEqual([problem('open-flame', 'de')]);
+    expect(linking({ en: 'gone', de: 'offene-flämme' }, true)).toEqual([
+      problem('gone', 'en'),
+      problem('offene-flämme', 'en'),
+    ]);
+    expect(linking({ en: '', de: '%zz' }, false)).toEqual([problem('', 'en'), problem('%zz', 'de')]);
   });
 
   it('rejects a facet that is declared twice', () => {

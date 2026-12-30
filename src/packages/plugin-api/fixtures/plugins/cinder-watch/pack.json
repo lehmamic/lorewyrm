@@ -896,6 +896,7 @@
       },
       "data": {
         "weight": 3,
+        "handling": { "bothHands": true },
         "price": {
           "amount": 2,
           "currency": "crown"
@@ -1229,6 +1230,13 @@
               }
             }
           ]
+        },
+        {
+          "id": "handling",
+          "label": { "en": "Handling", "de": "Handhabung" },
+          "path": "handling",
+          "format": "flags",
+          "flags": [{ "key": "bothHands", "label": { "en": "Two hands", "de": "Beidhändig" } }]
         }
       ]
     }

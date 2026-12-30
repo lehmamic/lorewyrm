@@ -14,6 +14,7 @@ import {
   statblockFixture,
   worldFixture,
 } from '../../test/api-fixtures';
+import { findDetails } from '../../test/find-details';
 import { statblockFixtureOfEntry, wardenEntryFixture, wardenId } from '../../test/npc-statblock-api';
 import { renderApp } from '../../test/render-app';
 import { createSessionMutations } from '../../test/session-api';
@@ -78,6 +79,17 @@ function openFight({ damage = 0, maximum = null as number | null, held = Promise
   const campaign = campaignFixture({
     ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'Rules' },
     rulePlugin: rulePluginFixture(dnd),
+    linkTargets: [
+      {
+        __typename: 'LinkTarget',
+        kind: 'ARTICLE',
+        targetId: 'vex',
+        name: 'Captain Vex',
+        aliases: [],
+        category: 'PERSON',
+        isCampaignArticle: true,
+      },
+    ],
     statblocks: [statblockFixture({ name: 'Goblin' })],
     encounters: [encounterFixture({ combatants: [combatantFixture({ name: 'Goblin', quantity: 2 })] })],
     sessions: [
@@ -222,6 +234,29 @@ describe('an NPC in a fight', () => {
     const loot = await screen.findByRole('list', { name: 'Loot of this fight' });
 
     expect(await within(loot).findByRole('listitem', { name: 'Sealed letter' })).toBeInTheDocument();
+  });
+
+  it('opens beside the fight, where its hit points and conditions change for both', async () => {
+    const { user, vitals, router } = openFight({ damage: 4, maximum: 12 });
+    const vex = await row('Captain Vex');
+
+    await act(() => user.click(vex.getByRole('link', { name: 'Captain Vex' })));
+    const panel = await findDetails('Captain Vex');
+    const sheet = within(await within(panel).findByRole('region', { name: 'Character sheet' }));
+    await user.click(await sheet.findByRole('button', { name: 'Add a condition' }));
+    await user.click(await screen.findByRole('button', { name: 'Prone' }));
+    await user.type(sheet.getByRole('spinbutton', { name: 'Damage or healing for Captain Vex' }), '2');
+    await user.click(sheet.getByRole('button', { name: 'Damage Captain Vex' }));
+
+    await waitFor(() =>
+      expect(vitals.at(-1)).toMatchObject({
+        damage: 6,
+        conditions: [{ entryId: 'dnd-2024:rule:prone', level: 1 }],
+      }),
+    );
+    await waitFor(() => expect(vex.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '6'));
+    expect(vex.getByText('Prone')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/campaigns/campaign-1/sessions/session-1/run');
   });
 
   it('keeps a condition given in the fight on the article', async () => {

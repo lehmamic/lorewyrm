@@ -47,6 +47,9 @@ type SheetProps = {
   picks: readonly SavedPick[];
 };
 
+// Compact leaves out what the panel title and the stat block already show
+type SheetBodyProps = SheetProps & { isCompact?: boolean };
+
 type ViewOfProps = { pluginId: string; data: StatblockData | null; children: Values };
 
 // Also without data, so that what is typed stays when the values arrive
@@ -155,10 +158,10 @@ function useResetCommand(isAvailable: boolean, reset: () => void) {
   useRegisterAppCommands(commands);
 }
 
-type ContentProps = SheetProps & { rules: LoadedCampaignRules | null; fightRules: FightRules };
+type ContentProps = SheetBodyProps & { rules: LoadedCampaignRules | null; fightRules: FightRules };
 
 function SheetContent({ rules, fightRules, ...props }: ContentProps) {
-  const { campaignId, articleId, name, role, choice, picks } = props;
+  const { campaignId, articleId, name, role, choice, picks, isCompact = false } = props;
   const { t } = useLingui();
   const localize = useLocalize();
   const showUndo = useUndoToast();
@@ -182,7 +185,9 @@ function SheetContent({ rules, fightRules, ...props }: ContentProps) {
     const maximum = hitPoints ? (view?.values?.[hitPoints] ?? null) : null;
     // The hit points stand above, with what the game master has set
     const shown =
-      view && rules ? statblockCoreValues(rules.pack, view, localize).filter(({ key }) => key !== hitPoints) : [];
+      view && rules && !isCompact
+        ? statblockCoreValues(rules.pack, view, localize).filter(({ key }) => key !== hitPoints)
+        : [];
 
     return (
       <>
@@ -200,17 +205,19 @@ function SheetContent({ rules, fightRules, ...props }: ContentProps) {
 
   return (
     <>
-      <NpcIdentity>
-        <Avatar name={name} alt="" size={AvatarSize.Medium} />
-        <div>
-          <Text>{name}</Text>
-          {role && (
-            <Text size={TextSize.Small} color={TextColor.Muted}>
-              {role}
-            </Text>
-          )}
-        </div>
-      </NpcIdentity>
+      {!isCompact && (
+        <NpcIdentity>
+          <Avatar name={name} alt="" size={AvatarSize.Medium} />
+          <div>
+            <Text>{name}</Text>
+            {role && (
+              <Text size={TextSize.Small} color={TextColor.Muted}>
+                {role}
+              </Text>
+            )}
+          </div>
+        </NpcIdentity>
+      )}
       {rules?.pluginId ? (
         <NpcBoundary key={choice?.id ?? 'none'} errorFallback={content(null)}>
           <StatblockValues choice={choice} picks={picks} pluginId={rules.pluginId} campaignId={campaignId}>
@@ -233,7 +240,12 @@ function WithFightRules({ pack, children }: { pack: PluginPack; children: (rules
   return children(useFightRules(pack));
 }
 
-function LoadedSheet(props: SheetProps) {
+type FightRulesProps = {
+  campaignId: string;
+  children: (rules: LoadedCampaignRules | null, fightRules: FightRules) => ReactNode;
+};
+
+export function CampaignFightRules({ campaignId, children }: FightRulesProps) {
   const { campaign } = useRevisitedQuery<npcSheetQuery>(
     graphql`
       query npcSheetQuery($campaignId: ID!) {
@@ -242,24 +254,26 @@ function LoadedSheet(props: SheetProps) {
         }
       }
     `,
-    { campaignId: props.campaignId },
+    { campaignId },
   );
-  const plain = <SheetContent {...props} rules={null} fightRules={noFightRules} />;
+  const plain = children(null, noFightRules);
 
   return campaign ? (
     <CampaignRules campaign={campaign}>
       {(rules) =>
-        rules ? (
-          <WithFightRules pack={rules.pack}>
-            {(fightRules) => <SheetContent {...props} rules={rules} fightRules={fightRules} />}
-          </WithFightRules>
-        ) : (
-          plain
-        )
+        rules ? <WithFightRules pack={rules.pack}>{(fightRules) => children(rules, fightRules)}</WithFightRules> : plain
       }
     </CampaignRules>
   ) : (
     plain
+  );
+}
+
+export function NpcSheetBody(props: SheetBodyProps) {
+  return (
+    <CampaignFightRules campaignId={props.campaignId}>
+      {(rules, fightRules) => <SheetContent {...props} rules={rules} fightRules={fightRules} />}
+    </CampaignFightRules>
   );
 }
 
@@ -276,7 +290,7 @@ export function NpcSheet(props: SheetProps) {
         <NpcGameMasterBadge />
       </NpcSecretsHeader>
       <NpcBoundary>
-        <LoadedSheet {...props} />
+        <NpcSheetBody {...props} />
       </NpcBoundary>
     </NpcSecrets>
   );

@@ -23,6 +23,24 @@ export const NpcSecrets = styled.section`
   border-top: var(--border-width) solid var(--border);
 `;
 
+export const NpcPeekSecrets = styled.section`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  padding-bottom: var(--space-5);
+  border-bottom: var(--border-width) solid var(--border);
+`;
+
+// The panel is no main area of its own, so the columns of the vitals would not stack
+export const NpcPeekVitals = styled.div`
+  container: main / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+`;
+
 export const NpcSecretsHeader = styled.header`
   display: flex;
   flex-wrap: wrap;

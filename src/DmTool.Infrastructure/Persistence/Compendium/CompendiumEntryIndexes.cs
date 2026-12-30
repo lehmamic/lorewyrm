@@ -15,6 +15,9 @@ internal sealed class CompendiumEntryIndexes : ICollectionIndexes
                     keys.Ascending(entry => entry.SystemId).Ascending(entry => entry.Type).Ascending(entry => entry.Id),
                     new CreateIndexOptions { Name = "system_type" }),
                 new CreateIndexModel<CompendiumEntryDocument>(
+                    keys.Ascending(entry => entry.SystemId).Ascending(entry => entry.Type).Ascending("searchViews.facetValues"),
+                    new CreateIndexOptions { Name = "facet_values" }),
+                new CreateIndexModel<CompendiumEntryDocument>(
                     keys.Ascending(entry => entry.PackId),
                     new CreateIndexOptions { Name = "pack" }),
                 new CreateIndexModel<CompendiumEntryDocument>(

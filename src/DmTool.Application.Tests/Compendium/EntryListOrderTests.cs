@@ -28,7 +28,9 @@ public sealed class EntryListOrderTests
             entry.GetProperty("id").GetString()!,
             entry.GetProperty("type").GetString()!,
             entry.TryGetProperty("tags", out var tags) ? [.. tags.EnumerateArray().Select(tag => tag.GetString()!)] : [],
-            entry.TryGetProperty("data", out var data) ? data.GetRawText() : null,
+            EntrySortValues.Read(
+                entry.TryGetProperty("data", out var data) ? data.GetRawText() : null,
+                order.SortPathsOf(entry.GetProperty("type").GetString()!)),
             entry.GetProperty("name").GetString()!));
 
         var sorted = order.Sort(types, entries);

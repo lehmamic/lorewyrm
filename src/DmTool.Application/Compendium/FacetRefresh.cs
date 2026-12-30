@@ -15,6 +15,12 @@ public sealed partial class FacetRefresh(
 {
     internal async Task RunAsync(RuleSystemId systemId, CancellationToken cancellationToken)
     {
+        await RefreshFacetsAsync(systemId, cancellationToken);
+        await compendium.RefreshSortValuesAsync(systemId, cancellationToken);
+    }
+
+    private async Task RefreshFacetsAsync(RuleSystemId systemId, CancellationToken cancellationToken)
+    {
         var (plugin, _) = await plugins.ResolveLatestForSystemAsync(systemId, cancellationToken);
         var facets = PluginFacets.Of(plugin);
         var definitions = (await packs.ListAsync(cancellationToken))

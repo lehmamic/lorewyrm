@@ -39,7 +39,7 @@ internal sealed record CompendiumEntryDocument(
 {
     public const string CollectionName = "compendiumEntries";
 
-    public static CompendiumEntryDocument From(CompendiumEntry entry)
+    public static CompendiumEntryDocument From(CompendiumEntry entry, IReadOnlyList<string> sortPaths)
     {
         var main = entry.MainLayer;
         return new CompendiumEntryDocument(
@@ -71,7 +71,7 @@ internal sealed record CompendiumEntryDocument(
             [.. main.Facets.Select(FacetValue)],
             SearchableText.SortNames(main.Name, main.OriginalLanguage, main.Untranslated),
             [.. entry.Layers.Select(EntryLayerDocument.From)],
-            entry.IsRemoved ? [] : [.. entry.Views.Select(EntryViewDocument.From)],
+            entry.IsRemoved ? [] : [.. entry.Views.Select(view => EntryViewDocument.From(view, sortPaths))],
             main.Rules.Contents,
             main.Rules.RollTable);
     }

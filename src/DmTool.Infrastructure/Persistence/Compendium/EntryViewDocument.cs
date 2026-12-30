@@ -17,9 +17,10 @@ internal sealed record EntryViewDocument(
     [property: BsonIgnoreIfNull] Dictionary<string, List<string>>? ListForms = null,
     [property: BsonIgnoreIfDefault] bool IsUnlisted = false,
     [property: BsonIgnoreIfDefault] bool HasRollTable = false,
-    [property: BsonIgnoreIfNull] string? CompletedData = null)
+    [property: BsonIgnoreIfNull] string? CompletedData = null,
+    [property: BsonIgnoreIfNull] List<EntrySortValueDocument>? SortValues = null)
 {
-    public static EntryViewDocument From(EntryView view)
+    public static EntryViewDocument From(EntryView view, IReadOnlyList<string> sortPaths)
     {
         var layer = view.Layer;
         return new EntryViewDocument(
@@ -36,6 +37,7 @@ internal sealed record EntryViewDocument(
             EntryFormsDocuments.ToDocument(view.Forms.ListForms),
             layer.IsUnlisted,
             view.Rules.RollTable is not null,
-            view.Rules.Data == layer.Rules.Data ? null : view.Rules.Data);
+            view.Rules.Data == layer.Rules.Data ? null : view.Rules.Data,
+            EntrySortValueDocument.ListOf(view.Rules.Data, sortPaths));
     }
 }

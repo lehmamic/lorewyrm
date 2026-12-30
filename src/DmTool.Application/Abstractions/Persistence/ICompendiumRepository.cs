@@ -52,6 +52,8 @@ public interface ICompendiumRepository : ICompendiumEntryReader, ICompendiumEntr
     Task<IReadOnlyList<EntryFacetData>> ListFacetDataAsync(
         RuleSystemId systemId, IReadOnlyCollection<string> types, CancellationToken cancellationToken);
 
+    Task RefreshSortValuesAsync(RuleSystemId systemId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<CompendiumEntry>> ListWithRemovedLayersAsync(CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CompendiumEntry>> ListByImageAsync(ImageId imageId, CancellationToken cancellationToken);

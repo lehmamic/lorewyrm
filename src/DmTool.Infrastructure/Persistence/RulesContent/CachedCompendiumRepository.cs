@@ -95,6 +95,9 @@ internal sealed class CachedCompendiumRepository(MongoCompendiumRepository store
         RuleSystemId systemId, IReadOnlyCollection<string> types, CancellationToken cancellationToken) =>
         stored.ListFacetDataAsync(systemId, types, cancellationToken);
 
+    public Task RefreshSortValuesAsync(RuleSystemId systemId, CancellationToken cancellationToken) =>
+        stored.RefreshSortValuesAsync(systemId, cancellationToken);
+
     public Task<IReadOnlyList<CompendiumEntry>> ListWithRemovedLayersAsync(CancellationToken cancellationToken) =>
         stored.ListWithRemovedLayersAsync(cancellationToken);
 

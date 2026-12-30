@@ -30,7 +30,7 @@ public sealed class RealContentPackImportTests(MongoFixture mongo) : IClassFixtu
         var database = mongo.NewDatabase();
         await new CompendiumEntryIndexes().CreateAsync(database, token);
         var handler = new ImportContentPackCommandHandler(new ContentPackImporter(
-            new MongoCompendiumRepository(database, new CompendiumEntryCache()), new MongoBookContentRepository(database), new MongoContentPackRepository(database, new ContentPackCache()),
+            CompendiumRepositories.Mongo(database), new MongoBookContentRepository(database), new MongoContentPackRepository(database, new ContentPackCache()),
             new GridFsImageStore(database),
             new RuleSystemDirectory(
                 new MongoRulePluginRepository(database, new RulePluginCache()), new PluginUpdatePolicy(PreferPrereleases: false)),
@@ -44,7 +44,7 @@ public sealed class RealContentPackImportTests(MongoFixture mongo) : IClassFixtu
                 new RulePluginSelection(
                     new MongoRulePluginRepository(database, new RulePluginCache()), new PluginUpdatePolicy(PreferPrereleases: false)),
                 new EntryReplacementCatalog(
-                    new MongoCompendiumRepository(database, new CompendiumEntryCache()), new MongoRulePluginRepository(database, new RulePluginCache())),
+                    CompendiumRepositories.Mongo(database), new MongoRulePluginRepository(database, new RulePluginCache())),
                 SystemClock.Instance));
         var reader = new ContentPackFolderReader(
             new CompendiumOptions { PackPath = path }, NullLogger<ContentPackFolderReader>.Instance);

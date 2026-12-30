@@ -39,6 +39,8 @@ import { adminCleanupEntryPath, adminCleanupLayerPath, adminCleanupPackPath } fr
 import { shownParameter } from '../../routing/url-state/url-parameter';
 import { UrlHistory, useUrlState } from '../../routing/url-state/use-url-state';
 import { PageQueryBoundary } from '../page-query-boundary';
+import type { adminCleanupImagesQuery } from './__generated__/adminCleanupImagesQuery.graphql';
+import type { adminCleanupPluginsQuery } from './__generated__/adminCleanupPluginsQuery.graphql';
 import type { adminCleanupQuery } from './__generated__/adminCleanupQuery.graphql';
 import type { adminCleanupRows$data, adminCleanupRows$key } from './__generated__/adminCleanupRows.graphql';
 import { AdminCleanupImages } from './admin-cleanup-images';
@@ -189,10 +191,41 @@ function RemovedList({
   );
 }
 
-function CleanupLists() {
+function PluginVersions() {
+  const { locale } = useLocale();
+  const { rulePluginVersions } = useRevisitedQuery<adminCleanupPluginsQuery>(
+    graphql`
+      query adminCleanupPluginsQuery($locale: String!) {
+        rulePluginVersions(locale: $locale) {
+          ...adminCleanupPlugins
+        }
+      }
+    `,
+    { locale },
+  );
+
+  return <AdminCleanupPlugins versions={rulePluginVersions} />;
+}
+
+function UnusedImages() {
+  const { orphanedImages } = useRevisitedQuery<adminCleanupImagesQuery>(
+    graphql`
+      query adminCleanupImagesQuery {
+        orphanedImages {
+          ...adminCleanupImages
+        }
+      }
+    `,
+    {},
+  );
+
+  return <AdminCleanupImages images={orphanedImages} />;
+}
+
+function RemovedLists() {
   const { t } = useLingui();
   const { locale } = useLocale();
-  const { removedCompendium, rulePluginVersions, orphanedImages } = useRevisitedQuery<adminCleanupQuery>(
+  const { removedCompendium } = useRevisitedQuery<adminCleanupQuery>(
     graphql`
       query adminCleanupQuery($locale: String!) {
         removedCompendium(locale: $locale) {
@@ -205,12 +238,6 @@ function CleanupLists() {
           packs {
             ...adminCleanupRows
           }
-        }
-        rulePluginVersions(locale: $locale) {
-          ...adminCleanupPlugins
-        }
-        orphanedImages {
-          ...adminCleanupImages
         }
       }
     `,
@@ -261,8 +288,6 @@ function CleanupLists() {
           description: t`An entry appears here when a new version of a pack or its retirement removes it everywhere.`,
         }}
       />
-      <AdminCleanupPlugins versions={rulePluginVersions} />
-      <AdminCleanupImages images={orphanedImages} />
     </>
   );
 }
@@ -276,7 +301,14 @@ export function AdminCleanup() {
         {t`Delete what nothing uses any more. Only replaced versions of rule systems are deleted by themselves, and every deletion is logged. What is still used stays until you choose a replacement for it: open it to see where. Each number counts objects: an object counts once per place, however often it names an entry, also in the state that taking back a migration would restore.`}
       </Text>
       <PageQueryBoundary>
-        <CleanupLists />
+        <PluginVersions />
+      </PageQueryBoundary>
+      <PageQueryBoundary>
+        <UnusedImages />
+      </PageQueryBoundary>
+      {/* Last, because it reads the whole compendium and would move the lists below it when it arrives */}
+      <PageQueryBoundary>
+        <RemovedLists />
       </PageQueryBoundary>
     </>
   );

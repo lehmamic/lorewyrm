@@ -124,6 +124,7 @@ public sealed class UploadPackageCommandHandler(
                 cancellationToken);
         EnsureAccepted(findings);
         EnsureNoConflicts([import.Conflict]);
+        var overview = import.IsOfRetiredPack ? null : await importer.OverviewOfAsync(import, cancellationToken);
 
         if (!dryRun)
         {
@@ -134,7 +135,7 @@ public sealed class UploadPackageCommandHandler(
                 cancellationToken);
         }
 
-        var response = import.Response.Warned(findings.Warnings);
+        var response = import.Response.Warned(findings.Warnings) with { Overview = overview };
         return new UploadPackageResponse(
             PackageKind.ContentPack,
             response.PackId,
@@ -183,11 +184,13 @@ public sealed class UploadPackageCommandHandler(
         var warnings = Warnings(manifest, installed, golden.Cases, skippedPacks: prepared.Count - imports.Count);
 
         MigrationTrialResponse? migration = null;
+        IReadOnlyList<PackOverviewResponse>? installedPacks = null;
         if (dryRun)
         {
             var uploaded = RulePlugin.Install(
                 manifest, install.Manifest, install.Script, install.Pack, clock.GetCurrentInstant());
             migration = await trial.RunAsync(uploaded, imports, cancellationToken);
+            installedPacks = await importer.OverviewsOfInstalledAsync(manifest.SystemId, install.Pack, imports, cancellationToken);
         }
         else
         {
@@ -205,7 +208,7 @@ public sealed class UploadPackageCommandHandler(
             manifest.Version.Value,
             StatusOf(plugin, imports),
             [.. warnings, .. imports.SelectMany(import => import.Response.Warnings), .. findings.Warnings],
-            new UploadPackageDetails(golden.Cases, [.. imports.Select(import => import.Response)], migration));
+            new UploadPackageDetails(golden.Cases, [.. imports.Select(import => import.Response)], migration, installedPacks));
     }
 
     private static string ReplacedWarning(RemovedRulePlugin removed, PackageContent content)

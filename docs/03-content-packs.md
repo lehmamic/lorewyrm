@@ -219,6 +219,7 @@ package alone shows.
 
 ```bash
 npm run packs:validate -- <folder>
+npm run packs:validate -- <folder> --plugin src/systems/dnd-2024/dist --details
 ```
 
 `inspect` writes an HTML report of what a pack contains, what is missing and what differs from another version:
@@ -231,6 +232,32 @@ node tooling/lorewyrm.ts inspect <folder> --compare production
 The report of a book pack holds names from the book. Never publish it. All options are in the
 [README of the CLI](../src/packages/cli/README.md#inspect-a-package).
 
+### What a pack overrides and what comes from the SRD
+
+With `--plugin <folder>` the command compares the pack with the free rules of the plugin and counts per [part](#what-a-book-does-not-have):
+
+```
+frost-ledger 1.0.0: 3 entries of a book also in the free rules of the plugin
+  field        overridden  omitted  from the plugin
+  data.season           1        1                1
+  image                 1        0                2
+```
+
+| Column | Entries where the free rules have the part and |
+|---|---|
+| `overridden` | the book has it itself, also with the same content |
+| `omitted` | the pack names it in `omits` |
+| `from the plugin` | the book gets it from the free rules |
+
+- `--details` adds the ids. The command names the pack, ids, parts and tags, never a value.
+- A part that the free rules do not have is not listed, and entries that only the pack has are not counted.
+- An entry with texts of several books counts in each column that holds for one of them.
+- An `omits` that keeps nothing out is an error: the free rules do not have the part, the book has it itself, or a wider name covers it.
+- **Lost tags:** the `tags` of a pack replace those of the plugin. When an entry thereby drops out of a choice that filters by such a tag, a
+  warning names the entry and the tag. Add the tag to the pack, or name `tags` in `omits` to drop all on purpose. The check knows the
+  `pick` choices in entries and workflows, not those that the code of a plugin builds.
+- `--strict` makes every warning an error, for a build that has to stop.
+
 ## 4. Upload
 
 Raise `manifest.version` for every change, also for a small one. Finish a sign-in in the Studio first, because both use the port 47813.
@@ -242,7 +269,8 @@ npm run packs:upload -- <folder> --target production
 ```
 
 The command checks the pack, opens the browser for the sign-in and uploads the pack. It also takes a zip or a rule plugin. With `--dry-run` the
-server checks everything and writes nothing.
+server checks everything and writes nothing. `--details` adds the ids to the overview. `--strict` ends with exit code 1 after a warning. The
+server has written the package by then, so use it together with `--dry-run`.
 
 Do not upload while a new version of the server is being deployed. Uploads wait for each other only within one server, and two servers run
 during a deploy. If two uploads met, upload the packs again one after the other, each with a new version.
@@ -262,6 +290,12 @@ A pack never changes the content of another one. The result lists where they mee
 - `extendedIds`: entries of other packs for which this pack brings its own version.
 - `ruleConflicts`: entries for which another book has other rule data, and which book wins by date. A game master can change the order of
   the books in a campaign.
+- `overview`: [what the pack overrides, omits and gets](#what-a-pack-overrides-and-what-comes-from-the-srd) from the installed version of its
+  plugin, with the ids per part, the lost tags and the `omits` without an effect. The last one is a warning here, not an error, so that a pack
+  the server took before stays valid when a new version of the plugin drops a part. A retired pack has no overview.
+
+A dry run of a rule plugin gives the same overview for every installed pack of the system that is not retired, as `installedPacks`, compared
+with the new version of the plugin. So you see before a release which packs lose a tag or get other parts.
 
 A dry run of a rule plugin also tries to migrate every character and stat block of the system with an older `stateVersion`, with the code
 of the real run. The command prints how many are ok, failed and, for characters, waiting for a locked book, then each failed id with its

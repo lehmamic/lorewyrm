@@ -98,6 +98,28 @@ public sealed class EntryCompletionApiTests : IDisposable
             entry => Assert.Equal(JsonValueKind.Null, entry.GetProperty("completion").ValueKind));
     }
 
+    [Fact]
+    public async Task ADryRunOfThePackAndOfThePluginAnswerWithTheSameOverview()
+    {
+        await using var factory = await StartWithTheLedgerAsync();
+        using var administrator = factory.CreateAdministratorClient();
+
+        var (_, pack) = await administrator.UploadPackageAsync(ArchiveOf(LedgerPack), "?dryRun=true");
+        var (_, plugin) = await administrator.UploadPackageAsync(ArchiveOf(Fixture), "?dryRun=true");
+
+        var overview = pack.GetProperty("details").GetProperty("contentPacks")[0].GetProperty("overview");
+        var season = overview.GetProperty("fields").EnumerateArray().Single(field => Text(field, "field") == "data.season");
+        Assert.Equal(
+            (MossCradle, Windfall, FrostGuard),
+            (season.GetProperty("overridden")[0].GetString(), season.GetProperty("omitted")[0].GetString(), season.GetProperty("fromPlugin")[0].GetString()));
+        Assert.True(JsonElement.DeepEquals(
+            overview, Assert.Single(plugin.GetProperty("details").GetProperty("installedPacks").EnumerateArray())));
+    }
+
+    private static byte[] ArchiveOf(string folder) => ContentPackArchive.Of(
+        [.. Directory.GetFiles(folder, "*", SearchOption.AllDirectories)
+            .Select(file => (Path.GetRelativePath(folder, file).Replace('\\', '/'), File.ReadAllBytes(file)))]);
+
     private static async Task<JsonElement> ReadAsync(HttpClient reader, string locale, string? campaignId = null)
     {
         var response = await reader.GraphQLAsync(Query, new { ids = new[] { FrostGuard, MossCradle, Windfall }, locale, campaignId });
@@ -130,9 +152,7 @@ public sealed class EntryCompletionApiTests : IDisposable
         var factory = new ApiFactory { PackPath = string.Empty, BundlePath = _bundles.FullName };
         await factory.InitializeAsync();
         using var administrator = factory.CreateAdministratorClient();
-        var (status, body) = await administrator.UploadPackageAsync(ContentPackArchive.Of(
-            [.. Directory.GetFiles(LedgerPack, "*", SearchOption.AllDirectories)
-                .Select(file => (Path.GetRelativePath(LedgerPack, file).Replace('\\', '/'), File.ReadAllBytes(file)))]));
+        var (status, body) = await administrator.UploadPackageAsync(ArchiveOf(LedgerPack));
         Assert.True(status == HttpStatusCode.OK, body.ToString());
 
         return factory;

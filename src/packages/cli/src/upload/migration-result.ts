@@ -1,3 +1,5 @@
+import { onOneLineWithoutControlCharacters } from '../one-line.ts';
+
 const kindNames = { character: 'character', statblock: 'stat block' };
 
 export type MigrationResult = {
@@ -21,8 +23,4 @@ export function migrationLines({ characters, statblocks, failures }: MigrationRe
       ),
     ),
   ];
-}
-
-function onOneLineWithoutControlCharacters(text: string): string {
-  return text.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ');
 }

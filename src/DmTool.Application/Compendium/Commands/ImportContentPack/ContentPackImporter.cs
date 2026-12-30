@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Images;
 using DmTool.Application.Abstractions.Persistence;
+using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Books;
 using DmTool.Application.Mail;
 using DmTool.Application.RulePlugins;
@@ -134,6 +135,56 @@ public sealed class ContentPackImporter(
 
         PackEntry[] installed = [.. pluginEntries, .. await ListActiveAsync(systemId, replacedPacks, cancellationToken)];
         return ReplacementRules.Check(incoming, installed).And(RollTableRules.Check(incoming, installed));
+    }
+
+    internal async Task<PackOverviewResponse> OverviewOfAsync(ContentPackImport import, CancellationToken cancellationToken)
+    {
+        var pack = import.Parsed.Pack;
+        var (plugin, _) = await plugins.ResolveLatestForSystemAsync(pack.SystemId, cancellationToken);
+        var comparison = await CompareAsync(pack.SystemId, plugin?.Pack ?? RulePluginBundle.EmptyPack, [import], cancellationToken);
+        return comparison.OverviewOf(pack);
+    }
+
+    internal async Task<IReadOnlyList<PackOverviewResponse>> OverviewsOfInstalledAsync(
+        RuleSystemId systemId,
+        string pluginPack,
+        IReadOnlyList<ContentPackImport> imports,
+        CancellationToken cancellationToken)
+    {
+        var brought = imports.Select(import => import.Parsed.Pack.Id).ToHashSet();
+        ContentPack[] installed =
+        [
+            .. (await packs.ListAsync(cancellationToken))
+                .Where(pack => pack.SystemId == systemId
+                    && pack is { Origin: PackOrigin.ContentPack, IsRetired: false }
+                    && !brought.Contains(pack.Id))
+                .OrderBy(pack => pack.Id.Value, StringComparer.Ordinal),
+        ];
+        if (installed.Length == 0)
+        {
+            return [];
+        }
+
+        var comparison = await CompareAsync(systemId, pluginPack, imports, cancellationToken);
+        return [.. installed.Select(comparison.OverviewOf)];
+    }
+
+    private async Task<PackComparison> CompareAsync(
+        RuleSystemId systemId,
+        string pluginPack,
+        IReadOnlyList<ContentPackImport> imports,
+        CancellationToken cancellationToken)
+    {
+        var entries = (await compendium.ListBySystemAsync(systemId, cancellationToken)).ToDictionary(entry => entry.Id);
+        foreach (var import in imports)
+        {
+            foreach (var id in import.Written.Keys.Concat(import.Removed.Keys))
+            {
+                entries[id] = import.LayerOnto(id, entries.GetValueOrDefault(id))!;
+            }
+        }
+
+        return new PackComparison(entries.Values, pluginPack);
     }
 
     private async Task<IEnumerable<PackEntry>> ListActiveAsync(

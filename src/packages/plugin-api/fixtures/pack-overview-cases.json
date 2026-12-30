@@ -1,0 +1,2271 @@
+[
+  {
+    "name": "a book without anything else gets every field from the plugin",
+    "entries": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ]
+      }
+    ],
+    "srd": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "Lamp",
+          "de": "Lampe"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "description": {
+          "en": "Open text.",
+          "de": "Offener Text."
+        },
+        "summary": {
+          "en": "Open.",
+          "de": "Offen."
+        },
+        "wordForms": {
+          "en": ["Lampions"]
+        },
+        "listForms": {
+          "en": ["Lamp"]
+        },
+        "tags": ["glow"],
+        "image": {
+          "file": "cave-toad.png"
+        },
+        "choices": [
+          {
+            "id": "wick",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "Wick"
+            },
+            "options": [
+              {
+                "id": "long",
+                "label": {
+                  "en": "Long"
+                }
+              }
+            ]
+          }
+        ],
+        "grants": [
+          {
+            "type": "entry",
+            "entry": "dnd-2024:item:oil"
+          }
+        ],
+        "rolls": [
+          {
+            "id": "flare",
+            "label": {
+              "en": "Flare"
+            },
+            "type": "check",
+            "stat": "wits"
+          }
+        ],
+        "progression": {
+          "track": "level",
+          "steps": [
+            {
+              "at": 1,
+              "grants": [
+                {
+                  "type": "entry",
+                  "entry": "dnd-2024:item:oil"
+                }
+              ]
+            }
+          ]
+        },
+        "prerequisites": {
+          "value": "level",
+          "min": 2
+        },
+        "params": {
+          "rating": {
+            "min": 1,
+            "max": 3
+          }
+        },
+        "capacity": {
+          "size": 2
+        },
+        "contents": [
+          {
+            "entry": "dnd-2024:item:oil",
+            "quantity": 1
+          }
+        ],
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "text": {
+                    "en": "Smoke"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "data": {
+          "price": 3,
+          "weight": 1,
+          "empty": []
+        }
+      }
+    ],
+    "plugin": {
+      "entries": []
+    },
+    "expected": {
+      "packId": "field-guide",
+      "version": "1.0.0",
+      "entries": 1,
+      "fields": [
+        {
+          "field": "capacity",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "choices",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "contents",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "data.price",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "data.weight",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "description.de",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "description.en",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "grants",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "image",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "listForms",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "name.de",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "name.en",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "params",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "prerequisites",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "progression",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "rollTable",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "rolls",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "summary.de",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "summary.en",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "tags",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "wordForms",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        }
+      ],
+      "lostTags": [],
+      "omitsWithoutEffect": []
+    }
+  },
+  {
+    "name": "a book overrides every field it has, also with the same content",
+    "entries": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "Lamp",
+          "de": "Lampe"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "description": {
+          "en": "Open text.",
+          "de": "Offener Text."
+        },
+        "summary": {
+          "en": "Open.",
+          "de": "Offen."
+        },
+        "wordForms": {
+          "en": ["Lampions"]
+        },
+        "listForms": {
+          "en": ["Lamp"]
+        },
+        "tags": ["glow"],
+        "image": {
+          "file": "cave-toad.png"
+        },
+        "choices": [
+          {
+            "id": "wick",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "Wick"
+            },
+            "options": [
+              {
+                "id": "long",
+                "label": {
+                  "en": "Long"
+                }
+              }
+            ]
+          }
+        ],
+        "grants": [
+          {
+            "type": "entry",
+            "entry": "dnd-2024:item:oil"
+          }
+        ],
+        "rolls": [
+          {
+            "id": "flare",
+            "label": {
+              "en": "Flare"
+            },
+            "type": "check",
+            "stat": "wits"
+          }
+        ],
+        "progression": {
+          "track": "level",
+          "steps": [
+            {
+              "at": 1,
+              "grants": [
+                {
+                  "type": "entry",
+                  "entry": "dnd-2024:item:oil"
+                }
+              ]
+            }
+          ]
+        },
+        "prerequisites": {
+          "value": "level",
+          "min": 2
+        },
+        "params": {
+          "rating": {
+            "min": 1,
+            "max": 3
+          }
+        },
+        "capacity": {
+          "size": 2
+        },
+        "contents": [
+          {
+            "entry": "dnd-2024:item:oil",
+            "quantity": 1
+          }
+        ],
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "text": {
+                    "en": "Smoke"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "data": {
+          "price": 3,
+          "weight": 1,
+          "empty": [1],
+          "own": true
+        }
+      }
+    ],
+    "srd": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "Lamp",
+          "de": "Lampe"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "description": {
+          "en": "Open text.",
+          "de": "Offener Text."
+        },
+        "summary": {
+          "en": "Open.",
+          "de": "Offen."
+        },
+        "wordForms": {
+          "en": ["Lampions"]
+        },
+        "listForms": {
+          "en": ["Lamp"]
+        },
+        "tags": ["glow"],
+        "image": {
+          "file": "cave-toad.png"
+        },
+        "choices": [
+          {
+            "id": "wick",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "Wick"
+            },
+            "options": [
+              {
+                "id": "long",
+                "label": {
+                  "en": "Long"
+                }
+              }
+            ]
+          }
+        ],
+        "grants": [
+          {
+            "type": "entry",
+            "entry": "dnd-2024:item:oil"
+          }
+        ],
+        "rolls": [
+          {
+            "id": "flare",
+            "label": {
+              "en": "Flare"
+            },
+            "type": "check",
+            "stat": "wits"
+          }
+        ],
+        "progression": {
+          "track": "level",
+          "steps": [
+            {
+              "at": 1,
+              "grants": [
+                {
+                  "type": "entry",
+                  "entry": "dnd-2024:item:oil"
+                }
+              ]
+            }
+          ]
+        },
+        "prerequisites": {
+          "value": "level",
+          "min": 2
+        },
+        "params": {
+          "rating": {
+            "min": 1,
+            "max": 3
+          }
+        },
+        "capacity": {
+          "size": 2
+        },
+        "contents": [
+          {
+            "entry": "dnd-2024:item:oil",
+            "quantity": 1
+          }
+        ],
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "text": {
+                    "en": "Smoke"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "data": {
+          "price": 3,
+          "weight": 1,
+          "empty": []
+        }
+      }
+    ],
+    "plugin": {
+      "entries": []
+    },
+    "expected": {
+      "packId": "field-guide",
+      "version": "1.0.0",
+      "entries": 1,
+      "fields": [
+        {
+          "field": "capacity",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "choices",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "contents",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "data.price",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "data.weight",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "description.de",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "description.en",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "grants",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "image",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "listForms",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "name.de",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "name.en",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "params",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "prerequisites",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "progression",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "rollTable",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "rolls",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "summary.de",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "summary.en",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "tags",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "wordForms",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        }
+      ],
+      "lostTags": [],
+      "omitsWithoutEffect": []
+    }
+  },
+  {
+    "name": "a book omits every field on purpose",
+    "entries": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "omits": [
+          "description",
+          "summary",
+          "name.de",
+          "wordForms",
+          "listForms",
+          "tags",
+          "image",
+          "choices",
+          "grants",
+          "rolls",
+          "progression",
+          "prerequisites",
+          "params",
+          "capacity",
+          "contents",
+          "rollTable",
+          "data"
+        ]
+      }
+    ],
+    "srd": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "Lamp",
+          "de": "Lampe"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "description": {
+          "en": "Open text.",
+          "de": "Offener Text."
+        },
+        "summary": {
+          "en": "Open.",
+          "de": "Offen."
+        },
+        "wordForms": {
+          "en": ["Lampions"]
+        },
+        "listForms": {
+          "en": ["Lamp"]
+        },
+        "tags": ["glow"],
+        "image": {
+          "file": "cave-toad.png"
+        },
+        "choices": [
+          {
+            "id": "wick",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "Wick"
+            },
+            "options": [
+              {
+                "id": "long",
+                "label": {
+                  "en": "Long"
+                }
+              }
+            ]
+          }
+        ],
+        "grants": [
+          {
+            "type": "entry",
+            "entry": "dnd-2024:item:oil"
+          }
+        ],
+        "rolls": [
+          {
+            "id": "flare",
+            "label": {
+              "en": "Flare"
+            },
+            "type": "check",
+            "stat": "wits"
+          }
+        ],
+        "progression": {
+          "track": "level",
+          "steps": [
+            {
+              "at": 1,
+              "grants": [
+                {
+                  "type": "entry",
+                  "entry": "dnd-2024:item:oil"
+                }
+              ]
+            }
+          ]
+        },
+        "prerequisites": {
+          "value": "level",
+          "min": 2
+        },
+        "params": {
+          "rating": {
+            "min": 1,
+            "max": 3
+          }
+        },
+        "capacity": {
+          "size": 2
+        },
+        "contents": [
+          {
+            "entry": "dnd-2024:item:oil",
+            "quantity": 1
+          }
+        ],
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "text": {
+                    "en": "Smoke"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "data": {
+          "price": 3,
+          "weight": 1,
+          "empty": []
+        }
+      }
+    ],
+    "plugin": {
+      "entries": []
+    },
+    "expected": {
+      "packId": "field-guide",
+      "version": "1.0.0",
+      "entries": 1,
+      "fields": [
+        {
+          "field": "capacity",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "choices",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "contents",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "data.price",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "data.weight",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "description.de",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "description.en",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "grants",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "image",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "listForms",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "name.de",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "name.en",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "params",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "prerequisites",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "progression",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "rollTable",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "rolls",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "summary.de",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "summary.en",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "tags",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "wordForms",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        }
+      ],
+      "lostTags": [],
+      "omitsWithoutEffect": []
+    }
+  },
+  {
+    "name": "entries are counted per field and an entry of the book alone is not",
+    "entries": [
+      {
+        "id": "dnd-2024:item:rope",
+        "type": "item",
+        "name": {
+          "en": "rope"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "data": {
+          "price": 1
+        }
+      },
+      {
+        "id": "dnd-2024:item:oil",
+        "type": "item",
+        "name": {
+          "en": "oil"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "data": {
+          "price": 2,
+          "weight": []
+        },
+        "omits": ["data.weight"]
+      },
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ]
+      },
+      {
+        "id": "dnd-2024:item:own",
+        "type": "item",
+        "name": {
+          "en": "own"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "data": {
+          "price": 9
+        }
+      }
+    ],
+    "srd": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "data": {
+          "price": 3,
+          "weight": 1
+        }
+      },
+      {
+        "id": "dnd-2024:item:oil",
+        "type": "item",
+        "name": {
+          "en": "oil"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "data": {
+          "price": 3,
+          "weight": 1
+        }
+      },
+      {
+        "id": "dnd-2024:item:rope",
+        "type": "item",
+        "name": {
+          "en": "rope"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "data": {
+          "price": 3
+        }
+      },
+      {
+        "id": "dnd-2024:item:unused",
+        "type": "item",
+        "name": {
+          "en": "unused"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "data": {
+          "price": 3
+        }
+      }
+    ],
+    "plugin": {
+      "entries": []
+    },
+    "expected": {
+      "packId": "field-guide",
+      "version": "1.0.0",
+      "entries": 3,
+      "fields": [
+        {
+          "field": "data.price",
+          "overridden": ["dnd-2024:item:oil", "dnd-2024:item:rope"],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "data.weight",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:oil"],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "name.en",
+          "overridden": ["dnd-2024:item:lamp", "dnd-2024:item:oil", "dnd-2024:item:rope"],
+          "omitted": [],
+          "fromPlugin": []
+        }
+      ],
+      "lostTags": [],
+      "omitsWithoutEffect": []
+    }
+  },
+  {
+    "name": "an empty list and object of the book count as missing",
+    "entries": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "tags": [],
+        "data": {
+          "price": {}
+        }
+      }
+    ],
+    "srd": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["glow"],
+        "data": {
+          "price": 3
+        }
+      }
+    ],
+    "plugin": {
+      "entries": []
+    },
+    "expected": {
+      "packId": "field-guide",
+      "version": "1.0.0",
+      "entries": 1,
+      "fields": [
+        {
+          "field": "data.price",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "name.en",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "tags",
+          "overridden": [],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        }
+      ],
+      "lostTags": [],
+      "omitsWithoutEffect": []
+    }
+  },
+  {
+    "name": "omits without an effect",
+    "entries": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "tags": ["own"],
+        "data": {
+          "price": 1
+        },
+        "omits": ["tags", "data.price", "data.colour", "image", "data.weight"]
+      },
+      {
+        "id": "dnd-2024:item:oil",
+        "type": "item",
+        "name": {
+          "en": "oil"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "omits": ["data", "data.price"]
+      },
+      {
+        "id": "dnd-2024:item:own",
+        "type": "item",
+        "name": {
+          "en": "own"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "omits": ["choices"]
+      }
+    ],
+    "srd": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["glow"],
+        "data": {
+          "price": 3,
+          "weight": 1
+        }
+      },
+      {
+        "id": "dnd-2024:item:oil",
+        "type": "item",
+        "name": {
+          "en": "oil"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "data": {
+          "price": 3
+        }
+      }
+    ],
+    "plugin": {
+      "entries": []
+    },
+    "expected": {
+      "packId": "field-guide",
+      "version": "1.0.0",
+      "entries": 2,
+      "fields": [
+        {
+          "field": "data.price",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": ["dnd-2024:item:oil"],
+          "fromPlugin": []
+        },
+        {
+          "field": "data.weight",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        },
+        {
+          "field": "name.en",
+          "overridden": ["dnd-2024:item:lamp", "dnd-2024:item:oil"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "tags",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        }
+      ],
+      "lostTags": [],
+      "omitsWithoutEffect": [
+        {
+          "entryId": "dnd-2024:item:lamp",
+          "field": "data.colour"
+        },
+        {
+          "entryId": "dnd-2024:item:lamp",
+          "field": "data.price"
+        },
+        {
+          "entryId": "dnd-2024:item:lamp",
+          "field": "image"
+        },
+        {
+          "entryId": "dnd-2024:item:lamp",
+          "field": "tags"
+        },
+        {
+          "entryId": "dnd-2024:item:oil",
+          "field": "data.price"
+        },
+        {
+          "entryId": "dnd-2024:item:own",
+          "field": "choices"
+        }
+      ]
+    }
+  },
+  {
+    "name": "each text of a book counts, but not that of the free rules in the same pack",
+    "entries": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          },
+          {
+            "source": "open-rules"
+          }
+        ],
+        "description": {
+          "en": "Book text."
+        },
+        "variants": [
+          {
+            "source": "atlas",
+            "description": {
+              "en": "Atlas text.",
+              "de": "Atlastext."
+            }
+          },
+          {
+            "source": "open-rules",
+            "description": {
+              "en": "Open text."
+            }
+          }
+        ]
+      }
+    ],
+    "srd": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "description": {
+          "en": "Open text.",
+          "de": "Offener Text."
+        }
+      }
+    ],
+    "plugin": {
+      "entries": []
+    },
+    "expected": {
+      "packId": "field-guide",
+      "version": "1.0.0",
+      "entries": 1,
+      "fields": [
+        {
+          "field": "description.de",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:lamp"]
+        },
+        {
+          "field": "description.en",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "name.en",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        }
+      ],
+      "lostTags": [],
+      "omitsWithoutEffect": []
+    }
+  },
+  {
+    "name": "a pack that repeats the free rules overrides nothing",
+    "entries": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["own"],
+        "omits": ["image"]
+      }
+    ],
+    "srd": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["glow"]
+      },
+      {
+        "id": "dnd-2024:path:keeper",
+        "type": "path",
+        "name": {
+          "en": "keeper"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "choices": [
+          {
+            "id": "light",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "light"
+            },
+            "from": {
+              "tags": ["glow"]
+            }
+          }
+        ]
+      }
+    ],
+    "plugin": {
+      "entries": []
+    },
+    "expected": {
+      "packId": "field-guide",
+      "version": "1.0.0",
+      "entries": 0,
+      "fields": [],
+      "lostTags": [],
+      "omitsWithoutEffect": [
+        {
+          "entryId": "dnd-2024:item:lamp",
+          "field": "image"
+        }
+      ]
+    }
+  },
+  {
+    "name": "an option that loses a tag drops out of a choice of an entry",
+    "entries": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "tags": ["own"]
+      },
+      {
+        "id": "dnd-2024:item:oil",
+        "type": "item",
+        "name": {
+          "en": "oil"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "tags": ["glow", "own"]
+      },
+      {
+        "id": "dnd-2024:item:rope",
+        "type": "item",
+        "name": {
+          "en": "rope"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ]
+      }
+    ],
+    "srd": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["glow", "old"]
+      },
+      {
+        "id": "dnd-2024:item:oil",
+        "type": "item",
+        "name": {
+          "en": "oil"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["glow", "old"]
+      },
+      {
+        "id": "dnd-2024:item:rope",
+        "type": "item",
+        "name": {
+          "en": "rope"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["glow"]
+      },
+      {
+        "id": "dnd-2024:path:keeper",
+        "type": "path",
+        "name": {
+          "en": "keeper"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "choices": [
+          {
+            "id": "light",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "light"
+            },
+            "from": {
+              "types": ["item"],
+              "tags": ["glow"]
+            }
+          },
+          {
+            "id": "spell",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "spell"
+            },
+            "from": {
+              "types": ["spell"],
+              "tags": ["old"]
+            }
+          }
+        ]
+      }
+    ],
+    "plugin": {
+      "entries": []
+    },
+    "expected": {
+      "packId": "field-guide",
+      "version": "1.0.0",
+      "entries": 3,
+      "fields": [
+        {
+          "field": "name.en",
+          "overridden": ["dnd-2024:item:lamp", "dnd-2024:item:oil", "dnd-2024:item:rope"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "tags",
+          "overridden": ["dnd-2024:item:lamp", "dnd-2024:item:oil"],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:item:rope"]
+        }
+      ],
+      "lostTags": [
+        {
+          "entryId": "dnd-2024:item:lamp",
+          "tag": "glow"
+        }
+      ],
+      "omitsWithoutEffect": []
+    }
+  },
+  {
+    "name": "one of anyTags is enough, and without any of them all are lost",
+    "entries": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "tags": ["warm"]
+      },
+      {
+        "id": "dnd-2024:item:oil",
+        "type": "item",
+        "name": {
+          "en": "oil"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "tags": ["own"]
+      }
+    ],
+    "srd": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["glow", "warm"]
+      },
+      {
+        "id": "dnd-2024:item:oil",
+        "type": "item",
+        "name": {
+          "en": "oil"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["glow", "warm"]
+      },
+      {
+        "id": "dnd-2024:path:keeper",
+        "type": "path",
+        "name": {
+          "en": "keeper"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "progression": {
+          "track": "level",
+          "steps": [
+            {
+              "at": 1,
+              "grants": [
+                {
+                  "type": "choice",
+                  "choice": {
+                    "id": "light",
+                    "type": "pick",
+                    "count": 1,
+                    "label": {
+                      "en": "light"
+                    },
+                    "from": {
+                      "anyTags": ["glow", "warm"]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "plugin": {
+      "entries": []
+    },
+    "expected": {
+      "packId": "field-guide",
+      "version": "1.0.0",
+      "entries": 2,
+      "fields": [
+        {
+          "field": "name.en",
+          "overridden": ["dnd-2024:item:lamp", "dnd-2024:item:oil"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "tags",
+          "overridden": ["dnd-2024:item:lamp", "dnd-2024:item:oil"],
+          "omitted": [],
+          "fromPlugin": []
+        }
+      ],
+      "lostTags": [
+        {
+          "entryId": "dnd-2024:item:oil",
+          "tag": "glow"
+        },
+        {
+          "entryId": "dnd-2024:item:oil",
+          "tag": "warm"
+        }
+      ],
+      "omitsWithoutEffect": []
+    }
+  },
+  {
+    "name": "choices of workflows, of data and of the plugin's own entries count",
+    "entries": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "tags": ["own"]
+      },
+      {
+        "id": "dnd-2024:item:oil",
+        "type": "item",
+        "name": {
+          "en": "oil"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "tags": ["own"]
+      },
+      {
+        "id": "dnd-2024:item:rope",
+        "type": "item",
+        "name": {
+          "en": "rope"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "tags": ["own"]
+      },
+      {
+        "id": "dnd-2024:item:tent",
+        "type": "item",
+        "name": {
+          "en": "tent"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "tags": ["own"]
+      }
+    ],
+    "srd": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["glow"]
+      },
+      {
+        "id": "dnd-2024:item:oil",
+        "type": "item",
+        "name": {
+          "en": "oil"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["wet"]
+      },
+      {
+        "id": "dnd-2024:item:rope",
+        "type": "item",
+        "name": {
+          "en": "rope"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["long"]
+      },
+      {
+        "id": "dnd-2024:path:keeper",
+        "type": "path",
+        "name": {
+          "en": "keeper"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "data": {
+          "second": {
+            "choices": [
+              {
+                "id": "light",
+                "type": "pick",
+                "count": 1,
+                "label": {
+                  "en": "light"
+                },
+                "from": {
+                  "tags": ["glow"]
+                }
+              }
+            ]
+          },
+          "odd": {
+            "type": "pick",
+            "from": {
+              "tags": "own"
+            }
+          }
+        }
+      }
+    ],
+    "plugin": {
+      "entries": [
+        {
+          "id": "dnd-2024:item:tent",
+          "type": "item",
+          "name": {
+            "en": "Tent"
+          },
+          "tags": ["camp"]
+        },
+        {
+          "id": "dnd-2024:path:scout",
+          "type": "path",
+          "name": {
+            "en": "Scout"
+          },
+          "choices": [
+            {
+              "id": "shelter",
+              "type": "pick",
+              "count": 1,
+              "label": {
+                "en": "shelter"
+              },
+              "from": {
+                "tags": ["camp"]
+              }
+            }
+          ]
+        }
+      ],
+      "workflows": [
+        {
+          "id": "create",
+          "label": {
+            "en": "Create"
+          },
+          "kind": "create",
+          "steps": [
+            {
+              "id": "rope",
+              "label": {
+                "en": "Rope"
+              },
+              "kind": "select-entry",
+              "entries": {
+                "types": ["item"],
+                "tags": ["long"]
+              }
+            },
+            {
+              "id": "oil",
+              "label": {
+                "en": "Oil"
+              },
+              "kind": "choices",
+              "choices": [
+                {
+                  "id": "oil",
+                  "type": "pick",
+                  "count": 1,
+                  "label": {
+                    "en": "oil"
+                  },
+                  "from": {
+                    "tags": ["wet"]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "packId": "field-guide",
+      "version": "1.0.0",
+      "entries": 3,
+      "fields": [
+        {
+          "field": "name.en",
+          "overridden": ["dnd-2024:item:lamp", "dnd-2024:item:oil", "dnd-2024:item:rope"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "tags",
+          "overridden": ["dnd-2024:item:lamp", "dnd-2024:item:oil", "dnd-2024:item:rope"],
+          "omitted": [],
+          "fromPlugin": []
+        }
+      ],
+      "lostTags": [
+        {
+          "entryId": "dnd-2024:item:lamp",
+          "tag": "glow"
+        },
+        {
+          "entryId": "dnd-2024:item:oil",
+          "tag": "wet"
+        },
+        {
+          "entryId": "dnd-2024:item:rope",
+          "tag": "long"
+        },
+        {
+          "entryId": "dnd-2024:item:tent",
+          "tag": "camp"
+        }
+      ],
+      "omitsWithoutEffect": []
+    }
+  },
+  {
+    "name": "a choice that the book replaces no longer counts, one that it keeps does",
+    "entries": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "tags": ["own"]
+      },
+      {
+        "id": "dnd-2024:item:oil",
+        "type": "item",
+        "name": {
+          "en": "oil"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "tags": ["own"]
+      },
+      {
+        "id": "dnd-2024:path:keeper",
+        "type": "path",
+        "name": {
+          "en": "keeper"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "choices": [
+          {
+            "id": "light",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "light"
+            },
+            "from": {
+              "tags": ["own"]
+            }
+          }
+        ]
+      },
+      {
+        "id": "dnd-2024:path:scout",
+        "type": "path",
+        "name": {
+          "en": "scout"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ]
+      }
+    ],
+    "srd": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["glow"]
+      },
+      {
+        "id": "dnd-2024:item:oil",
+        "type": "item",
+        "name": {
+          "en": "oil"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["wet"]
+      },
+      {
+        "id": "dnd-2024:path:keeper",
+        "type": "path",
+        "name": {
+          "en": "keeper"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "choices": [
+          {
+            "id": "light",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "light"
+            },
+            "from": {
+              "tags": ["glow"]
+            }
+          }
+        ]
+      },
+      {
+        "id": "dnd-2024:path:scout",
+        "type": "path",
+        "name": {
+          "en": "scout"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "choices": [
+          {
+            "id": "oil",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "oil"
+            },
+            "from": {
+              "tags": ["wet"]
+            }
+          }
+        ]
+      }
+    ],
+    "plugin": {
+      "entries": []
+    },
+    "expected": {
+      "packId": "field-guide",
+      "version": "1.0.0",
+      "entries": 4,
+      "fields": [
+        {
+          "field": "choices",
+          "overridden": ["dnd-2024:path:keeper"],
+          "omitted": [],
+          "fromPlugin": ["dnd-2024:path:scout"]
+        },
+        {
+          "field": "name.en",
+          "overridden": ["dnd-2024:item:lamp", "dnd-2024:item:oil", "dnd-2024:path:keeper", "dnd-2024:path:scout"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "tags",
+          "overridden": ["dnd-2024:item:lamp", "dnd-2024:item:oil"],
+          "omitted": [],
+          "fromPlugin": []
+        }
+      ],
+      "lostTags": [
+        {
+          "entryId": "dnd-2024:item:oil",
+          "tag": "wet"
+        }
+      ],
+      "omitsWithoutEffect": []
+    }
+  },
+  {
+    "name": "tags that the book omits are lost on purpose",
+    "entries": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "field-guide"
+          }
+        ],
+        "omits": ["tags"]
+      }
+    ],
+    "srd": [
+      {
+        "id": "dnd-2024:item:lamp",
+        "type": "item",
+        "name": {
+          "en": "lamp"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "tags": ["glow"]
+      },
+      {
+        "id": "dnd-2024:path:keeper",
+        "type": "path",
+        "name": {
+          "en": "keeper"
+        },
+        "sources": [
+          {
+            "source": "open-rules"
+          }
+        ],
+        "choices": [
+          {
+            "id": "light",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "light"
+            },
+            "from": {
+              "tags": ["glow"]
+            }
+          }
+        ]
+      }
+    ],
+    "plugin": {
+      "entries": []
+    },
+    "expected": {
+      "packId": "field-guide",
+      "version": "1.0.0",
+      "entries": 1,
+      "fields": [
+        {
+          "field": "name.en",
+          "overridden": ["dnd-2024:item:lamp"],
+          "omitted": [],
+          "fromPlugin": []
+        },
+        {
+          "field": "tags",
+          "overridden": [],
+          "omitted": ["dnd-2024:item:lamp"],
+          "fromPlugin": []
+        }
+      ],
+      "lostTags": [],
+      "omitsWithoutEffect": []
+    }
+  }
+]

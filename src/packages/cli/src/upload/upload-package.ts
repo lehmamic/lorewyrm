@@ -1,6 +1,9 @@
 import { connectionProblem } from '../connection-problem.ts';
+import { lostTagWarnings, omitProblems, overviewLines } from '../pack/overview-lines.ts';
+import type { PackOverview } from '../pack/pack-overview.ts';
 import { accessTokenSource } from '../sign-in/access-token.ts';
 import { hasRealmRole } from '../sign-in/realm-roles.ts';
+import { strictFailure } from '../strict-failure.ts';
 import { hasMigrationFailures, migrationLines, type MigrationResult } from './migration-result.ts';
 import { megabytes, packageArchive } from './package-archive.ts';
 import { type UploadTarget, uploadTarget } from './upload-target.ts';
@@ -28,6 +31,7 @@ type ContentPackResult = {
   sectionsRemoved?: number;
   extendedIds?: string[];
   ruleConflicts?: RuleConflict[];
+  overview?: PackOverview;
 };
 
 type PackageResult = {
@@ -36,8 +40,15 @@ type PackageResult = {
   version: string;
   status: string;
   warnings?: string[];
-  details?: { goldenCases?: number; contentPacks?: ContentPackResult[]; migration?: MigrationResult };
+  details?: {
+    goldenCases?: number;
+    contentPacks?: ContentPackResult[];
+    migration?: MigrationResult;
+    installedPacks?: PackOverview[];
+  };
 };
+
+export type UploadOptions = { isDryRun?: boolean; withIds?: boolean; isStrict?: boolean };
 
 const shownExtendedIds = 10;
 const shownConflictingEntries = 10;
@@ -53,7 +64,7 @@ export async function uploadArchive(
   apiUrl: string,
   accessToken: string,
   archive: Uint8Array<ArrayBuffer>,
-  isDryRun = false,
+  { isDryRun = false, withIds = false, isStrict = false }: UploadOptions = {},
 ): Promise<UploadOutcome> {
   const address = new URL('/admin/packages', apiUrl);
   if (isDryRun) {
@@ -83,29 +94,57 @@ export async function uploadArchive(
   if (response.ok) {
     const result = json<PackageResult>(body);
     return result?.kind && result.status
-      ? packageOutcome(result, isDryRun)
+      ? packageOutcome(result, { isDryRun, withIds, isStrict })
       : { ok: false, message: `${apiUrl} did not answer like the package endpoint. Is the server up to date?` };
   }
   return { ok: false, message: failureMessage(response.status, body, isDryRun) };
 }
 
-function packageOutcome(result: PackageResult, isDryRun: boolean): UploadOutcome {
+function packageOutcome(
+  result: PackageResult,
+  { isDryRun, withIds, isStrict }: Required<UploadOptions>,
+): UploadOutcome {
   const { kind, status, details } = result;
   const migration = details?.migration;
   const isServerTooOldForTrial = isDryRun && kind === 'plugin' && !migration && status !== 'unchanged';
+  const warnings = warningsOf(result);
+  const conflicts = (details?.contentPacks ?? []).filter(({ ruleConflicts = [] }) => ruleConflicts.length > 0);
+  const failures = isStrict ? warnings.length + conflicts.length : 0;
   return {
-    ok: !isServerTooOldForTrial && !(migration && hasMigrationFailures(migration)),
+    ok: !isServerTooOldForTrial && !(migration && hasMigrationFailures(migration)) && failures === 0,
     message: [
-      resultMessage(result),
+      ...resultLines(result, withIds),
+      ...warnings,
       ...(isServerTooOldForTrial
         ? ['The server is too old for a trial migration, so nothing says whether stored characters can be migrated.']
+        : []),
+      ...(failures > 0
+        ? [strictFailure(failures), ...(isDryRun ? [] : ['The package was uploaded all the same.'])]
         : []),
       ...(isDryRun ? ['Dry run: nothing was written.'] : []),
     ].join('\n'),
   };
 }
 
-function resultMessage({ kind, id, version, status, warnings, details }: PackageResult): string {
+function overviewsOf({ details }: PackageResult): PackOverview[] {
+  return [
+    ...(details?.contentPacks ?? []).flatMap(({ overview }) => (overview ? [overview] : [])),
+    ...(details?.installedPacks ?? []),
+  ];
+}
+
+function warningsOf(result: PackageResult): string[] {
+  return [
+    ...(result.warnings ?? []).map((warning) => `Warning: ${warning}`),
+    ...overviewsOf(result).flatMap((overview) => [
+      ...omitProblems(overview).map((problem) => `Warning: ${overview.packId}: ${problem}`),
+      ...lostTagWarnings(overview),
+    ]),
+  ];
+}
+
+function resultLines(result: PackageResult, withIds: boolean): string[] {
+  const { kind, id, version, status, details } = result;
   const packs = (details?.contentPacks ?? []).map(contentPackMessage);
   const lines =
     kind === 'plugin'
@@ -118,9 +157,9 @@ function resultMessage({ kind, id, version, status, warnings, details }: Package
         : [`content pack ${id} ${version}: ${status}`];
   return [
     ...lines,
+    ...overviewsOf(result).flatMap((overview) => overviewLines(overview, withIds)),
     ...(details?.migration ? migrationLines(details.migration) : []),
-    ...(warnings ?? []).map((warning) => `Warning: ${warning}`),
-  ].join('\n');
+  ];
 }
 
 function contentPackMessage(result: ContentPackResult): string {
@@ -196,11 +235,11 @@ async function send(
   { issuer, apiUrl }: UploadTarget,
   accessToken: string,
   archive: Uint8Array<ArrayBuffer>,
-  isDryRun: boolean,
+  options: UploadOptions = {},
 ): Promise<void> {
   requireUploadRole(accessToken, issuer);
-  console.log(`${isDryRun ? 'Checking' : 'Uploading'} ${megabytes(archive.length)} MB on ${apiUrl} …`);
-  const outcome = await uploadArchive(apiUrl, accessToken, archive, isDryRun);
+  console.log(`${options.isDryRun ? 'Checking' : 'Uploading'} ${megabytes(archive.length)} MB on ${apiUrl} …`);
+  const outcome = await uploadArchive(apiUrl, accessToken, archive, options);
   if (!outcome.ok) {
     throw new Error(outcome.message);
   }
@@ -215,12 +254,12 @@ function requireUploadRole(accessToken: string, issuer: string): void {
 
 export async function uploadPackage(
   path: string,
-  options: { target: string; isDryRun: boolean },
+  { target: targetName, ...options }: UploadOptions & { target: string },
   environment: NodeJS.ProcessEnv = process.env,
 ): Promise<void> {
-  const target = uploadTarget(options.target, environment);
+  const target = uploadTarget(targetName, environment);
   const archive = await packageArchive(path);
-  await send(target, await accessTokenSource(target.issuer, environment)(), archive, options.isDryRun);
+  await send(target, await accessTokenSource(target.issuer, environment)(), archive, options);
 }
 
 export async function signInForUploads(
@@ -233,6 +272,6 @@ export async function signInForUploads(
 
   return async (path) => {
     const archive = await packageArchive(path);
-    await send(target, await accessToken(), archive, false);
+    await send(target, await accessToken(), archive);
   };
 }

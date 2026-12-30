@@ -49,6 +49,8 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
 
     public IReadOnlyList<EntryView> Views { get; }
 
+    public EntryView? SrdOfPlugin => Views.FirstOrDefault(IsSrdOfPlugin);
+
     public EntryLayer MainLayer => Views[0].Layer;
 
     public IReadOnlyList<EntrySource> Sources => SourcesFrom(MainLayer);
@@ -154,6 +156,33 @@ public sealed class CompendiumEntry : Entity<CompendiumEntryId>
             ]
             : [];
     }
+
+    public EntryComposition? CompositionOf(ContentPackId packId)
+    {
+        EntryView[] views = LayerOf(packId) is { IsRemoved: false }
+            ? [.. Views.Where(view => view.Layer.PackId == packId)]
+            : [];
+        if (views.Length == 0)
+        {
+            return null;
+        }
+
+        EntryCompletion[] completions = [.. views.Select(view => view.Completion).OfType<EntryCompletion>()];
+        return new EntryComposition(
+            views[0],
+            completions.Length > 0 ? LayerOf(completions[0].PackId) : null,
+            Parts(completions, completion => completion.Overridden),
+            Parts(completions, completion => completion.Omitted),
+            Parts(
+                completions,
+                completion => completion.HasImage && views[0].Layer.Image is null
+                    ? [.. completion.Parts, EntryPart.Image]
+                    : completion.Parts));
+    }
+
+    private static string[] Parts(
+        IEnumerable<EntryCompletion> completions, Func<EntryCompletion, IReadOnlyList<string>> partsOf) =>
+        [.. completions.SelectMany(partsOf).Distinct(StringComparer.Ordinal)];
 
     private IEnumerable<EntryView> OtherRulesThan(
         EntryView view, SourceAccess access, Func<EntryView, string> rulesHashOf)

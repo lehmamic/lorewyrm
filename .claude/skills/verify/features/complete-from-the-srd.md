@@ -10,6 +10,7 @@ the entry says so with the source and its license.
 - `completion-notice` names the shown parts with source, license and attribution.
 - `completion-omits` keeps out what the pack leaves out on purpose.
 - `completion-search` finds, filters and counts with the completed entry.
+- `completion-overview` tells who uploads a pack which parts it overrides, omits and gets from the free rules.
 - `completion-locked` changes nothing for who does not have the book.
 
 ## How to get to it (user POV)
@@ -17,6 +18,7 @@ the entry says so with the source and its license.
 - An entry page in the `Compendium`, an entry beside the page and the popover of a link.
 - Search, filters and lists of the compendium.
 - Agents over MCP.
+- The answer of an upload, and `lorewyrm pack validate <pack> --plugin <plugin>`.
 
 ## Driving it with verify.ts
 
@@ -29,6 +31,10 @@ http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/glass-orchar
 answer /"status": "(imported|updated|unchanged)"/
 http POST /admin/packages @tooling/verify/fixtures/content-packs/glass-orchard-frost-ledger
 answer /"status": "(imported|updated|unchanged)"/
+answer /"overview": \{\s+"packId": "glass-orchard-frost-ledger"/
+answer /"field": "data.season",\s+"overridden": \[\s+"glass-orchard:spell:moss-cradle"\s+\],\s+"omitted": \[\s+"glass-orchard:spell:windfall"/
+http POST /admin/packages?dryRun=true @src/packages/plugin-api/fixtures/plugins/glass-orchard
+answer /"installedPacks": \[[^]*"packId": "glass-orchard-frost-ledger"/
 ```
 
 ```steps gm

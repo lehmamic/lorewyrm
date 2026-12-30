@@ -37,6 +37,8 @@ public sealed record Fighter(
 
     public bool TakesTurns => !IsOut && !IsWaiting;
 
+    public bool IsDown => CharacterId is null && ShownMaximumHitPoints is { } maximum && Damage >= maximum;
+
     // An NPC without a character sheet keeps hit points and conditions on its article.
     public ArticleId? LiveNpcId => CharacterId is null ? Source?.NpcId : null;
 

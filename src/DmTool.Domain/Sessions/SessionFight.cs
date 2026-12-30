@@ -129,6 +129,7 @@ public sealed record SessionFight(
             throw new DomainException("Equal monsters share one initiative.");
         }
 
+        (round, activeFighterId) = PassedOn(round, activeFighterId, fighters);
         EnsureTurn(round, activeFighterId, fighters);
 
         return this with
@@ -281,6 +282,23 @@ public sealed record SessionFight(
         Round > 0 && ActiveFighterId is null
             ? this with { ActiveFighterId = Fighters.FirstOrDefault(fighter => fighter.TakesTurns)?.Id }
             : this;
+
+    // A client of an earlier release has waiting hazards in its order, among those without initiative, and gives them the turn.
+    private (int Round, FighterId? ActiveFighterId) PassedOn(int round, FighterId? activeFighterId, Fighter[] fighters)
+    {
+        Fighter[] order = [.. fighters.OrderByDescending(fighter => fighter.Initiative ?? int.MinValue)];
+        var position = Array.FindIndex(order, fighter => fighter.Id == activeFighterId);
+        if (round == 0 || position < 0 || order[position] is not { IsWaiting: true, IsOut: false })
+        {
+            return (round, activeFighterId);
+        }
+
+        Fighter[] following = [.. order[position..].Concat(order[..position]).Where(fighter => fighter.TakesTurns)];
+        var next = following.FirstOrDefault(fighter => !fighter.IsDown) ?? following.FirstOrDefault();
+        var isNextRound = Round > 0 && next is not null && Array.IndexOf(order, next) < position;
+
+        return (isNextRound ? Math.Min(round + 1, MaxRounds) : round, next?.Id);
+    }
 
     private void EnsureRunning()
     {

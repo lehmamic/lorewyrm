@@ -228,6 +228,92 @@ public sealed class SessionRunTests
     }
 
     [Fact]
+    public void AWaitingHazardPassesTheTurnToTheFirstInTheNextRound()
+    {
+        Start(Npc("Vex"), Trap(), Npc("Ulm"));
+        FighterState[] states = [States()[0] with { Initiative = 9 }, States()[1], States()[2] with { Initiative = 14 }];
+        Change(2, states[0].FighterId, states);
+
+        Change(2, states[1].FighterId, states);
+
+        Assert.Equal((3, states[2].FighterId), (Fight.Round, Fight.ActiveFighterId!.Value));
+        Assert.Throws<DomainException>(() => Change(0, states[1].FighterId, states));
+        Assert.Throws<DomainException>(() =>
+            Change(3, states[1].FighterId, [states[0], states[1] with { IsOut = true }, states[2]]));
+    }
+
+    [Fact]
+    public void AWaitingHazardPassesTheTurnToSomebodyWhoIsNotDownIfThereIsOne()
+    {
+        Start(Monsters(1), Npc("Vex"), Trap());
+        FighterState[] states = [States()[0] with { Initiative = 14, Damage = 10 }, States()[1] with { Initiative = 9 }, States()[2]];
+        Change(1, states[1].FighterId, states);
+
+        Change(1, states[2].FighterId, states);
+        Assert.Equal((2, states[1].FighterId), (Fight.Round, Fight.ActiveFighterId!.Value));
+
+        Change(2, states[2].FighterId, [states[0], states[1] with { IsOut = true }, states[2]]);
+        Assert.Equal((3, states[0].FighterId), (Fight.Round, Fight.ActiveFighterId!.Value));
+    }
+
+    [Fact]
+    public void AWaitingHazardLeavesTheTurnToNobodyWhenNobodyTakesTurns()
+    {
+        Start(Npc("Vex"), Trap());
+        var states = States();
+
+        Change(1, states[1].FighterId, [states[0] with { IsOut = true }, states[1]]);
+
+        Assert.Equal((1, null), (Fight.Round, Fight.ActiveFighterId));
+    }
+
+    [Fact]
+    public void AFightThatStartsWithAWaitingHazardStartsInRoundOne()
+    {
+        Start(Trap(), Monsters(1));
+        var states = States();
+
+        Change(1, states[0].FighterId, [states[0], states[1] with { Damage = 10 }]);
+        Assert.Equal((1, states[1].FighterId), (Fight.Round, Fight.ActiveFighterId!.Value));
+    }
+
+    [Fact]
+    public void WhoeverStandsBehindAWaitingHazardKeepsItsTurnInTheRound()
+    {
+        Start(Npc("Vex"), Trap(), Npc("Ulm"));
+        FighterState[] states = [States()[0] with { Initiative = 9 }, States()[1], States()[2]];
+        Change(1, states[0].FighterId, states);
+
+        Change(1, states[1].FighterId, states);
+
+        Assert.Equal((1, states[2].FighterId), (Fight.Round, Fight.ActiveFighterId!.Value));
+    }
+
+    [Fact]
+    public void AHazardTakenOutOfTheInitiativePassesItsTurnOn()
+    {
+        Start(Npc("Vex"), Trap(initiative: 15));
+        FighterState[] states = [States()[0] with { Initiative = 9 }, States()[1]];
+        Change(1, states[1].FighterId, states);
+
+        Change(1, states[1].FighterId, [states[0], states[1] with { Initiative = null }]);
+
+        Assert.Equal((2, states[0].FighterId), (Fight.Round, Fight.ActiveFighterId!.Value));
+    }
+
+    [Fact]
+    public void PassingTheTurnOnStaysWithinTheLastRound()
+    {
+        Start(Npc("Vex"), Trap());
+        FighterState[] states = [States()[0] with { Initiative = 9 }, States()[1]];
+        Change(SessionFight.MaxRounds, states[0].FighterId, states);
+
+        Change(SessionFight.MaxRounds, states[1].FighterId, states);
+
+        Assert.Equal((SessionFight.MaxRounds, states[0].FighterId), (Fight.Round, Fight.ActiveFighterId!.Value));
+    }
+
+    [Fact]
     public void TheOrderOfTheListIsKept()
     {
         Start(Npc("Vex"), Npc("Ulm"));
@@ -591,6 +677,12 @@ public sealed class SessionRunTests
         Contender.Of(
             new Combatant(CombatantId.New(), name, CombatantSource.OfNpc(id ?? ArticleId.New()), side, 1, []),
             null,
+            FighterValues.Unknown);
+
+    private static Contender Trap(int? initiative = null) =>
+        Contender.Of(
+            new EncounterHazard(
+                HazardId.New(), "Snare", CompendiumEntryId.From("sample:snare:snare"), 1, note: null, initiative, level: null),
             FighterValues.Unknown);
 
     private void Start(params Contender[] contenders) => _session.StartFight(_encounter, contenders, Now);

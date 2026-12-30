@@ -194,7 +194,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AWaitingHazardNeitherGetsNorBlocksATurn()
+    public async Task AWaitingHazardPassesItsTurnOnAndBlocksNone()
     {
         Add(CharacterFactory.InCampaign(_campaign.Id, "Mira"));
         var id = Trapped(Hazard("snare")).Id;
@@ -214,7 +214,10 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
                         new FighterData(hazard.Id, initiative, hazard.MaximumHitPoints, 0, [], IsOut: false),
                     ]));
 
-        await Assert.ThrowsAsync<DomainException>(() => Run(hazard.Id));
+        await Run(hazard.Id);
+        Assert.Equal((1, mira.Id), (Fight.Round, Fight.ActiveFighterId!.Value));
+        await Run(hazard.Id);
+        Assert.Equal((2, mira.Id), (Fight.Round, Fight.ActiveFighterId!.Value));
         await Run(mira.Id);
         await Run(null, isMiraOut: true);
         await Run(hazard.Id, isMiraOut: true, initiative: 15);

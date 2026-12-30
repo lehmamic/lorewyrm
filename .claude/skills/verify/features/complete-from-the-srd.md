@@ -35,6 +35,10 @@ answer /"overview": \{\s+"packId": "glass-orchard-frost-ledger"/
 answer /"field": "data.season",\s+"overridden": \[\s+"glass-orchard:spell:moss-cradle"\s+\],\s+"omitted": \[\s+"glass-orchard:spell:windfall"/
 http POST /admin/packages?dryRun=true @src/packages/plugin-api/fixtures/plugins/glass-orchard
 answer /"installedPacks": \[[^]*"packId": "glass-orchard-frost-ledger"/
+cli upload tooling/verify/fixtures/content-packs/glass-orchard-frost-ledger --dry-run
+answer /data\.season +1 +1 +1/
+cli upload src/packages/plugin-api/fixtures/plugins/glass-orchard --dry-run
+answer /glass-orchard-frost-ledger 1\.0\.0: 3 entries of a book[^]*data\.season +1 +1 +1/
 ```
 
 ```steps gm

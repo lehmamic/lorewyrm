@@ -7,15 +7,26 @@ export const DocumentLayoutRoot = styled.div`
 
 export const DocumentLayoutGrid = styled.div`
   --measure-prose: 100%;
+  --document-aside-column: 2;
 
   display: grid;
+  grid-auto-flow: dense;
   grid-template-columns:
     minmax(0, 1fr)
     clamp(var(--layout-document-aside-width), 25cqi, var(--layout-side-panel-width));
   align-items: start;
   gap: var(--space-8);
 
+  &[data-stacked] {
+    --document-aside-column: auto;
+
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
   @container (max-width: 760px) {
+    --document-aside-column: auto;
+
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
   }
@@ -29,6 +40,7 @@ export const StyledDocumentMain = styled.div`
 `;
 
 export const StyledDocumentAside = styled.aside`
+  grid-column: var(--document-aside-column);
   align-self: stretch;
   min-width: 0;
 `;

@@ -18,6 +18,8 @@ export const StoryResults = styled.div`
 `;
 
 export const StorySessions = styled.div`
+  --measure-prose: 100%;
+
   display: flex;
   flex-direction: column;
   min-width: 0;

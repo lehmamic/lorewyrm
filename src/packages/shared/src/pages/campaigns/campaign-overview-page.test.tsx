@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
-import { campaignFixture, createFixtureApi } from '../../test/api-fixtures';
+import { campaignFixture, createFixtureApi, membershipFixture, sessionFixture } from '../../test/api-fixtures';
 import { renderApp } from '../../test/render-app';
 
 describe('CampaignOverviewPage', () => {
@@ -28,7 +28,33 @@ describe('CampaignOverviewPage', () => {
       '/campaigns/campaign-1/members',
     );
 
+    const glance = screen.getByRole('complementary', { name: 'At a glance' });
+    expect(glance.compareDocumentPosition(screen.getByText('drowned'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
     await expectNoAxeViolations(container);
+  });
+
+  it('shows the next steps only while one is open', async () => {
+    const campaign = campaignFixture({
+      pitch: 'A drowned kingdom rises.',
+      isRhythmChosen: true,
+      appearance: { __typename: 'Appearance', color: 'INDIGO', coverImageId: 'image-1' },
+      membership: membershipFixture('Campaign', { invitations: [{}] }),
+      sessions: [sessionFixture()],
+    });
+    const open = (overrides: Partial<typeof campaign>) =>
+      renderApp({
+        path: '/campaigns/campaign-1',
+        fetchGraphQL: createFixtureApi({ campaigns: [{ ...campaign, ...overrides }] }),
+      });
+
+    const { unmount } = open({});
+    expect(await screen.findByText('By arrangement')).toBeInTheDocument();
+    expect(screen.queryByText('Next steps')).not.toBeInTheDocument();
+    unmount();
+
+    open({ isRhythmChosen: false });
+    expect(await screen.findByRole('list', { name: 'Next steps' })).toBeInTheDocument();
   });
 
   it('shows the world as plain text when the viewer may not open it', async () => {

@@ -9,7 +9,7 @@ describe('deriveNextSteps', () => {
     const steps = deriveNextSteps({
       pitch: ' ',
       coverImageId: null,
-      rhythmKind: 'BY_ARRANGEMENT',
+      isRhythmChosen: false,
       hasPlayers: false,
       hasSessions: false,
     });
@@ -27,7 +27,7 @@ describe('deriveNextSteps', () => {
     const steps = deriveNextSteps({
       pitch: 'A drowned kingdom',
       coverImageId: 'img',
-      rhythmKind: 'WEEKLY',
+      isRhythmChosen: true,
       hasPlayers: true,
       hasSessions: true,
     });

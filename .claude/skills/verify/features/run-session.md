@@ -241,8 +241,7 @@ answer /"The cellar door",\s+"assignedNpcs": \[\s+\{\s+"name": "Tallow"/
 ```
 
 - **The NPCs beside the scene.** `Tallow` has the stat block of the seed. The card shows its values, a click opens the stat block and below it
-  the text without leaving the page, and an improvised note that is not saved yet stays. Damage and conditions are kept, and a reset takes them
-  away again.
+  the text without leaving the page, and an improvised note that is not saved yet stays.
 
 ```steps gm
 fill textbox "Improvised…" "The bell rings"
@@ -260,21 +259,6 @@ unscrolled complementary "Tool: Details"
 axe in complementary "Tool: Details" region ="Stat block"
 see h2 "NPCs in The cellar door"
 shot run-npcs
-fill spinbutton "Damage or healing for Tallow" "4"
-click button "Damage Tallow"
-text in complementary "Tool: Details" region ="Stat block" /9\s*\/\s*13/
-click in complementary "Tool: Details" button "Add a condition"
-click button ="Prone"
-press "Escape"
-settle
-reload
-text in complementary "Tool: Details" region ="Stat block" /9\s*\/\s*13/
-see in list "Conditions of Tallow" button "Details of Prone"
-shot run-npc-harmed
-click in complementary "Tool: Details" button "Reset hit points and conditions"
-text in complementary "Tool: Details" region ="Stat block" /13\s*\/\s*13/
-gone list "Conditions of Tallow"
-settle
 click tab "Scene"
 see in complementary "Tool: Details" h2 "Tallow"
 value textbox "Improvised…" "The bell rings"
@@ -317,6 +301,29 @@ unscrolled region ="Encounters"
 shot scene-columns-phone
 size 1440 900
 fill textbox "Improvised…" ""
+```
+
+- **Hit points and conditions in the panel** are there again after a reload, and a reset takes them away.
+
+```steps gm
+click in region "NPCs" link "Tallow"
+see in complementary "Tool: Details" h2 "Tallow"
+fill spinbutton "Damage or healing for Tallow" "4"
+click button "Damage Tallow"
+text in complementary "Tool: Details" region ="Stat block" /9\s*\/\s*13/
+click in complementary "Tool: Details" button "Add a condition"
+click button ="Prone"
+press "Escape"
+settle
+reload
+text in complementary "Tool: Details" region ="Stat block" /9\s*\/\s*13/
+see in list "Conditions of Tallow" button "Details of Prone"
+shot run-npc-harmed
+click in complementary "Tool: Details" button "Reset hit points and conditions"
+text in complementary "Tool: Details" region ="Stat block" /13\s*\/\s*13/
+gone list "Conditions of Tallow"
+settle
+click in complementary "Tool: Details" button "Close"
 ```
 
 - **Start the fight.**

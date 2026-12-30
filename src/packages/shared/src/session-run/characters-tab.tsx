@@ -17,7 +17,6 @@ import {
 } from '@lorewyrm/design-system';
 
 import { CharacterAvatar } from '../characters/character-avatar';
-import { CharacterStatus } from '../characters/character-status';
 import { useCharacterLabels } from '../characters/use-character-labels';
 import { CharacterCoreValueList } from '../core-values/character-core-value-list';
 import { LinkKind } from '../links/link-kind';
@@ -28,6 +27,7 @@ import type { charactersTab_campaign$key } from './__generated__/charactersTab_c
 import type { charactersTab_session$key } from './__generated__/charactersTab_session.graphql';
 import type { charactersTabQuery } from './__generated__/charactersTabQuery.graphql';
 import { CampaignRules } from './campaign-rules';
+import { isInParty } from './party';
 import { RunCard } from './run-card';
 import { Presence, RunCards, RunSection } from './run-card.styled';
 import { useSessionPresence } from './use-session-presence';
@@ -78,14 +78,7 @@ function PartyOverview({ campaign: campaignRef, session: sessionRef }: Character
     { campaignId },
   );
   const saved = loaded.campaign?.characters;
-  const characters = useMemo(
-    () =>
-      saved?.filter(
-        ({ status, owner, npcArticleId, isCompanion }) =>
-          (status as CharacterStatus) === CharacterStatus.Active && (owner || isCompanion) && !npcArticleId,
-      ) ?? [],
-    [saved],
-  );
+  const characters = useMemo(() => saved?.filter(isInParty) ?? [], [saved]);
   const characterIds = useMemo(() => characters.map(({ id }) => id), [characters]);
   const { isPresent, setPresent } = useSessionPresence(session, characterIds);
 

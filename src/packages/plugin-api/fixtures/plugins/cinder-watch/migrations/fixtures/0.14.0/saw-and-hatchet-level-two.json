@@ -7,20 +7,13 @@
   },
   "choices": {
     "cinder-watch:calling:warden#drills": {
-      "entries": [
-        "cinder-watch:tool:long-saw",
-        "cinder-watch:tool:hatchet"
-      ]
+      "entries": ["cinder-watch:tool:long-saw", "cinder-watch:tool:hatchet"]
     },
     "create#watchword": {
-      "options": [
-        "keen"
-      ]
+      "options": ["keen"]
     },
     "create#home": {
-      "options": [
-        "ditch"
-      ]
+      "options": ["ditch"]
     }
   },
   "entries": [

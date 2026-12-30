@@ -474,7 +474,7 @@ describe('a short term that only counts in a list', () => {
 
   it('links in the notes of a table of items, only the value and never the item itself', async () => {
     const hints = [
-      { id: 'glow', label: 'Glow', value: 'old, Glow', isTermList: true },
+      { id: 'glow', label: 'Gleaming', value: 'old, Glow', isTermList: true },
       { id: 'look', label: 'Look', value: 'Glow' },
       { id: 'mark', label: null, value: 'Glow' },
     ];
@@ -495,8 +495,8 @@ describe('a short term that only counts in a list', () => {
 
     const link = await screen.findByRole('button', { name: 'Glow' });
 
-    expect(link.closest('tr')).toHaveTextContent(/Glow: old, GlowLook: GlowGlow$/);
-    expect(link.previousSibling).toHaveTextContent('old,');
+    expect(link.closest('tr')).toHaveTextContent(/Gleaming: old, GlowLook: GlowGlow$/);
+    expect(screen.queryByRole('button', { name: 'Gleaming' })).not.toBeInTheDocument();
     await expectNoAxeViolations(document.body);
   });
 });

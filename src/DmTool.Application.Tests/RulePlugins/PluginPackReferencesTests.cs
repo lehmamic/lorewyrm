@@ -24,6 +24,22 @@ public sealed class PluginPackReferencesTests
     [InlineData("""{"layout":{"rows":[{"columns":[{"id":"face","blocks":[{"part":"avatar"}]}]}]}}""")]
     public void AcceptsAHeaderWithALayout(string header) => Assert.Empty(Errors(header));
 
+    [Theory]
+    [InlineData("""[["bits",1],["crowns",10]]""")]
+    [InlineData("""[["bits",1],["bits",1]]""", "crafting.currencies: the key 'bits' is used twice, give each coin its own key.")]
+    [InlineData("""[["crowns",10]]""", "crafting.currencies: no coin has the value 1, give the values in the smallest unit.")]
+    [InlineData(
+        """[["bits",1],["mark",4],["crowns",10]]""",
+        "crafting.currencies: the value 4 does not divide 10, change cannot be given.")]
+    public void ChecksTheCoinsOfTheCrafting(string coins, params string[] expected)
+    {
+        var currencies = JsonSerializer.Deserialize<JsonElement[][]>(coins)!
+            .Select(coin => new { key = coin[0].GetString(), label = new { en = "Coin" }, value = coin[1].GetInt32() });
+        var pack = JsonSerializer.SerializeToElement(new { entries = Array.Empty<object>(), crafting = new { currencies } });
+
+        Assert.Equal(expected, PluginPackReferences.Errors(pack));
+    }
+
     [Fact]
     public void NamesASectionThatTheLayoutPlacesTwice() =>
         Assert.Equal(

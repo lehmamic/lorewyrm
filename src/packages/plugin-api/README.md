@@ -697,6 +697,60 @@ Who checks what:
 - Choices, level-ups and migrations check nothing.
 - `plugin test` and the upload refuse `itemState` on another widget, a second field with it and a `limit.resource` that `values` does not declare.
 
+## Crafting
+
+Players make items of the compendium while playing. API `1.52` adds it, so name it in `manifest.json`. The app knows no rule for it: without
+`crafting` in the pack it shows nothing.
+
+The pack declares which entries the app asks about and which coins pay for the material:
+
+```json
+"crafting": {
+  "entries": { "types": ["wear", "gear"] },
+  "currencies": [
+    { "key": "crowns", "label": { "en": "cr" }, "value": 10 },
+    { "key": "bits", "label": { "en": "bits" }, "value": 1 }
+  ]
+}
+```
+
+`key` is the value of the character that counts these coins, tracked while playing. `deriveStats` returns it in `values`. `value` is the worth in the smallest unit, as in a shop.
+
+The hook `crafting` gets the character and some of these entries. It answers a recipe for each entry the character can make at all. Leave an
+entry out when nobody can make it.
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+export const crafting: NonNullable<PluginV1['crafting']> = ({ character, entries }, host) =>
+  Object.fromEntries(
+    entries
+      .filter((id) => id === 'my-system:gear:rope')
+      .map((id) => [
+        id,
+        {
+          requirements: [{ text: host.localize({ en: 'At least level 2' }), met: (character.level ?? 1) >= 2 }],
+          cost: { amount: 3, currency: 'crowns' },
+          days: 5,
+          helpers: { pace: [2, 3], note: host.localize({ en: 'Anyone of your party.' }) },
+        },
+      ]),
+  );
+```
+
+- `days` is the time of one person alone. `quantity` is the number of pieces the work gives, 1 without it.
+- `requirements` are shown with what is met and what is missing. Localize their texts and `note` yourself.
+- `cost.currency` is a `key` of `crafting.currencies`.
+
+With `helpers`, others shorten the work. `pace[n-1]` is what one entered day counts with `n` helpers, in days of one person. The length of `pace`
+is the most helpers. With `[2, 3]`, one helper doubles the work of a day and two triple it.
+
+Started work is kept in `play.crafting`. It is a snapshot of the recipe: it goes on by its own terms when your rules answer differently later.
+The app takes the money, counts the days and puts the item into the inventory. The server does not check the price, players edit play values
+freely.
+
+Add a golden case of `crafting`, `plugin test` asks for it.
+
 ## Choices that change at a rest
 
 `changeAt` (API `1.23`) on a choice of the type `pick` names ids of `sheet.rests`. After such a rest the sheet offers to change the choice of a
@@ -740,9 +794,9 @@ without `count` and `feature`, so a choice has one of the two.
   as one per level, are all named. When the choice also names a `feature`, entries of its type that the character gets in a role
   without a choice stand below the choices of the step, not at each of them. The `limits` of each choice count for the whole field. Every pick
   stays stored under its own choice, and goes when the source of that choice goes.
-- Since API `1.52` choices of one `list` may offer different `options` or `from`, such as one small and one great knot. Each stays a field of
+- Since API `1.53` choices of one `list` may offer different `options` or `from`, such as one small and one great knot. Each stays a field of
   its own with only its own options. They share the amount of the list and are changed together in one dialog. New picks are counted per
-  field, so an entry that moves to another field is a new pick there. Name `1.52` in `manifest.json`, because an older server refuses the
+  field, so an entry that moves to another field is a new pick there. Name `1.53` in `manifest.json`, because an older server refuses the
   package.
 - Put `changeAt` or `changes` on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A
   choice that only another workflow offers cannot be changed.
@@ -1342,6 +1396,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.52.x` describes API `1.52`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.53.x` describes API `1.53`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

@@ -44,7 +44,8 @@ internal static partial class CharacterMapper
         IReadOnlyList<RuleOptionResponse> ruleOptions,
         bool viewerCanChangeAdditions,
         Guid? companionArticleId,
-        bool viewerCanMakeNpc);
+        bool viewerCanMakeNpc,
+        bool viewerIsGameMaster);
 
     [MapperIgnoreSource(nameof(CharacterCalculation.ContentPacks))]
     [MapperIgnoreSource(nameof(CharacterCalculation.UsedEntries))]

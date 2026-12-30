@@ -1,7 +1,7 @@
 {
   "id": "knot-loft",
   "version": "0.1.0",
-  "api": "1.52",
+  "api": "1.53",
   "name": { "en": "Knot Loft (fixture)", "de": "Knotenboden (Fixture)" },
   "languages": ["en", "de"],
   "license": "proprietary"

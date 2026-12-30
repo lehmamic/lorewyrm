@@ -95,7 +95,8 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 56 | [Keep secrets on a character](keep-secrets.md) | write, private, share, bell, take back, delete and undo, filter, command, phone, German, leaving | after 1 to 53, or alone |
 | 57 | [Gain levels in two callings and rest with both dice](level-two-trades.md) | second calling, own levels, switch, once only, rest with d8 and d10, undo, phone, German | after 1 to 56, or alone |
 | 57 | [Read what a book does not have from the free rules](complete-from-the-srd.md) | text, picture, notice with license, omitted parts, search, MCP, dark, phone, German, without the book | after 1 to 56, or alone |
-| 58 | [Swap one pick of a list after a rest](swap-one-of-a-list.md) | shared amount, own options, lock and free, pencil, undo, phone, German | after 1 to 57, or alone |
+| 58 | [Craft items on the character sheet](craft-items.md) | ask, pay, days, helpers, finish, cancel, undo, terms of the game master, filter, phone, German, no crafting | after 1 to 57, or alone |
+| 59 | [Swap one pick of a list after a rest](swap-one-of-a-list.md) | shared amount, own options, lock and free, pencil, undo, phone, German | after 1 to 58, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.
@@ -109,9 +110,9 @@ Not mapped, and why:
 - The other rule systems: D&D is the only one with a plugin of its own. `install-rule-system` proves that another one can be added, and
   `use-sheet-header`,
   `actions-and-choices`, `rule-plugin-aborts`, `senses-and-proficiencies`, `describe-a-person`, `carry-items`, `use-spells`, `take-notes`, `keep-secrets`,
-  `follow-entry-relations`, `complete-from-the-srd`, `name-entry-types` and `choose-values` install invented ones with a header, a list of actions, a check that aborts,
-  grouped training, details of a person, details of items, tables of spells, groups of notes, relationships between entries, names of entry types,
-  suggested values or levels per calling.
+  `craft-items`, `follow-entry-relations`, `complete-from-the-srd`, `name-entry-types` and `choose-values` install invented ones with a header, a list
+  of actions, a check that aborts, grouped training, details of a person, details of items, tables of spells, groups of notes, recipes to craft,
+  relationships between entries, names of entry types, suggested values or levels per calling.
 - Many MCP tools: the journeys call only some of them. After a change in one, search for its name in this folder. When no journey calls it, drive it
   with `mcp` and prove a refusal with `refused`.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".

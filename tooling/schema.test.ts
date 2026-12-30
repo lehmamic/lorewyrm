@@ -22,6 +22,7 @@ const outputDefinition = {
   describeOptions: 'OptionDescriptions',
   migrateStatblock: 'StatblockData',
   statblockChoices: 'StatblockChoices',
+  crafting: 'CraftingRecipes',
 } as const;
 
 const inputDefinition = {
@@ -39,6 +40,7 @@ const inputDefinition = {
   describeOptions: 'OptionDescriptionRequest',
   migrateStatblock: 'MigrateStatblockRequest',
   statblockChoices: 'StatblockReadRequest',
+  crafting: 'CraftingRequest',
 } as const;
 
 function readBuilt(directory: string, file: string): unknown {
@@ -85,6 +87,19 @@ describe('the v1 schema', () => {
   )('accepts the character snapshots of %s, their migrated state, issues and stats', (_, plugin) => {
     const { bundle, compendium, snapshots } = plugin;
     expect(verifyPluginMigrations(bundle, snapshots, { compendium, schemaErrors }).failures).toEqual([]);
+  });
+
+  it('accepts running crafting work and refuses work that cannot go on', () => {
+    const work = { entry: 'test:gear:rope', cost: { amount: 3, currency: 'bits' }, days: 5, done: 0 };
+    const play = (one: object, id = 'rope-1') => ({ crafting: { [id]: one } });
+
+    expect(schemaErrors('CharacterPlay', play(work))).toEqual([]);
+    expect(schemaErrors('CharacterPlay', play({ ...work, quantity: 4, helpers: 2, pace: [2, 3] }))).toEqual([]);
+    expect(schemaErrors('CharacterPlay', play({ ...work, days: 0 }))).not.toEqual([]);
+    expect(schemaErrors('CharacterPlay', play({ ...work, done: -1 }))).not.toEqual([]);
+    expect(schemaErrors('CharacterPlay', play({ ...work, pace: [] }))).not.toEqual([]);
+    expect(schemaErrors('CharacterPlay', play({ entry: work.entry, days: 5, done: 0 }))).not.toEqual([]);
+    expect(schemaErrors('CharacterPlay', play(work, 'Rope 1'))).not.toEqual([]);
   });
 
   it('rejects a choice written as text', () => {

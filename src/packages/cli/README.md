@@ -125,7 +125,7 @@ see "Brina Tallow"
 is the entry under the heading of the choice, `From …`, or in an equipment step the heading it stands under: `choose "Cantrips" from "Magic Initiate" "Light"`.
 `select`, `choose` and `locked` open a collapsed list and the options that are not available yet by themselves. `choose`, `assign`,
 `dice`, `locked` and `gone` open the closed rows of a step, `see`, `type` and `click` do so only when they miss something.
-Choices with the same `list` are one field: it has the name of the first one, and `from` takes any entry that the field counts
+Choices with the same `list` that offer the same options are one field: it has the name of the first one, and `from` takes any entry that the field counts
 (`Choose 3: 2 from …`), also with the option that opened the choice, such as `from "Calling: Seer"` or `from "Calling"`.
 
 A bonus that is handed out on the tiles of the scores, such as the one of a background, is written like any other: `assign "Ability scores"

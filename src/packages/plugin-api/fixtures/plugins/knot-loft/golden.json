@@ -1,0 +1,142 @@
+[
+  {
+    "name": "a rigger has the features of the calling and the picked knots",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "knot-loft",
+      "level": 1,
+      "values": {
+        "grip": 3
+      },
+      "choices": {
+        "knot-loft:calling:rigger#small-knot": {
+          "entries": ["knot-loft:knot:thumb-loop"]
+        },
+        "knot-loft:calling:rigger#great-knot": {
+          "entries": ["knot-loft:knot:barge-cradle"]
+        },
+        "knot-loft:calling:rigger#rope": {
+          "options": ["hemp"]
+        }
+      },
+      "entries": [
+        {
+          "id": "knot-loft:calling:rigger"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "level": 1,
+        "grip": 3
+      },
+      "resources": {},
+      "entries": [
+        {
+          "id": "knot-loft:calling:rigger"
+        },
+        {
+          "id": "knot-loft:feature:practised-fingers"
+        },
+        {
+          "id": "knot-loft:feature:favourite-rope"
+        },
+        {
+          "id": "knot-loft:knot:thumb-loop"
+        },
+        {
+          "id": "knot-loft:knot:barge-cradle"
+        }
+      ]
+    }
+  },
+  {
+    "name": "knots have no rolls of their own",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {},
+    "expected": []
+  },
+  {
+    "name": "a check that equals its difficulty succeeds",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "pull",
+        "type": "check",
+        "stat": "grip",
+        "difficulty": 8
+      }
+    },
+    "expected": {
+      "type": "check",
+      "total": 8,
+      "dice": [
+        {
+          "sides": 20,
+          "value": 8,
+          "kept": true
+        }
+      ],
+      "outcome": "success"
+    }
+  },
+  {
+    "name": "a character needs a calling",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "calling",
+      "character": {
+        "systemId": "knot-loft",
+        "level": 1,
+        "values": {},
+        "choices": {},
+        "entries": []
+      }
+    },
+    "expected": [
+      {
+        "code": "missing-entry",
+        "message": "Choose a calling."
+      }
+    ]
+  },
+  {
+    "name": "names each knot that is still open",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "knots",
+      "character": {
+        "systemId": "knot-loft",
+        "level": 1,
+        "values": {},
+        "choices": {
+          "knot-loft:calling:rigger#small-knot": {
+            "entries": ["knot-loft:knot:thumb-loop"]
+          },
+          "knot-loft:calling:rigger#rope": {
+            "options": ["hemp"]
+          }
+        },
+        "entries": [
+          {
+            "id": "knot-loft:calling:rigger"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "wrong-count",
+        "choice": "knot-loft:calling:rigger#great-knot",
+        "message": "Choose as many as asked."
+      }
+    ]
+  }
+]

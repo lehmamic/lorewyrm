@@ -7,6 +7,7 @@ function list(featureId: string | null, key: string, isChanging = false): Chosen
   const member = { key, choice: { id: 'pick', type: 'pick' as const }, step: { id: 'step', kind: 'choices' as const } };
   return {
     id: key,
+    list: null,
     featureId,
     members: [member] as unknown as ChosenList['members'],
     changing: (isChanging ? [member] : []) as unknown as ChosenList['changing'],

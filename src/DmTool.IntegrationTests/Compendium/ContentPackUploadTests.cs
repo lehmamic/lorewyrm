@@ -2,9 +2,12 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using DmTool.Application.Abstractions.Persistence;
+using DmTool.Domain.Compendium;
 using DmTool.Infrastructure.Persistence.Compendium;
 using DmTool.IntegrationTests.Api;
 using DmTool.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Driver;
 
 namespace DmTool.IntegrationTests.Compendium;
@@ -166,6 +169,30 @@ public sealed class ContentPackUploadTests(SamplePacksFixture fixture) : IClassF
         Assert.Equal(JsonValueKind.Null, entries[0].GetProperty("imageUrl").ValueKind);
         Assert.False(entries[1].GetProperty("restricted").GetBoolean());
         Assert.Contains("Open wording", entries[1].GetProperty("description").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ANewPackKeepsWhatAnotherServerWroteWithoutAnnouncingIt()
+    {
+        await using var own = new ApiFactory { PackPath = string.Empty, BundlesBringTheirCompendium = false };
+        await own.InitializeAsync();
+        using var client = own.CreateAdministratorClient();
+        var pack = JsonNode.Parse(Sample(SampleContentPack.Mausritter).Pack)!;
+        await Upload(client, ContentPackArchive.Of(new SampleContentPack(pack.ToJsonString(), NoImages)));
+        var id = CompendiumEntryId.From(pack["entries"]![0]!["id"]!.GetValue<string>());
+        await using var scope = own.Services.CreateAsyncScope();
+        var known = Assert.Single(await scope.ServiceProvider.GetRequiredService<ICompendiumRepository>().FindByIdsAsync([id], Token));
+        var otherLayer = known.MainLayer with { PackId = ContentPackId.From("of-another-server") };
+        await new MongoCompendiumRepository(own.Database, new CompendiumEntryCache()).SaveAsync([known.WithLayer(otherLayer)], Token);
+
+        pack["manifest"]!["id"] = "a-second-pack";
+        var (status, body) = await Upload(client, ContentPackArchive.Of(new SampleContentPack(pack.ToJsonString(), NoImages)));
+
+        Assert.True(status == HttpStatusCode.OK, body.ToString());
+        var stored = Assert.Single(await Entries(own), entry => entry.Id == id.Value);
+        Assert.Equal(
+            ["a-second-pack", SampleContentPack.Mausritter, otherLayer.PackId.Value],
+            stored.Layers!.Select(layer => layer.PackId).Order(StringComparer.Ordinal));
     }
 
     [Theory]

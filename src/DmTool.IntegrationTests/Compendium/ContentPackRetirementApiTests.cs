@@ -138,10 +138,11 @@ public sealed class ContentPackRetirementApiTests(SamplePacksFixture fixture) : 
         using var administrator = Api.CreateAdministratorClient();
         var id = (await ReadPackAsync(administrator, SampleContentPack.Mausritter)).GetProperty("id").GetString();
         var gone = Convert.ToBase64String("ContentPack:dnd-2024-gone"u8);
-        await Api.Database.GetCollection<ContentPackDocument>(ContentPackDocument.CollectionName).UpdateOneAsync(
+        var packs = Api.Database.GetCollection<ContentPackDocument>(ContentPackDocument.CollectionName);
+        await Api.ChangeRulesContentAsync(() => packs.UpdateOneAsync(
             pack => pack.Id == SampleContentPack.Mausritter,
             Builders<ContentPackDocument>.Update.Set(pack => pack.Origin, Domain.Compendium.PackOrigin.Plugin),
-            cancellationToken: Token);
+            cancellationToken: Token));
 
         foreach (var (packId, message) in new[] { (gone, "is not installed"), (id!, "came with a plugin") })
         {

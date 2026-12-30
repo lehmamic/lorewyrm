@@ -97,6 +97,7 @@ see text "The notes count every breath of a charm."
 shot popover-of-the-term
 click link ="B"
 see in complementary "Tool: Details" h2 "Breath part"
+click in complementary "Tool: Details" button "Close"
 ```
 
 - **German and dark.** `A` is the German term. The text of the book that is not translated keeps its English ones.

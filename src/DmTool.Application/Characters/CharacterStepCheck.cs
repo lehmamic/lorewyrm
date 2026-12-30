@@ -42,9 +42,9 @@ internal sealed class CharacterStepCheck
         _offers = WantsOffers(plugin) ? offers : null;
         _locale = locale;
         _ruleOptions = PluginRuleOptions.Of(plugin.Pack, character, campaign);
-        _kept = character.State is { } finished ? CharacterState.KeptOf(finished, workflow) : null;
-        _finished = character.State is { } earlier ? CharacterAdditions.AddTo(earlier, character.Additions) : null;
-        _purchasesBefore = character.State is { } former
+        _kept = character.WorkflowBase is { } finished ? CharacterState.KeptOf(finished, workflow) : null;
+        _finished = character.WorkflowBase is { } earlier ? CharacterAdditions.AddTo(earlier, character.Additions) : null;
+        _purchasesBefore = character.WorkflowBase is { } former
             ? CharacterShop.PurchasesOf(CharacterState.Read(former, character.RuleSystemId))
             : [];
     }

@@ -4,5 +4,6 @@ export type WorkflowDraftSave = { stepId: string; state: string; name: string | 
 export type WorkflowSaving = {
   saveDraft: (draft: WorkflowDraftSave) => Promise<unknown>;
   complete: () => Promise<unknown>;
+  returnToPreviousLevel?: () => Promise<unknown>;
   autosaveDelay?: number;
 };

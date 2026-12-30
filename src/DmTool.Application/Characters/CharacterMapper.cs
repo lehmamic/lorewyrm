@@ -23,6 +23,7 @@ internal static partial class CharacterMapper
     [MapperIgnoreSource(nameof(Character.CreatedForCampaignId))]
     [MapperIgnoreSource(nameof(Character.CanChangeOwner))]
     [MapperIgnoreSource(nameof(Character.IsShownToTheParty))]
+    [MapperIgnoreSource(nameof(Character.WorkflowBase))]
     [MapperIgnoreSource(nameof(Character.CompanionArticleId))]
     [MapperIgnoreSource(nameof(Character.Assignments))]
     [MapperIgnoreSource(nameof(Character.Origin))]
@@ -54,7 +55,13 @@ internal static partial class CharacterMapper
     private static WorkflowDraftResponse? MapDraft(WorkflowDraft? draft) =>
         draft is null
             ? null
-            : new WorkflowDraftResponse(draft.WorkflowId, draft.StepId, draft.State, draft.UpdatedAt, Kept: null);
+            : new WorkflowDraftResponse(
+                draft.WorkflowId,
+                draft.StepId,
+                draft.State,
+                draft.UpdatedAt,
+                Kept: null,
+                PreviousLevel: draft.CreationLevels.Passed is [.., var last] ? last.State : null);
 
     [MapperIgnoreSource(nameof(CharacterAddition.Id))]
     private static partial CharacterAdditionResponse MapAddition(CharacterAddition addition);

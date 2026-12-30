@@ -3,6 +3,7 @@ export type RuleSystemOption = {
   readonly name: string;
   readonly status: string;
   readonly officialSettings: ReadonlyArray<string>;
+  readonly maxStartLevel?: number;
 };
 
 export const RuleSystemStatus = {

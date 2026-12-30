@@ -175,7 +175,7 @@ usual place. Chrome takes no picture higher than 16,384 pixels, the command then
 The preview shows the app of **this version of the CLI**, which can differ from the one of the server.
 
 - It runs none of the checks of the server: locked books, permissions, the second check of the steps and the limits of sizes.
-- A new character starts at level 1, the server takes the start level of the campaign.
+- A new character starts at level 1, the server takes the start level of the campaign. The preview does not go through the level-ups of `maxStartLevel`.
 - Rule options have their defaults, there is no campaign that switches them.
 - Personal details cannot be changed on the sheet of the preview.
 - Names of characters are not in a finished file.

@@ -144,6 +144,12 @@
         "offeredEntries": {
           "description": "The plugin gets the ids of the entries that a choice offers, in StepRequest.offered. Since API 1.55.",
           "type": "boolean"
+        },
+        "maxStartLevel": {
+          "description": "Up to this level the app creates a character: it goes through the workflow of the kind create and then through one of the kind advance per level. Without it the creation has no level-ups. Since API 1.57.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
         }
       }
     },
@@ -1094,6 +1100,12 @@
       "properties": {
         "systemId": { "$ref": "#/$defs/Slug" },
         "level": { "type": "integer", "minimum": 0 },
+        "startLevel": {
+          "description": "The level the character is created up to, from the first draft on and kept for good. Only for a plugin with maxStartLevel, and only above 1. Since API 1.57.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
         "values": {
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/ValueKey" },
@@ -1623,7 +1635,7 @@
         },
         "kept": {
           "$ref": "#/$defs/KeptChoices",
-          "description": "Only for a character that was finished before. Since API 1.21."
+          "description": "What the character had when the open workflow began. Not in the first workflow of a creation. Since API 1.21."
         },
         "offered": {
           "$ref": "#/$defs/OfferedEntries"

@@ -29,6 +29,7 @@ A player builds a D&D character step by step with the free rules. The rule plugi
 - An unfinished draft continues with `Continue <name>` in the list of characters, `Continue` on its page, or its name on the NPC.
 - `Create character sheet` on an NPC.
 - Command bar: `New character`.
+- With a start level above 1 the flow goes on with the level-ups, the journey is `start-at-a-higher-level`.
 - An agent over MCP creates and finishes a character, the journey is `work-with-an-agent`.
 
 ## Driving it with verify.ts

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using DmTool.Application.Characters;
 using DmTool.Domain;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
@@ -26,12 +27,19 @@ internal static class InstallRulePluginValidator
         }
 
         var hasReadablePack = manifest is not null && ValidatePack(command.Pack, manifest.SystemId, errors);
+        if (hasReadablePack && manifest!.MaxStartLevel > 1 && !HasLevelUp(command.Pack))
+        {
+            errors.Add("maxStartLevel needs a workflow of the kind advance, the creation goes through its level-ups");
+        }
 
         return new ValidatedRulePlugin(
             manifest,
             hasReadablePack && !string.IsNullOrWhiteSpace(command.Script) && HostApiVersions.Compatibility.IsSupported(manifest!.Api),
             errors);
     }
+
+    private static bool HasLevelUp(string pack) =>
+        PluginWorkflow.AllOf(pack).Any(workflow => workflow.Kind == PluginWorkflow.Advance);
 
     private static long SizeOf(InstallRulePluginCommand command) =>
         (long)Encoding.UTF8.GetByteCount(command.Manifest)
@@ -85,7 +93,8 @@ internal static class InstallRulePluginValidator
                 root.GetProperty("name").EnumerateObject()
                     .ToDictionary(property => property.Name, property => property.Value.GetString()!, StringComparer.Ordinal),
                 [.. root.GetProperty("languages").EnumerateArray().Select(language => language.GetString()!)],
-                root.GetProperty("license").GetString()!);
+                root.GetProperty("license").GetString()!,
+                root.TryGetProperty("maxStartLevel", out var maxStartLevel) ? maxStartLevel.GetInt32() : 1);
         }
         catch (DomainException exception)
         {

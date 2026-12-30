@@ -39,6 +39,28 @@ public sealed class OpenedCharacterMigrationTests
     }
 
     [Fact]
+    public async Task EveryLevelOfACreationIsMigratedInItsPlace()
+    {
+        _scenario.Engine.DropsStartLevel = true;
+        var character = _scenario.Creating(LevelState);
+        character.ContinueCreation("change", "class", LevelState(2), WorldFactory.CreatedAt);
+        character.ContinueCreation("change", "class", LevelState(3), WorldFactory.CreatedAt);
+        character.ReturnToPreviousLevel(WorldFactory.CreatedAt);
+        var former = character.Draft!;
+
+        await _scenario.OpenAsync(character);
+
+        Assert.Equal(MigrationScenario.Current, character.StateVersion);
+        var migrated = character.Draft!.States.Select(state => JsonNode.Parse(state)!).ToList();
+        Assert.Equal([2, 1, 3, 2], migrated.Select(state => (int)state["level"]!));
+        Assert.All(migrated, state => Assert.Equal(("1.0.0", 3), ((string)state["data"]!["from"]!, (int)state["startLevel"]!)));
+        Assert.Equal(former, Assert.Single(_scenario.Items).Character!.Draft);
+
+        static string LevelState(int level) =>
+            $$"""{"systemId":"dnd-2024","level":{{level}},"startLevel":3,"values":{},"choices":{},"entries":[]}""";
+    }
+
+    [Fact]
     public async Task AMigratedCharacterIsNotMigratedAgain()
     {
         var character = _scenario.Finished();

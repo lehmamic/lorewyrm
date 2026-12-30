@@ -113,6 +113,17 @@ describe('AdminExtensions', () => {
     expect(chess).not.toHaveTextContent('more version');
   });
 
+  it('says why a second version is still there', async () => {
+    renderPacks([], {
+      plugins: [
+        plugin(),
+        plugin({ version: '1.0.0', isActive: false, superseded: 'KEPT_FOR_STUDIO', keptForStudio: '0.10.0' }),
+      ],
+    });
+
+    expect(await rowOf('D&D 2024')).toHaveTextContent('+1 more versionKept for Studio 0.10.0');
+  });
+
   it('filters by type and keeps the choice in the URL', async () => {
     const { user, router } = renderPacks();
     await rowOf('dnd-2024-core');

@@ -126,5 +126,5 @@ refused "Only administrators" graphql { contentPacks { id } }
 ## Gotchas
 
 - The name of a plugin is in several rows, as its own name and as what packs need.
-- Not driven: several installed versions of a plugin, and retiring on the page of a pack. Tests of the pages cover them;
-  `retire-content-pack` retires from the list.
+- `install-rule-system` drives a plugin with two versions and why the former one is still there.
+- Not driven: retiring on the page of a pack. Tests of the pages cover it, `retire-content-pack` retires from the list.

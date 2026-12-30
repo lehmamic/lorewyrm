@@ -1,5 +1,7 @@
 using System.Text.Json.Nodes;
+using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Domain.RulePlugins;
 using DmTool.Infrastructure;
 using DmTool.IntegrationTests.Persistence;
 using DmTool.Testing;
@@ -49,6 +51,13 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         _serverConnectionString = await MongoServer.StartAsync();
     }
 
+    public async Task PublishStudioAsync(string version, string api)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IPublishedStudioRepository>()
+            .SaveAsync(new PublishedStudio(version, [ApiVersion.From(api)]), CancellationToken.None);
+    }
+
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
@@ -62,6 +71,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Authentication:Keycloak:WebClientSecret", "test-secret");
         builder.UseSetting("Compendium:PackPath", PackPath);
         builder.UseSetting("RulePlugins:BundlePath", BundlePath);
+        builder.UseSetting("StudioReleases:NewestUrl", "");
 
         builder.ConfigureServices(services =>
         {

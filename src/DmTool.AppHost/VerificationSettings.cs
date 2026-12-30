@@ -9,6 +9,9 @@ internal sealed record VerificationSettings(
 {
     public string WebUrl => $"http://localhost:{WebPort}";
 
+    // See tooling/verify/studio-release.ts
+    public string StudioReleaseUrl => $"{Issuer}/verify/studio-release";
+
     public static VerificationSettings? From(IConfiguration configuration) =>
         configuration.GetSection("Verify").Get<VerificationSettings>();
 }

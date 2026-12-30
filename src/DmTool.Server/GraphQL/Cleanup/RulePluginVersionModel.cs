@@ -1,5 +1,6 @@
 using DmTool.Application.Cleanup;
 using DmTool.Application.Cleanup.Queries.ListRulePluginVersions;
+using DmTool.Domain.RulePlugins;
 using NodaTime;
 
 namespace DmTool.Server.GraphQL.Cleanup;
@@ -17,8 +18,13 @@ public sealed record RulePluginVersionModel(
         "The version that applies to the system, the newest one that is no prerelease unless the server prefers those")]
     bool IsActive,
     Instant InstalledAt,
-    [property: GraphQLDescription("The campaigns on the major of this version, also the deleted ones.")] int Campaigns,
-    [property: GraphQLDescription("Why the version cannot be deleted, NONE when it can.")] PluginVersionUse Use)
+    [property: GraphQLDescription("The campaigns on the major of this version, also the deleted ones. 0 when a higher version replaced it.")] int Campaigns,
+    [property: GraphQLDescription("Why the version cannot be deleted, NONE when it can.")] PluginVersionUse Use,
+    [property: GraphQLDescription(
+        "Why a version that a higher one of the same major replaced is still installed, null for all others.")]
+    SupersededPluginState? Superseded,
+    [property: GraphQLDescription("The version of the Studio that still needs this replaced version, null for all others.")]
+    string? KeptForStudio)
 {
     public static RulePluginVersionModel From(RulePluginVersionResponse version) =>
         new(
@@ -32,5 +38,7 @@ public sealed record RulePluginVersionModel(
             version.IsActive,
             version.InstalledAt,
             version.Campaigns,
-            version.Use);
+            version.Use,
+            version.Superseded,
+            version.KeptForStudio);
 }

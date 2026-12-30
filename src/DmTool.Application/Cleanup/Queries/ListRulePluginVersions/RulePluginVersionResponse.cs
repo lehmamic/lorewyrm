@@ -1,3 +1,4 @@
+using DmTool.Domain.RulePlugins;
 using NodaTime;
 
 namespace DmTool.Application.Cleanup.Queries.ListRulePluginVersions;
@@ -13,4 +14,6 @@ public sealed record RulePluginVersionResponse(
     bool IsActive,
     Instant InstalledAt,
     int Campaigns,
-    PluginVersionUse Use);
+    PluginVersionUse Use,
+    SupersededPluginState? Superseded,
+    string? KeptForStudio);

@@ -226,6 +226,8 @@ public sealed class ReplacedEntryResolvingTests
             Install("1.0.1", pack: PackWith("dnd-2024:item:second-lamp", "dnd-2024:item:first-lamp")), Token);
         await _context.RulePluginInstaller.InstallAsync(
             Install("1.0.2", pack: PackWith("dnd-2024:item:third-lamp", "dnd-2024:item:second-lamp")), Token);
+        _context.PublishedStudios.Has("0.10.0", "1.0");
+        await _context.FinishMigrationsAsync();
         var character = Finished("dnd-2024:item:first-lamp");
 
         var (loaded, _) = await _context.CharacterLoader(_engine).LoadForReadAsync(character.Id, _context.Policy, Token);

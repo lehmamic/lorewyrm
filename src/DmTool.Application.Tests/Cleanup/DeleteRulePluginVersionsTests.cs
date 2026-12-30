@@ -34,10 +34,10 @@ public sealed class DeleteRulePluginVersionsTests
         var cleanup = await _scenario.DeletePluginsAsync(One, "dnd-2024@1.0.0", "dnd-2024@9.0.0");
 
         Assert.Equal(["2.0.0", "1.1.0", "1.0.0"], listed.Select(version => version.Version));
-        Assert.Equal([0, 1, 1], listed.Select(version => version.Campaigns));
+        Assert.Equal([0, 1, 0], listed.Select(version => version.Campaigns));
         Assert.Equal(
-            [PluginVersionUse.None, PluginVersionUse.Campaigns, PluginVersionUse.Campaigns], listed.Select(version => version.Use));
-        Assert.Equal(new CleanupResponse(null, 0, 2), cleanup);
+            [PluginVersionUse.None, PluginVersionUse.Campaigns, PluginVersionUse.None], listed.Select(version => version.Use));
+        Assert.Equal((1, 1), (cleanup.Deleted, cleanup.Kept));
     }
 
     [Fact]

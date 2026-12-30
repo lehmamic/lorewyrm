@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Migrations;
 using DmTool.Application.Migrations.Commands.ExecuteMigrationRun;
+using DmTool.Application.RulePlugins.Commands.RemoveSupersededRulePlugins;
 using DmTool.Domain.Migrations;
 using Mediator;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,8 +17,17 @@ internal sealed partial class MigrationRunDispatcher(
 
     public async Task DispatchDueAsync(CancellationToken cancellationToken)
     {
+        var hasDispatched = false;
         while (await DispatchNextAsync(cancellationToken))
         {
+            hasDispatched = true;
+        }
+
+        if (hasDispatched)
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<ISender>()
+                .Send(new RemoveSupersededRulePluginsCommand(), cancellationToken);
         }
     }
 

@@ -77,6 +77,8 @@ const pluginVersion = (overrides: Record<string, unknown> = {}) => ({
   installedAt: '2026-12-01T09:00:00Z',
   campaigns: 0,
   use: 'NONE',
+  superseded: null,
+  keptForStudio: null,
   ...overrides,
 });
 
@@ -247,17 +249,28 @@ describe('AdminCleanup', () => {
       pluginVersion(),
       pluginVersion({ pluginId: 'dnd-2024@2.0.0', version: '2.0.0', campaigns: 3, use: 'CAMPAIGNS' }),
       pluginVersion({ pluginId: 'other@1.0.0', ruleSystemName: 'Other', version: '1.0.0', use: 'CHARACTERS' }),
+      pluginVersion({
+        pluginId: 'dnd-2024@1.3.0',
+        version: '1.3.0',
+        superseded: 'KEPT_FOR_STUDIO',
+        keptForStudio: '0.10.0',
+      }),
     ];
     const onMutation = vi.fn(() => ({ deleteRulePluginVersions: cleanupResult(1) }));
     const { user } = renderCleanup('/admin/cleanup', { versions, onMutation });
 
     const table = within(await screen.findByRole('table', { name: 'Versions of rule systems' }));
-    expect(table.getAllByRole('button')).toHaveLength(1);
+    expect(table.getAllByRole('button')).toHaveLength(2);
+    expect(table.getByRole('row', { name: /D&D 2024 1.3.0/ })).toHaveTextContent('Kept for Studio 0.10.0');
     expect(table.getByRole('row', { name: /D&D 2024 2.0.0/ })).toHaveTextContent('3In use');
     expect(table.getByRole('row', { name: /Other/ })).toHaveTextContent('no newer version can take over');
     await user.click(table.getByRole('button', { name: 'Delete D&D 2024 1.4.0' }));
 
     expect(await screen.findByText('Deleted D&D 2024 1.4.0')).toBeInTheDocument();
+    expect(onMutation).toHaveBeenCalledWith('useDeleteRulePluginVersionsMutation', { ids: ['dnd-2024@1.4.0'] });
+
+    onMutation.mockClear();
+    await user.click(screen.getByRole('button', { name: 'Delete all unused versions' }));
     expect(onMutation).toHaveBeenCalledWith('useDeleteRulePluginVersionsMutation', { ids: ['dnd-2024@1.4.0'] });
   });
 

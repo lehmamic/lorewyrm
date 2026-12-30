@@ -391,13 +391,18 @@ public sealed class InstallRulePluginTests
         await Assert.ThrowsAsync<RulePluginRejectedException>(async () => await Handler().Handle(Install(script: " "), Token));
 
     [Fact]
-    public async Task DeletesTheReplacedVersionsAndLogsThem()
+    public async Task DeletesTheReplacedVersionsAfterTheMigrationAndLogsThem()
     {
+        _context.PublishedStudios.Has("0.10.0", "1.0");
         await Handler().Handle(Install("1.0.0"), Token);
         await Handler().Handle(Install("2.0.0"), Token);
-        Assert.Empty(_context.InstallerLog.Entries);
+        await _context.FinishMigrationsAsync();
 
         await Handler().Handle(Install("1.1.0"), Token);
+        Assert.Equal(["1.0.0", "2.0.0", "1.1.0"], await InstalledVersions());
+        Assert.Empty(_context.RemovalLog.Entries);
+
+        await _context.FinishMigrationsAsync();
 
         Assert.Equal(["2.0.0", "1.1.0"], await InstalledVersions());
         var removed = Assert.Single(_context.RulePlugins.Removed);
@@ -405,24 +410,13 @@ public sealed class InstallRulePluginTests
         Assert.Equal(_context.Clock.GetCurrentInstant(), removed.RemovedAt);
         Assert.Equal(
             (LogLevel.Information, "Rule plugin dnd-2024@1.0.0 was deleted, dnd-2024@1.1.0 replaces it."),
-            Assert.Single(_context.InstallerLog.Entries));
-    }
-
-    [Fact]
-    public async Task KeepsTheHighestVersionForAnOlderApi()
-    {
-        await Handler().Handle(Install("1.0.0", api: "1.1"), Token);
-        await Handler().Handle(Install("1.1.0", api: "1.1"), Token);
-        await Handler().Handle(Install("1.2.0", api: "1.2"), Token);
-
-        Assert.Equal(["1.1.0", "1.2.0"], await InstalledVersions());
+            Assert.Single(_context.RemovalLog.Entries));
     }
 
     [Fact]
     public async Task DeletesNothingWhenTheInstallFails()
     {
-        _context.RulePlugins.Seed(Plugin("1.0.0"));
-        _context.RulePlugins.Seed(Plugin("1.1.0"));
+        await SeedMigratedAsync();
 
         await Assert.ThrowsAsync<RulePluginRejectedException>(async () =>
             await Handler().Handle(Install("1.2.0", script: " "), Token));
@@ -436,37 +430,12 @@ public sealed class InstallRulePluginTests
     }
 
     [Fact]
-    public async Task CleansUpWhenTheVersionIsAlreadyInstalled()
-    {
-        _context.RulePlugins.Seed(Plugin("1.0.0"));
-        _context.RulePlugins.Seed(Plugin("1.1.0"));
-
-        var response = await Handler().Handle(Install("1.1.0"), Token);
-
-        Assert.False(response.Installed);
-        Assert.Equal(["1.1.0"], await InstalledVersions());
-    }
-
-    [Fact]
-    public async Task AFailedDeletionIsLoggedAndStopsNeitherTheInstallNorTheOthers()
-    {
-        _context.RulePlugins.Seed(Plugin("1.0.0"));
-        _context.RulePlugins.Seed(Plugin("1.1.0"));
-        _context.RulePlugins.FailsToRemove = RulePluginId.From("dnd-2024@1.0.0");
-
-        var response = await Handler().Handle(Install("1.2.0"), Token);
-
-        Assert.True(response.Installed);
-        Assert.Equal(["1.0.0", "1.2.0"], await InstalledVersions());
-        Assert.Equal([LogLevel.Error, LogLevel.Information], _context.InstallerLog.Entries.Select(entry => entry.Level));
-        Assert.Contains("dnd-2024@1.0.0", _context.InstallerLog.Entries[0].Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public async Task ADeletedVersionDoesNotComeBack()
     {
+        _context.PublishedStudios.Has("0.10.0", "1.0");
         await Handler().Handle(Install("1.0.0"), Token);
         await Handler().Handle(Install("1.1.0"), Token);
+        await _context.FinishMigrationsAsync();
 
         var again = await Handler().Handle(Install("1.0.0"), Token);
         var conflict = await Assert.ThrowsAsync<PackageConflictException>(async () =>
@@ -501,6 +470,14 @@ public sealed class InstallRulePluginTests
         await Handler().Handle(Install("1.1.0-dev.2", script: Script + " "), Token);
 
         Assert.Equal(["1.1.0-dev.2"], await InstalledVersions());
+    }
+
+    private async Task SeedMigratedAsync()
+    {
+        _context.PublishedStudios.Has("0.10.0", "1.0");
+        _context.RulePlugins.Seed(Plugin("1.0.0"));
+        await _context.MigrationRuns.EnsureForInstallAsync(_context.RulePlugins.Seed(Plugin("1.1.0")), Token);
+        _context.MigrationRunRepository.FinishAll();
     }
 
     private async Task<IEnumerable<string>> InstalledVersions() =>

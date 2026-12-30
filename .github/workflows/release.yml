@@ -89,13 +89,16 @@ jobs:
           (umask 077 && printf '%s\n' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY")
           npm run dist --workspace=@lorewyrm/studio -- --mac --publish never
 
+      - name: Write the plugin APIs that this Studio runs
+        run: node tooling/studio-plugin-apis.ts src/studio/release
+
       - name: Check signature, ticket, Gatekeeper and terminal
         env:
           VERSION: ${{ needs.preflight.outputs.version }}
         run: |
           release=src/studio/release
           name="Lorewyrm-Studio-$VERSION-mac-universal"
-          for file in "$name.dmg" "$name.zip" "$name.zip.blockmap" latest-mac.yml; do
+          for file in "$name.dmg" "$name.zip" "$name.zip.blockmap" latest-mac.yml studio-plugin-apis.json; do
             test -s "$release/$file" || { echo "::error::$file is missing."; exit 1; }
           done
 
@@ -145,6 +148,7 @@ jobs:
             src/studio/release/*.zip
             src/studio/release/*.blockmap
             src/studio/release/latest-mac.yml
+            src/studio/release/studio-plugin-apis.json
           if-no-files-found: error
           retention-days: 14
 

@@ -13,6 +13,7 @@ import {
   sessionPlanFixture,
   sessionRunFixture,
 } from '../../test/api-fixtures';
+import { deferred } from '../../test/deferred';
 import { renderApp } from '../../test/render-app';
 import { createSessionMutations } from '../../test/session-api';
 
@@ -43,7 +44,11 @@ const open = (id: string, title: string, overrides: Parameters<typeof sessionFix
 function renderArticle(
   articleId: string,
   sessions: ReturnType<typeof sessionFixture>[],
-  { viewer = {}, locale = Locale.English }: { viewer?: Parameters<typeof campaignFixture>[0]; locale?: Locale } = {},
+  {
+    viewer = {},
+    locale = Locale.English,
+    isServerReady = Promise.resolve(),
+  }: { viewer?: Parameters<typeof campaignFixture>[0]; locale?: Locale; isServerReady?: Promise<void> } = {},
 ) {
   const campaign = campaignFixture({ sessions, ...viewer });
   const canEdit = campaign.viewerCanEdit;
@@ -54,7 +59,10 @@ function renderArticle(
     fetchGraphQL: createFixtureApi({
       campaigns: [campaign],
       articles: articles.map((article) => ({ ...article, viewerCanEdit: canEdit, status: 'PUBLISHED' })),
-      onMutation: server.onMutation,
+      onMutation: async (...mutation) => {
+        await isServerReady;
+        return server.onMutation!(...mutation);
+      },
     }),
   });
 
@@ -212,6 +220,23 @@ describe('Run from here', () => {
     expect(await screen.findByText('The path is too long.')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/campaigns/campaign-1/articles/camp');
     expect(await runButton()).toBeEnabled();
+  });
+
+  it('does not pull anybody back who left before the answer came', async () => {
+    const server = deferred<void>();
+    const { user, calls, router } = renderArticle('camp', [open('next', 'Session 2')], {
+      isServerReady: server.promise,
+    });
+    await user.click(await runButton());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Run from here' })).toBeDisabled());
+
+    await act(() => router.navigate('/campaigns/campaign-1/articles/notes'));
+    await screen.findByRole('heading', { level: 2, name: 'Notes' });
+    await act(async () => server.resolve());
+
+    await waitFor(() => expect(calls).toHaveLength(1));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(router.state.location.pathname).toBe('/campaigns/campaign-1/articles/notes');
   });
 
   it.each([

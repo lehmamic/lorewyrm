@@ -1,11 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
 import { CalendarPlus, Play } from 'lucide-react';
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 
 import {
   ControlSize,
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -21,7 +20,7 @@ import { useDateFormat } from '../i18n/format-date';
 import { parseLocalDateTime } from '../relay/scalars';
 import { sessionStatusTone } from '../sessions/session-status';
 import { useSessionLabels } from '../sessions/use-session-labels';
-import { RunButton } from './run-from-here.styled';
+import { RunButton, SessionChoice, SessionChoiceMeta, SessionChoiceTitle, SessionMenu } from './run-from-here.styled';
 import { useRunFrom } from './use-run-from';
 
 type RunFromHereProps = {
@@ -35,8 +34,16 @@ export function RunFromHere({ campaignId, target, isPlot }: RunFromHereProps) {
   const { formatDateTime } = useDateFormat();
   const { statusLabel } = useSessionLabels();
   const { start, choices, isChoosing, stopChoosing, runIn, runInNew, isProcessing } = useRunFrom(campaignId, target);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const { name } = target.scene;
   const label = isPlot ? t`Run from here: ${name}` : t`Run from here`;
+
+  // The command also runs while the button, and with it the menu, is scrolled out of view
+  useLayoutEffect(() => {
+    if (isChoosing) {
+      buttonRef.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [isChoosing]);
 
   const commands = useMemo(
     (): AppCommand[] => [
@@ -64,6 +71,7 @@ export function RunFromHere({ campaignId, target, isPlot }: RunFromHereProps) {
         onKeyDown={(event) => event.key === 'ArrowDown' && event.preventDefault()}
       >
         <RunButton
+          ref={buttonRef}
           size={ControlSize.Small}
           fullWidth
           iconStart={<Play aria-hidden />}
@@ -73,7 +81,7 @@ export function RunFromHere({ campaignId, target, isPlot }: RunFromHereProps) {
           {label}
         </RunButton>
       </DropdownMenuTrigger>
-      <DropdownMenuContent>
+      <SessionMenu>
         <DropdownMenuGroup>
           <DropdownMenuLabel>{t`Which session?`}</DropdownMenuLabel>
           {choices.map(({ id, title, status, date }) => (
@@ -82,7 +90,12 @@ export function RunFromHere({ campaignId, target, isPlot }: RunFromHereProps) {
               icon={<StatusDot tone={sessionStatusTone(status)} />}
               onSelect={() => void runIn(id)}
             >
-              {[title, date ? formatDateTime(parseLocalDateTime(date)) : statusLabel(status)].join(' · ')}
+              <SessionChoice>
+                <SessionChoiceTitle>{title}</SessionChoiceTitle>
+                <SessionChoiceMeta>
+                  {` · ${date ? formatDateTime(parseLocalDateTime(date)) : statusLabel(status)}`}
+                </SessionChoiceMeta>
+              </SessionChoice>
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
@@ -90,7 +103,7 @@ export function RunFromHere({ campaignId, target, isPlot }: RunFromHereProps) {
         <DropdownMenuItem icon={<CalendarPlus aria-hidden />} onSelect={() => void runInNew()}>
           {t`New session`}
         </DropdownMenuItem>
-      </DropdownMenuContent>
+      </SessionMenu>
     </DropdownMenu>
   );
 }

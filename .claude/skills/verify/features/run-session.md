@@ -52,6 +52,7 @@ reload, and start the session log.
   `Remove … from the fight` at a fighter and `Remove all: …` at a group.
 - Encounter, `Loot` at a row: `Each` or `Only some`, from two opponents in the row. The line `Loot: …` in the card opens the list with the dice.
 - Tab `Encounter` in a running fight: `Loot` in the bar. After the end the loot stands below `This fight has ended`.
+- `Run from here` on the page of a scene or a plot, see [Run the session from a scene or a plot](run-from-a-scene.md).
 - `Run session` on the page of the session. An encounter linked to it offers `Run initiative`.
 - A running session, tab `Scene`: `Other scene`, a scene under `Where to`. In `NPCs` the button `Add an NPC` opens the field
   `NPC` with `This session` or `Always in this scene`. `Characters` and `Encounters` stand beside the scene.

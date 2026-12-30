@@ -1,3 +1,4 @@
+import type { RunTarget } from '../articles/run-target';
 import { incomingScenes, type SceneLink } from '../articles/scene-transitions';
 
 export type SceneRef = { id: string; name: string; searchTexts?: readonly string[] };
@@ -34,6 +35,15 @@ export function previousScene(path: readonly PathStep[], start: SceneRef | null)
 
 export function visit(path: readonly PathStep[], start: SceneRef | null, scene: SceneRef): readonly PathStep[] {
   return currentScene(path, start)?.id === scene.id ? path : [...withStart(path, start), sceneStepOf(scene)];
+}
+
+export function visitOneOf(
+  path: readonly PathStep[],
+  start: SceneRef | null,
+  { scene, sceneIds }: RunTarget,
+): readonly PathStep[] {
+  const current = currentScene(path, start);
+  return current && sceneIds.has(current.id) ? path : visit(path, start, scene);
 }
 
 export function canStepBack(path: readonly PathStep[]): boolean {

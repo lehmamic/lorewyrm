@@ -485,6 +485,19 @@ describe('steps in a browser', () => {
     expect((await run('click button "Later"', 'settle', 'eval "result.textContent"')).output).toContain('"late"');
   });
 
+  it('goes back and forward through the pages', async () => {
+    const { isOk } = await run(
+      'goto /fine',
+      'goto /cards',
+      'back',
+      'see h1 "Fine"',
+      'forward',
+      'see h1 "Cards"',
+      'gone h1 "Fine"',
+    );
+    expect(isOk).toBe(true);
+  });
+
   it('reloads only after everything is stored that the page already shows', async () => {
     const { isOk } = await run('goto /', 'click button "Save"', 'see text "saved"', 'reload');
     expect(isOk).toBe(true);

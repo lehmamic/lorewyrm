@@ -5,9 +5,9 @@ import { createFakeHost, readPluginDirectory } from '@lorewyrm/plugin-api/testin
 import { repositoryRoot } from '@lorewyrm/plugin-api/testing/repository';
 
 import { migrateChoices } from '../rule-engine/migrate-choices';
+import type { PackValues } from '../rule-engine/pack-values';
 import { PluginError } from '../rule-engine/plugin-error';
 import { PluginErrorKind } from '../rule-engine/plugin-error-kind';
-import type { PackValues } from '../rule-engine/pack-values';
 import type { PluginCallOptions, PluginHost } from '../rule-engine/plugin-host';
 
 const directories = {

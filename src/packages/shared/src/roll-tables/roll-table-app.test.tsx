@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -163,9 +163,13 @@ function open({ path, campaign: overrides = {}, extra = [] }: Options) {
 const rows = () => within(screen.getByRole('table', { name: 'Rows of Old Chest' }));
 const announced = () => screen.getAllByRole('status').map((status) => status.textContent);
 
-async function undo(user: ReturnType<typeof userEvent.setup>, title: string) {
+async function findUndoOf(title: string) {
   const toast = (await screen.findAllByText(title)).at(-1)!.closest<HTMLElement>('li')!;
-  await user.click(within(toast).getByRole('button', { name: 'Undo' }));
+  return within(toast).getByRole('button', { name: 'Undo' });
+}
+
+async function undo(user: ReturnType<typeof userEvent.setup>, title: string) {
+  await user.click(await findUndoOf(title));
 }
 
 async function addTo(user: ReturnType<typeof userEvent.setup>, target: string) {
@@ -266,10 +270,10 @@ describe('a random table in the compendium', () => {
   });
 });
 
-async function pickInDialog(user: ReturnType<typeof userEvent.setup>) {
+async function pickInDialog(user: ReturnType<typeof userEvent.setup>, name = /Old Chest/) {
   await user.click(await screen.findByRole('button', { name: 'Roll a table' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Roll a table' }));
-  await user.click(await dialog.findByRole('option', { name: /Old Chest/ }));
+  await user.click(await dialog.findByRole('option', { name }));
   await user.click(await dialog.findByRole('button', { name: 'Roll' }));
   return dialog;
 }
@@ -351,13 +355,16 @@ describe('a random table in the form of an NPC', () => {
   it('takes the undo away with the form', async () => {
     const { user } = open({ path: `${campaignPath}/npcs/new` });
 
-    await pickInDialog(user);
+    // Another table, as the toast of the test before may still be there
+    await pickInDialog(user, /Pockets/);
     await user.click(await screen.findByRole('button', { name: 'Add to loot' }));
-    await screen.findAllByText(`This NPC received ${received}`);
-    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
-    await user.click(screen.getByRole('link', { name: 'Encounters' }));
+    const undoButton = await findUndoOf('This NPC received 2 × Silk Rope');
+    // React goes on with a page that waits for its data only in an awaited act
+    await act(() => user.click(screen.getByRole('button', { name: 'Cancel' })));
+    const discard = await screen.findByRole('button', { name: 'Discard' });
+    await act(() => user.click(discard));
 
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument());
+    await waitFor(() => expect(undoButton).not.toBeInTheDocument());
   });
 });
 

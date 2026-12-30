@@ -1,4 +1,4 @@
-import { ChevronRight, GripVertical } from 'lucide-react';
+import { ChevronRight, ChevronsDownUp, ChevronsUpDown, GripVertical } from 'lucide-react';
 import {
   type DragEvent,
   type KeyboardEvent,
@@ -10,8 +10,10 @@ import {
   useState,
 } from 'react';
 
+import { IconButton } from '../core/icon-button';
 import { VisuallyHidden } from '../core/visually-hidden';
 import {
+  TreeActions,
   TreeGroup,
   TreeHandle,
   TreeIcon,
@@ -34,6 +36,7 @@ export type TreeProps = {
   onMove?: (id: string, toIndex: number) => void;
   moveAnnouncement?: (label: string, position: number, count: number) => string;
   defaultExpandedIds?: string[];
+  expansionLabels?: { expandAll: string; collapseAll: string };
   className?: string;
 };
 
@@ -99,6 +102,7 @@ export function Tree({
   onMove,
   moveAnnouncement,
   defaultExpandedIds,
+  expansionLabels,
   className,
 }: TreeProps) {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(
@@ -131,6 +135,8 @@ export function Tree({
         ? activeId
         : (visible[0] ?? null);
   const sortable = onMove !== undefined;
+  const allExpanded = currentParents.every((id) => expanded.has(id));
+  const openRoot = nodes.some((node) => node.children?.length && expanded.has(node.id));
 
   useLayoutEffect(() => {
     if (pendingFocus.current) {
@@ -156,6 +162,19 @@ export function Tree({
       }
       return next;
     });
+
+  const expandAll = () => {
+    if (!allExpanded) {
+      setExpanded(new Set(currentParents));
+    }
+  };
+
+  const collapseAll = () => {
+    if (openRoot) {
+      setExpanded(new Set());
+      focus(nodes.find((node) => node.children?.length)!.id);
+    }
+  };
 
   const move = (id: string, toIndex: number) => {
     const placement = placements.get(id);
@@ -374,6 +393,22 @@ export function Tree({
 
   return (
     <TreeRoot className={className}>
+      {expansionLabels && currentParents.length > 0 && (
+        <TreeActions>
+          <IconButton
+            label={expansionLabels.expandAll}
+            icon={<ChevronsUpDown aria-hidden />}
+            aria-disabled={allExpanded || undefined}
+            onClick={expandAll}
+          />
+          <IconButton
+            label={expansionLabels.collapseAll}
+            icon={<ChevronsDownUp aria-hidden />}
+            aria-disabled={!openRoot || undefined}
+            onClick={collapseAll}
+          />
+        </TreeActions>
+      )}
       <TreeList role="tree" aria-label={label}>
         {renderNodes(nodes, 1)}
       </TreeList>

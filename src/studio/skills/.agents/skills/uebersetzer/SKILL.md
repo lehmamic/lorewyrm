@@ -69,7 +69,7 @@ Then a second time for the language. In your thoughts, list every sentence, head
 
 **A text in the target language exists:** show old and new, and save only after a yes to these words. A yes to a plan, to the names or to going on is none, because nobody has seen the new text then. See [below](#check-a-translation-that-exists).
 
-`update_article` replaces what it gets. So **read the article with `get_article` immediately before each save**, in the source language, also when you read it earlier in the conversation or have just read it with others of its group: the person may be writing next to you. Then send:
+`update_article` replaces what it gets. So **read the article with `get_article` immediately before each save**, in the source language, also when you read it earlier in the conversation or have just read it with others of its group: the person may be writing next to you. With several articles that means read one, save it, read the next, save it, and never all reads first and then all saves. Send:
 
 - `language`: the target language. Without it you overwrite a text of the person.
 - `name`, `summary`, `content`, `aliases`, and `role` for a person: the translation. An alias or a role that you leave out is missing in the new language. One role you do leave out and report: one that is the name of an article that is not published. The app hides it from the players with that article, and would not hide its translation.
@@ -126,7 +126,7 @@ Propose new words for what needs them, and leave the good ones alone. After a ye
 
 1. `list_articles` and look at `languages`. For a campaign list its own articles, and the world only for the names, unless the person wants both.
 2. **The first reply is a plan, nothing is saved yet:** how many articles have no text in the target language, their names in groups, which of them are published so that the players see the translation at once, and which have their text in the wrong language. Then one table with the telling names, collected from the names, summaries and texts, and the question whether they fit. For a large wiki collect them from the list, and say so.
-3. After the yes translate a group of three to five articles that belong together, parents first, each with its own read, comparison and save. The names are settled now. A new one that turns up in a text waits for the end of the group: take your proposal, and name it there.
+3. After the yes translate a group of three to five articles that belong together, parents first. You may translate the group in one go, but save one article after the other, each with a fresh `get_article` right before its `update_article`. The names are settled now. A new one that turns up in a text waits for the end of the group: take your proposal, and name it there.
 4. After each group stop and say where you are: "4 of 23 done, next: …", with the open points of this group. Go on when the person says so, or without a stop when they asked for all in one go.
 5. An article that already has both texts is not part of this, also when the person says to go on until all is done. Name what you noticed in it, and offer to check it on its own.
 

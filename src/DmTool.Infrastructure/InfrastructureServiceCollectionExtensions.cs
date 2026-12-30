@@ -50,7 +50,7 @@ public static class InfrastructureServiceCollectionExtensions
     {
         MongoSerialization.Register();
 
-        builder.AddMongoDBClient(DatabaseConnectionName);
+        builder.AddMongoDBClient(DatabaseConnectionName, configureClientSettings: MongoCompression.Use);
 
         builder.Services.AddSingleton<DataProtectionKeyStore>();
 

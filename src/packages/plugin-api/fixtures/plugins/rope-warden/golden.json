@@ -79,6 +79,7 @@
         {
           "id": "throw",
           "type": "attack",
+          "stat": "quickness",
           "dice": "1d20+4",
           "label": { "en": "Throw", "de": "Wurf" },
           "damage": [{ "id": "stone", "type": "damage", "dice": "4d8" }]

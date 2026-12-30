@@ -35,7 +35,8 @@ public sealed class SearchCompendiumQueryHandler(
             query.Locale,
             cancellationToken);
         IReadOnlyList<string> types = query.Types ?? [];
-        var isNarrowed = text is not null || filters.Length > 0 || query.Tags is { Count: > 0 } || query.AnyTags is { Count: > 0 };
+        var isNarrowed = text is not null || filters.Length > 0 || query.Tags is { Count: > 0 } || query.AnyTags is { Count: > 0 }
+            || query.OnlyRollTables;
         var order = await listOrders.LoadAsync(systemId, types, query.CampaignId, cancellationToken);
         var page = await compendium.SearchAsync(
             new CompendiumSearch(
@@ -54,7 +55,8 @@ public sealed class SearchCompendiumQueryHandler(
                 query.Tags,
                 query.AnyTags,
                 order,
-                HideUnlisted: query.HideUnlisted && !isNarrowed),
+                HideUnlisted: query.HideUnlisted && !isNarrowed,
+                OnlyRollTables: query.OnlyRollTables),
             cancellationToken);
         var rarities = await rarityCatalog.LoadAsync(page.Entries, query.CampaignId, query.Locale, cancellationToken);
 

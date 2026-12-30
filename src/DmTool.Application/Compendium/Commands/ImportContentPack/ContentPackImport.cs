@@ -14,9 +14,11 @@ internal sealed record ContentPackImport(
 {
     public bool IsOfRetiredPack => Installed is { IsRetired: true } && Response.Status == ImportStatus.Unchanged;
 
-    public IEnumerable<ReplacementEntry> ReplacementEntries =>
-        Parsed.Entries.Select(entry => new ReplacementEntry(
-            entry.Id, $"the content pack {Parsed.Pack.Id}", entry.LayerOf(Parsed.Pack.Id)!.Replaces));
+    public IEnumerable<PackEntry> PackEntries =>
+        Parsed.Entries
+            .Select(entry => (entry.Id, Layer: entry.LayerOf(Parsed.Pack.Id)!))
+            .Select(entry => new PackEntry(
+                entry.Id, $"the content pack {Parsed.Pack.Id}", entry.Layer.Replaces, entry.Layer.Rules.RollTable));
 
     public CompendiumEntry? LayerOnto(CompendiumEntryId id, CompendiumEntry? entry) =>
         (Written.GetValueOrDefault(id) ?? Removed.GetValueOrDefault(id)) is { } layer

@@ -8,15 +8,17 @@ export type FightRules = { initiative: Initiative | null; conditions: ConditionC
 
 export const noFightRules: FightRules = { initiative: null, conditions: null, hasInventory: false };
 
+export function hasInventoryWidget(pack: PluginPack): boolean {
+  return pack.sheet?.sections.some(({ fields }) => fields.some(({ widget }) => widget === 'inventory')) ?? false;
+}
+
 export function useFightRules(pack: PluginPack): FightRules {
   const field = useMemo(() => conditionFieldOf(pack), [pack]);
   const catalog = useConditionCatalog(pack, field);
 
-  const hasInventory = pack.sheet?.sections.some(({ fields }) => fields.some(({ widget }) => widget === 'inventory'));
-
   return {
     initiative: pack.initiative ?? null,
     conditions: field ? catalog : null,
-    hasInventory: hasInventory ?? false,
+    hasInventory: hasInventoryWidget(pack),
   };
 }

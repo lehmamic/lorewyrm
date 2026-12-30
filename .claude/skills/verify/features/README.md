@@ -97,7 +97,8 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 57 | [Read what a book does not have from the free rules](complete-from-the-srd.md) | text, picture, notice with license, omitted parts, search, MCP, dark, phone, German, without the book | after 1 to 56, or alone |
 | 58 | [Craft items on the character sheet](craft-items.md) | ask, pay, days, helpers, finish, cancel, undo, terms of the game master, filter, phone, German, no crafting | after 1 to 57, or alone |
 | 59 | [Swap one pick of a list after a rest](swap-one-of-a-list.md) | shared amount, own options, lock and free, pencil, undo, phone, German | after 1 to 58, or alone |
-| 60 | [Read the name of a use that a content pack brings](name-uses-of-a-pack.md) | sheet, action, rest, print, plugin name wins, MCP, German | after 1 to 59, or alone |
+| 60 | [Roll on random tables](roll-tables.md) | entry, nested rolls, chosen row, locked entry, hand over, encounter, session, NPC, book | alone, on a fresh launch |
+| 61 | [Read the name of a use that a content pack brings](name-uses-of-a-pack.md) | sheet, action, rest, print, plugin name wins, MCP, German | after 1 to 59, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

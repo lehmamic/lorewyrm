@@ -1,0 +1,823 @@
+[
+  {
+    "name": "valid tables with text, entries, money and nested rolls",
+    "entries": [
+      {
+        "id": "x:table:hoard",
+        "rollTable": {
+          "dice": "1d100",
+          "rows": [
+            {
+              "when": {
+                "min": 1,
+                "max": 60
+              },
+              "results": [
+                {
+                  "entry": "x:gear:rope",
+                  "count": "2d4"
+                },
+                {
+                  "money": "2d6",
+                  "times": 100,
+                  "currency": {
+                    "en": "shells"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "min": 61,
+                "max": 99
+              },
+              "results": [
+                {
+                  "table": "x:table:trinkets",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "when": 100,
+              "results": [
+                {
+                  "entry": "x:gear:elsewhere"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "x:table:trinkets",
+        "rollTable": {
+          "dice": "1d2",
+          "rows": [
+            {
+              "when": 2,
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            },
+            {
+              "when": 1,
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "x:gear:rope"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "an inverted range",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d6",
+          "rows": [
+            {
+              "when": {
+                "min": 5,
+                "max": 3
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "min": 1,
+                "max": 6
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": ["table 'x:table:a' has the range 5 to 3, whose end is before its start"]
+  },
+  {
+    "name": "a range outside the die",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d20",
+          "rows": [
+            {
+              "when": {
+                "min": 1,
+                "max": 18
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "min": 19,
+                "max": 25
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            },
+            {
+              "when": 0,
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": [
+      "table 'x:table:a' has the range 19 to 25, but 1d20 rolls 1 to 20",
+      "table 'x:table:a' has the range 0, but 1d20 rolls 1 to 20"
+    ]
+  },
+  {
+    "name": "overlapping rows are merged",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d10",
+          "rows": [
+            {
+              "when": {
+                "min": 1,
+                "max": 5
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "min": 4,
+                "max": 5
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            },
+            {
+              "when": 6,
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "min": 6,
+                "max": 10
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": ["table 'x:table:a' has more than one row for 4 to 6"]
+  },
+  {
+    "name": "two separate overlaps",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d10",
+          "rows": [
+            {
+              "when": {
+                "min": 1,
+                "max": 10
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            },
+            {
+              "when": 2,
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            },
+            {
+              "when": 8,
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": ["table 'x:table:a' has more than one row for 2", "table 'x:table:a' has more than one row for 8"]
+  },
+  {
+    "name": "gaps at the start, in the middle and at the end",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d12",
+          "rows": [
+            {
+              "when": {
+                "min": 2,
+                "max": 6
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "min": 10,
+                "max": 11
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": [
+      "table 'x:table:a' has no row for 1",
+      "table 'x:table:a' has no row for 7 to 9",
+      "table 'x:table:a' has no row for 12"
+    ]
+  },
+  {
+    "name": "percentile dice with a gap",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d100",
+          "rows": [
+            {
+              "when": {
+                "min": 1,
+                "max": 50
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "min": 52,
+                "max": 100
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": ["table 'x:table:a' has no row for 51"]
+  },
+  {
+    "name": "dice that keep the higher roll",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "2d20kh1",
+          "rows": [
+            {
+              "when": {
+                "min": 1,
+                "max": 21
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": ["table 'x:table:a' has the range 1 to 21, but 2d20kh1 rolls 1 to 20"]
+  },
+  {
+    "name": "keeping more dice than rolled",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "2d4kl3",
+          "rows": [
+            {
+              "when": {
+                "min": 2,
+                "max": 8
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "a modifier moves the totals",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "2d6+3",
+          "rows": [
+            {
+              "when": {
+                "min": 5,
+                "max": 14
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": ["table 'x:table:a' has no row for 15"]
+  },
+  {
+    "name": "a negative modifier",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d6-3",
+          "rows": [
+            {
+              "when": {
+                "min": -2,
+                "max": 0
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "min": 1,
+                "max": 3
+              },
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "too many dice and sides",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "200d6",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "money": "1d2000",
+                  "currency": {
+                    "en": "shells"
+                  }
+                },
+                {
+                  "entry": "x:gear:rope",
+                  "count": "101d4"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": [
+      "table 'x:table:a' has the dice 200d6, the app rolls at most 100 dice with at most 1000 sides",
+      "table 'x:table:a' has the dice 1d2000, the app rolls at most 100 dice with at most 1000 sides",
+      "table 'x:table:a' has the dice 101d4, the app rolls at most 100 dice with at most 1000 sides"
+    ]
+  },
+  {
+    "name": "a roll on an entry without a table",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "table": "x:gear:rope"
+                },
+                {
+                  "table": "x:gear:rope"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "x:gear:rope"
+      }
+    ],
+    "errors": ["table 'x:table:a' rolls on 'x:gear:rope', which is no table"]
+  },
+  {
+    "name": "a roll on a table of another pack",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "table": "x:table:elsewhere"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "a table that rolls on itself",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "table": "x:table:a"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": ["tables form a circle: x:table:a -> x:table:a"]
+  },
+  {
+    "name": "a longer circle is reported once",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "table": "x:table:b"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "x:table:b",
+        "rollTable": {
+          "dice": "1d2",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "table": "x:table:c"
+                }
+              ]
+            },
+            {
+              "when": 2,
+              "results": [
+                {
+                  "table": "x:table:c"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "x:table:c",
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "table": "x:table:a"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": ["tables form a circle: x:table:a -> x:table:b -> x:table:c -> x:table:a"]
+  },
+  {
+    "name": "a circle behind a table that is not part of it",
+    "entries": [
+      {
+        "id": "x:table:start",
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "table": "x:table:a"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "table": "x:table:b"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "x:table:b",
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "table": "x:table:a"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": ["tables form a circle: x:table:a -> x:table:b -> x:table:a"]
+  },
+  {
+    "name": "two tables that share a nested table",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "table": "x:table:b"
+                },
+                {
+                  "table": "x:table:c"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "x:table:b",
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "table": "x:table:c"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "x:table:c",
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "text": {
+                    "en": "Nothing happens"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "a circle through a former id",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "table": "x:table:old-a"
+                }
+              ]
+            }
+          ]
+        },
+        "replaces": ["x:table:old-a"]
+      }
+    ],
+    "errors": ["tables form a circle: x:table:a -> x:table:a"]
+  },
+  {
+    "name": "a former id of an entry without a table",
+    "entries": [
+      {
+        "id": "x:table:a",
+        "rollTable": {
+          "dice": "1d1",
+          "rows": [
+            {
+              "when": 1,
+              "results": [
+                {
+                  "table": "x:gear:old-rope"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "x:gear:rope",
+        "replaces": ["x:gear:old-rope"]
+      }
+    ],
+    "errors": ["table 'x:table:a' rolls on 'x:gear:old-rope', which is no table"]
+  }
+]

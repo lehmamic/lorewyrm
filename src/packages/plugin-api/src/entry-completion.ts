@@ -9,6 +9,7 @@ const ruleParts = [
   'params',
   'capacity',
   'contents',
+  'rollTable',
 ] as const;
 
 const textParts = ['name', 'description', 'summary'] as const;

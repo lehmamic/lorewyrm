@@ -50,6 +50,7 @@ export function entryFixture(overrides: Partial<Record<string, unknown>> = {}) {
     theme: null as string | null,
     typeDefinition: null as string | null,
     rolls: null as string | null,
+    rollTable: null as string | null,
     tags: [] as string[],
     choices: null as string | null,
     grants: null as string | null,

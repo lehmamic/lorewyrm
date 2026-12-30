@@ -1,4 +1,6 @@
+using DmTool.Application.Articles;
 using DmTool.Application.Encounters;
+using DmTool.Application.Encounters.Commands.ChangeCombatantLoot;
 using DmTool.Application.Encounters.Commands.ChangeEncounterCombatants;
 using DmTool.Application.Encounters.Commands.ChangeEncounterParticipants;
 using DmTool.Application.Encounters.Commands.CreateEncounter;
@@ -55,6 +57,19 @@ internal static partial class EncounterMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         EncounterModel.From(await mediator.Send(new ChangeEncounterCombatantsCommand(id, combatants), cancellationToken));
+
+    [Error<ValidationError>]
+    [GraphQLDescription("Adds and removes loot of one combatant, so that changes made meanwhile stay. "
+        + "Takes out the last item equal to each one in `remove` (entry or text, count and carriers), then appends `add`.")]
+    public static async Task<EncounterModel> ChangeCombatantLootAsync(
+        [ID("Encounter")] EncounterId id,
+        [ID("Combatant")] CombatantId combatantId,
+        IReadOnlyList<LootItemData>? add,
+        IReadOnlyList<LootItemData>? remove,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken) =>
+        EncounterModel.From(
+            await mediator.Send(new ChangeCombatantLootCommand(id, combatantId, add ?? [], remove ?? []), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<EncounterModel> ChangeEncounterParticipantsAsync(

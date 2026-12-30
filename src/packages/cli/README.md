@@ -25,6 +25,10 @@ npx lorewyrm --help
 `plugin build` and `pack validate` warn on stderr about entries without a description and about entries without a `summary`, the short text of
 popovers, lists and print. Warnings do not change the exit code.
 
+Both commands also check the [random tables](https://github.com/lehmamic/lorewyrm/blob/main/src/packages/plugin-api/README.md#random-tables) and
+warn about an entry that a table names and they do not have, since another pack can bring it. With `--plugin <folder>`, `pack validate`
+knows the entries of the plugin, its `compendium/` included, and fails for a circle or a wrong target across both.
+
 `plugin build` also warns about an entry type of the plugin's entries, `compendium/` included, that
 [`entryTypes`](https://github.com/lehmamic/lorewyrm/blob/main/src/packages/plugin-api/README.md#names-and-icons-of-entry-types)
 does not name, and about a name or plural that lacks a language of the manifest. A content pack alone cannot know these names, so

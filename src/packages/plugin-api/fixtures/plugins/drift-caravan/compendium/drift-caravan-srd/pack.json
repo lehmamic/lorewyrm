@@ -1,0 +1,706 @@
+{
+  "manifest": {
+    "id": "drift-caravan-srd",
+    "system": "drift-caravan",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "drift-caravan-srd",
+        "kind": "srd",
+        "name": {
+          "en": "Free rules (fixture)",
+          "de": "Freie Regeln (Fixture)"
+        },
+        "license": "CC-BY-4.0",
+        "attribution": "Invented rules of the test plugin, written for [Lorewyrm](https://lorewyrm.lehmamic.ch) and available under CC BY 4.0."
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "drift-caravan:creature:dune-jackal",
+      "type": "creature",
+      "name": {
+        "en": "Dune jackal",
+        "de": "Dünenschakal"
+      },
+      "summary": {
+        "en": "Circles a camp until the fire burns low.",
+        "de": "Umkreist ein Lager, bis das Feuer niederbrennt."
+      },
+      "description": {
+        "en": "Circles a camp until the fire burns low.",
+        "de": "Umkreist ein Lager, bis das Feuer niederbrennt."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ],
+      "data": {
+        "grit": 4,
+        "harm": "1d4"
+      }
+    },
+    {
+      "id": "drift-caravan:creature:salt-crab",
+      "type": "creature",
+      "name": {
+        "en": "Salt crab",
+        "de": "Salzkrebs"
+      },
+      "summary": {
+        "en": "Waits under the white crust.",
+        "de": "Wartet unter der weißen Kruste."
+      },
+      "description": {
+        "en": "Waits under the white crust.",
+        "de": "Wartet unter der weißen Kruste."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ],
+      "data": {
+        "grit": 7,
+        "harm": "1d6"
+      }
+    },
+    {
+      "id": "drift-caravan:creature:road-bandit",
+      "type": "creature",
+      "name": {
+        "en": "Road bandit",
+        "de": "Wegräuber"
+      },
+      "summary": {
+        "en": "Asks for a toll nobody agreed on.",
+        "de": "Fordert einen Zoll, den niemand vereinbart hat."
+      },
+      "description": {
+        "en": "Asks for a toll nobody agreed on.",
+        "de": "Fordert einen Zoll, den niemand vereinbart hat."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ],
+      "data": {
+        "grit": 6,
+        "harm": "1d6"
+      }
+    },
+    {
+      "id": "drift-caravan:creature:sand-colossus",
+      "type": "creature",
+      "name": {
+        "en": "Sand colossus",
+        "de": "Sandkoloss"
+      },
+      "summary": {
+        "en": "A hill that stands up.",
+        "de": "Ein Hügel, der aufsteht."
+      },
+      "description": {
+        "en": "A hill that stands up.",
+        "de": "Ein Hügel, der aufsteht."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ],
+      "data": {
+        "grit": 20,
+        "harm": "2d8"
+      }
+    },
+    {
+      "id": "drift-caravan:goods:amber-bead",
+      "type": "goods",
+      "name": {
+        "en": "Amber bead",
+        "de": "Bernsteinperle"
+      },
+      "summary": {
+        "en": "A warm bead with a seed inside.",
+        "de": "Eine warme Perle mit einem Samen darin."
+      },
+      "description": {
+        "en": "A warm bead with a seed inside.",
+        "de": "Eine warme Perle mit einem Samen darin."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ]
+    },
+    {
+      "id": "drift-caravan:goods:copper-bell",
+      "type": "goods",
+      "name": {
+        "en": "Copper bell",
+        "de": "Kupferglocke"
+      },
+      "summary": {
+        "en": "Rings once for every mule that is missing.",
+        "de": "Läutet einmal für jedes fehlende Maultier."
+      },
+      "description": {
+        "en": "Rings once for every mule that is missing.",
+        "de": "Läutet einmal für jedes fehlende Maultier."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ]
+    },
+    {
+      "id": "drift-caravan:goods:spice-pouch",
+      "type": "goods",
+      "name": {
+        "en": "Spice pouch",
+        "de": "Gewürzbeutel"
+      },
+      "summary": {
+        "en": "Dried peel and black salt.",
+        "de": "Getrocknete Schale und schwarzes Salz."
+      },
+      "description": {
+        "en": "Dried peel and black salt.",
+        "de": "Getrocknete Schale und schwarzes Salz."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ]
+    },
+    {
+      "id": "drift-caravan:goods:silk-bolt",
+      "type": "goods",
+      "name": {
+        "en": "Silk bolt",
+        "de": "Seidenballen"
+      },
+      "summary": {
+        "en": "A bolt of dyed cloth.",
+        "de": "Ein Ballen gefärbten Stoffs."
+      },
+      "description": {
+        "en": "A bolt of dyed cloth.",
+        "de": "Ein Ballen gefärbten Stoffs."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ]
+    },
+    {
+      "id": "drift-caravan:goods:old-compass",
+      "type": "goods",
+      "name": {
+        "en": "Old compass",
+        "de": "Alter Kompass"
+      },
+      "summary": {
+        "en": "Points to the last well.",
+        "de": "Zeigt zum letzten Brunnen."
+      },
+      "description": {
+        "en": "Points to the last well.",
+        "de": "Zeigt zum letzten Brunnen."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ]
+    },
+    {
+      "id": "drift-caravan:chance-table:saddlebag",
+      "type": "chance-table",
+      "name": {
+        "en": "Saddlebag",
+        "de": "Satteltasche"
+      },
+      "summary": {
+        "en": "What a lost saddlebag holds.",
+        "de": "Was eine verlorene Satteltasche enthält."
+      },
+      "description": {
+        "en": "What a lost saddlebag holds.",
+        "de": "Was eine verlorene Satteltasche enthält."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ],
+      "rollTable": {
+        "dice": "1d6",
+        "rows": [
+          {
+            "when": 1,
+            "results": [
+              {
+                "text": {
+                  "en": "Only sand",
+                  "de": "Nur Sand"
+                }
+              }
+            ]
+          },
+          {
+            "when": {
+              "min": 2,
+              "max": 3
+            },
+            "results": [
+              {
+                "money": "2d6",
+                "currency": {
+                  "en": "kn",
+                  "de": "Kn"
+                }
+              }
+            ]
+          },
+          {
+            "when": {
+              "min": 4,
+              "max": 5
+            },
+            "results": [
+              {
+                "entry": "drift-caravan:goods:spice-pouch"
+              }
+            ]
+          },
+          {
+            "when": 6,
+            "results": [
+              {
+                "entry": "drift-caravan:goods:amber-bead",
+                "count": "1d4"
+              },
+              {
+                "text": {
+                  "en": "A letter without a name",
+                  "de": "Ein Brief ohne Namen"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "drift-caravan:chance-table:hoard",
+      "type": "chance-table",
+      "name": {
+        "en": "Caravan hoard",
+        "de": "Karawanenschatz"
+      },
+      "summary": {
+        "en": "What a buried caravan left behind.",
+        "de": "Was eine verschüttete Karawane zurückließ."
+      },
+      "description": {
+        "en": "What a buried caravan left behind.",
+        "de": "Was eine verschüttete Karawane zurückließ."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ],
+      "rollTable": {
+        "dice": "1d100",
+        "rows": [
+          {
+            "when": {
+              "min": 1,
+              "max": 40
+            },
+            "results": [
+              {
+                "money": "3d6",
+                "times": 10,
+                "currency": {
+                  "en": "MK",
+                  "de": "MK"
+                }
+              },
+              {
+                "entry": "drift-caravan:goods:spice-pouch",
+                "count": "1d4"
+              }
+            ]
+          },
+          {
+            "when": {
+              "min": 41,
+              "max": 70
+            },
+            "results": [
+              {
+                "money": "2d6",
+                "times": 100,
+                "currency": {
+                  "en": "MK",
+                  "de": "MK"
+                }
+              },
+              {
+                "entry": "drift-caravan:goods:silk-bolt",
+                "count": 2
+              },
+              {
+                "entry": "drift-caravan:goods:copper-bell"
+              }
+            ]
+          },
+          {
+            "when": {
+              "min": 71,
+              "max": 90
+            },
+            "results": [
+              {
+                "table": "drift-caravan:chance-table:wagon-load"
+              },
+              {
+                "money": "1d6",
+                "currency": {
+                  "en": "kn",
+                  "de": "Kn"
+                }
+              }
+            ]
+          },
+          {
+            "when": {
+              "min": 91,
+              "max": 99
+            },
+            "results": [
+              {
+                "entry": "drift-caravan:goods:old-compass"
+              },
+              {
+                "table": "drift-caravan:chance-table:trinkets",
+                "count": "1d3"
+              },
+              {
+                "text": {
+                  "en": "A map drawn on leather",
+                  "de": "Eine auf Leder gezeichnete Karte"
+                }
+              }
+            ]
+          },
+          {
+            "when": 100,
+            "results": [
+              {
+                "table": "drift-caravan:chance-table:sealed-crate"
+              },
+              {
+                "money": "4d6",
+                "times": 1000,
+                "currency": {
+                  "en": "MK",
+                  "de": "MK"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "drift-caravan:chance-table:trinkets",
+      "type": "chance-table",
+      "name": {
+        "en": "Trinkets",
+        "de": "Kleinkram"
+      },
+      "summary": {
+        "en": "Small things from a pocket.",
+        "de": "Kleine Dinge aus einer Tasche."
+      },
+      "description": {
+        "en": "Small things from a pocket.",
+        "de": "Kleine Dinge aus einer Tasche."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ],
+      "rollTable": {
+        "dice": "1d4",
+        "rows": [
+          {
+            "when": 1,
+            "results": [
+              {
+                "entry": "drift-caravan:goods:amber-bead"
+              }
+            ]
+          },
+          {
+            "when": 2,
+            "results": [
+              {
+                "entry": "drift-caravan:goods:copper-bell"
+              }
+            ]
+          },
+          {
+            "when": 3,
+            "results": [
+              {
+                "text": {
+                  "en": "A carved mule",
+                  "de": "Ein geschnitztes Maultier"
+                }
+              }
+            ]
+          },
+          {
+            "when": 4,
+            "results": [
+              {
+                "money": "1d8",
+                "currency": {
+                  "en": "kn",
+                  "de": "Kn"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "drift-caravan:chance-table:wagon-load",
+      "type": "chance-table",
+      "name": {
+        "en": "Wagon load",
+        "de": "Wagenladung"
+      },
+      "summary": {
+        "en": "The load of an abandoned wagon.",
+        "de": "Die Ladung eines verlassenen Wagens."
+      },
+      "description": {
+        "en": "The load of an abandoned wagon.",
+        "de": "Die Ladung eines verlassenen Wagens."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ],
+      "rollTable": {
+        "dice": "1d8",
+        "rows": [
+          {
+            "when": {
+              "min": 1,
+              "max": 4
+            },
+            "results": [
+              {
+                "entry": "drift-caravan:goods:spice-pouch",
+                "count": "2d4"
+              }
+            ]
+          },
+          {
+            "when": {
+              "min": 5,
+              "max": 7
+            },
+            "results": [
+              {
+                "entry": "drift-caravan:goods:silk-bolt",
+                "count": "1d3"
+              },
+              {
+                "table": "drift-caravan:chance-table:trinkets",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "when": 8,
+            "results": [
+              {
+                "table": "drift-caravan:chance-table:saddlebag",
+                "count": "1d2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "drift-caravan:chance-table:sealed-crate",
+      "type": "chance-table",
+      "name": {
+        "en": "Sealed crate",
+        "de": "Versiegelte Kiste"
+      },
+      "summary": {
+        "en": "A crate with a seal of another house.",
+        "de": "Eine Kiste mit dem Siegel eines fremden Hauses."
+      },
+      "description": {
+        "en": "A crate with a seal of another house.",
+        "de": "Eine Kiste mit dem Siegel eines fremden Hauses."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ],
+      "rollTable": {
+        "dice": "1d4",
+        "rows": [
+          {
+            "when": {
+              "min": 1,
+              "max": 2
+            },
+            "results": [
+              {
+                "entry": "drift-caravan:goods:silk-bolt",
+                "count": "1d4"
+              }
+            ]
+          },
+          {
+            "when": 3,
+            "results": [
+              {
+                "entry": "drift-caravan:goods:star-chart"
+              }
+            ]
+          },
+          {
+            "when": 4,
+            "results": [
+              {
+                "table": "drift-caravan:chance-table:captains-chest"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "drift-caravan:chance-table:roadside-event",
+      "type": "chance-table",
+      "name": {
+        "en": "Roadside event",
+        "de": "Ereignis am Weg"
+      },
+      "summary": {
+        "en": "What happens between two camps.",
+        "de": "Was zwischen zwei Lagern geschieht."
+      },
+      "description": {
+        "en": "What happens between two camps.",
+        "de": "Was zwischen zwei Lagern geschieht."
+      },
+      "sources": [
+        {
+          "source": "drift-caravan-srd"
+        }
+      ],
+      "rollTable": {
+        "dice": "2d6",
+        "rows": [
+          {
+            "when": {
+              "min": 2,
+              "max": 3
+            },
+            "results": [
+              {
+                "text": {
+                  "en": "A sandstorm closes the road.",
+                  "de": "Ein Sandsturm sperrt die Straße."
+                }
+              }
+            ]
+          },
+          {
+            "when": {
+              "min": 4,
+              "max": 6
+            },
+            "results": [
+              {
+                "text": {
+                  "en": "A trader asks to travel along.",
+                  "de": "Eine Händlerin will mitreisen."
+                }
+              }
+            ]
+          },
+          {
+            "when": {
+              "min": 7,
+              "max": 9
+            },
+            "results": [
+              {
+                "text": {
+                  "en": "The day passes without trouble.",
+                  "de": "Der Tag vergeht ohne Ärger."
+                }
+              }
+            ]
+          },
+          {
+            "when": {
+              "min": 10,
+              "max": 11
+            },
+            "results": [
+              {
+                "text": {
+                  "en": "A well has turned bitter.",
+                  "de": "Ein Brunnen ist bitter geworden."
+                }
+              }
+            ]
+          },
+          {
+            "when": 12,
+            "results": [
+              {
+                "text": {
+                  "en": "Lights move under the dunes.",
+                  "de": "Lichter wandern unter den Dünen."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

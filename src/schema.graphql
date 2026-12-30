@@ -106,6 +106,8 @@ type Query {
     onlyAssigned: Boolean! = false
     "Leaves out the entries that their rule plugin or content pack marks as unlisted. A search, facet or tag filter shows them nevertheless."
     hideUnlisted: Boolean! = false
+    "Only the entries with a random table."
+    onlyRollTables: Boolean! = false
   ): CompendiumEntriesConnection
     @listSize(
       assumedSize: 200
@@ -238,6 +240,9 @@ type Mutation {
     @deprecated(reason: "Use setArticleStatus.")
   "Gives an NPC a stat block, or takes it away without a value. Everything else stays as it is."
   setNpcStatblock(input: SetNpcStatblockInput!): SetNpcStatblockPayload!
+    @cost(weight: "10")
+  "Adds and removes loot of an NPC, so that changes made meanwhile stay. Takes out the last item equal to each one in `remove` (entry or text and count), then appends `add`."
+  changeNpcLoot(input: ChangeNpcLootInput!): ChangeNpcLootPayload!
     @cost(weight: "10")
   "Replaces hit points and conditions of an NPC. A running fight shows the same values. Everything else stays as it is."
   changeNpcVitals(input: ChangeNpcVitalsInput!): ChangeNpcVitalsPayload!
@@ -399,6 +404,9 @@ type Mutation {
   renameEncounter(input: RenameEncounterInput!): RenameEncounterPayload!
     @cost(weight: "10")
   changeEncounterCombatants(input: ChangeEncounterCombatantsInput!): ChangeEncounterCombatantsPayload!
+    @cost(weight: "10")
+  "Adds and removes loot of one combatant, so that changes made meanwhile stay. Takes out the last item equal to each one in `remove` (entry or text, count and carriers), then appends `add`."
+  changeCombatantLoot(input: ChangeCombatantLootInput!): ChangeCombatantLootPayload!
     @cost(weight: "10")
   changeEncounterParticipants(input: ChangeEncounterParticipantsInput!): ChangeEncounterParticipantsPayload!
     @cost(weight: "10")
@@ -1010,6 +1018,11 @@ type ChangeCharacterStatusPayload {
   errors: [ChangeCharacterStatusError!]
 }
 
+type ChangeCombatantLootPayload {
+  encounter: Encounter
+  errors: [ChangeCombatantLootError!]
+}
+
 type ChangeEncounterCombatantsPayload {
   encounter: Encounter
   errors: [ChangeEncounterCombatantsError!]
@@ -1018,6 +1031,11 @@ type ChangeEncounterCombatantsPayload {
 type ChangeEncounterParticipantsPayload {
   encounter: Encounter
   errors: [ChangeEncounterParticipantsError!]
+}
+
+type ChangeNpcLootPayload {
+  article: Article
+  errors: [ChangeNpcLootError!]
 }
 
 type ChangeNpcVitalsPayload {
@@ -1263,6 +1281,8 @@ type CompendiumEntry {
   capacity: String
   "What one of the entry holds, as JSON. Null without contents."
   contents: String
+  "The random table of the entry, as JSON. Null without one, or for an entry the reader may not read."
+  rollTable: String
   schemaVersion: Int!
   facets: [EntryFacet!]!
   rarity: EntryRarity
@@ -2987,9 +3007,13 @@ union ChangeCharacterSecretError = ValidationError
 
 union ChangeCharacterStatusError = ValidationError
 
+union ChangeCombatantLootError = ValidationError
+
 union ChangeEncounterCombatantsError = ValidationError
 
 union ChangeEncounterParticipantsError = ValidationError
+
+union ChangeNpcLootError = ValidationError
 
 union ChangeNpcVitalsError = ValidationError
 
@@ -3398,6 +3422,13 @@ input ChangeCharacterStatusInput {
   status: CharacterStatus!
 }
 
+input ChangeCombatantLootInput {
+  id: ID!
+  combatantId: ID!
+  add: [LootItemInput!]
+  remove: [LootItemInput!]
+}
+
 input ChangeEncounterCombatantsInput {
   id: ID!
   combatants: [CombatantInput!]!
@@ -3407,6 +3438,12 @@ input ChangeEncounterParticipantsInput {
   id: ID!
   "Null lets every active character take part."
   participantIds: [ID!]
+}
+
+input ChangeNpcLootInput {
+  id: ID!
+  add: [LootItemInput!]
+  remove: [LootItemInput!]
 }
 
 input ChangeNpcVitalsInput {

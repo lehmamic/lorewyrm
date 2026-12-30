@@ -77,6 +77,7 @@ internal sealed class ContentPackReader
         var entries = ReadEntries(
             root.Value.GetProperty("entries"), packId, systemId, originalLanguage, languages, sources, facets);
         PluginPackReferences.CheckContents(root.Value, _problems);
+        RollTableChecks.Check(root.Value, _problems);
         var sections = new BookContentReader(packId, systemId, originalLanguage, languages, sources, _images, _problems)
             .Read(root.Value);
 
@@ -258,7 +259,8 @@ internal sealed class ContentPackReader
                         Raw(element, "prerequisites"),
                         Raw(element, "params"),
                         Raw(element, "capacity"),
-                        Raw(element, "contents")),
+                        Raw(element, "contents"),
+                        Raw(element, "rollTable")),
                     FacetReader.ReadValues(entryId, data, definitions).Facets,
                     Optional(element, "schemaVersion")?.GetInt32() ?? CompendiumEntry.CurrentSchemaVersion,
                     Hash(

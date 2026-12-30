@@ -475,6 +475,17 @@ A value of the sheet has a button that rolls it when its field names one of the 
 - `describeRolls` has to respect `play.overrides`. The app puts a value changed by hand only into the result of `deriveStats`, so a roll that is
   computed from the unchanged value rolls the old bonus.
 
+## Numbers with a sign
+
+`signed` of a field of the widget `number`, `stat`, `resource` or `text` (API `1.51`) shows its number with a sign, such as `+2` for a proficiency bonus. Zero reads `+0`. It counts on the sheet, in the
+overviews of a character and on a printed sheet without a layout, also after the player has changed the value. A text stays as it is.
+
+```json
+{ "id": "mastery", "widget": "number", "bind": "values.mastery", "edit": "override", "signed": true }
+```
+
+A part of a print layout has a `signed` of its own.
+
 ## Print
 
 `sheet.print` lays out the printed character sheet: pages of blocks with parts of the kinds `fields`, `ability`, `attacks`, `entries`, `checks`,
@@ -685,6 +696,60 @@ Who checks what:
 - Switching off and removing are always possible. A state stays when a lock or a lost place comes later, the sheet shows the reason.
 - Choices, level-ups and migrations check nothing.
 - `plugin test` and the upload refuse `itemState` on another widget, a second field with it and a `limit.resource` that `values` does not declare.
+
+## Crafting
+
+Players make items of the compendium while playing. API `1.52` adds it, so name it in `manifest.json`. The app knows no rule for it: without
+`crafting` in the pack it shows nothing.
+
+The pack declares which entries the app asks about and which coins pay for the material:
+
+```json
+"crafting": {
+  "entries": { "types": ["wear", "gear"] },
+  "currencies": [
+    { "key": "crowns", "label": { "en": "cr" }, "value": 10 },
+    { "key": "bits", "label": { "en": "bits" }, "value": 1 }
+  ]
+}
+```
+
+`key` is the value of the character that counts these coins, tracked while playing. `deriveStats` returns it in `values`. `value` is the worth in the smallest unit, as in a shop.
+
+The hook `crafting` gets the character and some of these entries. It answers a recipe for each entry the character can make at all. Leave an
+entry out when nobody can make it.
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+export const crafting: NonNullable<PluginV1['crafting']> = ({ character, entries }, host) =>
+  Object.fromEntries(
+    entries
+      .filter((id) => id === 'my-system:gear:rope')
+      .map((id) => [
+        id,
+        {
+          requirements: [{ text: host.localize({ en: 'At least level 2' }), met: (character.level ?? 1) >= 2 }],
+          cost: { amount: 3, currency: 'crowns' },
+          days: 5,
+          helpers: { pace: [2, 3], note: host.localize({ en: 'Anyone of your party.' }) },
+        },
+      ]),
+  );
+```
+
+- `days` is the time of one person alone. `quantity` is the number of pieces the work gives, 1 without it.
+- `requirements` are shown with what is met and what is missing. Localize their texts and `note` yourself.
+- `cost.currency` is a `key` of `crafting.currencies`.
+
+With `helpers`, others shorten the work. `pace[n-1]` is what one entered day counts with `n` helpers, in days of one person. The length of `pace`
+is the most helpers. With `[2, 3]`, one helper doubles the work of a day and two triple it.
+
+Started work is kept in `play.crafting`. It is a snapshot of the recipe: it goes on by its own terms when your rules answer differently later.
+The app takes the money, counts the days and puts the item into the inventory. The server does not check the price, players edit play values
+freely.
+
+Add a golden case of `crafting`, `plugin test` asks for it.
 
 ## Choices that change at a rest
 
@@ -1010,7 +1075,7 @@ The test kit reports a shop that cannot give change, as `shopErrors` does.
 
 ## Random tables
 
-Since API `1.51` an entry can carry a `rollTable`, which the game master rolls in the compendium. Only the game master rolls, and the app
+Since API `1.53` an entry can carry a `rollTable`, which the game master rolls in the compendium. Only the game master rolls, and the app
 puts the result into the loot of a fight or an NPC.
 
 ```json
@@ -1037,7 +1102,7 @@ puts the result into the loot of a fight or an NPC.
   100 dice or 1000 sides, a `table` of the same pack that has no `rollTable`, and tables that form a circle. An entry that another pack
   brings only warns.
 
-Name `1.51` in `manifest.json` when you use it, an older server refuses the package otherwise.
+Name `1.53` in `manifest.json` when you use it, an older server refuses the package otherwise.
 
 ## Notes in groups
 
@@ -1146,6 +1211,8 @@ with the bar. Name both as `{ "section": … }` and the card as `{ "part": "hitP
 
 What the layout does not name is missing. Name and menu are always there; without the part `name` they stand on top.
 
+Sections with a `conditions` or `value-list` field have a frame. Those that follow each other in a column share one, with a line between them.
+
 An `avatar` with other blocks in its column stands to their left. When the head has one column, as on a phone, it stands beside the first
 of them only, and the others take the full width. It must be the first block there. Alone in a column it stands alone.
 
@@ -1234,7 +1301,7 @@ A value can name the entry with its rule in `entry` (API 1.25). The sheet shows 
 click. Without such an entry, or while the sources of the character do not have it, the name is plain text.
 
 In a section with `"layout": "list"`, a `value-list` shows one value per row, and a unit in brackets at the end of its label moves
-to the value: "Dusk sight (ft.)" with 60 reads "Dusk sight 60 ft.".
+to the value: "Dusk sight (ft.)" with 60 reads "Dusk sight 60 ft.". The value follows the name directly.
 
 ```json
 {
@@ -1356,6 +1423,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.51.x` describes API `1.51`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.53.x` describes API `1.53`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

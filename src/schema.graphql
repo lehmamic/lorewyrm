@@ -1144,6 +1144,8 @@ type Character implements Node {
   "When the game master asked the player to give the character back as an NPC. Null without an open request."
   npcReturnRequestedAt: DateTime
   viewerCanMakeNpc: Boolean!
+  "The viewer is a game master of the campaign the character plays in."
+  viewerIsGameMaster: Boolean!
 }
 
 "An entry given to a finished character outside its choices."

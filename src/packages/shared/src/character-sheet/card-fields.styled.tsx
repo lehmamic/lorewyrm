@@ -34,6 +34,10 @@ export const CardGrid = styled.div<Layouts>`
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: var(--space-2);
 
+  & > * {
+    container: card / inline-size;
+  }
+
   & > :last-child {
     grid-column: var(--last);
   }

@@ -171,6 +171,7 @@
         "theme": { "$ref": "#/$defs/Theme" },
         "statblock": { "$ref": "#/$defs/Statblock" },
         "loot": { "$ref": "#/$defs/Loot" },
+        "crafting": { "$ref": "#/$defs/Crafting" },
         "attribution": {
           "$ref": "#/$defs/LocalizedText",
           "description": "Markdown. Names the source and the license of the entries, shown with the character."
@@ -291,7 +292,7 @@
       }
     },
     "RollTable": {
-      "description": "A random table of an entry: the game master rolls the dice and the app reads the row of the total. Since API 1.51.",
+      "description": "A random table of an entry: the game master rolls the dice and the app reads the row of the total. Since API 1.53.",
       "type": "object",
       "additionalProperties": false,
       "required": ["dice", "rows"],
@@ -1145,6 +1146,13 @@
           "uniqueItems": true
         },
         "notes": { "description": "Markdown.", "type": "string", "maxLength": 50000 },
+        "crafting": {
+          "description": "Work on items that is running, by an id that is unique within the character. Since API 1.52.",
+          "type": "object",
+          "propertyNames": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 200 },
+          "additionalProperties": { "$ref": "#/$defs/CraftingWork" },
+          "maxProperties": 100
+        },
         "noteGroups": {
           "description": "Further notes, one Markdown text per group, bound on the sheet as notes.<id>. Since API 1.34.",
           "type": "object",
@@ -2269,6 +2277,10 @@
           "description": "How the value can be changed: as an override of the calculation, or as a value tracked while playing.",
           "enum": ["override", "play"]
         },
+        "signed": {
+          "description": "Widgets number, stat, resource and text: writes the sign of a number, such as +2, on the sheet, in its overviews and in print. Since API 1.51.",
+          "type": "boolean"
+        },
         "action": { "$ref": "#/$defs/Roll" },
         "itemState": { "$ref": "#/$defs/ItemState" }
       }
@@ -3142,6 +3154,155 @@
       "propertyNames": { "$ref": "#/$defs/EntryId" },
       "additionalProperties": { "$ref": "#/$defs/OptionDescription" }
     },
+    "Crafting": {
+      "description": "Lets characters make items of the compendium while playing. Without it the app shows nothing about crafting. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entries", "currencies"],
+      "properties": {
+        "entries": { "$ref": "#/$defs/EntryFilter" },
+        "currencies": {
+          "description": "The coins that pay for material. The smallest has the value 1 and every value divides the next larger one.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/CraftingCurrency" },
+          "minItems": 1,
+          "maxItems": 20
+        }
+      }
+    },
+    "CraftingCurrency": {
+      "description": "A coin that pays for material. Its key is the value of the character that counts these coins, tracked while playing. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "value"],
+      "properties": {
+        "key": { "$ref": "#/$defs/ValueKey" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "value": {
+          "description": "Worth in the smallest unit.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        }
+      }
+    },
+    "CraftingPrice": {
+      "description": "Coins of one currency of the crafting. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+        "currency": { "$ref": "#/$defs/ValueKey" }
+      }
+    },
+    "CraftingRequest": {
+      "description": "The entries the app wants to know about for one character. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["character", "entries"],
+      "properties": {
+        "character": { "$ref": "#/$defs/CharacterDraft" },
+        "entries": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryId" },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 100
+        }
+      }
+    },
+    "CraftingRecipes": {
+      "description": "How the character makes the asked entries. An entry that is missing cannot be crafted. Since API 1.52.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/EntryId" },
+      "additionalProperties": { "$ref": "#/$defs/CraftingRecipe" }
+    },
+    "CraftingRecipe": {
+      "description": "What it takes to make one entry. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cost", "days"],
+      "properties": {
+        "requirements": {
+          "description": "What the character needs, each met or not. The plugin localizes every text.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/CraftingRequirement" },
+          "maxItems": 50
+        },
+        "cost": { "$ref": "#/$defs/CraftingPrice" },
+        "days": {
+          "description": "How long one person alone takes.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "helpers": { "$ref": "#/$defs/CraftingHelpers" },
+        "quantity": {
+          "description": "Pieces the work gives, 1 without it.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "note": { "description": "The plugin localizes it.", "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    },
+    "CraftingRequirement": {
+      "description": "One thing a recipe asks for. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "met"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "met": { "type": "boolean" }
+      }
+    },
+    "CraftingHelpers": {
+      "description": "How others shorten the work. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pace"],
+      "properties": {
+        "pace": {
+          "description": "pace[n-1] is what one entered day counts with n helpers, in days of one person. Its length is the most helpers.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 1000 },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "note": {
+          "description": "Who can help. The plugin localizes it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "CraftingWork": {
+      "description": "Work on one item, a snapshot of its recipe: it goes on by its own terms when the rules answer differently later. Since API 1.52.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entry", "cost", "days", "done"],
+      "properties": {
+        "entry": { "$ref": "#/$defs/EntryId" },
+        "quantity": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "cost": { "$ref": "#/$defs/CraftingPrice" },
+        "days": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "done": {
+          "description": "Days of one person that are done.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "helpers": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "pace": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 1000 },
+          "minItems": 1,
+          "maxItems": 20
+        }
+      }
+    },
     "PluginOperation": {
       "enum": [
         "deriveStats",
@@ -3157,7 +3318,8 @@
         "describeStatblock",
         "describeOptions",
         "migrateStatblock",
-        "statblockChoices"
+        "statblockChoices",
+        "crafting"
       ]
     },
     "GoldenCase": {

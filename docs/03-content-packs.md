@@ -155,7 +155,7 @@ comes from the SRD, for everyone who has the book open:
 ### Random tables
 
 An entry with a `rollTable` is a table that the game master rolls in the compendium, and the result goes into loot. The shape and an example
-are in the [plugin API](../src/packages/plugin-api/README.md#random-tables). This needs plugin API 1.51.
+are in the [plugin API](../src/packages/plugin-api/README.md#random-tables). This needs plugin API 1.53.
 
 `pack validate` and the server refuse a table whose rows do not cover the dice exactly once, dice above the limits and tables that form a
 circle. A table may name entries of another pack:

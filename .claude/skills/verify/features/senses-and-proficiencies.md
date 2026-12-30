@@ -1,12 +1,12 @@
 # Read the senses and the training of a character
 
-A player sees under the abilities what the character perceives, one value per row with its unit, reads the rule of a value where the rule system
+A player sees under the abilities what the character perceives, one value per row with its unit directly after the name, reads the rule of a value where the rule system
 has one, and finds the training grouped by kind.
 
 ## Sub-features
 
 - `senses-place` shows the sections of the rule system for this place directly below the abilities.
-- `senses-rows` shows one value per row, the name first and the unit at the value, in the units of the person.
+- `senses-rows` shows one value per row, directly after its name in every width, with the unit at the value, in the units of the person.
 - `value-rule` explains a value with a rule on hover, focus, click, Enter and Space, in a row and on a card. A value without a rule is plain text.
 - `value-card-edit` changes a value by hand on a card whose name is a link.
 - `value-elsewhere` leaves out of the list what a card shows.
@@ -61,6 +61,8 @@ above region "Drill" region "Senses"
 above region "Senses" region "Training"
 aligned in region "Senses" text ="Dusk sight" in region "Senses" text ="60 ft."
 aligned in region "Senses" text ="Passive hearing" in region "Senses" text ="11"
+beside in region "Senses" button ="Dusk sight" in region "Senses" text ="60 ft." 12
+beside in region "Senses" text ="Passive hearing" in region "Senses" text ="11" 12
 above in region "Senses" text ="Stone sense" in region "Senses" text ="Passive hearing"
 settle
 shot wide
@@ -142,6 +144,7 @@ gone in region "Senses" text /watchfulness/
 size 900 900
 above region "Drill" region "Senses"
 aligned in region "Senses" text ="Dusk sight" in region "Senses" text ="60 ft."
+beside in region "Senses" button ="Dusk sight" in region "Senses" text ="60 ft." 12
 page /characters/<nessa>
 shot medium
 size 1440 900
@@ -157,6 +160,8 @@ above region "Drill" region "Senses"
 above region "Senses" region "Gifts"
 above region "Gifts" region "Training"
 tappable in region "Senses" button ="Dusk sight"
+beside in region "Senses" button ="Dusk sight" in region "Senses" text ="60 ft." 12
+beside in region "Senses" text ="Passive hearing" in region "Senses" text ="11" 12
 tappable button ="Passive watchfulness"
 tappable in region "Gifts" button ="Wit"
 tappable button ="Boathook"

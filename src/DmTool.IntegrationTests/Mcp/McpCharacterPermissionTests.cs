@@ -47,6 +47,7 @@ public sealed class McpCharacterPermissionTests(SharedApi factory) : IAsyncLifet
             ("start_character_workflow", new { characterId = _finished, workflowId = "level-up" }),
             ("get_character_workflow_step", new { characterId = _finished }),
             ("discard_character_workflow", new { characterId = _finished }),
+            ("return_to_previous_level", new { characterId = _finished }),
             ("add_character_item", new { characterId = _finished, name = "Stolen" }),
             ("change_character_item", new { characterId = _finished, itemId = "x", quantity = 2 }),
             ("remove_character_item", new { characterId = _finished, itemId = "x" }),

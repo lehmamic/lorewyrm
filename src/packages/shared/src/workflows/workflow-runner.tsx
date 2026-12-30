@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Save } from 'lucide-react';
-import { type ComponentType, useEffect, useRef, useState } from 'react';
+import { type ComponentType, useEffect, useId, useRef, useState } from 'react';
 
 import { AppThemeScope, Button, Heading, Spinner, Stepper, StepState, Text, TextColor } from '@lorewyrm/design-system';
 import type { CharacterDraft, PluginPack, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
@@ -16,6 +16,7 @@ import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { CreationHead } from './creation-head';
 import type { CreationHost } from './creation-host';
+import { CreationLevel } from './creation-level';
 import { GainsList } from './gains-list';
 import { listKeysOf, onePerList } from './joined-issues';
 import { ownedIdsOfStep } from './owned-ids-of-step';
@@ -74,6 +75,10 @@ export type WorkflowRunnerProps = {
   character: CharacterDraft;
   finished: CharacterDraft | null;
   creation?: CreationHost;
+  // Set while a level above the first belongs to a creation.
+  isLevelOfCreation?: boolean;
+  // Another level was open before, so the focus goes to the heading.
+  hasChangedLevel?: boolean;
 };
 
 function startValuesOf(pack: PluginPack): Record<string, number> {
@@ -95,12 +100,18 @@ export function WorkflowRunner({
   character,
   finished,
   creation = {},
+  isLevelOfCreation = false,
+  hasChangedLevel = false,
 }: WorkflowRunnerProps) {
   const { t } = useLingui();
   const localize = useLocalize();
   const measures = useMeasures();
   const find = useFindEntry(pack);
-  const isCreation = workflow.kind === 'create';
+  const isCreation = workflow.kind === 'create' || isLevelOfCreation;
+  const { level = 1, startLevel = 1 } = character;
+  const hasLevels = isCreation && startLevel > 1;
+  const previousLevel = level - 1;
+  const nextLevel = level + 1;
   const { state, dispatch, goTo, flush, runAfterSave, status, refusal } = useWorkflowDraft(
     saving,
     {
@@ -118,7 +129,8 @@ export function WorkflowRunner({
   const nameInputRef = useRef<HTMLInputElement>(null);
   const finishButtonRef = useRef<HTMLButtonElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const hasMoved = useRef(false);
+  const hasMoved = useRef(hasChangedLevel);
+  const levelTextId = useId();
 
   const askedStepIds = visibleSteps(workflow, state.character).flatMap(({ id, kind }) =>
     kind === 'review' ? [] : [id],
@@ -177,10 +189,11 @@ export function WorkflowRunner({
     finished,
   });
   const stepIssues = issuesOf(step);
-  const { problem, forget, finish, close, isFinishing, isClosing } = useLeaveWorkflow({
+  const { problem, forget, finish, goBackALevel, close, isFinishing, isReturning, isClosing } = useLeaveWorkflow({
     flush,
     isComplete,
     complete: saving.complete,
+    returnToPreviousLevel: saving.returnToPreviousLevel,
   });
 
   useEffect(() => {
@@ -279,13 +292,15 @@ export function WorkflowRunner({
         <PluginDisplay theme={pack.sheet?.header ? pack.theme : null}>
           <CreationHead
             name={state.name}
-            workflow={workflow}
+            workflow={
+              isLevelOfCreation ? (pack.workflows?.find(({ kind }) => kind === 'create') ?? workflow) : workflow
+            }
             pack={pack}
             pluginId={pluginId}
             character={state.character}
             sheet={sheet}
             coverUrl={creation.coverUrl}
-            avatar={creation.renderAvatar?.(pluginStep ? () => moveTo(nameStepId) : undefined)}
+            avatar={creation.renderAvatar?.(pluginStep && !isLevelOfCreation ? () => moveTo(nameStepId) : undefined)}
             actions={
               saveAndClose &&
               !draftSaving && (
@@ -299,12 +314,13 @@ export function WorkflowRunner({
           />
         </PluginDisplay>
       )}
+      {hasLevels && <CreationLevel id={levelTextId} level={level} startLevel={startLevel} />}
       <Stepper label={t`Steps`} steps={stepperSteps} onStepClick={moveTo} canJump />
 
       <PluginDisplay theme={pack.theme} surface={PluginDisplaySurface.Bare}>
         <RunnerLayout>
           <RunnerCard>
-            <Heading level={2} ref={headingRef} tabIndex={-1}>
+            <Heading level={2} ref={headingRef} tabIndex={-1} aria-describedby={hasLevels ? levelTextId : undefined}>
               {label}
             </Heading>
             {pluginStep?.description && (
@@ -396,9 +412,18 @@ export function WorkflowRunner({
               isFinishing={isFinishing}
               draftSaving={draftSaving}
               finishButtonRef={finishButtonRef}
-              onBack={index > 0 ? () => moveTo(steps[index - 1]!.id) : undefined}
+              onBack={
+                index > 0
+                  ? () => moveTo(steps[index - 1]!.id)
+                  : isLevelOfCreation
+                    ? () => void goBackALevel()
+                    : undefined
+              }
+              backLabel={index === 0 && isLevelOfCreation ? t`Back to level ${previousLevel}` : undefined}
+              isReturning={isReturning}
               onNext={isLast ? undefined : () => moveTo(steps[index + 1]!.id)}
               onFinish={() => void finish()}
+              continueLabel={hasLevels && level < startLevel ? t`Continue to level ${nextLevel}` : undefined}
             />
           </RunnerCard>
           {previewed.length > 0 && (

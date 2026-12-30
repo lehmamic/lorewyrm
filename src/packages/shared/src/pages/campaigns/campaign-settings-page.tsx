@@ -291,6 +291,7 @@ function CampaignSettings({ campaignId }: { campaignId: string }) {
           name
           status
           officialSettings
+          maxStartLevel
         }
       }
     `,

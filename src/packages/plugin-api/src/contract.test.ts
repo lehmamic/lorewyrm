@@ -29,6 +29,7 @@ describe('plugin contract on the script host', () => {
         'knot-loft',
         'mausritter',
         'migrating',
+        'moss-courier',
         'reed-ferry',
         'salt-ledger',
         'shadowrun-6',

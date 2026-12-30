@@ -1,6 +1,7 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Characters.Play;
+using DmTool.Application.Characters.Workflows;
 using DmTool.Application.Compendium;
 using DmTool.Application.RulePlugins;
 using Mediator;
@@ -25,8 +26,21 @@ public sealed class CompleteCharacterWorkflowBrieflyCommandHandler(
     {
         var completer = new CharacterWorkflowCompleter(
             characters, loader, rules, options, engine, calculator, policy, clock);
-        var completed = await completer.CompleteAsync(command.CharacterId, command.Locale, cancellationToken);
+        var completed = await completer.CompleteAsync(command.CharacterId, command.Locale, command.Level, cancellationToken);
         var character = completed.Character;
+        if (character is { Draft: { } draft, WorkflowBase: { } passed })
+        {
+            return new CharacterCompletionResponse(
+                character.Id.Value,
+                character.Name,
+                CharacterState.LevelOf(passed),
+                [],
+                [],
+                IsOutOfDate: false,
+                OpenWorkflowResponse.Of(draft, PluginWorkflow.AllOf(completed.RuleSet.RequirePlugin().Pack), command.Locale),
+                CharacterState.StartLevelOf(passed));
+        }
+
         var renamed = await replacements.LoadAsync(character.RuleSystemId, completed.RuleSet.Plugin, cancellationToken);
         var reader = engine.Reader(
             new PlayContext(character, completed.Campaign, completed.RuleSet, renamed, completed.Access),

@@ -1378,6 +1378,10 @@ msgstr "Zugewiesen an"
 msgid "At a glance"
 msgstr "Auf einen Blick"
 
+#: src/packages/shared/src/characters/new-character-dialog.tsx
+msgid "At most level {maxStartLevel}."
+msgstr "Höchstens Stufe {maxStartLevel}."
+
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
@@ -1413,6 +1417,10 @@ msgstr "Im Schnitt {average}"
 #: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Back"
 msgstr "Zurück"
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Back to level {previousLevel}"
+msgstr "Zurück zu Stufe {previousLevel}"
 
 #: src/packages/shared/src/books/book-origin.ts
 msgid "Back to the administration"
@@ -2335,6 +2343,10 @@ msgstr "Fortsetzen"
 msgid "Continue {name}"
 msgstr "{name} fortsetzen"
 
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Continue to level {nextLevel}"
+msgstr "Weiter zu Stufe {nextLevel}"
+
 #: src/packages/shared/src/worlds/use-world-role-label.ts
 msgid "Contributor"
 msgstr "Mitwirkend"
@@ -2390,6 +2402,10 @@ msgstr "Kopiere den Link der Einladung und verschicke ihn."
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Copy to another campaign…"
 msgstr "In andere Kampagne kopieren …"
+
+#: src/packages/shared/src/workflows/use-leave-workflow.ts
+msgid "Could not go back"
+msgstr "Zurückgehen hat nicht geklappt"
 
 #: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Could not save."
@@ -3678,6 +3694,7 @@ msgid "High"
 msgstr "Hoch"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "Higher level"
 msgstr "Höhere Stufe"
 
@@ -4113,6 +4130,14 @@ msgstr "Grad"
 msgid "Level {level}"
 msgstr "Stufe {level}"
 
+#: src/packages/shared/src/workflows/creation-level.tsx
+msgid "Level {level} of {startLevel}"
+msgstr "Stufe {level} von {startLevel}"
+
+#: src/packages/shared/src/workflows/creation-level.tsx
+msgid "Levels of the creation"
+msgstr "Stufen der Erstellung"
+
 #: src/packages/shared/src/pages/admin/admin-plugin.tsx
 msgid "License"
 msgstr "Lizenz"
@@ -4306,6 +4331,7 @@ msgid "Lower {name}"
 msgstr "{name} senken"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "Lower level"
 msgstr "Tiefere Stufe"
 
@@ -7833,6 +7859,7 @@ msgid "Start crafting"
 msgstr "Herstellung beginnen"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Start level"
 msgstr "Startstufe"
@@ -8206,6 +8233,14 @@ msgstr "Die Zustände konnten nicht geladen werden"
 #: src/packages/shared/src/character-sheet/crafting/crafting-group.tsx
 msgid "The cost was returned."
 msgstr "Die Kosten sind zurück."
+
+#: src/packages/shared/src/rule-systems/use-start-level-hint.ts
+msgid "The creation of a character goes through every level-up to this level."
+msgstr "Die Erstellung eines Charakters führt durch alle Stufenaufstiege bis zu dieser Stufe."
+
+#: src/packages/shared/src/rule-systems/use-start-level-hint.ts
+msgid "The creation of a character goes up to level {maxStartLevel}. The level-ups after it start on the character page."
+msgstr "Die Erstellung eines Charakters führt bis Stufe {maxStartLevel}. Die Stufenaufstiege danach startest du auf der Charakterseite."
 
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "The date is fixed."
@@ -8826,6 +8861,10 @@ msgstr "Dieses Plugin bringt kein Inhaltspaket mit"
 #: src/packages/shared/src/pages/admin/admin-plugin.tsx
 msgid "This plugin is not installed"
 msgstr "Dieses Plugin ist nicht installiert"
+
+#: src/packages/shared/src/rule-systems/use-start-level-hint.ts
+msgid "This rule system does not guide through the level-ups. A new character begins on this level at once."
+msgstr "Dieses Regelsystem führt nicht durch die Stufenaufstiege. Ein neuer Charakter beginnt direkt auf dieser Stufe."
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx

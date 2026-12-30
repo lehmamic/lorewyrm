@@ -1378,6 +1378,10 @@ msgstr "Assigned to"
 msgid "At a glance"
 msgstr "At a glance"
 
+#: src/packages/shared/src/characters/new-character-dialog.tsx
+msgid "At most level {maxStartLevel}."
+msgstr "At most level {maxStartLevel}."
+
 #: src/packages/shared/src/character-sheet/widgets/actions-widget.tsx
 #: src/packages/shared/src/character-sheet/widgets/attacks-widget.tsx
 #: src/packages/shared/src/compendium/use-roll-labels.ts
@@ -1413,6 +1417,10 @@ msgstr "Average {average}"
 #: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Back"
 msgstr "Back"
+
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Back to level {previousLevel}"
+msgstr "Back to level {previousLevel}"
 
 #: src/packages/shared/src/books/book-origin.ts
 msgid "Back to the administration"
@@ -2335,6 +2343,10 @@ msgstr "Continue"
 msgid "Continue {name}"
 msgstr "Continue {name}"
 
+#: src/packages/shared/src/workflows/workflow-runner.tsx
+msgid "Continue to level {nextLevel}"
+msgstr "Continue to level {nextLevel}"
+
 #: src/packages/shared/src/worlds/use-world-role-label.ts
 msgid "Contributor"
 msgstr "Contributor"
@@ -2390,6 +2402,10 @@ msgstr "Copy the link of the invitation and send it."
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Copy to another campaign…"
 msgstr "Copy to another campaign…"
+
+#: src/packages/shared/src/workflows/use-leave-workflow.ts
+msgid "Could not go back"
+msgstr "Could not go back"
 
 #: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Could not save."
@@ -3678,6 +3694,7 @@ msgid "High"
 msgstr "High"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "Higher level"
 msgstr "Higher level"
 
@@ -4113,6 +4130,14 @@ msgstr "Level"
 msgid "Level {level}"
 msgstr "Level {level}"
 
+#: src/packages/shared/src/workflows/creation-level.tsx
+msgid "Level {level} of {startLevel}"
+msgstr "Level {level} of {startLevel}"
+
+#: src/packages/shared/src/workflows/creation-level.tsx
+msgid "Levels of the creation"
+msgstr "Levels of the creation"
+
 #: src/packages/shared/src/pages/admin/admin-plugin.tsx
 msgid "License"
 msgstr "License"
@@ -4306,6 +4331,7 @@ msgid "Lower {name}"
 msgstr "Lower {name}"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/characters/new-character-dialog.tsx
 msgid "Lower level"
 msgstr "Lower level"
 
@@ -7833,6 +7859,7 @@ msgid "Start crafting"
 msgstr "Start crafting"
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
+#: src/packages/shared/src/characters/new-character-dialog.tsx
 #: src/packages/shared/src/pages/campaigns/campaign-overview-page.tsx
 msgid "Start level"
 msgstr "Start level"
@@ -8206,6 +8233,14 @@ msgstr "The conditions could not be loaded"
 #: src/packages/shared/src/character-sheet/crafting/crafting-group.tsx
 msgid "The cost was returned."
 msgstr "The cost was returned."
+
+#: src/packages/shared/src/rule-systems/use-start-level-hint.ts
+msgid "The creation of a character goes through every level-up to this level."
+msgstr "The creation of a character goes through every level-up to this level."
+
+#: src/packages/shared/src/rule-systems/use-start-level-hint.ts
+msgid "The creation of a character goes up to level {maxStartLevel}. The level-ups after it start on the character page."
+msgstr "The creation of a character goes up to level {maxStartLevel}. The level-ups after it start on the character page."
 
 #: src/packages/shared/src/sessions/use-session-labels.ts
 msgid "The date is fixed."
@@ -8826,6 +8861,10 @@ msgstr "This plugin brings no content pack"
 #: src/packages/shared/src/pages/admin/admin-plugin.tsx
 msgid "This plugin is not installed"
 msgstr "This plugin is not installed"
+
+#: src/packages/shared/src/rule-systems/use-start-level-hint.ts
+msgid "This rule system does not guide through the level-ups. A new character begins on this level at once."
+msgstr "This rule system does not guide through the level-ups. A new character begins on this level at once."
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/print/sheet/print-character-sheet.tsx

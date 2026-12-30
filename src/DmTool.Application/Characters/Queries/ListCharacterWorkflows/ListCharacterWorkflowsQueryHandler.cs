@@ -27,12 +27,6 @@ public sealed class ListCharacterWorkflowsQueryHandler(
                 ? [.. all.Where(workflow => workflow.Kind != PluginWorkflow.Create)
                     .Select(workflow => Summary(workflow, character.Draft is null && workflow.IsAvailableTo(owned)))]
                 : [],
-            character.Draft is { } draft
-                ? new OpenWorkflowResponse(
-                    draft.WorkflowId,
-                    PluginTexts.In(all.FirstOrDefault(workflow => workflow.Id == draft.WorkflowId)?.Label, query.Locale)
-                        ?? draft.WorkflowId,
-                    draft.StepId)
-                : null);
+            character.Draft is { } draft ? OpenWorkflowResponse.Of(draft, all, query.Locale) : null);
     }
 }

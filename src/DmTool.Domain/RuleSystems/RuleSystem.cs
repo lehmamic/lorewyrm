@@ -4,7 +4,8 @@ public sealed record RuleSystem(
     RuleSystemId Id,
     string Name,
     RuleSystemStatus Status,
-    IReadOnlyList<string> OfficialSettings)
+    IReadOnlyList<string> OfficialSettings,
+    int MaxStartLevel = 1)
 {
     public bool IsActive => Status == RuleSystemStatus.Active;
 

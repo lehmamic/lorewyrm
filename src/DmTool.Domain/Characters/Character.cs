@@ -94,6 +94,9 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
 
     public WorkflowDraft? Draft { get; private set; }
 
+    // What the open workflow starts from: the finished character, or the last finished level of a creation that starts higher
+    public string? WorkflowBase => State ?? (Draft?.CreationLevels.Passed is [.., var last] ? last.State : null);
+
     public PluginVersion StateVersion { get; private set; }
 
     public MigrationHold? MigrationHold { get; private set; }
@@ -238,6 +241,50 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         State = draft.State;
         Draft = null;
         Status = Status == CharacterStatus.Draft ? CharacterStatus.Active : Status;
+        UpdatedAt = now;
+    }
+
+    public void ContinueCreation(string workflowId, string stepId, string state, Instant now)
+    {
+        EnsureNotDeleted();
+        EnsureNotOnHold();
+        EnsureIsCreated();
+
+        var draft = RequireDraft();
+        Name = Text.Required(Name, NameMaxLength, "name of a character");
+        var levels = draft.CreationLevels;
+        Draft = new WorkflowDraft(
+            workflowId,
+            stepId,
+            RequireState(state),
+            now,
+            new CreationLevels(
+                [.. levels.Passed, new PassedLevel(draft.WorkflowId, draft.StepId, draft.State)],
+                [.. levels.Waiting.SkipLast(1)]));
+        UpdatedAt = now;
+    }
+
+    public void ReturnToPreviousLevel(Instant now)
+    {
+        EnsureNotDeleted();
+        EnsureNotOnHold();
+        EnsureIsCreated();
+
+        var draft = RequireDraft();
+        var levels = draft.CreationLevels;
+        if (levels.Passed is not [.., var last])
+        {
+            throw new DomainException("The creation of this character is on its first level.");
+        }
+
+        Draft = new WorkflowDraft(
+            last.WorkflowId,
+            last.StepId,
+            last.State,
+            now,
+            new CreationLevels(
+                [.. levels.Passed.SkipLast(1)],
+                [.. levels.Waiting, new WaitingLevel(draft.WorkflowId, draft.State, last.State)]));
         UpdatedAt = now;
     }
 
@@ -596,9 +643,7 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
     public void MapEntryReferences(EntryReferenceMap map)
     {
         State = State is { } state ? map("state", EntryReferenceForm.Json, state, StateMaxLength) : null;
-        Draft = Draft is { } draft
-            ? draft with { State = map("draft", EntryReferenceForm.Json, draft.State, StateMaxLength) }
-            : null;
+        Draft = Draft?.MapStates(state => map("draft", EntryReferenceForm.Json, state, StateMaxLength));
         Play = Play is { } play ? map("play", EntryReferenceForm.Json, play, PlayMaxLength) : null;
         Calculation = Calculation?.WithEntryReferences(map);
         RecordedAdditions = [.. RecordedAdditions.Select(addition => addition.WithEntryReferences(map))];
@@ -621,7 +666,7 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         Apply(migrated with
         {
             State = migrated.State is { } state ? RequireState(state) : null,
-            Draft = migrated.Draft is { } draft ? draft with { State = RequireState(draft.State) } : null,
+            Draft = migrated.Draft?.MapStates(RequireState),
             Play = Text.Optional(migrated.Play, PlayMaxLength, "play values of a character"),
         });
         MigrationHold = null;
@@ -775,6 +820,14 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         {
             throw new DomainException(
                 "This character has not been migrated to the current version of its rule system, so its choices are locked.");
+        }
+    }
+
+    private void EnsureIsCreated()
+    {
+        if (State is not null)
+        {
+            throw new DomainException("The creation of this character is finished.");
         }
     }
 

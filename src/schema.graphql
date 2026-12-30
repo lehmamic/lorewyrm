@@ -352,6 +352,8 @@ type Mutation {
   confirmCharacterRuleSystemUpgrade(
     input: ConfirmCharacterRuleSystemUpgradeInput!
   ): ConfirmCharacterRuleSystemUpgradePayload! @cost(weight: "10")
+  returnToPreviousLevel(input: ReturnToPreviousLevelInput!): ReturnToPreviousLevelPayload!
+    @cost(weight: "10")
   discardCharacterWorkflow(input: DiscardCharacterWorkflowInput!): DiscardCharacterWorkflowPayload!
     @cost(weight: "10")
   startNpcCharacter(input: StartNpcCharacterInput!): StartNpcCharacterPayload!
@@ -2333,6 +2335,11 @@ type ReturnCharacterToNpcPayload {
   errors: [ReturnCharacterToNpcError!]
 }
 
+type ReturnToPreviousLevelPayload {
+  character: Character
+  errors: [ReturnToPreviousLevelError!]
+}
+
 type RevertMigrationRunPayload {
   migrationRun: MigrationRun
   errors: [RevertMigrationRunError!]
@@ -2410,6 +2417,8 @@ type RuleSystem {
   name: String!
   status: RuleSystemStatus!
   officialSettings: [String!]!
+  "Up to this level a creation goes through all level-ups, 1 when it only makes the first level."
+  maxStartLevel: Int!
 }
 
 type RuleSystemUpgrade {
@@ -2880,8 +2889,10 @@ type WorkflowDraft {
   stepId: String!
   state: String!
   updatedAt: DateTime!
-  "JSON, KeptChoices of the plugin API. Null while the character is created."
+  "JSON, KeptChoices of the plugin API. Null on the first level of a creation."
   kept: String
+  "JSON, the character on the level below. Set while a creation goes through the level-ups to its start level."
+  previousLevel: String
 }
 
 type World implements Node {
@@ -3170,6 +3181,8 @@ union RestoreWorldInvitationError = ValidationError
 union RetireContentPackError = ValidationError
 
 union ReturnCharacterToNpcError = ValidationError
+
+union ReturnToPreviousLevelError = ValidationError
 
 union RevertMigrationRunError = ValidationError
 
@@ -3535,6 +3548,8 @@ input CompendiumFacetInput {
 input CompleteCharacterWorkflowInput {
   id: ID!
   locale: String! = "en"
+  "The level that is open. Refused when the character is on another one by now."
+  level: Int
 }
 
 input ConfirmCharacterRuleSystemUpgradeInput {
@@ -4031,6 +4046,12 @@ input ReturnCharacterToNpcInput {
   id: ID!
 }
 
+input ReturnToPreviousLevelInput {
+  id: ID!
+  "The level that is open. Refused when the character is on another one by now."
+  level: Int
+}
+
 input RevertMigrationRunInput {
   id: ID!
 }
@@ -4166,6 +4187,8 @@ input StartNpcCharacterInput {
 
 input StartOwnCharacterInput {
   ruleSystemId: String!
+  "At most the maxStartLevel of the rule system."
+  startLevel: Int! = 1
 }
 
 input StartSessionFightInput {

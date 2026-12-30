@@ -9,6 +9,13 @@ export const TreeActions = styled.div`
   justify-content: flex-end;
   gap: var(--space-1);
   margin-bottom: var(--space-1);
+
+  @media (pointer: coarse) {
+    & > button {
+      min-width: calc(var(--space-12) - var(--space-1));
+      min-height: calc(var(--space-12) - var(--space-1));
+    }
+  }
 `;
 
 export const TreeList = styled.ul`

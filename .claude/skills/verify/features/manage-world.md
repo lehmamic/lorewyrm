@@ -124,6 +124,9 @@ lacks "The hidden ford"
 
 ```steps player
 size 390 844
+touch on
+tappable button "Expand all"
+tappable button "Collapse all"
 disabled button "Expand all"
 click button "Collapse all"
 gone treeitem "The bell rope"
@@ -133,6 +136,7 @@ shot reader-phone-collapsed
 click button "Expand all"
 see treeitem "The bell rope"
 shot reader-phone-expanded
+touch off
 size 1440 900
 ```
 

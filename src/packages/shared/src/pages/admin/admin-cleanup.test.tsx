@@ -169,9 +169,25 @@ describe('AdminCleanup', () => {
     expect(await screen.findByText('No retired pack')).toBeInTheDocument();
     expect(screen.getByText('No removed layer')).toBeInTheDocument();
     expect(screen.getByText('No removed entry')).toBeInTheDocument();
-    expect(screen.getByText('No version installed')).toBeInTheDocument();
-    expect(screen.getByText('No unused image')).toBeInTheDocument();
+    expect(await screen.findByText('No version installed')).toBeInTheDocument();
+    expect(await screen.findByText('No unused image')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('shows versions and images although the removed content cannot be loaded', async () => {
+    renderCleanup('/admin/cleanup', {
+      onQuery: (name) => {
+        if (name === 'adminCleanupQuery') {
+          throw new Error('The request took too long.');
+        }
+        return { rulePluginVersions: [pluginVersion()], orphanedImages: { count: 4, bytes: 2_450_000 } };
+      },
+    });
+
+    expect(await screen.findByRole('table', { name: 'Versions of rule systems' })).toBeInTheDocument();
+    expect(await screen.findByText('4 images')).toBeInTheDocument();
+    expect(await screen.findByText('This could not be loaded')).toBeInTheDocument();
+    expect(screen.queryByText('No retired pack')).not.toBeInTheDocument();
   });
 
   it('shows 50 rows of a long list and keeps in the URL how many are shown', async () => {

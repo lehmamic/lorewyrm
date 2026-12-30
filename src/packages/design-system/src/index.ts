@@ -76,6 +76,8 @@ export { RarityName, type RarityNameProps } from './components/data-display/rari
 export {
   ReorderHandle,
   type ReorderHandleProps,
+  ReorderItem,
+  type ReorderItemProps,
   ReorderList,
   type ReorderListProps,
   type ReorderMenuLabels,

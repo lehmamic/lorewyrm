@@ -563,24 +563,39 @@ export function DataDisplaySection() {
       </Example>
 
       <Example>
-        <ExampleTitle>Reorder handle (drag, arrow keys or the menu, also with touch)</ExampleTitle>
+        <ExampleTitle>
+          Reorder handle (drag, arrow keys or the menu, also with touch). An item may take several rows.
+        </ExampleTitle>
         <ReorderList>
-          {books.map((book, position) => (
-            <div key={book} data-reorder-item={book}>
-              <ReorderHandle
-                id={book}
-                label={`Move ${book}`}
-                position={position}
-                count={books.length}
-                menuLabels={{ top: 'Move to the top', up: 'Move up', down: 'Move down', bottom: 'Move to the bottom' }}
-                announcement={(place) => `${book} moved to position ${place} of ${books.length}`}
-                onMove={(toIndex) =>
-                  setBooks((current) => current.filter((other) => other !== book).toSpliced(toIndex, 0, book))
-                }
-              />
-              {book}
-            </div>
-          ))}
+          {books.map((book, position) =>
+            (position === 0 ? [1, 2] : [1]).map((copy) => (
+              <ReorderItem key={`${book}-${copy}`} id={book}>
+                <div>
+                  {copy === 1 && (
+                    <ReorderHandle
+                      id={book}
+                      label={`Move ${book}`}
+                      dragLabel={book}
+                      dragNote={position === 0 ? '2 copies' : undefined}
+                      position={position}
+                      count={books.length}
+                      menuLabels={{
+                        top: 'Move to the top',
+                        up: 'Move up',
+                        down: 'Move down',
+                        bottom: 'Move to the bottom',
+                      }}
+                      announcement={(place) => `${book} moved to position ${place} of ${books.length}`}
+                      onMove={(toIndex) =>
+                        setBooks((current) => current.filter((other) => other !== book).toSpliced(toIndex, 0, book))
+                      }
+                    />
+                  )}
+                  <span>{book}</span>
+                </div>
+              </ReorderItem>
+            )),
+          )}
         </ReorderList>
       </Example>
 

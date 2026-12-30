@@ -1,8 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
+import type { ReactNode } from 'react';
 
 import { Text, TextColor, TextSize } from '@lorewyrm/design-system';
 
-export function SummaryText({ children }: { children: string | null }) {
+export function SummaryText({ children }: { children: ReactNode }) {
   const { t } = useLingui();
 
   return children ? (

@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 import { Text, TextColor } from '@lorewyrm/design-system';
-import { rarityOf } from '@lorewyrm/plugin-api';
+import { type Entry, rarityOf } from '@lorewyrm/plugin-api';
 
 import { useIsAdministrator } from '../account/use-is-administrator';
 import { useLocale } from '../i18n/locale-provider';
@@ -11,7 +11,6 @@ import { LinkScope } from '../links/link-scope';
 import { OpenEntryWithoutText } from '../links/open-entry-without-text';
 import { PeekFrame, PeekMessage } from '../links/peek-frame';
 import { MarkdownText } from '../markdown/markdown-text';
-import { useMeasures } from '../measures/use-measures';
 import { PluginDisplay } from '../plugin-display/plugin-display';
 import { compendiumEntryPath } from '../routing/app-path';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
@@ -20,14 +19,30 @@ import type { compendiumPeekQuery } from './__generated__/compendiumPeekQuery.gr
 import { BookScope, useBookArguments, useBookScope } from './book-scope';
 import { CompendiumEntryView } from './compendium-entry-view';
 import { EntryCard } from './entry-card.styled';
+import { EntryContentKind } from './entry-content-kind';
 import { EntryRarityBadge, EntryRarityName } from './entry-rarity';
+import { SpellCard } from './spell-card';
+import { useEntryContent } from './use-entry-content';
+
+function PackedText({ entry, description }: { entry: Entry; description: string }) {
+  const view = useRuleEntries()?.pack.entryViews?.[entry.type];
+  const content = useEntryContent()({
+    type: entry.type,
+    description,
+    data: null,
+    view: view ? JSON.stringify(view) : null,
+    facets: [],
+  });
+  const text = content.body && <MarkdownText>{content.body}</MarkdownText>;
+
+  return content.kind === EntryContentKind.Card ? <SpellCard {...content}>{text}</SpellCard> : text;
+}
 
 export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: string | null }) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const isAdministrator = useIsAdministrator();
   const localize = useLocalize();
-  const measures = useMeasures();
   const books = useBookArguments();
   const bookScope = useBookScope();
   const data = useLazyLoadQuery<compendiumPeekQuery>(
@@ -89,7 +104,7 @@ export function CompendiumPeek({ id, campaignId }: { id: string; campaignId: str
           <EntryRarityBadge rarity={rarity} />
           {packed.description ? (
             <LinkScope self={{ kind: LinkKind.Compendium, id: packed.id }}>
-              <MarkdownText>{measures.text(localize(packed.description))}</MarkdownText>
+              <PackedText entry={packed} description={localize(packed.description)} />
             </LinkScope>
           ) : (
             ruleEntry?.isOpen && (

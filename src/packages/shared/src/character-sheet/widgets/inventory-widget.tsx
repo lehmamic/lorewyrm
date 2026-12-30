@@ -256,6 +256,7 @@ export function InventoryWidget(props: WidgetProps) {
 
     return {
       key: keyOf(row),
+      entryId: row.shown.entry?.id,
       reorderItem: unit?.key,
       sort: isFirstOfUnit && handleOf(one, copy, unit),
       details,

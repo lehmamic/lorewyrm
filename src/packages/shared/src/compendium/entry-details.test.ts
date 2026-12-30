@@ -20,6 +20,13 @@ const views: EntryViews = {
         currencies: [{ key: 'gp', label: { en: 'GP' } }],
       },
       { id: 'armor', label: { en: 'Armor' }, path: 'armor', listOnly: true },
+      {
+        id: 'traits',
+        label: { en: 'Traits' },
+        path: 'traits',
+        format: 'flags',
+        flags: [{ key: 'wet', label: { en: 'Wet' } }],
+      },
     ],
     badges: [{ id: 'loud', label: { en: 'Loud' }, path: 'loud' }],
   },
@@ -43,6 +50,13 @@ describe('readEntryDetails', () => {
         { id: 'loud', label: null, value: 'Loud' },
       ],
     });
+  });
+
+  it('keeps that a hint is a list of terms', () => {
+    expect(read([], { armor: 11, traits: { wet: true } }).hints).toEqual([
+      { id: 'armor', label: 'Armor', value: '11' },
+      { id: 'traits', label: 'Traits', value: 'Wet', isTermList: true },
+    ]);
   });
 
   it('takes the subtitle without a matching group and no price of an unknown currency', () => {

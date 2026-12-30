@@ -24,7 +24,8 @@
       "type": "lantern",
       "name": { "en": "Lantern", "de": "Laterne" },
       "plural": { "en": "Lanterns", "de": "Laternen" }
-    }
+    },
+    { "type": "rule", "name": { "en": "Rule", "de": "Regel" }, "plural": { "en": "Rules", "de": "Regeln" } }
   ],
   "facets": [
     { "type": "path", "key": "craft", "label": { "en": "Craft", "de": "Handwerk" }, "entryType": "craft" },
@@ -53,6 +54,18 @@
   ],
   "entryViews": {
     "spell": {
+      "facts": [
+        {
+          "id": "parts",
+          "label": { "en": "Parts", "de": "Bestandteile" },
+          "path": "parts",
+          "format": "flags",
+          "flags": [
+            { "key": "breath", "label": { "en": "B", "de": "A" } },
+            { "key": "hand", "label": { "en": "H", "de": "H" } }
+          ]
+        }
+      ],
       "relations": [
         { "facet": "crafts", "reverse": { "label": { "en": "Charms", "de": "Zauberwerke" } } },
         { "facet": "season" },

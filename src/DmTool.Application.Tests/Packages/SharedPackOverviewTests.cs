@@ -87,6 +87,24 @@ public sealed class SharedPackOverviewTests
         Assert.Null(OfPack(await UploadAsync(Book(item, "retired"))));
     }
 
+    [Theory]
+    [InlineData("0.9.0")]
+    [InlineData("2.0.0-dev.1")]
+    [InlineData("2.0.0")]
+    public async Task ADryRunComparesWithTheFreeRulesOfThePackageWhateverItsVersion(string version)
+    {
+        var item = Cases[0];
+        await UploadAsync(Plugin(item));
+        await UploadAsync(Book(item));
+        var bundle = new ContentPackBundle(
+            OpenRules, Pack(JsonSerializer.SerializeToElement(Array.Empty<object>()), OpenRules, [Source(OpenRules, "srd")], "2.0.0"), Images);
+
+        var response = await UploadAsync(
+            Plugin(item) with { Manifest = Manifest(version), Compendium = [bundle] }, dryRun: true);
+
+        Assert.Equal(0, Assert.Single(response.Details.InstalledPacks!).Entries);
+    }
+
     [Fact]
     public async Task ARealUploadOfAPluginComparesNothing()
     {
@@ -128,7 +146,7 @@ public sealed class SharedPackOverviewTests
 
     private static object Source(string id, string kind) => new { id, kind, name = new { en = id, de = id }, license = "CC-BY-4.0" };
 
-    private static string Pack(JsonElement entries, string id, object[] sources)
+    private static string Pack(JsonElement entries, string id, object[] sources, string version = "1.0.0")
     {
         var content = JsonNode.Parse(entries.GetRawText())!.AsArray();
         foreach (var entry in content)
@@ -142,7 +160,7 @@ public sealed class SharedPackOverviewTests
             {
                 id,
                 system = "dnd-2024",
-                version = "1.0.0",
+                version,
                 schemaVersion = 1,
                 originalLanguage = "en",
                 languages = new[] { "en", "de" },

@@ -190,7 +190,7 @@ public sealed class UploadPackageCommandHandler(
             var uploaded = RulePlugin.Install(
                 manifest, install.Manifest, install.Script, install.Pack, clock.GetCurrentInstant());
             migration = await trial.RunAsync(uploaded, imports, cancellationToken);
-            installedPacks = await importer.OverviewsOfInstalledAsync(manifest.SystemId, install.Pack, imports, cancellationToken);
+            installedPacks = await importer.OverviewsOfInstalledAsync(manifest.SystemId, install.Pack, prepared, cancellationToken);
         }
         else
         {

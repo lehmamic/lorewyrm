@@ -29,7 +29,7 @@ printed them. `plugin build` has written `dist/` and `upload` without `--dry-run
 With `--plugin <folder>`, `pack validate` also shows per field how many entries of a book override it, leave it out with `omits` and get it
 from the free rules of the plugin, with `--details` also their ids. An `omits` without an effect is an error. An entry that loses a tag of the
 plugin and so drops out of a choice is a warning. `upload` prints the same overview from the answer of the server, for a dry run of a plugin
-one per installed pack. Details are in
+one per installed pack. There an `omits` without an effect is only a warning. Details are in
 [content packs](https://github.com/lehmamic/lorewyrm/blob/main/docs/03-content-packs.md#what-a-pack-overrides-and-what-comes-from-the-srd).
 
 Both commands also check the [random tables](https://github.com/lehmamic/lorewyrm/blob/main/src/packages/plugin-api/README.md#random-tables) and

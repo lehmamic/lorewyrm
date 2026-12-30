@@ -240,7 +240,7 @@ With `--plugin <folder>` the command compares the pack with the free rules of th
 frost-ledger 1.0.0: 3 entries of a book also in the free rules of the plugin
   field        overridden  omitted  from the plugin
   data.season           1        1                1
-  image                 1        0                2
+  image                 1        0                1
 ```
 
 | Column | Entries where the free rules have the part and |
@@ -255,7 +255,7 @@ frost-ledger 1.0.0: 3 entries of a book also in the free rules of the plugin
 - An `omits` that keeps nothing out is an error: the free rules do not have the part, the book has it itself, or a wider name covers it.
 - **Lost tags:** the `tags` of a pack replace those of the plugin. When an entry thereby drops out of a choice that filters by such a tag, a
   warning names the entry and the tag. Add the tag to the pack, or name `tags` in `omits` to drop all on purpose. The check knows the
-  `pick` choices in entries and workflows, not those that the code of a plugin builds.
+  `pick` choices in entries and workflows, not those that the code of a plugin builds. A pack with other tags on purpose keeps the warning.
 - `--strict` makes every warning an error, for a build that has to stop.
 
 ## 4. Upload
@@ -295,7 +295,8 @@ A pack never changes the content of another one. The result lists where they mee
   the server took before stays valid when a new version of the plugin drops a part. A retired pack has no overview.
 
 A dry run of a rule plugin gives the same overview for every installed pack of the system that is not retired, as `installedPacks`, compared
-with the new version of the plugin. So you see before a release which packs lose a tag or get other parts.
+with the free rules in the uploaded package, also when a real upload would not import them, as for a prerelease or a lower version. So you see
+before a release which packs lose a tag or get other parts.
 
 A dry run of a rule plugin also tries to migrate every character and stat block of the system with an older `stateVersion`, with the code
 of the real run. The command prints how many are ok, failed and, for characters, waiting for a locked book, then each failed id with its

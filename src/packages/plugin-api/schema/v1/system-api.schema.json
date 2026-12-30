@@ -1946,18 +1946,26 @@
           "minItems": 1,
           "description": "Conditions that lose one level."
         },
-        "spend": {
-          "description": "Dice the player can spend: each die of the resource restores its roll plus the bonus, at least 1.",
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["resource", "restores", "sides", "bonus"],
-          "properties": {
-            "resource": { "$ref": "#/$defs/ValueKey" },
-            "restores": { "$ref": "#/$defs/ValueKey" },
-            "sides": { "$ref": "#/$defs/ValueKey" },
-            "bonus": { "$ref": "#/$defs/ValueKey" }
-          }
+        "spend": { "$ref": "#/$defs/RestSpend" },
+        "spends": {
+          "description": "Kinds of dice the player can spend, each with a resource of its own. Never together with spend, which is the short form for one kind. Since API 1.50.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/RestSpend" },
+          "minItems": 1
         }
+      },
+      "not": { "required": ["spend", "spends"] }
+    },
+    "RestSpend": {
+      "description": "Dice of one kind that the player can spend: each die of the resource restores its roll plus the bonus, at least 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resource", "restores", "sides", "bonus"],
+      "properties": {
+        "resource": { "$ref": "#/$defs/ValueKey" },
+        "restores": { "$ref": "#/$defs/ValueKey" },
+        "sides": { "$ref": "#/$defs/ValueKey" },
+        "bonus": { "$ref": "#/$defs/ValueKey" }
       }
     },
     "SheetTab": {
@@ -2182,7 +2190,7 @@
           "enum": ["override", "play"]
         },
         "signed": {
-          "description": "Widgets number, stat, resource and text: writes the sign of a number, such as +2, on the sheet, in its overviews and in print. Since API 1.50.",
+          "description": "Widgets number, stat, resource and text: writes the sign of a number, such as +2, on the sheet, in its overviews and in print. Since API 1.51.",
           "type": "boolean"
         },
         "action": { "$ref": "#/$defs/Roll" },
@@ -2386,6 +2394,43 @@
           "items": { "$ref": "#/$defs/Slug" },
           "minItems": 1,
           "uniqueItems": true
+        },
+        "entryLevels": {
+          "description": "Gives some entries, such as classes, a level of their own. A choice of this workflow decides which of them rises. The level is counted from the choices and never stored, the first entry also has every level without a pick. What an entry gives has the level of that entry. Only on one workflow of the kind advance. Since API 1.50.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["choice", "entries"],
+          "properties": {
+            "choice": {
+              "$ref": "#/$defs/Slug",
+              "description": "Id of the choice of this workflow that picks exactly one entry, the one that rises."
+            },
+            "entries": { "$ref": "#/$defs/EntryFilter" },
+            "later": {
+              "description": "What every such entry except the first one leaves out, also in the steps of its progression, and gives instead.",
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "withoutRoles": {
+                  "description": "Roles whose granted entries and whose picks are left out.",
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/Slug" },
+                  "minItems": 1
+                },
+                "withoutChoices": {
+                  "description": "Ids of choices that are left out.",
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/Slug" },
+                  "minItems": 1
+                },
+                "data": {
+                  "$ref": "#/$defs/DataPath",
+                  "description": "Field in the data of the entry with the grants and choices that it gives instead."
+                }
+              }
+            }
+          }
         }
       }
     },

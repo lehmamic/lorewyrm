@@ -46,6 +46,12 @@ const restrictedThemeScope = {
     'Show content of a rule system inside PluginDisplay from plugin-display/, not inside a ThemeScope of its own.',
 };
 
+const restrictedTrace = {
+  name: '@lorewyrm/plugin-api',
+  importNames: ['traceEntries', 'openChoices', 'characterEntryIds'],
+  message: 'Import it from rule-engine/character-entries, which passes the levels of the entries on.',
+};
+
 const restrictedStyled = {
   name: 'next-yak',
   importNames: ['styled'],
@@ -245,13 +251,36 @@ export default defineConfig(
   // A later no-restricted-imports replaces an earlier one, so these blocks repeat the lists above.
   {
     files: ['src/packages/shared/src/**/*.styled.tsx'],
-    ignores: ['src/packages/shared/src/plugin-display/**'],
-    rules: { 'no-restricted-imports': ['error', restrictedSearchParams, restrictedThemeScope] },
+    rules: { 'no-restricted-imports': ['error', restrictedSearchParams, restrictedTrace] },
   },
   {
     files: ['src/packages/shared/src/**/*.{ts,tsx}'],
-    ignores: ['src/packages/shared/src/plugin-display/**', '**/*.styled.tsx'],
-    rules: { 'no-restricted-imports': ['error', restrictedSearchParams, restrictedStyled, restrictedThemeScope] },
+    ignores: ['src/packages/shared/src/rule-engine/character-entries.ts', '**/*.styled.tsx'],
+    rules: { 'no-restricted-imports': ['error', restrictedSearchParams, restrictedStyled, restrictedTrace] },
+  },
+  {
+    files: ['src/packages/shared/src/**/*.styled.tsx'],
+    ignores: ['src/packages/shared/src/plugin-display/**'],
+    rules: {
+      'no-restricted-imports': ['error', restrictedSearchParams, restrictedThemeScope, restrictedTrace],
+    },
+  },
+  {
+    files: ['src/packages/shared/src/**/*.{ts,tsx}'],
+    ignores: [
+      'src/packages/shared/src/plugin-display/**',
+      'src/packages/shared/src/rule-engine/character-entries.ts',
+      '**/*.styled.tsx',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        restrictedSearchParams,
+        restrictedStyled,
+        restrictedThemeScope,
+        restrictedTrace,
+      ],
+    },
   },
   {
     files: ['src/{packages/shared,web}/src/**/*.{ts,tsx}'],

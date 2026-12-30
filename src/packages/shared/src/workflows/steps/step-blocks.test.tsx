@@ -4,17 +4,11 @@ import { useReducer } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import {
-  type CharacterDraft,
-  type ChoiceState,
-  type Entry,
-  type PluginPack,
-  traceEntries,
-  type Workflow,
-  type WorkflowStep,
-} from '@lorewyrm/plugin-api';
+import type { CharacterDraft, ChoiceState, Entry, PluginPack, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import type { OfferedChoice } from '../../features/offered-choices';
+import { traceEntries } from '../../rule-engine/character-entries';
+import { packFind } from '../../rule-engine/pack-find';
 import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
 import { createRuleEntries } from '../../rule-engine/rule-entries/create-rule-entries';
 import { RuleEntriesContext } from '../../rule-engine/rule-entries/rule-entries-context';
@@ -91,7 +85,7 @@ const pack: PluginPack = {
     ...['Alder', 'Birch', 'Cedar', 'Hum'].map((name) => entry(`demo:song:${name.toLowerCase()}`, name)),
   ],
 };
-const find = (id: string) => pack.entries.find((candidate) => candidate.id === id) ?? null;
+const find = packFind((id: string) => pack.entries.find((candidate) => candidate.id === id) ?? null, {});
 const song = (...names: string[]) => ({ entries: names.map((name) => `demo:song:${name}`) });
 
 const songs: WorkflowStep = { id: 'songs', kind: 'choices', label: { en: 'Songs' } };

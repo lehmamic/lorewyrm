@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { type CharacterDraft, type ChoiceOption, type Entry, traceEntries } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, ChoiceOption, Entry } from '@lorewyrm/plugin-api';
 
+import { traceEntries } from '../rule-engine/character-entries';
+import { packFind } from '../rule-engine/pack-find';
 import { reduceChange } from './change-draft';
 import type { PickMember } from './chosen-lists';
 
@@ -26,7 +28,7 @@ const pick = (choices: CharacterDraft['choices'], picked: string[], members = [c
     { stepId: step.id, name: '', character: { ...character, choices }, startValues: {} },
     { action: { type: 'choose', key: members[0]!.key, selection: { options: picked } }, members },
     { choices: former, traced: [] },
-    (id) => (id === calling.id ? calling : null),
+    packFind((id) => (id === calling.id ? calling : null), {}),
   ).character.choices;
 
 describe('A change of a joined list', () => {
@@ -70,7 +72,7 @@ const entries = [
   entry('x:feature:song', { choices: [owned('note')] }),
   entry('x:feature:other', { choices: [owned('talent')] }),
 ];
-const findEntry = (id: string) => entries.find((one) => one.id === id) ?? null;
+const findEntry = packFind((id: string) => entries.find((one) => one.id === id) ?? null, {});
 
 function changing(choices: CharacterDraft['choices']) {
   const made: CharacterDraft = { ...character, entries: [{ id: 'x:calling:two' }], choices };

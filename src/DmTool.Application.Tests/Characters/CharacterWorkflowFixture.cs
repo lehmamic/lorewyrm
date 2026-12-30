@@ -76,7 +76,8 @@ internal sealed class CharacterWorkflowFixture
                 { "id": "motto", "label": { "en": "Motto" }, "maxLength": 10 } ] },
               { "id": "gear", "label": { "en": "Gear" }, "kind": "equipment", "entries": { "types": ["gear"] } }
             ] },
-            { "id": "grow", "kind": "advance", "label": { "en": "Grow" }, "steps": [ { "id": "traits", "kind": "choices" } ] },
+            { "id": "grow", "kind": "advance", "label": { "en": "Grow" },
+              "entryLevels": { "choice": "rise", "entries": { "types": ["kind"] } }, "steps": [ { "id": "traits", "kind": "choices" } ] },
             { "id": "bloom", "kind": "custom", "label": { "en": "Bloom" }, "when": { "value": "level", "min": 5 },
               "steps": [ { "id": "traits", "kind": "choices" } ] }
           ]

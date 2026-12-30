@@ -1,14 +1,14 @@
 import {
   type CharacterDraft,
   choiceKey,
-  type FindEntry,
   type OpenChoice,
-  openChoices,
   type StepOptions,
   type Workflow,
   type WorkflowStep,
 } from '@lorewyrm/plugin-api';
 
+import { openChoices } from '../rule-engine/character-entries';
+import type { PackFind } from '../rule-engine/pack-find';
 import { visibleSteps } from '../workflows/visible-steps';
 
 export type OfferedChoice = OpenChoice & { step: WorkflowStep };
@@ -18,7 +18,7 @@ export function choicesOfOfferedStep(
   step: WorkflowStep,
   options: StepOptions,
   character: CharacterDraft,
-  find: FindEntry,
+  find: PackFind,
 ): OpenChoice[] {
   if (!options.choices && !step.choices && step.kind !== 'choices') {
     return [];
@@ -33,7 +33,7 @@ export function choicesOfOfferedStep(
 export function offeredChoices(
   workflow: Workflow,
   character: CharacterDraft,
-  find: FindEntry,
+  find: PackFind,
   optionsOfSteps: ReadonlyMap<string, StepOptions> = new Map(),
 ): OfferedChoice[] {
   const found = new Map<string, OfferedChoice>();

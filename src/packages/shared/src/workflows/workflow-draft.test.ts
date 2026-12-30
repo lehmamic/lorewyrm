@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CharacterDraft, Entry } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Entry, PluginPack } from '@lorewyrm/plugin-api';
 
 import draftCases from '../../../plugin-api/fixtures/draft-cases.json';
+import { packFind } from '../rule-engine/pack-find';
 import {
   reduceWithEntries,
   type WorkflowDraftAction,
@@ -127,7 +128,7 @@ describe('reduceWithEntries', () => {
     entry('demo:feat:lucky'),
     entry('demo:feat:tough'),
   ];
-  const find = (id: string) => entries.find((candidate) => candidate.id === id) ?? null;
+  const find = packFind((id: string) => entries.find((candidate) => candidate.id === id) ?? null, {});
   const chosen: WorkflowDraftState = {
     ...start,
     character: {
@@ -203,10 +204,8 @@ describe('reduceWithEntries', () => {
       entry('demo:feat:lucky'),
       entry('demo:feat:tough'),
     ];
-    const findIn =
-      (...missing: string[]) =>
-      (id: string) =>
-        missing.includes(id) ? null : (known.find((candidate) => candidate.id === id) ?? null);
+    const findIn = (...missing: string[]) =>
+      packFind((id) => (missing.includes(id) ? null : (known.find((candidate) => candidate.id === id) ?? null)), {});
     const revoked: WorkflowDraftState = {
       ...start,
       character: {
@@ -293,7 +292,7 @@ describe('choices of a replaced entry', () => {
     { id: 'demo:class:b', type: 'class', name: { en: 'B' }, choices: [pickFeat] },
     { id: 'demo:feat:nested', type: 'feat', name: { en: 'Nested' } },
   ];
-  const find = (id: string) => known.find((candidate) => candidate.id === id) ?? null;
+  const find = packFind((id: string) => known.find((candidate) => candidate.id === id) ?? null, {});
   const play = (from: WorkflowDraftState, ...actions: WorkflowDraftAction[]) =>
     actions.reduce((state, action) => reduceWithEntries(state, action, find), from);
   const toB = { type: 'selectEntry', entryId: 'demo:class:b', replaces: ['demo:class:a'] } as const;
@@ -365,7 +364,11 @@ describe('choices of a replaced entry', () => {
         values: { edge: 3 },
       },
     };
-    const early = reduceWithEntries(chosen, toB, () => null);
+    const early = reduceWithEntries(
+      chosen,
+      toB,
+      packFind(() => null, {}),
+    );
     expect(early.isCleanupPending).toBe(true);
 
     const cleaned = play(early, { type: 'cleanUp' });
@@ -394,7 +397,15 @@ describe('bought things', () => {
     character: { ...start.character, entries },
   });
   const after = (state: WorkflowDraftState, ...actions: WorkflowDraftAction[]) =>
-    actions.reduce((current, action) => reduceWithEntries(current, action, () => null), state).character.entries;
+    actions.reduce(
+      (current, action) =>
+        reduceWithEntries(
+          current,
+          action,
+          packFind(() => null, {}),
+        ),
+      state,
+    ).character.entries;
 
   it('keeps one element for each entry and bundle, and drops it at 0', () => {
     const buy = (bundle: number, quantity: number) =>
@@ -445,7 +456,13 @@ describe('bought things', () => {
     const state = { ...chosen, character: { ...chosen.character, choices } };
     const untick = { type: 'toggleEntry', entryId: rope } as const;
 
-    expect(reduceWithEntries(state, untick, () => null).character.choices).toEqual(choices);
+    expect(
+      reduceWithEntries(
+        state,
+        untick,
+        packFind(() => null, {}),
+      ).character.choices,
+    ).toEqual(choices);
   });
 
   it('drops the choices of a bought thing with the last of it', () => {
@@ -456,17 +473,33 @@ describe('bought things', () => {
     };
     const sell = { type: 'setPurchase', entryId: rope, quantity: 0 } as const;
 
-    expect(reduceWithEntries(state, sell, () => null).character.choices).toEqual(state.character.choices);
+    expect(
+      reduceWithEntries(
+        state,
+        sell,
+        packFind(() => null, {}),
+      ).character.choices,
+    ).toEqual(state.character.choices);
     const gone = { ...state, character: { ...state.character, entries: [two] } };
-    expect(reduceWithEntries(gone, sell, () => null).character.choices).toEqual({});
+    expect(
+      reduceWithEntries(
+        gone,
+        sell,
+        packFind(() => null, {}),
+      ).character.choices,
+    ).toEqual({});
   });
 });
 
 describe('reduceWithEntries of the shared cases', () => {
   it.each(draftCases)('$name', (draftCase) => {
     const entries = draftCase.entries as unknown as Entry[];
+    const find = packFind(
+      (id) => entries.find((entry) => entry.id === id) ?? null,
+      draftCase as unknown as Pick<PluginPack, 'workflows'>,
+    );
     const reduced = (draftCase.actions as unknown as WorkflowDraftAction[]).reduce(
-      (state, action) => reduceWithEntries(state, action, (id) => entries.find((entry) => entry.id === id) ?? null),
+      (state, action) => reduceWithEntries(state, action, find),
       {
         stepId: 'class',
         name: '',

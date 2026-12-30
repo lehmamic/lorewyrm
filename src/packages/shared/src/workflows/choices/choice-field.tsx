@@ -94,7 +94,8 @@ export function ChoiceField({
   const explanationId = useId();
   const label = choice.label ? localize(choice.label) : choice.id;
   const explanation = state?.description ?? (choice.description && measures.text(localize(choice.description)));
-  const owned = state?.owned ?? fixedOwned(choice, character, find, localize, (id) => findAddition(id)?.origin);
+  const owned =
+    state?.owned ?? fixedOwned({ key, choice }, character, find, localize, (id) => findAddition(id)?.origin);
   const dispatch: typeof save = (action) => {
     const context = { character, pack: props.pack, bonuses };
     [action, ...takenBack(action, { key, choice }, context)].forEach(save);

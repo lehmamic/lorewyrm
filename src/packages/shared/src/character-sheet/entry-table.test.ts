@@ -4,6 +4,7 @@ import type { Choice, Entry, RollDescription, Sheet, SheetAction, SheetField } f
 
 import type { EntryViewValues, ViewBadge } from '../compendium/read-entry-view';
 import type { ChosenList, PickDefinition, PickMember } from '../features/chosen-lists';
+import { packFind } from '../rule-engine/pack-find';
 import {
   entryTableGroups,
   type EntryTableView,
@@ -78,7 +79,7 @@ function contentOf({ listed, groups, actions, described = {}, used = {} }: Conte
       rolls,
       hasFailed: false,
     },
-    find: (id) => entries.get(id) ?? null,
+    find: packFind((id) => entries.get(id) ?? null, {}),
   };
 }
 
@@ -324,7 +325,11 @@ const listOf = (changing: PickMember[], members: PickMember[] = changing): Chose
 describe('Lists that belong to a table', () => {
   const ofVerses = () => pick({ types: ['verse'] });
   const inTable = (list: ChosenList, tableField: SheetField | null = field) =>
-    splitLists([list], tableField, () => null).inTable.length === 1;
+    splitLists(
+      [list],
+      tableField,
+      packFind(() => null, {}),
+    ).inTable.length === 1;
 
   it.each([
     ['one choice by its types', listOf([ofVerses()])],
@@ -350,7 +355,13 @@ describe('Lists that belong to a table', () => {
   it('claims nothing when the table is not shown', () => {
     const list = listOf([ofVerses()]);
 
-    expect(splitLists([list], null, () => null)).toEqual({ inTable: [], others: [list] });
+    expect(
+      splitLists(
+        [list],
+        null,
+        packFind(() => null, {}),
+      ),
+    ).toEqual({ inTable: [], others: [list] });
   });
 
   it('reads the type of a field bound with a colon', () => {

@@ -13,6 +13,7 @@ import { CompendiumPeekContext } from '../compendium/compendium-peek-context';
 import { EntryFacts } from '../compendium/entry-facts';
 import { MonsterStatblock } from '../compendium/monster-statblock';
 import { LootList } from '../loot/loot-list';
+import { packFind } from '../rule-engine/pack-find';
 import type { PluginHost } from '../rule-engine/plugin-host';
 import { createRuleEntries, type RuleEntryLoader } from '../rule-engine/rule-entries/create-rule-entries';
 import { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
@@ -409,7 +410,7 @@ describe('a text of several lines on the sheet', () => {
         source={{ character, stats: { values: {}, texts: { story: { en: lines } } } }}
         character={character}
         data={{ stats: { values: {} } } as unknown as WidgetProps['data']}
-        find={() => null}
+        find={packFind(() => null, {})}
         localize={(text) => text.en}
       />
     </CharacterLinkIndex>

@@ -14,7 +14,7 @@ import {
   TextColor,
   TextSize,
 } from '@lorewyrm/design-system';
-import { type DerivedStats, type PluginPack, traceEntries } from '@lorewyrm/plugin-api';
+import type { DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
 
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
@@ -23,6 +23,7 @@ import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
 import { useLocale } from '../i18n/locale-provider';
 import { useMeasures } from '../measures/use-measures';
+import { traceEntries } from '../rule-engine/character-entries';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';

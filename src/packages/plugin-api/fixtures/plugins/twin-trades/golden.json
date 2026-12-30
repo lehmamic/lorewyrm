@@ -1,0 +1,653 @@
+[
+  {
+    "name": "one trade has every level",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "twin-trades",
+      "level": 4,
+      "values": {},
+      "choices": {
+        "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+        "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+        "twin-trades:trade:smith#path": { "entries": ["twin-trades:path:bladewright"] }
+      },
+      "entries": [
+        { "id": "twin-trades:folk:hillfolk" },
+        { "id": "twin-trades:upbringing:mill" },
+        { "id": "twin-trades:trade:smith" }
+      ]
+    },
+    "expected": {
+      "values": { "level": 4, "grit": 2, "dieSides.d8": 8, "dieSides.d10": 10, "tradeLevels.smith": 4 },
+      "resources": {
+        "vigor": { "max": 34, "recharge": "night" },
+        "tradeDice.d8": { "max": 4, "recharge": "night" },
+        "tradeDice.d10": { "max": 0, "recharge": "night" }
+      },
+      "texts": { "trades": { "en": "Smith 4", "de": "Schmiedekunst 4" } },
+      "entries": [
+        { "id": "twin-trades:folk:hillfolk" },
+        { "id": "twin-trades:upbringing:mill" },
+        { "id": "twin-trades:trade:smith" },
+        { "id": "twin-trades:feature:sure-footing" },
+        { "id": "twin-trades:feature:old-stone" },
+        { "id": "twin-trades:knack:steady-hands" },
+        { "id": "twin-trades:skill:hammering", "roles": ["proficiency"] },
+        { "id": "twin-trades:skill:appraising", "roles": ["proficiency"] },
+        { "id": "twin-trades:feature:second-heat" },
+        { "id": "twin-trades:gear:tongs-roll" },
+        { "id": "twin-trades:craft:hinges" },
+        { "id": "twin-trades:path:bladewright" },
+        { "id": "twin-trades:feature:fine-work" },
+        { "id": "twin-trades:feature:keen-edge" },
+        { "id": "twin-trades:feature:true-temper" }
+      ]
+    }
+  },
+  {
+    "name": "smith 3 and scout 2: the path of the smith has level 3, folk and knack have the full level 5",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "twin-trades",
+      "level": 5,
+      "values": {},
+      "choices": {
+        "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+        "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+        "level-up@1#trade": { "entries": ["twin-trades:trade:smith"] },
+        "level-up@2#trade": { "entries": ["twin-trades:trade:smith"] },
+        "twin-trades:trade:smith#path": { "entries": ["twin-trades:path:bladewright"] },
+        "level-up@3#trade": { "entries": ["twin-trades:trade:scout"] },
+        "twin-trades:trade:scout#lesson": { "options": ["stars"] },
+        "twin-trades:trade:scout#craft": { "entries": ["twin-trades:craft:snares"] },
+        "level-up@4#trade": { "entries": ["twin-trades:trade:scout"] }
+      },
+      "entries": [
+        { "id": "twin-trades:folk:hillfolk" },
+        { "id": "twin-trades:upbringing:mill" },
+        { "id": "twin-trades:trade:smith" },
+        { "id": "twin-trades:trade:scout" }
+      ]
+    },
+    "expected": {
+      "values": {
+        "level": 5,
+        "grit": 2,
+        "dieSides.d8": 8,
+        "dieSides.d10": 10,
+        "tradeLevels.smith": 3,
+        "tradeLevels.scout": 2
+      },
+      "resources": {
+        "vigor": { "max": 43, "recharge": "night" },
+        "tradeDice.d8": { "max": 3, "recharge": "night" },
+        "tradeDice.d10": { "max": 2, "recharge": "night" }
+      },
+      "texts": { "trades": { "en": "Smith 3 / Scout 2", "de": "Schmiedekunst 3 / Spähdienst 2" } },
+      "entries": [
+        { "id": "twin-trades:folk:hillfolk" },
+        { "id": "twin-trades:upbringing:mill" },
+        { "id": "twin-trades:trade:smith" },
+        { "id": "twin-trades:trade:scout" },
+        { "id": "twin-trades:feature:sure-footing" },
+        { "id": "twin-trades:feature:old-stone" },
+        { "id": "twin-trades:knack:steady-hands" },
+        { "id": "twin-trades:skill:hammering", "roles": ["proficiency"] },
+        { "id": "twin-trades:skill:appraising", "roles": ["proficiency"] },
+        { "id": "twin-trades:feature:second-heat" },
+        { "id": "twin-trades:gear:tongs-roll" },
+        { "id": "twin-trades:craft:hinges" },
+        { "id": "twin-trades:path:bladewright" },
+        { "id": "twin-trades:skill:tracking", "roles": ["proficiency"] },
+        { "id": "twin-trades:feature:long-look" },
+        { "id": "twin-trades:craft:snares" },
+        { "id": "twin-trades:feature:fine-work" },
+        { "id": "twin-trades:feature:keen-edge" }
+      ]
+    }
+  },
+  {
+    "name": "smith 2 and scout 2: a choice of a higher trade level gives nothing",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "twin-trades",
+      "level": 4,
+      "values": {},
+      "choices": {
+        "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+        "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+        "level-up@1#trade": { "entries": ["twin-trades:trade:smith"] },
+        "level-up@2#trade": { "entries": ["twin-trades:trade:scout"] },
+        "twin-trades:trade:scout#lesson": { "options": ["stars"] },
+        "twin-trades:trade:scout#craft": { "entries": ["twin-trades:craft:snares"] },
+        "level-up@3#trade": { "entries": ["twin-trades:trade:scout"] },
+        "twin-trades:trade:smith#path": { "entries": ["twin-trades:path:bladewright"] }
+      },
+      "entries": [
+        { "id": "twin-trades:folk:hillfolk" },
+        { "id": "twin-trades:upbringing:mill" },
+        { "id": "twin-trades:trade:smith" },
+        { "id": "twin-trades:trade:scout" }
+      ]
+    },
+    "expected": {
+      "values": {
+        "level": 4,
+        "grit": 2,
+        "dieSides.d8": 8,
+        "dieSides.d10": 10,
+        "tradeLevels.smith": 2,
+        "tradeLevels.scout": 2
+      },
+      "resources": {
+        "vigor": { "max": 36, "recharge": "night" },
+        "tradeDice.d8": { "max": 2, "recharge": "night" },
+        "tradeDice.d10": { "max": 2, "recharge": "night" }
+      },
+      "texts": { "trades": { "en": "Smith 2 / Scout 2", "de": "Schmiedekunst 2 / Spähdienst 2" } },
+      "entries": [
+        { "id": "twin-trades:folk:hillfolk" },
+        { "id": "twin-trades:upbringing:mill" },
+        { "id": "twin-trades:trade:smith" },
+        { "id": "twin-trades:trade:scout" },
+        { "id": "twin-trades:feature:sure-footing" },
+        { "id": "twin-trades:feature:old-stone" },
+        { "id": "twin-trades:knack:steady-hands" },
+        { "id": "twin-trades:skill:hammering", "roles": ["proficiency"] },
+        { "id": "twin-trades:skill:appraising", "roles": ["proficiency"] },
+        { "id": "twin-trades:feature:second-heat" },
+        { "id": "twin-trades:gear:tongs-roll" },
+        { "id": "twin-trades:craft:hinges" },
+        { "id": "twin-trades:skill:tracking", "roles": ["proficiency"] },
+        { "id": "twin-trades:feature:long-look" },
+        { "id": "twin-trades:craft:snares" },
+        { "id": "twin-trades:feature:fine-work" }
+      ]
+    }
+  },
+  {
+    "name": "a second trade gives no kit and only the skill of its first lesson",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "twin-trades",
+      "level": 2,
+      "values": {},
+      "choices": {
+        "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+        "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+        "level-up#trade": { "entries": ["twin-trades:trade:scout"] },
+        "twin-trades:trade:scout#lesson": { "options": ["stars"] },
+        "twin-trades:trade:scout#craft": { "entries": ["twin-trades:craft:snares"] },
+        "twin-trades:trade:scout#kit": { "options": ["rope-coil"] }
+      },
+      "entries": [
+        { "id": "twin-trades:folk:hillfolk" },
+        { "id": "twin-trades:upbringing:mill" },
+        { "id": "twin-trades:trade:smith" }
+      ]
+    },
+    "expected": {
+      "values": {
+        "level": 2,
+        "grit": 2,
+        "dieSides.d8": 8,
+        "dieSides.d10": 10,
+        "tradeLevels.smith": 1,
+        "tradeLevels.scout": 1
+      },
+      "resources": {
+        "vigor": { "max": 21, "recharge": "night" },
+        "tradeDice.d8": { "max": 1, "recharge": "night" },
+        "tradeDice.d10": { "max": 1, "recharge": "night" }
+      },
+      "texts": { "trades": { "en": "Smith 1 / Scout 1", "de": "Schmiedekunst 1 / Spähdienst 1" } },
+      "entries": [
+        { "id": "twin-trades:folk:hillfolk" },
+        { "id": "twin-trades:upbringing:mill" },
+        { "id": "twin-trades:trade:smith" },
+        { "id": "twin-trades:trade:scout" },
+        { "id": "twin-trades:feature:sure-footing" },
+        { "id": "twin-trades:knack:steady-hands" },
+        { "id": "twin-trades:skill:hammering", "roles": ["proficiency"] },
+        { "id": "twin-trades:skill:appraising", "roles": ["proficiency"] },
+        { "id": "twin-trades:gear:tongs-roll" },
+        { "id": "twin-trades:craft:hinges" },
+        { "id": "twin-trades:skill:tracking", "roles": ["proficiency"] },
+        { "id": "twin-trades:craft:snares" }
+      ]
+    }
+  },
+  {
+    "name": "a trade of level 0 and an unknown entry give nothing",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "twin-trades",
+      "level": 1,
+      "values": {},
+      "choices": {
+        "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+        "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] }
+      },
+      "entries": [
+        { "id": "twin-trades:folk:hillfolk" },
+        { "id": "twin-trades:upbringing:mill" },
+        { "id": "twin-trades:trade:smith" },
+        { "id": "twin-trades:trade:scout" },
+        { "id": "twin-trades:trade:potter" }
+      ]
+    },
+    "expected": {
+      "values": { "level": 1, "grit": 2, "dieSides.d8": 8, "dieSides.d10": 10, "tradeLevels.smith": 1 },
+      "resources": {
+        "vigor": { "max": 13, "recharge": "night" },
+        "tradeDice.d8": { "max": 1, "recharge": "night" },
+        "tradeDice.d10": { "max": 0, "recharge": "night" }
+      },
+      "texts": { "trades": { "en": "Smith 1", "de": "Schmiedekunst 1" } },
+      "entries": [
+        { "id": "twin-trades:folk:hillfolk" },
+        { "id": "twin-trades:upbringing:mill" },
+        { "id": "twin-trades:trade:smith" },
+        { "id": "twin-trades:trade:scout" },
+        { "id": "twin-trades:trade:potter" },
+        { "id": "twin-trades:feature:sure-footing" },
+        { "id": "twin-trades:knack:steady-hands" },
+        { "id": "twin-trades:skill:hammering", "roles": ["proficiency"] },
+        { "id": "twin-trades:skill:appraising", "roles": ["proficiency"] },
+        { "id": "twin-trades:gear:tongs-roll" },
+        { "id": "twin-trades:craft:hinges" }
+      ]
+    }
+  },
+  {
+    "name": "a check adds the value",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": { "id": "lift", "type": "check", "stat": "grit", "difficulty": 8 },
+      "character": {
+        "systemId": "twin-trades",
+        "level": 1,
+        "values": { "grit": 2 },
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] }
+        },
+        "entries": [
+          { "id": "twin-trades:folk:hillfolk" },
+          { "id": "twin-trades:upbringing:mill" },
+          { "id": "twin-trades:trade:smith" }
+        ]
+      }
+    },
+    "expected": {
+      "type": "check",
+      "total": 8,
+      "dice": [
+        { "sides": 6, "value": 2, "kept": true },
+        { "sides": 6, "value": 4, "kept": true }
+      ],
+      "outcome": "success"
+    }
+  },
+  {
+    "name": "a check of grit adds the grit of the folk",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "twin-trades",
+        "level": 1,
+        "values": {},
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] }
+        },
+        "entries": [
+          { "id": "twin-trades:folk:hillfolk" },
+          { "id": "twin-trades:upbringing:mill" },
+          { "id": "twin-trades:trade:smith" }
+        ]
+      }
+    },
+    "expected": [
+      { "id": "grit", "type": "check", "label": "Grit check", "modifier": 2, "dice": "2d6+2", "text": "2d6+2" }
+    ]
+  },
+  {
+    "name": "the creation offers the choices of the first trade",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "choices",
+      "character": {
+        "systemId": "twin-trades",
+        "level": 1,
+        "values": {},
+        "choices": {},
+        "entries": [
+          { "id": "twin-trades:folk:hillfolk" },
+          { "id": "twin-trades:upbringing:mill" },
+          { "id": "twin-trades:trade:smith" }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "twin-trades:trade:smith#kit",
+          "choice": {
+            "id": "kit",
+            "type": "pick",
+            "label": { "en": "Kit", "de": "Ausstattung" },
+            "count": 1,
+            "options": [
+              {
+                "id": "tongs-roll",
+                "label": { "en": "Roll of tongs", "de": "Zangenrolle" },
+                "grants": [{ "type": "entry", "entry": "twin-trades:gear:tongs-roll" }]
+              },
+              {
+                "id": "travel-anvil",
+                "label": { "en": "Travel anvil", "de": "Reiseamboss" },
+                "grants": [{ "type": "entry", "entry": "twin-trades:gear:travel-anvil" }]
+              }
+            ]
+          }
+        },
+        {
+          "key": "twin-trades:trade:smith#craft",
+          "choice": {
+            "id": "craft",
+            "type": "pick",
+            "label": { "en": "Craft", "de": "Fertigkeit" },
+            "count": 1,
+            "from": { "types": ["craft"], "tags": ["smith"] }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "the level-up says how far each trade is",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "level-up",
+      "step": "trade",
+      "character": {
+        "systemId": "twin-trades",
+        "level": 4,
+        "values": {},
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+          "level-up@1#trade": { "entries": ["twin-trades:trade:smith"] },
+          "level-up@2#trade": { "entries": ["twin-trades:trade:scout"] },
+          "twin-trades:trade:scout#lesson": { "options": ["stars"] },
+          "twin-trades:trade:scout#craft": { "entries": ["twin-trades:craft:snares"] },
+          "level-up#trade": { "entries": ["twin-trades:trade:scout"] }
+        },
+        "entries": [
+          { "id": "twin-trades:folk:hillfolk" },
+          { "id": "twin-trades:upbringing:mill" },
+          { "id": "twin-trades:trade:smith" },
+          { "id": "twin-trades:trade:scout" }
+        ]
+      }
+    },
+    "expected": {
+      "states": {
+        "level-up#trade": {
+          "options": {
+            "twin-trades:trade:smith": { "description": "You have level 2 in this trade." },
+            "twin-trades:trade:scout": { "description": "You have level 1 in this trade." }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "no choice opens before a trade rises",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "level-up",
+      "step": "growth",
+      "character": {
+        "systemId": "twin-trades",
+        "level": 3,
+        "values": {},
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+          "level-up@1#trade": { "entries": ["twin-trades:trade:smith"] }
+        },
+        "entries": [
+          { "id": "twin-trades:folk:hillfolk" },
+          { "id": "twin-trades:upbringing:mill" },
+          { "id": "twin-trades:trade:smith" }
+        ]
+      },
+      "kept": {
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+          "level-up@1#trade": { "entries": ["twin-trades:trade:smith"] }
+        },
+        "entries": ["twin-trades:folk:hillfolk", "twin-trades:upbringing:mill", "twin-trades:trade:smith"]
+      }
+    },
+    "expected": { "choices": [] }
+  },
+  {
+    "name": "a second trade opens its craft and its first lesson",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "level-up",
+      "step": "growth",
+      "character": {
+        "systemId": "twin-trades",
+        "level": 2,
+        "values": {},
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+          "level-up#trade": { "entries": ["twin-trades:trade:scout"] }
+        },
+        "entries": [
+          { "id": "twin-trades:folk:hillfolk" },
+          { "id": "twin-trades:upbringing:mill" },
+          { "id": "twin-trades:trade:smith" }
+        ]
+      },
+      "kept": {
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] }
+        },
+        "entries": ["twin-trades:folk:hillfolk", "twin-trades:upbringing:mill", "twin-trades:trade:smith"]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "twin-trades:trade:scout#lesson",
+          "choice": {
+            "id": "lesson",
+            "type": "pick",
+            "label": { "en": "First lesson", "de": "Erste Lektion" },
+            "count": 1,
+            "description": {
+              "en": "What the people of this trade teach someone who already has another one.",
+              "de": "Was die Leute dieses Handwerks jemandem beibringen, der schon ein anderes hat."
+            },
+            "options": [
+              { "id": "birds", "label": { "en": "Listen to the birds", "de": "Den Vögeln lauschen" } },
+              { "id": "stars", "label": { "en": "Follow the stars", "de": "Den Sternen folgen" } }
+            ]
+          }
+        },
+        {
+          "key": "twin-trades:trade:scout#craft",
+          "choice": {
+            "id": "craft",
+            "type": "pick",
+            "label": { "en": "Craft", "de": "Fertigkeit" },
+            "count": 1,
+            "from": { "types": ["craft"], "tags": ["scout"] }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "the path opens at level 3 of the trade, not of the character",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "level-up",
+      "step": "growth",
+      "character": {
+        "systemId": "twin-trades",
+        "level": 4,
+        "values": {},
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+          "level-up@1#trade": { "entries": ["twin-trades:trade:scout"] },
+          "twin-trades:trade:scout#lesson": { "options": ["stars"] },
+          "twin-trades:trade:scout#craft": { "entries": ["twin-trades:craft:snares"] },
+          "level-up@2#trade": { "entries": ["twin-trades:trade:smith"] },
+          "level-up#trade": { "entries": ["twin-trades:trade:smith"] }
+        },
+        "entries": [
+          { "id": "twin-trades:folk:hillfolk" },
+          { "id": "twin-trades:upbringing:mill" },
+          { "id": "twin-trades:trade:smith" },
+          { "id": "twin-trades:trade:scout" }
+        ]
+      },
+      "kept": {
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+          "level-up@1#trade": { "entries": ["twin-trades:trade:scout"] },
+          "twin-trades:trade:scout#lesson": { "options": ["stars"] },
+          "twin-trades:trade:scout#craft": { "entries": ["twin-trades:craft:snares"] },
+          "level-up@2#trade": { "entries": ["twin-trades:trade:smith"] }
+        },
+        "entries": [
+          "twin-trades:folk:hillfolk",
+          "twin-trades:upbringing:mill",
+          "twin-trades:trade:smith",
+          "twin-trades:trade:scout"
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "twin-trades:trade:smith#path",
+          "choice": {
+            "id": "path",
+            "type": "pick",
+            "label": { "en": "Path", "de": "Pfad" },
+            "count": 1,
+            "from": { "types": ["path"], "tags": ["smith"] }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "the creation asks for a trade",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "trade",
+      "character": {
+        "systemId": "twin-trades",
+        "level": 1,
+        "values": {},
+        "choices": {},
+        "entries": [{ "id": "twin-trades:folk:lakefolk" }]
+      }
+    },
+    "expected": [{ "code": "missing-trade", "message": "Choose a trade." }]
+  },
+  {
+    "name": "the level-up asks which trade rises",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "level-up",
+      "step": "trade",
+      "character": {
+        "systemId": "twin-trades",
+        "level": 2,
+        "values": {},
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] }
+        },
+        "entries": [
+          { "id": "twin-trades:folk:hillfolk" },
+          { "id": "twin-trades:upbringing:mill" },
+          { "id": "twin-trades:trade:smith" }
+        ]
+      },
+      "kept": {
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] }
+        },
+        "entries": ["twin-trades:folk:hillfolk", "twin-trades:upbringing:mill", "twin-trades:trade:smith"]
+      }
+    },
+    "expected": [{ "code": "missing-trade", "message": "Choose a trade.", "choice": "level-up#trade" }]
+  },
+  {
+    "name": "names the choice of the second trade that is still open",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "level-up",
+      "step": "growth",
+      "character": {
+        "systemId": "twin-trades",
+        "level": 2,
+        "values": {},
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+          "level-up#trade": { "entries": ["twin-trades:trade:scout"] },
+          "twin-trades:trade:scout#craft": { "entries": ["twin-trades:craft:snares"] }
+        },
+        "entries": [
+          { "id": "twin-trades:folk:hillfolk" },
+          { "id": "twin-trades:upbringing:mill" },
+          { "id": "twin-trades:trade:smith" }
+        ]
+      },
+      "kept": {
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] }
+        },
+        "entries": ["twin-trades:folk:hillfolk", "twin-trades:upbringing:mill", "twin-trades:trade:smith"]
+      }
+    },
+    "expected": [
+      { "code": "open-choice", "choice": "twin-trades:trade:scout#lesson", "message": "Choose as many as asked." }
+    ]
+  }
+]

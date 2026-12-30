@@ -1271,7 +1271,7 @@ export interface SheetField {
    */
   edit?: 'override' | 'play';
   /**
-   * Widgets number, stat, resource and text: writes the sign of a number, such as +2, on the sheet, in its overviews and in print. Since API 1.50.
+   * Widgets number, stat, resource and text: writes the sign of a number, such as +2, on the sheet, in its overviews and in print. Since API 1.51.
    */
   signed?: boolean;
   action?: Roll;
@@ -1497,15 +1497,25 @@ export interface SheetRest {
    * @minItems 1
    */
   lowersConditions?: EntryId[];
+  spend?: RestSpend;
   /**
-   * Dice the player can spend: each die of the resource restores its roll plus the bonus, at least 1.
+   * Kinds of dice the player can spend, each with a resource of its own. Never together with spend, which is the short form for one kind. Since API 1.50.
+   *
+   * @minItems 1
    */
-  spend?: {
-    resource: ValueKey;
-    restores: ValueKey;
-    sides: ValueKey;
-    bonus: ValueKey;
-  };
+  spends?: RestSpend[];
+}
+/**
+ * Dice of one kind that the player can spend: each die of the resource restores its roll plus the bonus, at least 1.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RestSpend".
+ */
+export interface RestSpend {
+  resource: ValueKey;
+  restores: ValueKey;
+  sides: ValueKey;
+  bonus: ValueKey;
 }
 /**
  * Places sections of this sheet in the header above all others. Each place names the id of a section. A section in the header ignores its area, cannot be on a tab and takes one place only. API 1.20.
@@ -1620,6 +1630,37 @@ export interface Workflow {
    * @minItems 1
    */
   preview?: Slug[];
+  /**
+   * Gives some entries, such as classes, a level of their own. A choice of this workflow decides which of them rises. The level is counted from the choices and never stored, the first entry also has every level without a pick. What an entry gives has the level of that entry. Only on one workflow of the kind advance. Since API 1.50.
+   */
+  entryLevels?: {
+    /**
+     * Id of the choice of this workflow that picks exactly one entry, the one that rises.
+     */
+    choice: string;
+    entries: EntryFilter;
+    /**
+     * What every such entry except the first one leaves out, also in the steps of its progression, and gives instead.
+     */
+    later?: {
+      /**
+       * Roles whose granted entries and whose picks are left out.
+       *
+       * @minItems 1
+       */
+      withoutRoles?: Slug[];
+      /**
+       * Ids of choices that are left out.
+       *
+       * @minItems 1
+       */
+      withoutChoices?: Slug[];
+      /**
+       * Field in the data of the entry with the grants and choices that it gives instead.
+       */
+      data?: string;
+    };
+  };
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema

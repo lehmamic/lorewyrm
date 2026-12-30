@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { characterEntryIds, matchesFilter, openChoices, traceEntries } from './character-entries.ts';
-import type { CharacterDraft, Entry, EntryFilter } from './v1/schema-types.ts';
+import { characterEntryIds, openChoices, traceEntries } from './character-entries.ts';
+import { matchesFilter } from './entry-filter.ts';
+import { entryLevelsOf } from './entry-levels.ts';
+import type { CharacterDraft, Entry, EntryFilter, Workflow } from './v1/schema-types.ts';
 
 type FilterCase = { name: string; entry: Omit<Entry, 'name'>; filter: EntryFilter; matches: boolean };
 
@@ -20,8 +22,10 @@ const openChoiceCases = JSON.parse(
 type TraceCase = {
   name: string;
   entries: Entry[];
+  workflows?: Workflow[];
   character: CharacterDraft;
-  expected: { id: string; known: boolean; sources: object[]; choices: string[] }[];
+  expected: { id: string; known: boolean; level: number; sources: object[]; choices: string[] }[];
+  openChoices?: string[];
 };
 
 const traceCases = JSON.parse(
@@ -286,16 +290,22 @@ describe('the step an entry comes from', () => {
 });
 
 describe('traceEntries of the shared cases', () => {
-  it.each(traceCases)('$name', ({ entries: known, character, expected }) => {
-    const traced = traceEntries(character, (id) => known.find((entry) => entry.id === id) ?? null);
+  it.each(traceCases)('$name', ({ entries: known, workflows, character, expected, openChoices: open }) => {
+    const find = (id: string) => known.find((entry) => entry.id === id || entry.replaces?.includes(id)) ?? null;
+    const levels = entryLevelsOf({ workflows });
+    const traced = traceEntries(character, find, levels);
 
     expect(
-      traced.map(({ id, entry, sources, choices }) => ({
+      traced.map(({ id, entry, level, sources, choices }) => ({
         id,
         known: entry !== null,
+        level,
         sources: sources.map(({ from, root, role }) => ({ from, root, ...(role !== undefined && { role }) })),
         choices: choices.map(({ key }) => key),
       })),
     ).toEqual(expected);
+    if (open) {
+      expect(openChoices(character, find, levels).map(({ key }) => key)).toEqual(open);
+    }
   });
 });

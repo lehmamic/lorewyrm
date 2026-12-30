@@ -1,11 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { type CharacterDraft, choiceKey, type FindEntry, type PluginPack, traceEntries } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, choiceKey, type PluginPack } from '@lorewyrm/plugin-api';
 
 import { useFindAddition } from '../../characters/additions-context';
 import { featureOf } from '../../features/chosen-lists';
 import { type FeatureOfChoice, type Origin, originsOf, type RoleFilter } from '../../features/feature-groups';
 import type { OfferedChoice } from '../../features/offered-choices';
+import { traceEntries } from '../../rule-engine/character-entries';
+import type { PackFind } from '../../rule-engine/pack-find';
 import { valueLabel } from '../../rule-engine/value-label';
 import type { WidgetProps } from '../widgets/widget-props';
 
@@ -27,7 +29,7 @@ export function featuresOfOfferedChoices(
   pack: PluginPack,
   offered: readonly OfferedChoice[],
   selections: CharacterDraft['choices'],
-  find: FindEntry,
+  find: PackFind,
 ): FeatureOfChoice {
   const featureInPack = featuresOfWorkflowChoices(pack);
   return (key) => {

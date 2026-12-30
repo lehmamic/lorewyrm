@@ -9,7 +9,7 @@ system that names kinds of hazards shows any of this.
 - `hazard-add` adds entries of the hazard kinds only, removes them and undoes that.
 - `hazard-prepare` keeps number, note, fixed initiative and level range.
 - `hazard-values` shows text, values and rolls for the level that counts.
-- `hazard-fight` lists them in the fight with note, rolls and the hit points of each copy.
+- `hazard-fight` lists them in the fight with note, rolls and the hit points of each copy, whose maximum can be changed.
 - `hazard-initiative` keeps a hazard without initiative out of the order, takes it in and out again.
 - `hazard-late` adds what the encounter got after the start.
 - `hazard-rights` shows a player nothing of this.
@@ -123,8 +123,12 @@ see in region "Hazards and objects" button /^Roll Throw/
 fill spinbutton "Damage or healing for Stone slinger 1" "6"
 click button "Damage Stone slinger 1"
 settle
-graphql { node(id: "<climb>") { ... on Session { run { fights { fighters { name damage maximumHitPoints initiative hazardId } } } } } }
-answer /"name": "Stone slinger 1",\s+"damage": 6,\s+"maximumHitPoints": 40,\s+"initiative": null/
+graphql { node(id: "<climb>") { ... on Session { run { fights { fighters { name number damage maximumHitPoints initiative hazardId } } } } } }
+answer /"name": "Stone slinger",\s+"number": 1,\s+"damage": 6,\s+"maximumHitPoints": 40,\s+"initiative": null/
+click button "Change the maximum of Stone slinger 2"
+fill spinbutton "Maximum hit points of Stone slinger 2" "25"
+click button "Set the maximum of Stone slinger 2"
+see in list "Copies of Stone slinger" text "25 of 25"
 axe main
 shot fight
 ```
@@ -210,7 +214,7 @@ graphql mutation { deleteWorld(input: { id: "<gorge>" }) { errors { ... on Error
 
 ## Gotchas
 
-- The campaign has no character, so a trap that follows the group counts its lowest level range.
+- The campaign has no character, so a trap that follows the party counts its lowest level range.
 - Names of hazards are saved as they were added, so they stay English in German.
-- Not driven: a group of characters that sets the range, a rule system without hazard kinds, a retired content pack and an agent in the Studio.
+- Not driven: a party that sets the range, a rule system without hazard kinds, a retired content pack and an agent in the Studio.
   Tests of the app cover the first three.

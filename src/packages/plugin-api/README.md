@@ -699,7 +699,7 @@ Who checks what:
 
 ## Crafting
 
-Players make items of the compendium while playing. API `1.51` adds it, so name it in `manifest.json`. The app knows no rule for it: without
+Players make items of the compendium while playing. API `1.52` adds it, so name it in `manifest.json`. The app knows no rule for it: without
 `crafting` in the pack it shows nothing.
 
 The pack declares which entries the app asks about and which coins pay for the material:
@@ -1392,6 +1392,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.51.x` describes API `1.51`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.52.x` describes API `1.52`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

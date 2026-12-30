@@ -1067,7 +1067,7 @@
         },
         "notes": { "description": "Markdown.", "type": "string", "maxLength": 50000 },
         "crafting": {
-          "description": "Work on items that is running, by an id that is unique within the character. Since API 1.51.",
+          "description": "Work on items that is running, by an id that is unique within the character. Since API 1.52.",
           "type": "object",
           "propertyNames": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 200 },
           "additionalProperties": { "$ref": "#/$defs/CraftingWork" },
@@ -3075,7 +3075,7 @@
       "additionalProperties": { "$ref": "#/$defs/OptionDescription" }
     },
     "Crafting": {
-      "description": "Lets characters make items of the compendium while playing. Without it the app shows nothing about crafting. Since API 1.51.",
+      "description": "Lets characters make items of the compendium while playing. Without it the app shows nothing about crafting. Since API 1.52.",
       "type": "object",
       "additionalProperties": false,
       "required": ["entries", "currencies"],
@@ -3091,7 +3091,7 @@
       }
     },
     "CraftingCurrency": {
-      "description": "A coin that pays for material. Its key is the value of the character that counts these coins, tracked while playing. Since API 1.51.",
+      "description": "A coin that pays for material. Its key is the value of the character that counts these coins, tracked while playing. Since API 1.52.",
       "type": "object",
       "additionalProperties": false,
       "required": ["key", "label", "value"],
@@ -3107,7 +3107,7 @@
       }
     },
     "CraftingPrice": {
-      "description": "Coins of one currency of the crafting. Since API 1.51.",
+      "description": "Coins of one currency of the crafting. Since API 1.52.",
       "type": "object",
       "additionalProperties": false,
       "required": ["amount", "currency"],
@@ -3117,7 +3117,7 @@
       }
     },
     "CraftingRequest": {
-      "description": "The entries the app wants to know about for one character. Since API 1.51.",
+      "description": "The entries the app wants to know about for one character. Since API 1.52.",
       "type": "object",
       "additionalProperties": false,
       "required": ["character", "entries"],
@@ -3133,13 +3133,13 @@
       }
     },
     "CraftingRecipes": {
-      "description": "How the character makes the asked entries. An entry that is missing cannot be crafted. Since API 1.51.",
+      "description": "How the character makes the asked entries. An entry that is missing cannot be crafted. Since API 1.52.",
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/EntryId" },
       "additionalProperties": { "$ref": "#/$defs/CraftingRecipe" }
     },
     "CraftingRecipe": {
-      "description": "What it takes to make one entry. Since API 1.51.",
+      "description": "What it takes to make one entry. Since API 1.52.",
       "type": "object",
       "additionalProperties": false,
       "required": ["cost", "days"],
@@ -3168,7 +3168,7 @@
       }
     },
     "CraftingRequirement": {
-      "description": "One thing a recipe asks for. Since API 1.51.",
+      "description": "One thing a recipe asks for. Since API 1.52.",
       "type": "object",
       "additionalProperties": false,
       "required": ["text", "met"],
@@ -3178,7 +3178,7 @@
       }
     },
     "CraftingHelpers": {
-      "description": "How others shorten the work. Since API 1.51.",
+      "description": "How others shorten the work. Since API 1.52.",
       "type": "object",
       "additionalProperties": false,
       "required": ["pace"],
@@ -3199,7 +3199,7 @@
       }
     },
     "CraftingWork": {
-      "description": "Work on one item, a snapshot of its recipe: it goes on by its own terms when the rules answer differently later. Since API 1.51.",
+      "description": "Work on one item, a snapshot of its recipe: it goes on by its own terms when the rules answer differently later. Since API 1.52.",
       "type": "object",
       "additionalProperties": false,
       "required": ["entry", "cost", "days", "done"],

@@ -289,7 +289,7 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
     }
 
     [Fact]
-    public async Task ListsWhenTheDeletedOnesOfTheGivenSessionsWereDeleted()
+    public async Task TellsWhichOfTheGivenSessionsAreDeletedAndLeavesOutThePurgedOnes()
     {
         var repository = await CreateAsync();
         var (live, deleted, other) = (Create(CampaignId.New()), Create(CampaignId.New()), Create(CampaignId.New()));
@@ -300,9 +300,11 @@ public sealed class MongoSessionRepositoryTests(MongoFixture mongo) : IClassFixt
             await repository.AddAsync(session, Token);
         }
 
-        var deletion = Assert.Single(await repository.ListDeletionsAsync([live.Id, deleted.Id], Token));
+        var deletions = await repository.FindDeletionsAsync([live.Id, deleted.Id, SessionId.New()], Token);
 
-        Assert.Equal((deleted.Id, Now), (deletion.Key, deletion.Value));
+        Assert.Equal(2, deletions.Count);
+        Assert.Null(deletions[live.Id]);
+        Assert.Equal(Now, deletions[deleted.Id]);
     }
 
     [Fact]

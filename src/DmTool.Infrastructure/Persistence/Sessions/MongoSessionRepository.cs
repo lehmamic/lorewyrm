@@ -54,15 +54,15 @@ internal sealed class MongoSessionRepository(IMongoDatabase database) : ISession
         return [.. documents.Select(document => document.ToSession())];
     }
 
-    public async Task<IReadOnlyDictionary<SessionId, Instant>> ListDeletionsAsync(
+    public async Task<IReadOnlyDictionary<SessionId, Instant?>> FindDeletionsAsync(
         IReadOnlyCollection<SessionId> ids, CancellationToken cancellationToken)
     {
         var deletions = await _sessions
-            .Find(session => ids.Contains(session.Id) && session.DeletedAt != null)
+            .Find(session => ids.Contains(session.Id))
             .Project(session => new { session.Id, session.DeletedAt })
             .ToListAsync(cancellationToken);
 
-        return deletions.ToDictionary(deletion => deletion.Id, deletion => deletion.DeletedAt!.Value);
+        return deletions.ToDictionary(deletion => deletion.Id, deletion => deletion.DeletedAt);
     }
 
     public Task AddAsync(Session session, CancellationToken cancellationToken) =>

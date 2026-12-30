@@ -220,6 +220,17 @@ public sealed class DeletedSessionNotificationsTests
     }
 
     [Fact]
+    public async Task ASessionThatIsPurgedAfterItsDeletionDoesNotReturnToTheCounts()
+    {
+        var session = await CreateAsync(Friday);
+        Pass(Quiet);
+        await DeleteAsync(session);
+        _context.Sessions.Purge(session);
+
+        await AssertBellAsync(_mira, unread: 0);
+    }
+
+    [Fact]
     public async Task CountsLikeTheListWhenOtherSessionsHaveNews()
     {
         var deleted = await CreateAsync(Friday);

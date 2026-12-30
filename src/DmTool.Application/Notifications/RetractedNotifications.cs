@@ -17,10 +17,16 @@ public sealed class RetractedNotifications(
     public async Task<IReadOnlyList<NotificationId>> ListMineAsync(CancellationToken cancellationToken)
     {
         var bySession = (await notifications.ListForSessionsAsync(currentUser.Id, cancellationToken))
-            .ToLookup(notification => notification.SessionId!.Value);
-        var deletions = await sessions.ListDeletionsAsync([.. bySession.Select(news => news.Key)], cancellationToken);
+            .GroupBy(notification => notification.SessionId!.Value)
+            .ToDictionary(news => news.Key, news => news.ToArray());
+        var deletions = await sessions.FindDeletionsAsync(bySession.Keys, cancellationToken);
 
-        return [.. deletions.SelectMany(deletion => RetractedBy(deletion.Value, [.. bySession[deletion.Key]]))];
+        return
+        [
+            .. bySession.SelectMany(news => deletions.TryGetValue(news.Key, out var deletion)
+                ? deletion is { } deletedAt ? RetractedBy(deletedAt, news.Value) : []
+                : news.Value.Select(notification => notification.Id)),
+        ];
     }
 
     private IEnumerable<NotificationId> RetractedBy(Instant deletedAt, IReadOnlyList<Notification> news)

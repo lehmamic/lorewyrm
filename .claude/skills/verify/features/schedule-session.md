@@ -247,6 +247,7 @@ see in dialog "Notifications" button /^Calendar night takes place on/
 gone in dialog "Notifications" button /^Calendar night on .* is cancelled/
 gone in dialog "Notifications" button /Hasty night/
 shot notifications-restored
+settle
 graphql { notificationCenter { totalCount unreadCount notifications { kind session { title } } } }
 answer /"totalCount":\s*1,\s*"unreadCount":\s*0/
 lacks "Hasty night"

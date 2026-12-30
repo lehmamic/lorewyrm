@@ -18,8 +18,8 @@ public interface ISessionRepository
 
     Task<IReadOnlyList<Session>> ListByGuestWorldAsync(WorldId worldId, CancellationToken cancellationToken);
 
-    // Only those of the sessions that are deleted
-    Task<IReadOnlyDictionary<SessionId, Instant>> ListDeletionsAsync(
+    // Null for a live session. One that is missing was purged some time after its deletion
+    Task<IReadOnlyDictionary<SessionId, Instant?>> FindDeletionsAsync(
         IReadOnlyCollection<SessionId> ids, CancellationToken cancellationToken);
 
     Task AddAsync(Session session, CancellationToken cancellationToken);

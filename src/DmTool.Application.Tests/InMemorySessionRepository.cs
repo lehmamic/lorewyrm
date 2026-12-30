@@ -24,6 +24,8 @@ internal sealed class InMemorySessionRepository : ISessionRepository
         return session;
     }
 
+    public void Purge(SessionId id) => _sessions.Remove(id);
+
     public Session Stored(SessionId id) => _sessions[id];
 
     public Task<Session?> FindByIdAsync(SessionId id, CancellationToken cancellationToken) =>
@@ -51,11 +53,11 @@ internal sealed class InMemorySessionRepository : ISessionRepository
     public Task<IReadOnlyList<Session>> ListByGuestWorldAsync(WorldId worldId, CancellationToken cancellationToken) =>
         Find(session => !session.IsDeleted && session.Plan.Value.GuestWorldId == worldId);
 
-    public Task<IReadOnlyDictionary<SessionId, Instant>> ListDeletionsAsync(
+    public Task<IReadOnlyDictionary<SessionId, Instant?>> FindDeletionsAsync(
         IReadOnlyCollection<SessionId> ids, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyDictionary<SessionId, Instant>>(_sessions.Values
-            .Where(session => ids.Contains(session.Id) && session.IsDeleted)
-            .ToDictionary(session => session.Id, session => session.DeletedAt!.Value));
+        Task.FromResult<IReadOnlyDictionary<SessionId, Instant?>>(_sessions.Values
+            .Where(session => ids.Contains(session.Id))
+            .ToDictionary(session => session.Id, session => session.DeletedAt));
 
     public Task AddAsync(Session session, CancellationToken cancellationToken)
     {

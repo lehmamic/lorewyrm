@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using DmTool.Infrastructure.Mail;
 using DmTool.Infrastructure.Persistence.Mail;
+using DmTool.Infrastructure.Persistence.Sessions;
 using DmTool.IntegrationTests.RulePlugins;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -54,6 +55,23 @@ public sealed partial class NotificationCenterApiTests(ImmediateMailApi factory)
         Assert.Equivalent(
             rest, Ids(await MutateAsync(guest, "restoreNotifications", new { ids = rest }, "notificationIds")), strict: true);
         Assert.Equal((2, 0), Counts(await CenterAsync(guest)));
+    }
+
+    [Fact]
+    public async Task ASessionThatIsPurgedAfterItsDeletionIsNeitherListedNorCounted()
+    {
+        var (host, guest, _, campaignId) = await StartAsync();
+        var deleted = await CreateSessionAsync(host, campaignId, "Purged");
+        await CreateSessionAsync(host, campaignId, "Kept");
+        await MutateAsync(host, "deleteSession", new { id = deleted }, "id");
+        Assert.Equal((2, 2), Counts(await CenterAsync(guest)));
+
+        await factory.Database.GetCollection<SessionDocument>(SessionDocument.CollectionName)
+            .DeleteOneAsync(session => session.Title == "Purged", Token);
+
+        var center = await CenterAsync(guest);
+        Assert.Equal(["SESSION_CREATED"], Kinds(center));
+        Assert.Equal((1, 1), Counts(center));
     }
 
     [Fact]

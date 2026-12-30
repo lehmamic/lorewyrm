@@ -407,6 +407,9 @@ type Mutation {
     @cost(weight: "10")
   changeEncounterCombatants(input: ChangeEncounterCombatantsInput!): ChangeEncounterCombatantsPayload!
     @cost(weight: "10")
+  "Replaces all hazards of an encounter."
+  changeEncounterHazards(input: ChangeEncounterHazardsInput!): ChangeEncounterHazardsPayload!
+    @cost(weight: "10")
   "Adds and removes loot of one combatant, so that changes made meanwhile stay. Takes out the last item equal to each one in `remove` (entry or text, count and carriers), then appends `add`."
   changeCombatantLoot(input: ChangeCombatantLootInput!): ChangeCombatantLootPayload!
     @cost(weight: "10")
@@ -1030,6 +1033,11 @@ type ChangeEncounterCombatantsPayload {
   errors: [ChangeEncounterCombatantsError!]
 }
 
+type ChangeEncounterHazardsPayload {
+  encounter: Encounter
+  errors: [ChangeEncounterHazardsError!]
+}
+
 type ChangeEncounterParticipantsPayload {
   encounter: Encounter
   errors: [ChangeEncounterParticipantsError!]
@@ -1605,6 +1613,8 @@ type Encounter implements Node {
   updatedAt: DateTime
   "The scenes it belongs to, without deleted ones."
   scenes: [EncounterScene!]!
+  "Traps, hazards and objects without a stat block. They do not count towards the difficulty."
+  hazards: [Hazard!]!
 }
 
 type EncounterCharacter {
@@ -1721,6 +1731,8 @@ type Fighter {
   npcId: ID
   "What the stat block of an NPC without a character sheet says, whatever maximum the game master has set. Null for every other fighter."
   statblockMaximumHitPoints: Int
+  "The hazard of the encounter, null for every other fighter. Without an initiative it is not in the turn order."
+  hazardId: ID
   "The avatar of the character. Null without a character or without access to it."
   avatarImageId: String @cost(weight: "10")
   "The NPC the fighter is. Without a character sheet, its vitals are those of the fighter. Null for every other fighter, a deleted NPC and without access to it."
@@ -1735,6 +1747,19 @@ type FighterCondition {
 type FixSessionDatePayload {
   session: Session
   errors: [FixSessionDateError!]
+}
+
+"A compendium entry without a stat block in an encounter, such as a trap or a siege weapon."
+type Hazard {
+  id: ID!
+  name: String!
+  entryId: String!
+  quantity: Int!
+  note: String
+  "The fixed initiative, null while it is not in the initiative."
+  initiative: Int
+  "The level the game master chose, null leaves it to the rule system."
+  level: Int
 }
 
 type Invitation {
@@ -3020,6 +3045,8 @@ union ChangeCombatantLootError = ValidationError
 
 union ChangeEncounterCombatantsError = ValidationError
 
+union ChangeEncounterHazardsError = ValidationError
+
 union ChangeEncounterParticipantsError = ValidationError
 
 union ChangeNpcLootError = ValidationError
@@ -3287,6 +3314,8 @@ input AddSessionFightersInput {
   characterIds: [ID!]!
   combatants: [CombatantInput!]!
   locale: String! = "en"
+  "Hazards of the encounter whose missing copies join, and removed ones come back."
+  hazardIds: [ID!]
 }
 
 input AddSessionLogInput {
@@ -3443,6 +3472,11 @@ input ChangeCombatantLootInput {
 input ChangeEncounterCombatantsInput {
   id: ID!
   combatants: [CombatantInput!]!
+}
+
+input ChangeEncounterHazardsInput {
+  id: ID!
+  hazards: [HazardInput!]!
 }
 
 input ChangeEncounterParticipantsInput {
@@ -3618,6 +3652,7 @@ input CreateEncounterInput {
   combatants: [CombatantInput!]
   "Null lets every active character take part."
   participantIds: [ID!]
+  hazards: [HazardInput!]
 }
 
 input CreateSessionInput {
@@ -3760,6 +3795,16 @@ input FightSelectionInput {
 input FixSessionDateInput {
   id: ID!
   proposalId: ID!
+}
+
+input HazardInput {
+  id: ID
+  name: String!
+  entryId: String!
+  quantity: Int!
+  note: String
+  initiative: Int
+  level: Int
 }
 
 input InviteeInput {

@@ -11,4 +11,5 @@ public sealed record AddSessionFightersCommand(
     EncounterId EncounterId,
     IReadOnlyList<CharacterId> CharacterIds,
     IReadOnlyList<CombatantData> Combatants,
-    string Locale = "en") : ICommand<SessionResponse>;
+    string Locale = "en",
+    IReadOnlyList<HazardId>? HazardIds = null) : ICommand<SessionResponse>;

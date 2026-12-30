@@ -41,6 +41,8 @@ internal static partial class SessionMapper
         this SessionFight fight, IReadOnlyList<FighterResponse> fighters, IReadOnlyList<FighterResponse> removedFighters);
 
     [MapperIgnoreSource(nameof(Fighter.LiveNpcId))]
+    [MapperIgnoreSource(nameof(Fighter.IsWaiting))]
+    [MapperIgnoreSource(nameof(Fighter.TakesTurns))]
     [MapperIgnoreSource(nameof(Fighter.Name))]
     [MapperIgnoreSource(nameof(Fighter.MaximumHitPoints))]
     [MapperIgnoreSource(nameof(Fighter.OverriddenMaximumHitPoints))]
@@ -71,6 +73,8 @@ internal static partial class SessionMapper
     private static string MapEntryId(CompendiumEntryId id) => id.Value;
 
     private static Guid MapStatblockId(StatblockId id) => id.Value;
+
+    private static Guid MapHazardId(HazardId id) => id.Value;
 
     private static Guid MapArticleId(ArticleId id) => id.Value;
 

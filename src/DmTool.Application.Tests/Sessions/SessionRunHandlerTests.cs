@@ -54,6 +54,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         {
           "entries": [],
           "statblock": { "entryTypes": ["monster"], "fields": [] },
+          "hazards": { "entryTypes": ["snare", "weather"], "hitPoints": "frame.hitPoints" },
           "initiative": { "dice": "1d20", "value": "initiative", "hitPoints": "hitPoints", "roll": "initiative" }
         }
         """;
@@ -67,6 +68,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     private readonly World _world;
     private readonly Campaign _campaign;
     private readonly Session _session;
+    private int _hazards;
 
     public SessionRunHandlerTests()
     {
@@ -79,6 +81,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         _context.SourceAccess.UnlockedBooks.Add("sample-book");
         _session = _sessions.Seed(Session.Create(_campaign.Id, "Session 1", null, WorldFactory.CreatedAt));
         Answer(PluginOperation.ReadStatblock, "{}");
+        Answer(PluginOperation.Hazard, "{}");
         Answer(
             PluginOperation.DescribeStatblock,
             """{"summary":"CR 1","facts":[],"scores":[],"sections":[],"values":{"initiative":2,"hitPoints":18}}""");
@@ -130,6 +133,128 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
         {
             await Assert.ThrowsAsync<ResourceNotFoundException>(command);
         }
+    }
+
+    [Fact]
+    public async Task HazardsJoinTheFightWithHitPointsAndTheirFixedInitiative()
+    {
+        Add(CharacterFactory.InCampaign(_campaign.Id, "Mira", level: 6));
+        var engine = Hazard("snare", quantity: 2, initiative: 20);
+        var weather = Hazard("weather", data: """{"frame":{}}""");
+
+        var started = await StartAsync(Trapped(engine, weather).Id);
+
+        var fighters = Assert.Single(started.Run!.Fights).Fighters.Where(fighter => fighter.HazardId is not null).ToList();
+        Assert.Equal(
+            [
+                ("snare", 1, FighterSide.Enemy, (int?)20, (int?)40, (Guid?)engine.Id.Value, engine.EntryId.Value),
+                ("snare", 2, FighterSide.Enemy, 20, 40, engine.Id.Value, engine.EntryId.Value),
+                ("weather", 1, FighterSide.Enemy, null, null, weather.Id.Value, weather.EntryId.Value),
+            ],
+            fighters.Select(fighter => (
+                fighter.Name, fighter.Number, fighter.Side, fighter.Initiative, fighter.MaximumHitPoints, fighter.HazardId,
+                fighter.EntryId!)));
+    }
+
+    [Fact]
+    public async Task TheHookSettlesTheHitPointsForTheLevelsInTheFight()
+    {
+        var mira = Add(CharacterFactory.InCampaign(_campaign.Id, "Mira", level: 6));
+        Answer(PluginOperation.Hazard, """{"data":{"frame":{"hitPoints":55}}}""");
+        var encounter = Trapped();
+        await StartAsync(encounter.Id);
+        var engine = Hazard("snare", level: 5);
+        Retrap(encounter, engine);
+
+        var added = await AddHazardsAsync(encounter.Id, engine.Id);
+
+        Assert.Equal(55, Assert.Single(added.Run!.Fights).Fighters.Single(fighter => fighter.HazardId is not null).MaximumHitPoints);
+        var request = _engine.ReceivedCalls()
+            .Select(call => call.GetArguments())
+            .Where(arguments => arguments is [_, _, PluginOperation.Hazard, ..])
+            .Select(arguments => (JsonElement)arguments[3]!)
+            .Last();
+        Assert.Equal((5, 6), (
+            request.GetProperty("level").GetInt32(), request.GetProperty("party")[0].GetProperty("level").GetInt32()));
+        Assert.Contains(mira.Id.Value, added.Run.Fights[0].Fighters.Select(fighter => fighter.CharacterId ?? Guid.Empty));
+    }
+
+    [Fact]
+    public async Task AHazardWhoseHookFailsHasNoHitPoints()
+    {
+        _engine.InvokeAsync(
+                Arg.Any<RulePluginScript>(), Arg.Any<IRuleEntrySource>(), PluginOperation.Hazard,
+                Arg.Any<JsonElement>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(call => new RuleEngineException(
+                RuleEngineFailure.ScriptError, call.Arg<RulePluginScript>(), PluginOperation.Hazard, "boom"));
+
+        var started = await StartAsync(Trapped(Hazard("snare")).Id);
+
+        Assert.Null(Assert.Single(Assert.Single(started.Run!.Fights).Fighters).MaximumHitPoints);
+    }
+
+    [Fact]
+    public async Task AWaitingHazardNeitherGetsNorBlocksATurn()
+    {
+        Add(CharacterFactory.InCampaign(_campaign.Id, "Mira"));
+        var id = Trapped(Hazard("snare")).Id;
+        await StartAsync(id);
+        var hazard = Fight.Fighters.Single(fighter => fighter.HazardId is not null);
+        var mira = Fight.Fighters.Single(fighter => fighter.CharacterId is not null);
+        Task<SessionResponse> Run(FighterId? active, bool isMiraOut = false, int? initiative = null) =>
+            HandleAsync(
+                new ChangeSessionFightCommandHandler(Editor, Conditions, FightVitals, _context.Policy),
+                new ChangeSessionFightCommand(
+                    _session.Id,
+                    id,
+                    1,
+                    active,
+                    [
+                        new FighterData(mira.Id, 10, null, 0, [], isMiraOut),
+                        new FighterData(hazard.Id, initiative, hazard.MaximumHitPoints, 0, [], IsOut: false),
+                    ]));
+
+        await Assert.ThrowsAsync<DomainException>(() => Run(hazard.Id));
+        await Run(mira.Id);
+        await Run(null, isMiraOut: true);
+        await Run(hazard.Id, isMiraOut: true, initiative: 15);
+        await Assert.ThrowsAsync<DomainException>(() => Run(null, isMiraOut: true, initiative: 15));
+        Assert.Equal(15, Fight.Fighters.Single(fighter => fighter.HazardId is not null).Initiative);
+    }
+
+    [Fact]
+    public async Task StartingAgainOrWithASelectionBringsEveryHazardOnce()
+    {
+        var id = Trapped(Hazard("snare", quantity: 2)).Id;
+
+        await StartAsync(id);
+        await StartAsync(id);
+        Assert.Equal(2, Fight.Fighters.Count);
+
+        await EndAsync(id);
+        await StartAsync(id, Selection());
+        Assert.Equal(2, Fight.Fighters.Count);
+    }
+
+    [Fact]
+    public async Task AHazardAddedLaterJoinsAndARemovedOneComesBack()
+    {
+        var encounter = Trapped();
+        await StartAsync(encounter.Id);
+        var engine = Hazard("snare", quantity: 2, initiative: 12);
+        Retrap(encounter, engine);
+
+        await AddHazardsAsync(encounter.Id, engine.Id);
+        await AddHazardsAsync(encounter.Id, engine.Id);
+        Assert.Equal([(1, (int?)12), (2, 12)], Fight.Fighters.Select(fighter => (fighter.Number, fighter.Initiative)));
+
+        var removed = Fight.Fighters[0].Id;
+        await RemoveAsync(encounter.Id, [], removed);
+        await AddHazardsAsync(encounter.Id, engine.Id);
+
+        Assert.Equal([2, 1], Fight.Fighters.Select(fighter => fighter.Number));
+        Assert.Empty(Fight.Removed);
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => AddHazardsAsync(encounter.Id, HazardId.New()));
     }
 
     [Fact]
@@ -1231,6 +1356,37 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
     private ContenderLoader ContenderLoader => _context.ContenderLoader(_engine);
 
+    private HazardContenderLoader HazardLoader => _context.HazardContenderLoader(_engine);
+
+    private EncounterHazard Hazard(string type, int quantity = 1, int? initiative = null, int? level = null, string? data = null)
+    {
+        var id = $"dnd-2024:{type}:{type}-{++_hazards}";
+        _context.Compendium.Seed(Entry(id, name: Text(type), data: data ?? """{"frame":{"hitPoints":40}}"""));
+        return new EncounterHazard(
+            HazardId.New(), type, CompendiumEntryId.From(id), quantity, note: null, initiative, level);
+    }
+
+    private Encounter Trapped(params EncounterHazard[] hazards)
+    {
+        var encounter = Encounter.Create(_campaign.Id, "Ambush", [], null, WorldFactory.CreatedAt);
+        encounter.ChangeHazards(hazards, WorldFactory.CreatedAt);
+        _encounters.AddAsync(encounter, CancellationToken.None);
+        return encounter;
+    }
+
+    private void Retrap(Encounter encounter, params EncounterHazard[] hazards)
+    {
+        var stored = Stored(encounter);
+        stored.ChangeHazards(hazards, WorldFactory.CreatedAt);
+        _encounters.UpdateAsync(stored, CancellationToken.None);
+    }
+
+    private Task<SessionResponse> AddHazardsAsync(EncounterId id, params HazardId[] hazards) =>
+        HandleAsync(
+            new AddSessionFightersCommandHandler(
+                Editor, _context.Characters, _encounters, References, ContenderLoader, HazardLoader, _context.Policy),
+            new AddSessionFightersCommand(_session.Id, id, [], [], HazardIds: hazards));
+
     private EncounterReferences References =>
         new(
             _context.Articles,
@@ -1240,7 +1396,8 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
             new StatblockRules(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine)),
             _context.UsableEntries,
             _context.LootReferences,
-            _context.EntryReplacementCatalog);
+            _context.EntryReplacementCatalog,
+            _context.RulePluginSelection);
 
     private static FightSelectionData Selection(
         FightCharacterChoiceData[]? characters = null,
@@ -1255,7 +1412,8 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
 
     private Task<SessionResponse> AddAsync(EncounterId id, CharacterId[] characters, params CombatantData[] combatants) =>
         HandleAsync(
-            new AddSessionFightersCommandHandler(Editor, _context.Characters, References, ContenderLoader, _context.Policy),
+            new AddSessionFightersCommandHandler(
+                Editor, _context.Characters, _encounters, References, ContenderLoader, HazardLoader, _context.Policy),
             new AddSessionFightersCommand(_session.Id, id, characters, combatants));
 
     private Task<SessionResponse> RemoveAsync(EncounterId id, FighterData[] sent, params FighterId[] removed) =>
@@ -1267,7 +1425,7 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     private Task<SessionResponse> StartAsync(EncounterId id, FightSelectionData? selection = null) =>
         HandleAsync(
             new StartSessionFightCommandHandler(
-                Editor, _encounters, _context.Characters, References, ContenderLoader, _context.Policy),
+                Editor, _encounters, _context.Characters, References, ContenderLoader, HazardLoader, _context.Policy),
             new StartSessionFightCommand(_session.Id, id, Selection: selection));
 
     private Task<SessionResponse> ChangeAsync(EncounterId id, Func<FighterData, FighterData>? change = null) =>

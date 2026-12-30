@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using DmTool.Application.Encounters;
 using DmTool.Application.Encounters.Commands.ChangeEncounterCombatants;
+using DmTool.Application.Encounters.Commands.ChangeEncounterHazards;
 using DmTool.Application.Encounters.Commands.ChangeEncounterParticipants;
 using DmTool.Application.Encounters.Commands.CreateEncounter;
 using DmTool.Application.Encounters.Commands.DeleteEncounter;
@@ -80,6 +81,19 @@ public sealed class EncounterTools(IMediator mediator)
         CancellationToken cancellationToken) =>
         await McpErrors.TranslateAsync(() => mediator.Send(
             new ChangeEncounterCombatantsCommand(EncounterId.From(encounterId), combatants), cancellationToken));
+
+    [McpServerTool(Name = "change_encounter_hazards")]
+    [Description("Replaces all hazards of an encounter: compendium entries without a stat block, such as traps and siege weapons. Read the encounter first and pass the existing hazards complete, with their ids: a hazard you leave out is removed. They do not change the difficulty.")]
+    public async Task<EncounterResponse> ChangeEncounterHazards(
+        [Description("The id of the encounter (a UUID).")] Guid encounterId,
+        [Description(
+            "All hazards: id (leave it out for a new one), name, entryId (a compendium entry of a type that the rule system names as a hazard), "
+            + "quantity (1 to 50), note, initiative (a fixed value, leave it out to keep it out of the initiative) and level (only "
+            + "when the person asks for one).")]
+        IReadOnlyList<HazardData> hazards,
+        CancellationToken cancellationToken) =>
+        await McpErrors.TranslateAsync(() => mediator.Send(
+            new ChangeEncounterHazardsCommand(EncounterId.From(encounterId), hazards), cancellationToken));
 
     [McpServerTool(Name = "change_encounter_participants")]
     [Description("Replaces which characters take part in an encounter. Read the encounter first and pass every character that should stay, or leave characterIds out to follow all active characters.")]

@@ -248,6 +248,14 @@ internal sealed class HandlerContext
             CurrentUser,
             Clock);
 
+    public HazardContenderLoader HazardContenderLoader(IRuleEngine engine) =>
+        new(
+            RulePluginSelection,
+            CharacterRuleEngine(engine),
+            OpponentLoader(engine),
+            EntryReplacementCatalog,
+            NullLogger<HazardContenderLoader>.Instance);
+
     public ContenderLoader ContenderLoader(IRuleEngine engine) =>
         new(
             Characters,

@@ -126,15 +126,27 @@ describe('The core values of a stat block', () => {
 
   it.each([Locale.English, Locale.German])('are complete for every monster of the plugin in %s', (locale) => {
     const monsters = testEntries('dnd-2024').filter(({ type }) => type === 'monster');
-    const incomplete = monsters.filter(({ description }) => {
+    const read = monsters.map(({ id, description }) => {
       const { facts, body } = splitDescription(description![locale]!, { dropTables: true });
       const all = [...facts, ...factsBeforeHeading(body)];
-      const values = statblockCoreValues(dnd.pack, { facts: all }, localizeTo(locale));
-      return values.length !== 4 || values.some(({ value }) => !/^[+−–-]?\d+$/.test(value));
+      return {
+        id,
+        isSummoned: description![Locale.English]!.includes('**CR** None'),
+        values: statblockCoreValues(dnd.pack, { facts: all }, localizeTo(locale)),
+      };
     });
+    const incomplete = read.filter(
+      ({ values }) => values.length !== 4 || values.some(({ value }) => !/^[+−–-]?\d+$/.test(value)),
+    );
+    // The values of a summoned creature depend on who summons it, so they can be a text.
+    const summoned = read.filter(({ isSummoned }) => isSummoned);
 
     expect(monsters.length).toBeGreaterThan(300);
-    expect(incomplete.map(({ id }) => id)).toEqual([]);
+    expect(incomplete.filter(({ isSummoned }) => !isSummoned).map(({ id }) => id)).toEqual([]);
+    expect(summoned.length).toBeGreaterThan(0);
+    for (const { values } of summoned) {
+      expect(values.map(({ key }) => key)).toEqual(expect.arrayContaining(['hitPoints', 'armorClass']));
+    }
   });
 
   it('are labelled in the language of the app when the entry has another one', () => {

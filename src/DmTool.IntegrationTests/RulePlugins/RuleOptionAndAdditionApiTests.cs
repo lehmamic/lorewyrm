@@ -1,7 +1,10 @@
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using DmTool.IntegrationTests.Api;
 using DmTool.IntegrationTests.Compendium;
+using DmTool.IntegrationTests.Packages;
+using DmTool.Testing;
 
 namespace DmTool.IntegrationTests.RulePlugins;
 
@@ -205,6 +208,29 @@ public sealed class RuleOptionAndAdditionApiTests(SharedApi factory) : IAsyncLif
         }
 
         Assert.Null(Refusal(await AddAsync(gameMaster, addition)));
+    }
+
+    [Fact]
+    public async Task RefusesAnEntryOfAContentPackThatThePluginLocksByItsData()
+    {
+        const string book = "reed-ferry:ferry-almanac";
+        const string demanding = "reed-ferry:tongue:tide-drumming";
+        const string modest = "reed-ferry:tongue:lamp-code";
+        var almanac = Path.Combine(
+            Repository.Root, "tooling", "verify", "fixtures", "content-packs", "reed-ferry-almanac", "pack.json");
+        using var administrator = factory.CreateAdministratorClient();
+        var (status, body) = await administrator.UploadPackageAsync(
+            ContentPackArchive.Of(("pack.json", await File.ReadAllBytesAsync(almanac, TestContext.Current.CancellationToken))));
+        Assert.True(status == HttpStatusCode.OK, body.ToString());
+        using var gameMaster = await factory.CreateGameMasterAsync(isAdministrator: false, book);
+        var campaign = await gameMaster.CreateCampaignAsync("reed-ferry");
+        await gameMaster.SwitchCampaignBookAsync("unlockCampaignBook", campaign, book);
+        var id = await StartInAsync(gameMaster, campaign);
+
+        Assert.Equal(
+            "This tongue needs a reach of 3.",
+            await FinishAsync(gameMaster, id, "review", state => Join(state, demanding)));
+        Assert.Null(await FinishAsync(gameMaster, id, "review", state => Join(state, modest)));
     }
 
     private static async Task<string> StoredAsync(HttpClient client, string id) =>

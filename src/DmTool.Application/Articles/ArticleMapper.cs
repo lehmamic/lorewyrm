@@ -61,7 +61,13 @@ internal static partial class ArticleMapper
     [MapProperty([nameof(Article.Scope), nameof(ArticleScope.CampaignId)], nameof(ArticleSummaryResponse.CampaignId))]
     [MapProperty(nameof(Article.IsPublished), nameof(ArticleSummaryResponse.IsReleased))]
     private static partial ArticleSummaryResponse ToSummary(
-        Article article, string name, string? summary, IReadOnlyList<string> searchTexts, Instant? playedAt, bool? isPlayed);
+        Article article,
+        string name,
+        string? summary,
+        IReadOnlyList<string> searchTexts,
+        IReadOnlyList<string> languages,
+        Instant? playedAt,
+        bool? isPlayed);
 
     // The campaign of the article, or null on the paths for players and readers.
     public static ArticleSummaryResponse ToSummary(
@@ -71,7 +77,13 @@ internal static partial class ArticleMapper
         var (playedAt, isPlayed) = article.RevealPlayed(policy, campaign);
 
         return ToSummary(
-            article, text.Name, text.Summary, article.SearchTextsBeside(text, withSummaries: true), playedAt, isPlayed);
+            article,
+            text.Name,
+            text.Summary,
+            article.SearchTextsBeside(text, withSummaries: true),
+            article.LanguageCodes(),
+            playedAt,
+            isPlayed);
     }
 
     public static (Instant? PlayedAt, bool? IsPlayed) RevealPlayed(

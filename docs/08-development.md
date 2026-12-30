@@ -125,8 +125,8 @@ Never publish or tag by hand.
 
 The Studio ships skills for its agents from `src/studio/skills/`.
 
-- **Own ones** (`autor`, `dungeon-master`, `charakter`, `lektor`, `chronist`): edit them with the skill `skill-creator`. Each is one self-contained
-  `SKILL.md`, because an agent without files cannot open a second one.
+- **Own ones** (`autor`, `dungeon-master`, `charakter`, `lektor`, `chronist`, `uebersetzer`): edit them with the skill `skill-creator`. Each is one
+  self-contained `SKILL.md`, because an agent without files cannot open a second one.
 - **What holds for all of them** stands once: how to work in `src/studio/src/main/agents/agent-instructions.ts`, how to write in `style-rules.ts` next
   to it. There `styleCheck` is the pass over every text before the agent shows or saves it. A skill says only what is special about it.
 - **Evals:** after a change of a skill or of these rules run `node tooling/skill-evals/run.ts` (`--help` shows the options) against the app that
@@ -135,6 +135,8 @@ The Studio ships skills for its agents from `src/studio/skills/`.
 - **Evals of the style:** `writing` has new texts and chat answers in German and English. A script counts the clear habits of machine text in them, such
   as dashes, the judge finds the rest, and the end shows both per 1000 words for each language. After a change of `style-rules.ts` compare these
   numbers with the state before: run it with `--repeat 4`, once with `--checkout`.
+- **Evals of translations:** a case with `translated` reads the articles again after the run. A script checks that the source and everything without a
+  language stayed, and that values, links and the form of the text are the same in both languages.
 - **Those of others** (in `skills-lock.json`): never edit them. Update them with `npm run skills:update` and read the diff.
 - **A new one of others:** in `src/studio/skills/` run
   `npx --no-workspaces skills@<version of the script> add <source> --skill <name> -a codex -y` and add its license to `THIRD-PARTY-NOTICES.md`.

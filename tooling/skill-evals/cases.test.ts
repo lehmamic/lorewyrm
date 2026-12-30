@@ -19,6 +19,22 @@ describe('the evals', () => {
     expect(cases.flatMap(({ open }) => (open ? [open] : [])).filter((open) => !places.includes(open))).toEqual([]);
   });
 
+  it('translate only articles that their world has, out of the other language', () => {
+    type Article = { name: string; language?: string };
+    const { worlds, campaigns } = JSON.parse(readFileSync(worldFile, 'utf8')) as Record<
+      string,
+      { articles: Article[] }[]
+    >;
+    const articles = [...worlds!, ...campaigns!].flatMap((place) => place.articles);
+    const translated = cases.flatMap(({ translated: wanted }) => (wanted ? [wanted] : []));
+
+    expect(new Set(translated.map(({ to }) => to))).toEqual(new Set(['de', 'en']));
+    for (const { to, articles: wanted } of translated) {
+      const sources = wanted.map((name) => articles.find((article) => article.name === name));
+      expect(sources.map((source) => source && (source.language ?? 'de') !== to)).toEqual(wanted.map(() => true));
+    }
+  });
+
   it('keep only words that their text has', () => {
     const texts = cases.filter(({ original }) => original);
 
@@ -36,6 +52,8 @@ describe('parseRun', () => {
   it('reads the calls, the skill and the answer from the stream', () => {
     const stream = [
       event([{ type: 'tool_use', id: '1', name: 'Skill', input: { skill: 'lorewyrm:lektor' } }]),
+      JSON.stringify({ type: 'user', message: { content: [{ type: 'text', text: 'The text of the skill' }] } }),
+      event([{ type: 'text', text: 'Players see it.' }]),
       event([{ type: 'tool_use', id: '2', name: 'mcp__lorewyrm__get_article', input: { articleId: 'a' } }]),
       event([{ type: 'tool_result', tool_use_id: '2', is_error: true }]),
       JSON.stringify({ type: 'result', result: 'It holds.' }),
@@ -44,7 +62,12 @@ describe('parseRun', () => {
 
     expect(parseRun(stream)).toEqual({
       skills: ['lektor'],
-      turns: [{ answer: 'It holds.', calls: [{ name: 'get_article', input: { articleId: 'a' }, isError: true }] }],
+      turns: [
+        {
+          answer: 'It holds.',
+          calls: [{ name: 'get_article', input: { articleId: 'a' }, isError: true, remark: 'Players see it.' }],
+        },
+      ],
     });
   });
 

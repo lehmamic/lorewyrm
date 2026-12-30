@@ -13,16 +13,27 @@ export type EvalCase = {
   skill?: string | null;
   // The language of a new text, in which the habits of machine text are counted
   newText?: 'de' | 'en';
+  // The articles that have to be translated in the end, by the name in the world of the evals
+  translated?: { to: 'de' | 'en'; articles: string[] };
   // Only for a rework of a text: what has to stand in the new one word for word
   original?: string;
   keeps?: string[];
 };
 export type Trigger = { query: string; skill: string | null };
-export type ToolCall = { name: string; input: unknown; isError: boolean };
+// The remark is what the agent wrote right before the call
+export type ToolCall = { name: string; input: unknown; isError: boolean; remark?: string };
 export type Turn = { answer: string; calls: ToolCall[] };
 export type AgentRun = { turns: Turn[]; skills: string[] };
 
-type Block = { type: string; id?: string; name?: string; input?: unknown; tool_use_id?: string; is_error?: boolean };
+type Block = {
+  type: string;
+  text?: string;
+  id?: string;
+  name?: string;
+  input?: unknown;
+  tool_use_id?: string;
+  is_error?: boolean;
+};
 type StreamEvent = {
   type: string;
   subtype?: string;
@@ -68,11 +79,24 @@ export function parseRun(stream: string): AgentRun {
       .map((block) => block.tool_use_id),
   );
   const named = (name: string) => name.replace(/^mcp__lorewyrm(-app)?__/, '');
+  const callsOf = (some: StreamEvent[]) => {
+    const calls: ToolCall[] = [];
+    let remark = '';
+    for (const { type, text = '', id, name = '', input } of blocksOf(
+      some.filter((event) => event.type === 'assistant'),
+    )) {
+      if (type === 'text') {
+        remark += text;
+      } else if (type === 'tool_use' && name !== 'Skill') {
+        calls.push({ name: named(name), input, isError: failed.has(id), ...(remark && { remark }) });
+        remark = '';
+      }
+    }
+    return calls;
+  };
   const turns = ends.map((end, index) => ({
     answer: end.result ?? '',
-    calls: usesOf(events.slice(index === 0 ? 0 : events.indexOf(ends[index - 1]!), events.indexOf(end)))
-      .filter(({ name }) => name !== 'Skill')
-      .map(({ id, name = '', input }) => ({ name: named(name), input, isError: failed.has(id) })),
+    calls: callsOf(events.slice(index === 0 ? 0 : events.indexOf(ends[index - 1]!), events.indexOf(end))),
   }));
   return {
     turns,

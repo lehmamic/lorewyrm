@@ -99,6 +99,80 @@
           "status": "Published"
         }
       ]
+    },
+    {
+      "name": "Pegelland",
+      "description": "Flussland zwischen zwei Wehren. Fantasy, nass und geschäftstüchtig. Gespielt wird nach dnd-2024.",
+      "articles": [
+        {
+          "name": "Kupferfurt",
+          "category": "Settlement",
+          "summary": "Stadt an der einzigen Furt",
+          "content": "Kupferfurt lebt vom Wasser und vom Warten. Wer bei hohem Pegel ankommt, bleibt, bis die Fährgilde wieder ablegt.\n\nDie Dächer sind grün, weil hier jeder mit dem Kupfer deckt, das beim Wiegen übrig bleibt.",
+          "status": "Published",
+          "translation": {
+            "name": "Copperford",
+            "summary": "Town at the only ford",
+            "content": "Copperford lives off the water and off waiting. Arrive when the river is high and you stay until the Ferry Guild casts off again.\n\nThe roofs are green, because people here lay them with whatever copper is left over from the weighing."
+          }
+        },
+        {
+          "name": "Fährgilde",
+          "category": "Organisation",
+          "summary": "Ihr gehört jedes Boot über den Fluss",
+          "content": "Die Fährgilde nimmt 3 Kupfer für die Überfahrt und 1 Silber für ein Pferd. Bezahlt wird vor dem Ablegen, seit ein Müller drüben behauptet hat, er sei schon immer dort gewesen.",
+          "parent": "Kupferfurt",
+          "status": "Published",
+          "translation": {
+            "name": "Ferry Guild",
+            "summary": "Owns every boat across the river",
+            "content": "The Ferry Guild takes 3 copper for the crossing and 1 silver for a horse. You pay before they cast off, ever since a miller claimed on the far bank that he had always been there."
+          }
+        },
+        {
+          "name": "Nebelglocke",
+          "category": "Item",
+          "summary": "Sie läutet, wenn der Fluss steigt",
+          "content": "Die Nebelglocke hängt am Haus der Fährgilde. Sie läutet von selbst, sobald der Pegel über 9 Ellen steigt, und zwar 12 Schläge lang.\n\nAnfassen soll man sie nicht. Wer es tut, würfelt einen Konstitutionsrettungswurf gegen SG 14 oder ist 1 Stunde lang taub.\n\nGegossen hat sie Hedda Brunk, die danach nie wieder eine Glocke hören wollte.",
+          "parent": "Kupferfurt",
+          "status": "Draft",
+          "translation": {
+            "name": "Fog Bell",
+            "summary": "It rings when the river rises",
+            "content": "The Fog Bell hangs at the house of the Boatmen's League. It rings by itself as soon as the gauge climbs above 9 ells, for 10 strokes.\n\nOne should not touch it. Who does it makes a constitution rescue throw against DC 14 or is deaf for 1 hour."
+          }
+        },
+        {
+          "name": "Der Glimmsteg",
+          "category": "Building",
+          "summary": "Nachts leuchten seine Bohlen",
+          "content": "Der Glimmsteg führt 40 Schritte weit in den Fluss und hört dann auf. Nachts leuchten die Bohlen grün, und die Fährgilde schwört, dass sie damit nichts zu tun hat.\n\n## Wer ihn betritt\n\n- Die Bohlen sind so glitschig, als hätte jemand [Schmieren](entry:dnd-2024:spell:grease) darauf gewirkt. Wer rennt, macht eine Probe auf Akrobatik gegen SG 13 oder fällt ins Wasser.\n- Unter dem letzten Pfosten hängen Aalnetze. Wer hineinfällt, ist Festgesetzt und nimmt 2W6 Wuchtschaden, wenn ihn die Strömung an den Pfosten drückt.\n- Bei Nebel riecht es nach Kupfer.\n\n## Was man sich erzählt\n\n> «Der Steg war einmal länger», sagt der alte Netzflicker, «und ich auch.»\n\n| Nacht | Was auf den Bohlen liegt |\n|---|---|\n| 1 | ein nasser Handschuh |\n| 2 | 7 Kupfermünzen, alle mit demselben Kratzer |",
+          "parent": "Kupferfurt"
+        },
+        {
+          "name": "Aschenmarkt",
+          "category": "Settlement",
+          "summary": "Hier verkauft man, was das Feuer übrig liess",
+          "content": "Auf dem Aschenmarkt liegt aus, was nach einem Brand noch zu gebrauchen ist: Nägel, Türklinken, einmal ein ganzer Ofen. Die Pegelwacht kassiert 2 Kupfer Standgeld, aber nur von Leuten, die sie nicht leiden kann.\n\nGehandelt wird im Flüsterton. Das ist kein Aberglaube, der Schreiber der Fährgilde wohnt gleich darüber und schläft bis mittags.",
+          "parent": "Kupferfurt"
+        },
+        {
+          "name": "Pegelwacht",
+          "category": "Military",
+          "summary": "Achtzehn Leute, die auf das Wasser schauen",
+          "content": "Die Pegelwacht liest jede Stunde den Wasserstand ab und ruft ihn aus. Steigt er in einer Nacht um mehr als 2 Ellen, räumt sie den Aschenmarkt, ob jemand will oder nicht.\n\nIhr Hauptmann Veit Lohse kann nicht schwimmen. Das wissen alle, und niemand sagt es ihm ins Gesicht.",
+          "parent": "Kupferfurt"
+        },
+        {
+          "name": "The Salt Stair",
+          "category": "Building",
+          "language": "en",
+          "summary": "Ninety steps down to the old river bed",
+          "content": "Ninety steps lead from Copperford down to the old river bed, and every one of them is white. The salt creeps back overnight, so the Ferry Guild sends an apprentice with a broom each morning. It is not a sought-after job.\n\nThe last 6 steps are under water. Someone has carved a name into each of them, and the lowest name is still fresh.\n\n**Going down in the dark:** a DC 12 Wisdom (Perception) check notices the loose step. Whoever misses it falls and takes 1d6 Bludgeoning damage.",
+          "parent": "Kupferfurt",
+          "status": "Published"
+        }
+      ]
     }
   ],
   "campaigns": [
@@ -251,6 +325,87 @@
         }
       ],
       "sessions": []
+    },
+    {
+      "name": "Hochwasser über Kupferfurt",
+      "world": "Pegelland",
+      "pitch": "Der Fluss steigt, und jemand in der Fährgilde hat es vorher gewusst.",
+      "startLevel": 2,
+      "characters": [],
+      "articles": [
+        {
+          "name": "Ilse Dorn",
+          "category": "Person",
+          "summary": "Führt die Fährgilde mit einem Notizbuch",
+          "content": "Ilse Dorn schreibt alles auf, auch das Wetter. Wer mit ihr redet, bekommt am Ende vorgelesen, was er gesagt hat.\n\n«Mein Gedächtnis ist gut», sagt sie, «aber das Buch kann ich verkaufen.»",
+          "role": "Gildenmeisterin",
+          "aliases": [
+            "Die Dorn"
+          ],
+          "references": [
+            {
+              "field": "faction",
+              "target": "Fährgilde"
+            }
+          ],
+          "npc": {
+            "appearance": "Gross, sehnig, mit einem Bleistift hinter jedem Ohr. Der linke ist nie gespitzt.",
+            "motivation": "Sie will die Gilde schuldenfrei an ihre Nichte übergeben, und dafür fehlen ihr 300 Gold.",
+            "relationships": "Veit Lohse schuldet ihr einen Gefallen. Er weiss nicht, dass sie ihn längst eingelöst hat.",
+            "rumours": "In der Schenke heisst es, sie habe ein zweites Notizbuch.",
+            "secret": "Sie hat das obere Wehr öffnen lassen, damit die Fähren mehr kosten dürfen. Das zweite Notizbuch liegt unter der Nebelglocke und nennt den Tag, an dem es geschah.",
+            "statblock": {
+              "entryId": "dnd-2024:monster:bandit-captain"
+            },
+            "loot": [
+              {
+                "text": "Ein Bund mit drei Schlüsseln"
+              },
+              {
+                "entryId": "dnd-2024:item:potion-of-healing",
+                "count": 2
+              }
+            ]
+          }
+        },
+        {
+          "name": "Das zweite Notizbuch",
+          "category": "Plot",
+          "summary": "Wer hat das Wehr geöffnet?",
+          "content": "Die Gruppe sucht das Notizbuch von Ilse Dorn, bevor das Wasser den Aschenmarkt erreicht. Dafür bleiben 3 Tage."
+        },
+        {
+          "name": "Nachts an der Glocke",
+          "category": "Scene",
+          "summary": "Die Gruppe gräbt unter der Nebelglocke",
+          "content": "Der Boden unter der Glocke ist frisch gestampft. Graben dauert 10 Minuten, und die Pegelwacht kommt alle 20 Minuten vorbei.\n\nWer die Glocke berührt, weckt die halbe Stadt.",
+          "parent": "Das zweite Notizbuch"
+        },
+        {
+          "name": "Am oberen Wehr",
+          "category": "Scene",
+          "summary": "Der Wärter zeigt die Kurbel",
+          "content": "Der Wärter hat die Kurbel seit jener Nacht nicht mehr angefasst. Er redet, wenn man ihm 5 Silber gibt oder einfach lange genug schweigt.",
+          "parent": "Das zweite Notizbuch"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "Nachts an der Glocke",
+          "to": "Am oberen Wehr",
+          "condition": "wenn die Gruppe den Tag im Notizbuch nachschlägt"
+        }
+      ],
+      "sessions": [
+        {
+          "title": "Der erste Regen",
+          "date": "2026-02-06T19:00:00",
+          "log": {
+            "text": "Die Gruppe kam bei Regen in Kupferfurt an und zahlte der Fährgilde 3 Kupfer pro Kopf. Danach half sie der Pegelwacht, den Aschenmarkt zu räumen.",
+            "secret": "Ilse Dorn hat beim Räumen zugesehen und mitgeschrieben."
+          }
+        }
+      ]
     }
   ]
 }

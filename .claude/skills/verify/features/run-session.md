@@ -16,6 +16,8 @@ reload, and start the session log.
 - `scene-npcs` shows the NPCs of the running scene and adds one, for this session only or for good.
 - `scene-side` keeps the NPCs, the present characters and the encounters at the top of the columns beside the scene. From 1024 px of the main
   area "Where from" is left and "Where to" right of it, from 640 px both are right of it, below that they follow the scene.
+- `npc-panel` opens every NPC and character of the running session beside the page, from the scene, the tabs and the order of initiative. The stat
+  block of an NPC stands on top there, with the hit points and conditions of its page and of the fight, and only the game master sees it.
 - `log-draft` fills a new log with the scenes and the live notes.
 - `fight-run` rolls initiative, starts rounds and records damage.
 - `fight-temporary` gives, changes and removes temporary hit points of a monster and of a character. A lower value is
@@ -238,8 +240,9 @@ graphql { node(id: "<gcellar>") { ... on Article { name assignedNpcs { name } } 
 answer /"The cellar door",\s+"assignedNpcs": \[\s+\{\s+"name": "Tallow"/
 ```
 
-- **The NPCs beside the scene.** `Tallow` has the stat block of the seed. The card shows its values, a click opens the text and the stat
-  block without leaving the page, and an improvised note that is not saved yet stays.
+- **The NPCs beside the scene.** `Tallow` has the stat block of the seed. The card shows its values, a click opens the stat block and below it
+  the text without leaving the page, and an improvised note that is not saved yet stays. Damage and conditions are kept, and a reset takes them
+  away again.
 
 ```steps gm
 fill textbox "Improvised…" "The bell rings"
@@ -248,9 +251,30 @@ see h2 "NPCs in The cellar door"
 text listitem "Tallow" /Hit Points\s*13\s*Armor Class/
 click in listitem "Tallow" link "Tallow"
 see in complementary "Tool: Details" h2 "Tallow"
-see in complementary "Tool: Details" h4 "Stat block"
+see in complementary "Tool: Details" in region ="Stat block" text "Game masters only"
+fits in complementary "Tool: Details" progressbar "Hit points of Tallow"
+fits in complementary "Tool: Details" button "Add a condition"
+above in complementary "Tool: Details" region ="Stat block" in complementary "Tool: Details" text "Buys candle ends"
+above in complementary "Tool: Details" region ="Stat block" in complementary "Tool: Details" region "Behind the screen"
+unscrolled complementary "Tool: Details"
+axe in complementary "Tool: Details" region ="Stat block"
 see h2 "NPCs in The cellar door"
 shot run-npcs
+fill spinbutton "Damage or healing for Tallow" "4"
+click button "Damage Tallow"
+text in complementary "Tool: Details" region ="Stat block" /9\s*\/\s*13/
+click in complementary "Tool: Details" button "Add a condition"
+click button ="Prone"
+press "Escape"
+settle
+reload
+text in complementary "Tool: Details" region ="Stat block" /9\s*\/\s*13/
+see in list "Conditions of Tallow" button "Details of Prone"
+shot run-npc-harmed
+click in complementary "Tool: Details" button "Reset hit points and conditions"
+text in complementary "Tool: Details" region ="Stat block" /13\s*\/\s*13/
+gone list "Conditions of Tallow"
+settle
 click tab "Scene"
 see in complementary "Tool: Details" h2 "Tallow"
 value textbox "Improvised…" "The bell rings"
@@ -481,6 +505,8 @@ see in listitem "Nils Tallow" progressbar "Hit Points"
 text listitem "Nils Tallow" /Armor Class.*Passive Perception/
 click in listitem "Nils Tallow" link "Nils Tallow"
 see in complementary "Tool: Details" h2 "Nils Tallow"
+see h2 "Characters in this session"
+unscrolled complementary "Tool: Details"
 shot run-characters
 click in complementary "Tool: Details" button "Close"
 click tab "Scene"

@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { graphql } from 'react-relay';
-import { Link } from 'react-router';
 
 import { Text } from '@lorewyrm/design-system';
 
 import { useLocale } from '../i18n/locale-provider';
+import { LinkKind } from '../links/link-kind';
+import { PageOrPanelLink } from '../links/page-or-panel-link';
 import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { campaignStatblocksPath } from '../routing/app-path';
 import { RuleEntriesProvider } from '../rule-engine/rule-entries/rule-entries-provider';
@@ -60,7 +61,12 @@ function OwnStatblock({ campaignId, statblockId }: { campaignId: string; statblo
   return (
     <>
       <Text>
-        <Link to={campaignStatblocksPath(campaignId, statblock.id)}>{statblock.name}</Link>
+        <PageOrPanelLink
+          reference={{ kind: LinkKind.Statblock, id: statblock.id }}
+          path={campaignStatblocksPath(campaignId, statblock.id)}
+        >
+          {statblock.name}
+        </PageOrPanelLink>
       </Text>
       {statblock.view?.isBaseAvailable === false && <BaseMissingAlert />}
       <RulesBoundary plugin={campaign?.rulePlugin} needsClientUpdate={campaign?.rulePluginNeedsClientUpdate ?? false}>

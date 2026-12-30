@@ -2008,6 +2008,7 @@ msgid "Character page"
 msgstr "Zur Charakterseite"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
+#: src/packages/shared/src/npcs/npc-peek-sheet.tsx
 #: src/packages/shared/src/npcs/npc-sheet.tsx
 #: src/packages/shared/src/npcs/use-npc-statblock-name.ts
 #: src/packages/shared/src/print/sheet/print-sheet-fallback.tsx
@@ -8238,6 +8239,7 @@ msgstr "Startgeld: {sum}"
 #: src/packages/shared/src/app-commands/commands/use-content-commands.tsx
 #: src/packages/shared/src/links/use-target-kind-label.ts
 #: src/packages/shared/src/migrations/use-migration-labels.ts
+#: src/packages/shared/src/npcs/npc-peek-sheet.tsx
 #: src/packages/shared/src/npcs/npc-rules-fields.tsx
 #: src/packages/shared/src/npcs/npc-sections.tsx
 #: src/packages/shared/src/npcs/npc-view.tsx

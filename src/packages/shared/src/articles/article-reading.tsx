@@ -14,18 +14,25 @@ import { ArticleMarkdown } from './article-markdown';
 import { ArticleHeader, ArticleSummary, CategoryLine } from './article-view.styled';
 import { useArticleLabels } from './use-article-labels';
 
+export const NpcDetails = {
+  All: 'all' as NpcDetails,
+  WithoutStatblock: 'without-statblock' as NpcDetails,
+  None: 'none' as NpcDetails,
+};
+export type NpcDetails = 'all' | 'without-statblock' | 'none';
+
 export type ArticleReadingProps = {
   article: articleReading_article$key;
   campaignId: string | null;
   showName?: boolean;
-  showNpcDetails?: boolean;
+  npcDetails?: NpcDetails;
 };
 
 export function ArticleReading({
   article: articleKey,
   campaignId,
   showName = true,
-  showNpcDetails = true,
+  npcDetails = NpcDetails.All,
 }: ArticleReadingProps) {
   const { t } = useLingui();
   const { categoryLabel } = useArticleLabels();
@@ -104,8 +111,14 @@ export function ArticleReading({
       {!content && !(npc && hasNpcContent(npc)) && (
         <Text color={TextColor.Muted}>{t`This article has no content yet.`}</Text>
       )}
-      {npc && campaignId && showNpcDetails && (
-        <NpcSections campaignId={campaignId} articleId={id} npc={npc} language={language} />
+      {npc && campaignId && npcDetails !== NpcDetails.None && (
+        <NpcSections
+          campaignId={campaignId}
+          articleId={id}
+          npc={npc}
+          language={language}
+          showStatblock={npcDetails === NpcDetails.All}
+        />
       )}
     </LinkScope>
   );

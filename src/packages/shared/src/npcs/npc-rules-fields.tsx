@@ -11,6 +11,7 @@ import { QueryBoundary } from '../relay/query-boundary';
 import { useRevisitedQuery } from '../relay/use-revisited-query';
 import { lootItemsOfHanded, withoutLoot } from '../roll-tables/loot-changes';
 import type { LootTarget } from '../roll-tables/loot-target';
+import { RollControls } from '../roll-tables/roll-table.styled';
 import { RollTableButton } from '../roll-tables/roll-table-button';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import { useRules } from '../rule-engine/use-rules';
@@ -141,12 +142,14 @@ function LoadedFields({ campaignId, draft, chosenEntryId, isCompanion, onChange 
           items={loot.map((item) => labelledLoot(item, names))}
           onChange={(next) => onChange({ loot: next })}
         />
-        <RollTableButton
-          commandId="npc.rollTable"
-          campaignId={campaignId}
-          systemId={systemId}
-          targets={{ kind: 'direct', target: rollTarget }}
-        />
+        <RollControls>
+          <RollTableButton
+            commandId="npc.rollTable"
+            campaignId={campaignId}
+            systemId={systemId}
+            targets={{ kind: 'direct', target: rollTarget }}
+          />
+        </RollControls>
       </NpcSection>
     </>
   );

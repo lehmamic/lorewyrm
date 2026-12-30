@@ -16,7 +16,7 @@ import {
 import { DialogDetails } from '../characters/dialog-details';
 import type { LootTargets } from './loot-target';
 import { RollTable } from './roll-table';
-import { RollControl } from './roll-table.styled';
+import { RollControl, RollControls } from './roll-table.styled';
 import { TableSearch } from './table-search';
 
 // One table, or a search among those of the rule system.
@@ -46,13 +46,15 @@ function DialogTable({ campaignId, source, targets, onHandedOver }: DialogTableP
   return (
     <>
       {'systemId' in source && (
-        <RollControl
-          variant={ButtonVariant.Ghost}
-          iconStart={<ArrowLeft aria-hidden />}
-          onClick={() => setPicked(null)}
-        >
-          {t`Choose another table`}
-        </RollControl>
+        <RollControls>
+          <RollControl
+            variant={ButtonVariant.Ghost}
+            iconStart={<ArrowLeft aria-hidden />}
+            onClick={() => setPicked(null)}
+          >
+            {t`Choose another table`}
+          </RollControl>
+        </RollControls>
       )}
       <DialogDetails>
         <RollTable

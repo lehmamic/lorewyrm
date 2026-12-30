@@ -11,6 +11,7 @@ import { labelledLoot } from '../loot/loot-item';
 import { useQueuedValue } from '../relay/use-queued-value';
 import { lootItemsOfHanded, withoutLoot } from '../roll-tables/loot-changes';
 import type { LootTarget, LootTargets } from '../roll-tables/loot-target';
+import { RollControls } from '../roll-tables/roll-table.styled';
 import { RollTableButton } from '../roll-tables/roll-table-button';
 import { RulesBoundary } from '../rule-engine/rules-boundary';
 import { useRulePack } from '../rule-engine/use-rule-pack';
@@ -230,12 +231,14 @@ export function EncounterCombatantsFields({
           )
         }
       </RulesBoundary>
-      <RollTableButton
-        commandId="encounter.rollTable"
-        campaignId={campaign.id}
-        systemId={campaign.ruleSystem.id}
-        targets={rollTargets()}
-      />
+      <RollControls>
+        <RollTableButton
+          commandId="encounter.rollTable"
+          campaignId={campaign.id}
+          systemId={campaign.ruleSystem.id}
+          targets={rollTargets()}
+        />
+      </RollControls>
     </EncounterSection>
   );
 }

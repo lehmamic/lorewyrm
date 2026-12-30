@@ -6,6 +6,7 @@ An owner shapes a world, writes its wiki with contributors, lets readers see onl
 
 - `world-settings` changes name, description, color and cover image.
 - `world-wiki` writes and publishes articles.
+- `world-tree-expansion` opens and closes the whole wiki, also for a reader on a phone.
 - `world-contributor` may write and see drafts.
 - `world-reader` sees only what is published.
 - `world-transfer` makes another person the owner.
@@ -57,6 +58,14 @@ click button ="Save"
 see text "It rings below the marsh."
 click button ="Publish"
 see button "Change status: Published"
+gone button "Collapse all"
+click button "New sub-article"
+fill in form "New article" textbox /^Name/ "The bell rope"
+click in form "New article" button "Create"
+see h2 "The bell rope"
+click button ="Publish"
+see button "Change status: Published"
+see button "Collapse all"
 click button "New article"
 fill in form "New article" textbox /^Name/ "The hidden ford"
 click in form "New article" button "Create"
@@ -101,7 +110,7 @@ click in region "Worlds" link /Ostmere/
 see h1 "Ostmere"
 gone link "World settings"
 click in navigation "World modes" link "Wiki"
-click treeitem "The drowned bell"
+click in tree "Wiki" text ="The drowned bell"
 see text "It rings below the marsh."
 gone button ="Edit"
 gone treeitem "The hidden ford"
@@ -109,6 +118,26 @@ shot reader
 mcp list_articles {"worldId":"<ostwyn>"}
 answer "The drowned bell"
 lacks "The hidden ford"
+```
+
+- **The reader closes and opens the wiki** on a phone.
+
+```steps player
+size 390 844
+touch on
+tappable button "Expand all"
+tappable button "Collapse all"
+disabled button "Expand all"
+click button "Collapse all"
+gone treeitem "The bell rope"
+focused treeitem "The drowned bell"
+disabled button "Collapse all"
+shot reader-phone-collapsed
+click button "Expand all"
+see treeitem "The bell rope"
+shot reader-phone-expanded
+touch off
+size 1440 900
 ```
 
 - **Hand the world over.** The former owner stays as a contributor.

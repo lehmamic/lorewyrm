@@ -9,6 +9,7 @@ A game master writes articles in a tree. A draft or a ready article is visible t
 - `article-draft-hidden` hides drafts from players.
 - `article-ready` marks an article as fully prepared, still hidden from players.
 - `article-status-filter` filters the tree by status and keeps the filter in the URL.
+- `article-tree-expansion` opens and closes the whole tree at once, with the mouse and the keyboard.
 - `article-publish` shows the article to players, read-only.
 - `article-withdraw` hides a published article again, as `Ready`.
 - `article-create` adds an article to the tree.
@@ -26,6 +27,7 @@ A game master writes articles in a tree. A draft or a ready article is visible t
 - Command bar (⌘P) with the name of the article, or `New article`, `Edit article`, `Publish article`, `Mark article as ready`, `Hide article from players`.
 - `Status` on an article: `Change status`, then `Ready`.
 - `Filter by status` above the tree.
+- `Expand all` and `Collapse all` above the tree, as soon as an article has a sub-article.
 - `Language` above `Name` in the form of a new or an edited article, and `Language actions` beside it.
 
 ## Driving it with verify.ts
@@ -112,6 +114,37 @@ click option "Published"
 see text "No article matches."
 click button "Show all articles"
 see treeitem "The wax cellar"
+```
+
+- **Close and open the whole tree.** The button that would do nothing is off. Closing gives the keyboard to the topmost branch, and a reload opens
+  the tree again.
+
+```steps gm
+click treeitem "Tracks in the wax"
+see h2 "Tracks in the wax"
+disabled button "Expand all"
+click button "Collapse all"
+gone treeitem "Tracks in the wax"
+focused treeitem "The first dark night"
+disabled button "Collapse all"
+see h2 "Tracks in the wax"
+shot tree-collapsed
+focus button "Expand all"
+press "Enter"
+see treeitem "Tracks in the wax"
+focused button "Expand all"
+disabled button "Expand all"
+press "Tab"
+focused button "Collapse all"
+press "Space"
+gone treeitem "Tracks in the wax"
+focused treeitem "The first dark night"
+settle
+reload
+see treeitem "Tracks in the wax"
+disabled button "Expand all"
+click treeitem "The wax cellar"
+see h2 "The wax cellar"
 ```
 
 - **Publish it.** The tree shows the new status.

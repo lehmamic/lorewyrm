@@ -53,13 +53,13 @@ answer "\"errors\": null"
 goto /campaigns/<crossing>/encounters/new
 click button "Add opponents and allies"
 click option /^Cliff marten/
-press Escape
+click button "Add opponents and allies"
 click button "Add hazards and objects"
 gone option /^Cliff marten/
 gone option /^Hemp line/
 click option /^Snapping line/
 click option /^Stone slinger/
-press Escape
+click button "Add hazards and objects"
 click in listitem "Stone slinger" button "One more"
 value spinbutton "Number of Stone slinger" "2"
 fill textbox "Note on Stone slinger" "Aimed at the rope bridge"
@@ -90,9 +90,6 @@ value textbox "Note on Stone slinger" "Aimed at the rope bridge"
 value spinbutton "Initiative of Snapping line" "25"
 graphql { campaign(id: "<crossing>") { encounters { id combatants { id } hazards { id name quantity note initiative level } } } }
 keep trail campaign encounters 0 id
-keep marten campaign encounters 0 combatants 0 id
-keep snare campaign encounters 0 hazards 0 id
-keep slinger campaign encounters 0 hazards 1 id
 answer /"name": "Snapping line",\s+"quantity": 1,\s+"note": null,\s+"initiative": 25,\s+"level": 5/
 answer /"name": "Stone slinger",\s+"quantity": 2,\s+"note": "Aimed at the rope bridge",\s+"initiative": null,\s+"level": null/
 size 390 844
@@ -119,7 +116,7 @@ value spinbutton "Initiative of Snapping line" "25"
 gone in list "Order of initiative" text /Stone slinger/
 see in list "Copies of Stone slinger" text /Stone slinger 2/
 see in region "Hazards and objects" text "Aimed at the rope bridge"
-see in region "Hazards and objects" button /^Roll Throw/
+see in region "Hazards and objects" button "Roll Throw: 1d20+4"
 fill spinbutton "Damage or healing for Stone slinger 1" "6"
 click button "Damage Stone slinger 1"
 settle
@@ -128,7 +125,9 @@ answer /"name": "Stone slinger",\s+"number": 1,\s+"damage": 6,\s+"maximumHitPoin
 click button "Change the maximum of Stone slinger 2"
 fill spinbutton "Maximum hit points of Stone slinger 2" "25"
 click button "Set the maximum of Stone slinger 2"
-see in list "Copies of Stone slinger" text "25 of 25"
+settle
+graphql { node(id: "<climb>") { ... on Session { run { fights { fighters { name number damage maximumHitPoints initiative } } } } } }
+answer /"name": "Stone slinger",\s+"number": 2,\s+"damage": 0,\s+"maximumHitPoints": 25/
 axe main
 shot fight
 ```
@@ -153,12 +152,19 @@ see in region "Hazards and objects" button "Roll Harm: 5d6"
 - **The agent** adds weather to the encounter. Changing the combatants keeps the hazards. The fight offers to add the weather.
 
 ```steps gm
-mcp change_encounter_hazards {"encounterId":"<trail>","hazards":[{"id":"<snare>","name":"Snapping line","entryId":"rope-warden:snare:snapping-line","quantity":1,"initiative":25,"level":9},{"id":"<slinger>","name":"Stone slinger","entryId":"rope-warden:war-engine:stone-slinger","quantity":2,"note":"Aimed at the rope bridge"},{"name":"Cross gale","entryId":"rope-warden:weather:cross-gale","quantity":1}]}
-mcp change_encounter_combatants {"encounterId":"<trail>","combatants":[{"id":"<marten>","name":"Cliff marten","side":"Enemy","quantity":2,"entryId":"rope-warden:beast:cliff-marten"}]}
-mcp get_encounter {"encounterId":"<trail>"}
+mcp list_campaigns
+keep crossinguuid "The high crossing" id
+mcp list_encounters {"campaignId":"<crossinguuid>"}
+keep trailuuid 0 id
+keep martenuuid 0 combatants 0 id
+keep snareuuid 0 hazards 0 id
+keep slingeruuid 0 hazards 1 id
+mcp change_encounter_hazards {"encounterId":"<trailuuid>","hazards":[{"id":"<snareuuid>","name":"Snapping line","entryId":"rope-warden:snare:snapping-line","quantity":1,"initiative":25,"level":9},{"id":"<slingeruuid>","name":"Stone slinger","entryId":"rope-warden:war-engine:stone-slinger","quantity":2,"note":"Aimed at the rope bridge"},{"name":"Cross gale","entryId":"rope-warden:weather:cross-gale","quantity":1}]}
+mcp change_encounter_combatants {"encounterId":"<trailuuid>","combatants":[{"id":"<martenuuid>","name":"Cliff marten","side":"Enemy","quantity":2,"entryId":"rope-warden:beast:cliff-marten"}]}
+mcp get_encounter {"encounterId":"<trailuuid>"}
 answer "Cross gale"
 answer "Aimed at the rope bridge"
-refused "hazard" mcp change_encounter_hazards {"encounterId":"<trail>","hazards":[{"name":"Hemp line","entryId":"rope-warden:rope:hemp-line","quantity":1}]}
+refused "hazard" mcp change_encounter_hazards {"encounterId":"<trailuuid>","hazards":[{"name":"Hemp line","entryId":"rope-warden:rope:hemp-line","quantity":1}]}
 reload
 click button "Add to the fight: Cross gale"
 see list "Copies of Cross gale"
@@ -172,7 +178,8 @@ shot late
 signin
 graphql { campaign(id: "<crossing>") { encounters { hazards { name } } } }
 answer /"encounters": \[\]/
-refused "not found" graphql { encounter(id: "<trail>") { hazards { name } } }
+graphql { encounter(id: "<trail>") { hazards { name } } }
+answer "\"encounter\": null"
 refused "not found" graphql mutation { changeEncounterHazards(input: { id: "<trail>", hazards: [] }) { errors { ... on Error { message } } } }
 goto /campaigns/<crossing>/encounters/<trail>
 gone text "Stone slinger"

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { SheetField, SheetHeader, SheetSection } from '@lorewyrm/plugin-api';
 
+import { packFind } from '../../rule-engine/pack-find';
 import type { SheetContent } from '../sheet-content';
 import { placedSectionIds, placeSections } from './place-sections';
 
@@ -37,7 +38,7 @@ const contentWith = (vigour: number): SheetContent => ({
     rolls: [],
     hasFailed: false,
   },
-  find: () => null,
+  find: packFind(() => null, {}),
 });
 const content = contentWith(12);
 const ids = (sections: readonly SheetSection[]) => sections.map(({ id }) => id);

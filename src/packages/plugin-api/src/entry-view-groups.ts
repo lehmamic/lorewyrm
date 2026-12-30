@@ -1,4 +1,4 @@
-import { matchesTags } from './character-entries.ts';
+import { matchesTags } from './entry-filter.ts';
 import type { Entry, EntryView, EntryViewGroup } from './v1/schema-types.ts';
 
 export function groupOf(view: Pick<EntryView, 'groups'>, entry: Pick<Entry, 'tags'>): EntryViewGroup | null {

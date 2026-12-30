@@ -3,20 +3,21 @@ import userEvent from '@testing-library/user-event';
 import type { ComponentType } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  type CharacterDraft,
-  type Choice,
-  type Entry,
-  type OpenChoice,
-  openChoices,
-  type OptionDescriptions,
-  type PluginPack,
-  type StepIssue,
-  type StepOptions,
-  type Workflow,
-  type WorkflowStep,
+import type {
+  CharacterDraft,
+  Choice,
+  Entry,
+  OpenChoice,
+  OptionDescriptions,
+  PluginPack,
+  StepIssue,
+  StepOptions,
+  Workflow,
+  WorkflowStep,
 } from '@lorewyrm/plugin-api';
 
+import { openChoices } from '../../rule-engine/character-entries';
+import { packFind } from '../../rule-engine/pack-find';
 import { PluginHostProvider } from '../../rule-engine/plugin-host-context';
 import { createRuleEntries } from '../../rule-engine/rule-entries/create-rule-entries';
 import { RuleEntriesContext } from '../../rule-engine/rule-entries/rule-entries-context';
@@ -133,7 +134,7 @@ function show({
       swift,
     ],
   };
-  const find = (id: string) => pack.entries.find((candidate) => candidate.id === id) ?? null;
+  const find = packFind((id: string) => pack.entries.find((candidate) => candidate.id === id) ?? null, {});
   const step: WorkflowStep = {
     id: 'class',
     kind: Step === ChoicesStep ? 'choices' : 'select-entry',

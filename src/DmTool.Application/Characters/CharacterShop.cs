@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Text.Json;
+using DmTool.Application.Characters.Workflows;
 
 namespace DmTool.Application.Characters;
 
@@ -71,20 +72,20 @@ internal sealed class CharacterShop
             return offers;
         }
 
-        if (WorthOfPrice(ValueAt(data, _shop.GetProperty("price").GetString()!)) is { } own)
+        if (WorthOfPrice(PluginTexts.At(data, _shop.GetProperty("price").GetString()!)) is { } own)
         {
             offers[0] = own;
         }
 
         if (_shop.TryGetProperty("bundles", out var bundles)
-            && ValueAt(data, bundles.GetProperty("path").GetString()!) is { ValueKind: JsonValueKind.Array } list)
+            && PluginTexts.At(data, bundles.GetProperty("path").GetString()!) is { ValueKind: JsonValueKind.Array } list)
         {
             foreach (var item in list.EnumerateArray())
             {
-                if (FieldOf(item, bundles.GetProperty("count").GetString()!) is { ValueKind: JsonValueKind.Number } count
+                if (PluginTexts.Field(item, bundles.GetProperty("count").GetString()!) is { ValueKind: JsonValueKind.Number } count
                     && count.TryGetDouble(out var size)
                     && IsCount(size)
-                    && WorthOfPrice(FieldOf(item, bundles.GetProperty("price").GetString()!)) is { } worth)
+                    && WorthOfPrice(PluginTexts.Field(item, bundles.GetProperty("price").GetString()!)) is { } worth)
                 {
                     offers.TryAdd(size, worth);
                 }
@@ -97,8 +98,8 @@ internal sealed class CharacterShop
     private long? WorthOfPrice(JsonElement? price)
     {
         if (price is not { } found
-            || FieldOf(found, "amount") is not { ValueKind: JsonValueKind.Number } amount
-            || FieldOf(found, "currency") is not { ValueKind: JsonValueKind.String } currency
+            || PluginTexts.Field(found, "amount") is not { ValueKind: JsonValueKind.Number } amount
+            || PluginTexts.Field(found, "currency") is not { ValueKind: JsonValueKind.String } currency
             || !_currencies.TryGetValue(currency.GetString()!, out var value)
             || !amount.TryGetDouble(out var number)
             || number < 0)
@@ -118,10 +119,4 @@ internal sealed class CharacterShop
         owner.TryGetProperty(property, out var value)
             ? value.TryGetDouble(out var number) ? number : double.NaN
             : fallback;
-
-    private static JsonElement? FieldOf(JsonElement owner, string key) =>
-        owner.ValueKind == JsonValueKind.Object && owner.TryGetProperty(key, out var value) ? value : null;
-
-    private static JsonElement? ValueAt(JsonElement data, string path) =>
-        path.Split('.').Aggregate((JsonElement?)data, (owner, key) => owner is { } found ? FieldOf(found, key) : null);
 }

@@ -3,15 +3,15 @@ import { useEffect, useState } from 'react';
 import {
   type CharacterDraft,
   choiceKey,
-  type FindEntry,
   type OpenChoice,
-  openChoices,
   type StepOptions,
   type Workflow,
   type WorkflowStep,
 } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
+import { openChoices } from '../rule-engine/character-entries';
+import type { PackFind } from '../rule-engine/pack-find';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { useStepInputs } from './step-inputs';
@@ -60,7 +60,7 @@ export function choicesOfStep(
   step: WorkflowStep,
   options: StepOptions,
   character: CharacterDraft,
-  find: FindEntry,
+  find: PackFind,
 ): OpenChoice[] {
   return (
     options.choices ??

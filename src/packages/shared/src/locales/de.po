@@ -3915,6 +3915,10 @@ msgstr "Längen und Gewichte in Regeltexten werden für die Anzeige umgerechnet.
 msgid "Less"
 msgstr "Weniger"
 
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "Less: {diceLabel}"
+msgstr "Weniger: {diceLabel}"
+
 #: src/packages/shared/src/workflows/option-more.tsx
 msgid "Less: {label}"
 msgstr "Weniger: {label}"
@@ -4319,6 +4323,10 @@ msgstr "Weitere Einträge konnten nicht geladen werden. Nochmals versuchen"
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "More equipment"
 msgstr "Weitere Ausrüstung"
+
+#: src/packages/shared/src/character-sheet/rest-dialog.tsx
+msgid "More: {diceLabel}"
+msgstr "Mehr: {diceLabel}"
 
 #: src/packages/shared/src/sessions/date-poll.tsx
 msgid "Most votes"

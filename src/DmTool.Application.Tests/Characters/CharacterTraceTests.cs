@@ -21,22 +21,45 @@ public sealed class CharacterTraceTests
     {
         var traceCase = Cases.Single(candidate => candidate.GetProperty("name").GetString() == name);
         var entries = traceCase.GetProperty("entries").EnumerateArray()
-            .ToDictionary(entry => entry.GetProperty("id").GetString()!);
+            .SelectMany(entry => PluginTexts.Strings(entry, "replaces")
+                .Prepend(entry.GetProperty("id").GetString()!)
+                .Select(id => (Id: id, Entry: entry)))
+            .ToDictionary(found => found.Id, found => found.Entry);
+        var character = traceCase.GetProperty("character");
+        var levels = EntryLevels.Of(traceCase);
+        var loaded = new HashSet<string>();
+        Task<JsonElement?> FindAsync(string id)
+        {
+            Assert.Contains(id, loaded);
+            return Task.FromResult<JsonElement?>(entries.TryGetValue(id, out var entry) ? entry : null);
+        }
 
-        var traced = await CharacterTrace.OfAsync(
-            traceCase.GetProperty("character"),
-            id => Task.FromResult<JsonElement?>(entries.TryGetValue(id, out var entry) ? entry : null));
+        Task LoadAsync(IReadOnlyCollection<string> ids)
+        {
+            loaded.UnionWith(ids);
+            return Task.CompletedTask;
+        }
+
+        var traced = await CharacterTrace.OfAsync(character, FindAsync, levels, LoadAsync);
 
         var actual = new JsonArray([.. traced.Select(found => (JsonNode)new JsonObject
         {
             ["id"] = found.Id,
             ["known"] = found.Entry is not null,
+            ["level"] = found.Level,
             ["sources"] = new JsonArray([.. found.Sources.Select(Source)]),
             ["choices"] = new JsonArray([.. found.Choices.Select(choice => (JsonNode)choice.Key)]),
         })]);
         Assert.True(
             JsonNode.DeepEquals(JsonNode.Parse(traceCase.GetProperty("expected").GetRawText()), actual),
             actual.ToJsonString());
+
+        if (traceCase.TryGetProperty("openChoices", out _))
+        {
+            loaded.Clear();
+            var open = await CharacterTrace.OpenChoicesAsync(character, FindAsync, levels, LoadAsync);
+            Assert.Equal(PluginTexts.Strings(traceCase, "openChoices"), open.Select(choice => choice.Key));
+        }
     }
 
     private static JsonNode Source(EntryOrigin origin)

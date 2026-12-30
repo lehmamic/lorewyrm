@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import type { CharacterDraft, FindEntry, StepIssue, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, StepIssue, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../i18n/locale-provider';
+import type { PackFind } from '../rule-engine/pack-find';
 import { usePluginHost } from '../rule-engine/plugin-host-context';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { purchasesOf } from './shop/purchases';
@@ -21,7 +22,7 @@ export function useStepIssues(
   character: CharacterDraft,
   isLeft: (step: WorkflowStep) => boolean,
   finished: CharacterDraft | null,
-  find: FindEntry,
+  find: PackFind,
 ) {
   const host = usePluginHost();
   const { locale } = useLocale();
@@ -84,7 +85,7 @@ export function emptyStepIds(
   workflow: Workflow,
   options: OptionsByStep | null,
   character: CharacterDraft,
-  find: FindEntry,
+  find: PackFind,
 ): string[] {
   const isEmpty = (step: WorkflowStep) => {
     const loaded = options?.[step.id];

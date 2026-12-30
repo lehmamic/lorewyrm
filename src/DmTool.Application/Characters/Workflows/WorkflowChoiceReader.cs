@@ -70,7 +70,7 @@ internal static class WorkflowChoiceReader
             picked,
             context.KeptPicks(key),
             isSingle ? picked : null,
-            await FixedOwned.OfAsync(context, choice),
+            context.IsLevelChoice(key) ? [] : await FixedOwned.OfAsync(context, choice),
             id => isSingle && !context.IsAddition(id));
 
         if (PluginTexts.Field(choice, "options") is not null)

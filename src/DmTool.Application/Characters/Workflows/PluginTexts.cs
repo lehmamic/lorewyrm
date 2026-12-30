@@ -30,6 +30,9 @@ internal static class PluginTexts
     public static JsonElement? Field(JsonElement? owner, string property) =>
         owner is { ValueKind: JsonValueKind.Object } found && found.TryGetProperty(property, out var value) ? value : null;
 
+    public static JsonElement? At(JsonElement data, string path) =>
+        path.Split('.').Aggregate((JsonElement?)data, Field);
+
     public static IEnumerable<JsonElement> Items(JsonElement? owner, string property) =>
         Field(owner, property) is { ValueKind: JsonValueKind.Array } items
             ? items.EnumerateArray()

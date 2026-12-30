@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { type CharacterDraft, type Entry, type TracedEntry, traceEntries } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Entry, TracedEntry } from '@lorewyrm/plugin-api';
 
+import { traceEntries } from '../rule-engine/character-entries';
+import { packFind } from '../rule-engine/pack-find';
 import type { PickMember } from './chosen-lists';
 import {
   changesBetween,
@@ -147,7 +149,10 @@ const alone = { [mentor.key]: { options: ['none'] } };
 
 function tracedOf(choices: CharacterDraft['choices'], owned = ['x:c:one']): TracedEntry[] {
   const character = { systemId: 'x', values: {}, entries: owned.map((id) => ({ id })), choices };
-  return traceEntries(character, (id) => entries.find((entry) => entry.id === id) ?? null);
+  return traceEntries(
+    character,
+    packFind((id) => entries.find((entry) => entry.id === id) ?? null, {}),
+  );
 }
 
 describe('Follow-ups of entries that a pick grants', () => {

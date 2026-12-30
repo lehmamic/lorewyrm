@@ -1,4 +1,5 @@
-import { type FindEntry, matchesFilter } from './character-entries.ts';
+import { fieldOf, valueAt } from './data-path.ts';
+import { type FindEntry, matchesFilter } from './entry-filter.ts';
 import type { CharacterDraft, CharacterEntry, Entry, LocalizedText, Shop } from './v1/schema-types.ts';
 
 export const purchasedRole = 'purchased';
@@ -15,16 +16,6 @@ export type ShopCoins = { currency: string; amount: number };
 
 // Decimal prices are no exact binary numbers, 0.29 of a coin worth 100 is 28.999999999999996
 const tolerance = 1e-6;
-
-function fieldOf(value: unknown, key: string): unknown {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.hasOwn(value, key)
-    ? (value as Record<string, unknown>)[key]
-    : undefined;
-}
-
-function valueAt(data: unknown, path: string): unknown {
-  return path.split('.').reduce(fieldOf, data);
-}
 
 function priced(shop: Shop, price: unknown): Pick<ShopOffer, 'price' | 'worth'> | null {
   const amount = fieldOf(price, 'amount');

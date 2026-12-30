@@ -189,5 +189,111 @@
       },
       "fallen": []
     }
+  },
+  {
+    "name": "another entry that rises lowers the first one, what its lost level gave goes with its choices",
+    "workflows": [
+      { "id": "level-up", "kind": "advance", "entryLevels": { "choice": "class", "entries": { "types": ["class"] } } }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "progression": {
+          "track": "level",
+          "steps": [
+            { "at": 1, "grants": [{ "type": "entry", "entry": "vale:feat:watch" }] },
+            { "at": 2, "grants": [{ "type": "entry", "entry": "vale:feat:charge" }] }
+          ]
+        }
+      },
+      { "id": "vale:class:seer", "type": "class", "name": { "en": "Seer" } },
+      { "id": "vale:feat:watch", "type": "feat", "name": { "en": "Watch" } },
+      { "id": "vale:feat:charge", "type": "feat", "name": { "en": "Charge" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 2,
+      "values": {},
+      "entries": [{ "id": "vale:class:warden" }],
+      "choices": {
+        "level-up#class": { "entries": ["vale:class:warden"] },
+        "vale:feat:watch#post": { "options": ["gate"] },
+        "vale:feat:charge#style": { "options": ["wild"] }
+      }
+    },
+    "startValues": {},
+    "actions": [{ "type": "choose", "key": "level-up#class", "selection": { "entries": ["vale:class:seer"] } }],
+    "expected": {
+      "character": {
+        "systemId": "vale",
+        "level": 2,
+        "values": {},
+        "entries": [{ "id": "vale:class:warden" }],
+        "choices": {
+          "level-up#class": { "entries": ["vale:class:seer"] },
+          "vale:feat:watch#post": { "options": ["gate"] }
+        }
+      },
+      "fallen": ["vale:feat:charge#style"]
+    }
+  },
+  {
+    "name": "a level that another entry takes closes the choices of that level and gives back their values",
+    "workflows": [
+      { "id": "level-up", "kind": "advance", "entryLevels": { "choice": "class", "entries": { "types": ["class"] } } }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": { "en": "Warden" },
+        "choices": [{ "id": "post", "type": "pick", "count": 1, "options": [{ "id": "gate" }] }],
+        "progression": {
+          "track": "level",
+          "steps": [
+            {
+              "at": 2,
+              "choices": [
+                { "id": "gift", "type": "pick", "count": 1, "from": { "types": ["feat"] } },
+                { "id": "training", "type": "budget", "budget": 2, "items": [{ "target": "might", "cost": 1 }] }
+              ]
+            }
+          ]
+        }
+      },
+      { "id": "vale:class:seer", "type": "class", "name": { "en": "Seer" } },
+      { "id": "vale:feat:charge", "type": "feat", "name": { "en": "Charge" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 2,
+      "values": { "might": 5 },
+      "entries": [{ "id": "vale:class:warden" }],
+      "choices": {
+        "vale:class:warden#post": { "options": ["gate"] },
+        "vale:class:warden#gift": { "entries": ["vale:feat:charge"] },
+        "vale:feat:charge#style": { "options": ["wild"] },
+        "vale:class:warden#training": { "spend": { "might": 2 } },
+        "vale:class:warden#asked-by-the-plugin": { "options": ["kept"] }
+      }
+    },
+    "startValues": { "might": 3 },
+    "actions": [{ "type": "choose", "key": "level-up#class", "selection": { "entries": ["vale:class:seer"] } }],
+    "expected": {
+      "character": {
+        "systemId": "vale",
+        "level": 2,
+        "values": { "might": 3 },
+        "entries": [{ "id": "vale:class:warden" }],
+        "choices": {
+          "level-up#class": { "entries": ["vale:class:seer"] },
+          "vale:class:warden#post": { "options": ["gate"] },
+          "vale:class:warden#asked-by-the-plugin": { "options": ["kept"] }
+        }
+      },
+      "fallen": ["vale:class:warden#gift", "vale:class:warden#training", "vale:feat:charge#style"]
+    }
   }
 ]

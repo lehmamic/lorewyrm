@@ -1,12 +1,8 @@
-import {
-  type CharacterDraft,
-  characterEntryIds,
-  type FindEntry,
-  type OpenChoice,
-  traceEntries,
-} from '@lorewyrm/plugin-api';
+import type { CharacterDraft, OpenChoice } from '@lorewyrm/plugin-api';
 
 import { useFindAddition } from '../characters/additions-context';
+import { characterEntryIds, traceEntries } from '../rule-engine/character-entries';
+import type { PackFind } from '../rule-engine/pack-find';
 import { useRuleEntries } from '../rule-engine/rule-entries/rule-entries-context';
 import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-entries';
 import { useFindEntry } from '../rule-engine/use-find-entry';
@@ -23,7 +19,7 @@ function groupedFrom(
   entryId: string,
   { sheet }: StepProps,
   character: CharacterDraft,
-  find: FindEntry,
+  find: PackFind,
 ): readonly string[] {
   const grouped = new Set((sheet?.stats.entries ?? []).flatMap(({ id, group }) => (group ? [id] : [])));
   return traceEntries(character, find)

@@ -5,6 +5,7 @@ import { expect, it, vi } from 'vitest';
 
 import { useServerWorkflowSaving } from '../characters/use-server-workflow-saving';
 import { createRelayEnvironment } from '../relay/create-relay-environment';
+import { packFind } from '../rule-engine/pack-find';
 import { characterFixture, createFixtureApi } from '../test/api-fixtures';
 import { useWorkflowDraft } from './use-workflow-draft';
 
@@ -15,7 +16,7 @@ it('sends the version it was opened with after a refresh brought a newer one', a
     <RelayEnvironmentProvider environment={environment}>{children}</RelayEnvironmentProvider>
   );
   const character = { systemId: 'dnd-2024', level: 1, values: {}, choices: {}, entries: [] };
-  const find = () => null;
+  const find = packFind(() => null, {});
   const { result, rerender } = renderHook(
     ({ stateVersion }) =>
       useWorkflowDraft(

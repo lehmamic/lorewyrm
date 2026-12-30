@@ -1,4 +1,4 @@
-import { type PluginPack, type SheetSection, traceEntries, type Workflow } from '@lorewyrm/plugin-api';
+import type { PluginPack, SheetSection, Workflow } from '@lorewyrm/plugin-api';
 
 import { boundKey } from '../../character-sheet/bind-value';
 import type { ShownOrigin } from '../../character-sheet/features/use-entry-origin';
@@ -7,6 +7,7 @@ import { partsOf } from '../../character-sheet/inventory-unpack';
 import { itemName, type SheetContent, shownEntries, shownItems } from '../../character-sheet/sheet-content';
 import { arrangeSections, sheetLayout } from '../../character-sheet/sheet-layout';
 import { groupedEntries, type RoleFilter } from '../../features/feature-groups';
+import { traceEntries } from '../../rule-engine/character-entries';
 import type { Localize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 

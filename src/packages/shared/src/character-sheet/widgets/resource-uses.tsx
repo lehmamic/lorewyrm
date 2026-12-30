@@ -5,6 +5,7 @@ import type { DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
 
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
+import { spendsOf } from '../rest-spends';
 import type { ShownResource } from '../sheet-content';
 import { useSheetPlay } from '../sheet-play';
 import { useDieLabel } from '../use-die-label';
@@ -31,7 +32,7 @@ export function ResourceUses({ pack, values, resource, marks }: ResourceUsesProp
   const rechargeText = useRechargeText(pack.sheet?.rests);
   const left = max - used;
   const count = marks ? t`${used} of ${max}` : t`${left} of ${max} left`;
-  const spend = pack.sheet?.rests?.find((candidate) => candidate.spend?.resource === key)?.spend;
+  const spend = pack.sheet?.rests?.flatMap(spendsOf).find((candidate) => candidate.resource === key);
   const die = dieLabel(spend && values[spend.sides]);
   const valueText = [die, count, marks ? null : rechargeText(resource)].filter(Boolean).join(' · ');
   const change = (next: number) => play?.change({ used: { [key]: next || null } });

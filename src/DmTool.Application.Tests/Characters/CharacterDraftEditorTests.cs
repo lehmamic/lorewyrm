@@ -26,7 +26,8 @@ public sealed class CharacterDraftEditorTests
             JsonObject.Create(draftCase.GetProperty("character"))!,
             draftCase.GetProperty("startValues").EnumerateObject()
                 .ToDictionary(value => value.Name, value => value.Value.GetInt32()),
-            id => Task.FromResult<JsonElement?>(entries.TryGetValue(id, out var entry) ? entry : null));
+            id => Task.FromResult<JsonElement?>(entries.TryGetValue(id, out var entry) ? entry : null),
+            EntryLevels.Of(draftCase));
 
         foreach (var action in draftCase.GetProperty("actions").EnumerateArray())
         {

@@ -215,7 +215,7 @@ click in navigation "Campaign modes" link "Compendium"
 click in tablist "Entry types" tab "Books"
 see tabpanel "Books"
 reload
-see text "No books to read"
+see link /SRD 5\.2\.1/
 gone link /Sample Handbook/
 click in navigation "Campaign modes" link "Overview"
 click link "Campaign settings"

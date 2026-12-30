@@ -269,7 +269,7 @@ shot admin-print-locked
 goto /campaigns/<vault>/compendium/books
 see link /Sample Reference Document/
 gone link /Sample Handbook/
-fill searchbox "Search in all books" "Evocation"
+fill searchbox "Search in all books" "glimmerpond"
 see text "Only the free rules and the books that are unlocked in this campaign are searched."
 shot admin-books-before
 goto /campaigns/<vault>/compendium/books/dnd-2024%3Asample-srd/creatures/deep-caves

@@ -25,4 +25,5 @@ public sealed record CampaignResponse(
     Instant CreatedAt,
     Instant? UpdatedAt,
     bool HasBookOrder,
-    IReadOnlyList<RuleOptionResponse> RuleOptions);
+    IReadOnlyList<RuleOptionResponse> RuleOptions,
+    bool IsRhythmChosen);

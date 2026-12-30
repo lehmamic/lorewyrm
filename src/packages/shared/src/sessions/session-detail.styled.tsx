@@ -27,6 +27,14 @@ export const DetailPreparation = styled.div`
   min-width: 0;
 `;
 
+export const DetailPlan = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-12) * 8)), 1fr));
+  align-items: start;
+  gap: var(--space-6) var(--space-8);
+  min-width: 0;
+`;
+
 export const DetailHeader = styled.header`
   display: flex;
   flex-direction: column;

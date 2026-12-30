@@ -21,6 +21,9 @@ import {
   DescriptionItem,
   DescriptionList,
   DescriptionTerm,
+  DocumentAside,
+  DocumentLayout,
+  DocumentMain,
   Heading,
   HeadingSize,
   Text,
@@ -51,7 +54,6 @@ import { ResourceNotFound } from '../not-found/resource-not-found';
 import { PageQueryBoundary } from '../page-query-boundary';
 import { BannerMeta, BannerTitle, OverviewActions } from '../worlds/world-overview-page.styled';
 import type { campaignOverviewPageQuery } from './__generated__/campaignOverviewPageQuery.graphql';
-import { OverviewGrid } from './campaign-overview-page.styled';
 
 function CampaignOverview({ campaignId }: { campaignId: string }) {
   const { t } = useLingui();
@@ -91,6 +93,7 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
               weeks
             }
           }
+          isRhythmChosen
           appearance {
             color
             coverImageId
@@ -137,7 +140,7 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
   const steps = deriveNextSteps({
     pitch: campaign.pitch,
     coverImageId: campaign.appearance.coverImageId,
-    rhythmKind: campaign.rhythm.kind,
+    isRhythmChosen: campaign.isRhythmChosen,
     hasPlayers: [...campaign.membership.members, ...campaign.membership.invitations].some(
       (person) => person.role === CampaignRole.Player,
     ),
@@ -198,76 +201,73 @@ function CampaignOverview({ campaignId }: { campaignId: string }) {
         )}
       </OverviewActions>
 
-      {newVersion && (
-        <Alert
-          tone={Tone.Info}
-          title={t`${systemName} ${newVersion} is available`}
-          description={t`This campaign keeps the former version of the rules until you change it in the settings.`}
-          action={
-            <Button asChild>
-              <Link to={settings}>{t`View the change`}</Link>
-            </Button>
-          }
-        />
-      )}
-
-      {campaign.pitch && <MarkdownText>{campaign.pitch}</MarkdownText>}
-
-      <OverviewGrid>
-        <Card>
-          <CardHeader>
-            <Heading level={2} size={HeadingSize.Small}>
-              {t`At a glance`}
-            </Heading>
-          </CardHeader>
-          <CardContent>
-            <DescriptionList>
-              <DescriptionItem>
-                <DescriptionTerm>{t`World`}</DescriptionTerm>
-                <DescriptionDetails>
-                  {campaign.world.viewerCanView ? (
-                    <Link to={worldPath(campaign.world.worldId)}>{campaign.world.name}</Link>
-                  ) : (
-                    campaign.world.name
-                  )}
-                </DescriptionDetails>
-              </DescriptionItem>
-              <DescriptionItem>
-                <DescriptionTerm>{t`Rule system`}</DescriptionTerm>
-                <DescriptionDetails>{campaign.ruleSystem.name}</DescriptionDetails>
-              </DescriptionItem>
-              <DescriptionItem>
-                <DescriptionTerm>{t`Start level`}</DescriptionTerm>
-                <DescriptionDetails>{campaign.startLevel}</DescriptionDetails>
-              </DescriptionItem>
-              <DescriptionItem>
-                <DescriptionTerm>{t`Rhythm`}</DescriptionTerm>
-                <DescriptionDetails>{summarize(rhythmDraftOf(campaign.rhythm))}</DescriptionDetails>
-              </DescriptionItem>
-              <DescriptionItem>
-                <DescriptionTerm>{t`Party`}</DescriptionTerm>
-                <DescriptionDetails>
-                  {campaign.party.name ?? t`No party name yet`}
-                  {campaign.party.plannedPlayers.length > 0 && (
-                    <Text color={TextColor.Muted}>{campaign.party.plannedPlayers.join(', ')}</Text>
-                  )}
-                </DescriptionDetails>
-              </DescriptionItem>
-            </DescriptionList>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <Heading level={2} size={HeadingSize.Small}>
-              {t`Next steps`}
-            </Heading>
-          </CardHeader>
-          <CardContent>
-            <Checklist aria-label={t`Next steps`} items={steps} />
-          </CardContent>
-        </Card>
-      </OverviewGrid>
+      <DocumentLayout isStacked={!campaign.pitch}>
+        <DocumentAside label={t`At a glance`}>
+          <Heading level={2} size={HeadingSize.Small}>
+            {t`At a glance`}
+          </Heading>
+          <DescriptionList>
+            <DescriptionItem>
+              <DescriptionTerm>{t`World`}</DescriptionTerm>
+              <DescriptionDetails>
+                {campaign.world.viewerCanView ? (
+                  <Link to={worldPath(campaign.world.worldId)}>{campaign.world.name}</Link>
+                ) : (
+                  campaign.world.name
+                )}
+              </DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>{t`Rule system`}</DescriptionTerm>
+              <DescriptionDetails>{campaign.ruleSystem.name}</DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>{t`Start level`}</DescriptionTerm>
+              <DescriptionDetails>{campaign.startLevel}</DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>{t`Rhythm`}</DescriptionTerm>
+              <DescriptionDetails>{summarize(rhythmDraftOf(campaign.rhythm))}</DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>{t`Party`}</DescriptionTerm>
+              <DescriptionDetails>
+                {campaign.party.name ?? t`No party name yet`}
+                {campaign.party.plannedPlayers.length > 0 && (
+                  <Text color={TextColor.Muted}>{campaign.party.plannedPlayers.join(', ')}</Text>
+                )}
+              </DescriptionDetails>
+            </DescriptionItem>
+          </DescriptionList>
+        </DocumentAside>
+        <DocumentMain>
+          {newVersion && (
+            <Alert
+              tone={Tone.Info}
+              title={t`${systemName} ${newVersion} is available`}
+              description={t`This campaign keeps the former version of the rules until you change it in the settings.`}
+              action={
+                <Button asChild>
+                  <Link to={settings}>{t`View the change`}</Link>
+                </Button>
+              }
+            />
+          )}
+          {campaign.pitch && <MarkdownText>{campaign.pitch}</MarkdownText>}
+          {steps.some((step) => step.state === ChecklistItemState.Open) && (
+            <Card>
+              <CardHeader>
+                <Heading level={2} size={HeadingSize.Small}>
+                  {t`Next steps`}
+                </Heading>
+              </CardHeader>
+              <CardContent>
+                <Checklist aria-label={t`Next steps`} items={steps} />
+              </CardContent>
+            </Card>
+          )}
+        </DocumentMain>
+      </DocumentLayout>
     </ContentArea>
   );
 }

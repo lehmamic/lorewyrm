@@ -213,7 +213,7 @@ public sealed class ContentPackImporter(
         CompendiumEntryId[] inOtherBooks =
         [
             .. stored
-                .Where(entry => layers.TryGetValue(entry.Id, out var layer) && IsInOtherBook(entry, layer))
+                .Where(entry => layers.TryGetValue(entry.Id, out var layer) && IsInOtherBook(entry, LayerVersion.Of(layer)))
                 .Select(entry => entry.Id),
         ];
         if (inOtherBooks.Length == 0)
@@ -240,7 +240,7 @@ public sealed class ContentPackImporter(
         ];
     }
 
-    private static bool IsInOtherBook(EntryVersion entry, EntryLayer own) =>
+    private static bool IsInOtherBook(EntryVersion entry, LayerVersion own) =>
         entry.Layers.Any(layer => layer.PackId != own.PackId && !layer.IsRemoved && layer.Books.Except(own.Books).Any());
 
     private string LinkTo(CompendiumEntryId id, EntryView view) =>

@@ -14,4 +14,19 @@ public sealed record LayerVersion(
     Instant? RetiredAt)
 {
     public bool IsRemoved => RemovedAt is not null || RetiredAt is not null;
+
+    public static LayerVersion Of(EntryLayer layer) =>
+        new(
+            layer.PackId,
+            layer.Origin,
+            layer.FirstImportedAt,
+            layer.ContentHash,
+            layer.Facets,
+            [
+                .. layer.Sources.Where(source => source.Kind == SourceKind.Book).Select(source => source.Source)
+                    .Concat(layer.Variants.Where(variant => variant.Kind == SourceKind.Book).Select(variant => variant.Source))
+                    .Distinct(StringComparer.Ordinal),
+            ],
+            layer.RemovedAt,
+            layer.RetiredAt);
 }

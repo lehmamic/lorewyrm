@@ -35,11 +35,6 @@ public sealed record EntryLayer(
 
     public EntrySource PrimarySource => Sources[0];
 
-    public IEnumerable<string> Books =>
-        Sources.Where(source => source.Kind == SourceKind.Book).Select(source => source.Source)
-            .Concat(Variants.Where(variant => variant.Kind == SourceKind.Book).Select(variant => variant.Source))
-            .Distinct(StringComparer.Ordinal);
-
     internal IEnumerable<EntryView> Views =>
         Sources.Select(source => (source.Source, source.Kind))
             .Concat(Variants.Select(variant => (variant.Source, variant.Kind)))

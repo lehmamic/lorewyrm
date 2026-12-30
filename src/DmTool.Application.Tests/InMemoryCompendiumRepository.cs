@@ -224,13 +224,7 @@ internal sealed class InMemoryCompendiumRepository : ICompendiumRepository
         return Task.CompletedTask;
     }
 
-    private static EntryVersion VersionOf(CompendiumEntry entry) =>
-        new(
-            entry.Id,
-            [
-                .. entry.Layers.Select(layer => new LayerVersion(
-                    layer.PackId, layer.Origin, layer.FirstImportedAt, layer.ContentHash, layer.Facets, [.. layer.Books], layer.RemovedAt, layer.RetiredAt)),
-            ]);
+    private static EntryVersion VersionOf(CompendiumEntry entry) => new(entry.Id, [.. entry.Layers.Select(LayerVersion.Of)]);
 
     private static IReadOnlyList<EntryOutline> OutlinesOf(IEnumerable<CompendiumEntry> entries, Func<EntryLayer, bool> isWanted) =>
     [

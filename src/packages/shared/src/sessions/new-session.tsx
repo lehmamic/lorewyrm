@@ -17,7 +17,6 @@ import { useFreshQuery } from '../relay/use-fresh-query';
 import { campaignSessionsPath } from '../routing/app-path';
 import { useUrlState } from '../routing/url-state';
 import { maxTitleLength } from '../titles/editable-title';
-import { nextTitleNumber } from '../titles/next-title-number';
 import type { newSessionQuery } from './__generated__/newSessionQuery.graphql';
 import { GuestWorldSelect, type WorldOption } from './guest-world-field';
 import { SessionDatePicker } from './session-date-picker';
@@ -25,6 +24,7 @@ import { DetailActions, DetailColumns, DetailPreparation } from './session-detai
 import { type PrepTask, PrepTasksFields, withPendingTask } from './session-prep-tasks';
 import { type PlannedScenes, type SceneOption, SessionScenesFields } from './session-scenes';
 import { useCreateSessionMutation } from './use-create-session-mutation';
+import { useNextSessionTitle } from './use-next-session-title';
 import { useSessionsSearch } from './use-sessions-view';
 
 type NewSessionProps = {
@@ -78,14 +78,13 @@ export function NewSession({ campaignId, now, scenes, worlds, homeWorldName, onC
     `,
     { id: campaignId, after: serializeLocalDateTime(now) },
   );
+  const nextTitle = useNextSessionTitle();
   const [initial] = useState((): SessionDraft => {
-    const titleOf = (number: number) => t`Session ${number}`;
-    const titles = campaign?.sessions.map(({ title }) => title) ?? [];
     const nextFree = campaign?.freeSessionDates[0];
     const date = requestedDate(start.date);
 
     return {
-      title: titleOf(nextTitleNumber(titles, titleOf)),
+      title: nextTitle(campaign?.sessions ?? []),
       date: date === undefined ? (nextFree ? parseLocalDateTime(nextFree) : null) : date,
       scenes: { startId: null, expectedIds: [] },
       prepTasks: [],

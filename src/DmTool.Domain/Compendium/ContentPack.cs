@@ -20,7 +20,8 @@ public sealed class ContentPack : Entity<ContentPackId>
         PackOrigin origin = PackOrigin.ContentPack,
         Instant? firstImportedAt = null,
         PackRetirement? retirement = null,
-        IReadOnlyList<ValueLabel>? values = null)
+        IReadOnlyList<ValueLabel>? values = null,
+        Instant? releasedByPluginAt = null)
     {
         if (sources.Count == 0)
         {
@@ -46,6 +47,7 @@ public sealed class ContentPack : Entity<ContentPackId>
         FirstImportedAt = firstImportedAt ?? importedAt;
         Retirement = retirement;
         Values = values ?? [];
+        ReleasedByPluginAt = releasedByPluginAt;
     }
 
     public RuleSystemId SystemId { get; }
@@ -76,6 +78,10 @@ public sealed class ContentPack : Entity<ContentPackId>
 
     public PackRetirement? Retirement { get; }
 
+    public Instant? ReleasedByPluginAt { get; }
+
+    public bool ComesWithPlugin => Origin == PackOrigin.Plugin && ReleasedByPluginAt is null;
+
     public bool IsRetired => Retirement is { IsRetired: true };
 
     public ContentPack WithoutContentHash() => With(string.Empty, ImportedAt, FirstImportedAt, Retirement);
@@ -90,6 +96,10 @@ public sealed class ContentPack : Entity<ContentPackId>
             installed.Retirement is { IsRetired: true, CanBeRestored: false } cleanedUp
                 ? cleanedUp with { RestoredAt = ImportedAt, CleanedUpAt = null }
                 : installed.Retirement);
+
+    public ContentPack ReleaseFromPlugin(Instant now) => ComesWithPlugin ? WithRelease(now) : this;
+
+    public ContentPack ReturnToPlugin() => ReleasedByPluginAt is null ? this : WithRelease(null);
 
     public void EnsureCanBeRetired()
     {
@@ -132,5 +142,10 @@ public sealed class ContentPack : Entity<ContentPackId>
     private ContentPack With(string contentHash, Instant importedAt, Instant firstImportedAt, PackRetirement? retirement) =>
         new(
             Id, SystemId, Version, OriginalLanguage, Languages, Sources, contentHash, EntryCount, importedAt, Facets, Origin,
-            firstImportedAt, retirement, Values);
+            firstImportedAt, retirement, Values, ReleasedByPluginAt);
+
+    private ContentPack WithRelease(Instant? releasedByPluginAt) =>
+        new(
+            Id, SystemId, Version, OriginalLanguage, Languages, Sources, ContentHash, EntryCount, ImportedAt, Facets, Origin,
+            FirstImportedAt, Retirement, Values, releasedByPluginAt);
 }

@@ -107,6 +107,13 @@ public sealed class UploadPackageCommandHandler(
             throw new PackageRejectedException(exception.Problems);
         }
 
+        if (import.Installed is { ComesWithPlugin: true } bundled)
+        {
+            throw Rejected(
+                $"the content pack {bundled.Id} comes with the rule plugin {bundled.SystemId}, so it cannot be uploaded on its own. "
+                + "Upload a new version of the plugin instead");
+        }
+
         var findings = import.IsOfRetiredPack
             ? PackFindings.None
             : await importer.CheckAcrossPacksAsync(
@@ -186,6 +193,10 @@ public sealed class UploadPackageCommandHandler(
         {
             await compendium.ApplyAsync(imports, cancellationToken);
             await sender.Send(install, cancellationToken);
+            if (bringsCompendium)
+            {
+                await compendium.UpdateOwnershipAsync(manifest.SystemId, prepared, cancellationToken);
+            }
         }
 
         return new UploadPackageResponse(

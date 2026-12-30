@@ -72,6 +72,17 @@ public sealed class ImportContentPackTests
     }
 
     [Fact]
+    public async Task TheStartImportsAPackThatAPluginBroughtBefore()
+    {
+        await _context.ContentPacks.SaveAsync(ContentPackFactory.Pack("0.9.0", origin: PackOrigin.Plugin), Token);
+
+        var response = await Import(Sample());
+
+        Assert.Equal(ImportStatus.Imported, response.Status);
+        Assert.Equal(PackOrigin.ContentPack, Assert.Single(await _context.ContentPacks.ListAsync(Token)).Origin);
+    }
+
+    [Fact]
     public async Task OtherContentUnderTheSameVersionIsAConflictThatTheStartOverrules()
     {
         await Import(Sample());

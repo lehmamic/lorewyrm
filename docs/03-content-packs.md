@@ -275,6 +275,9 @@ A book that several packs bring is shown with the chapters of the pack that was 
 | 422 | The pack is invalid. Every problem is listed and nothing was written |
 | 504, 524 or a lost connection | The import may still be running. Run the command again later, it should report `unchanged` |
 
+A pack that comes with a [rule plugin](#rule-plugins) cannot be uploaded on its own, also not as a dry run: the answer is 422. Upload a new
+version of the plugin instead. Once the highest version of the plugin is installed without the pack, you can upload it as a content pack.
+
 A pack may have at most 5,000 files and 256 MB unpacked. If the server stops during an import, run the same upload again. It completes the rest.
 
 ### Rule plugins
@@ -368,7 +371,7 @@ pack has.
 - Nothing is deleted. **Restore** brings the pack back. It is refused when its `replaces` conflicts with a pack uploaded since
   ([Rename an entry](#rename-an-entry)).
 - Uploading a retired pack writes nothing and answers `unchanged` with a warning. Restore it first.
-- A pack that came with a plugin cannot be retired.
+- A pack that came with a plugin cannot be retired. When the plugin no longer brings it, [upload it on its own](#5-read-the-result) first.
 - An upload only replaces plugin versions of the same major. Everything else is deleted by hand under **Administration > Clean up**:
 
   - What nothing uses goes at once: removed entries, removed layers, retired packs, plugin versions whose major no campaign stands on, and images

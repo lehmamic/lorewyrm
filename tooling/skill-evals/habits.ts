@@ -43,5 +43,7 @@ export function writtenTexts({ turns }: AgentRun): string[] {
     .filter(({ name, isError }) => !isError && /^(?:create|update|add)_/.test(name))
     .flatMap(({ input }) => textsOf(input))
     .filter((text) => /\s/.test(text)); // An id or a category has no space
-  return [saved, turns.map(({ answer }) => answer)].map((texts) => texts.join('\n\n')).filter((text) => text !== '');
+  return [[...new Set(saved)], turns.map(({ answer }) => answer)]
+    .map((texts) => texts.join('\n\n'))
+    .filter((text) => text !== '');
 }

@@ -186,21 +186,6 @@ export async function judge(model: string, material: string, expectations: strin
   return verdicts;
 }
 
-const habitSchema = {
-  type: 'object',
-  properties: {
-    found: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: { habit: { type: 'string' }, text: { type: 'string' } },
-        required: ['habit', 'text'],
-      },
-    },
-  },
-  required: ['found'],
-};
-
 // Fixed here and not taken from the rules of the Studio, so that two versions of them are measured alike
 const judgedHabits = {
   'claimed mood': 'claims a mood, an importance or a meaning without a fact behind it',
@@ -214,6 +199,21 @@ const judgedHabits = {
   'heavy ending': 'a paragraph or text closes on a moral, an aphorism, a punch line or a summary',
   'same build': 'three or more sentences of the same length and build in a row',
   'empty format': 'bold type, a heading or a list that orders nothing',
+};
+
+const habitSchema = {
+  type: 'object',
+  properties: {
+    found: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { habit: { type: 'string', enum: Object.keys(judgedHabits) }, text: { type: 'string' } },
+        required: ['habit', 'text'],
+      },
+    },
+  },
+  required: ['found'],
 };
 
 export async function findHabits(model: string, request: string, text: string): Promise<Habit[]> {

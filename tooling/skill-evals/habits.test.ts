@@ -53,6 +53,7 @@ describe('writtenTexts', () => {
             input: { articleId: 'a-1', content: 'New text.', npc: { secret: 'Hidden rope.' } },
             isError: false,
           },
+          { name: 'update_article', input: { content: 'New text.' }, isError: false },
           { name: 'update_article', input: { content: 'Refused text.' }, isError: true },
           { name: 'search_content', input: { query: 'old rope' }, isError: false },
         ],

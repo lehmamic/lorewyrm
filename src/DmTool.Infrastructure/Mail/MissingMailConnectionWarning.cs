@@ -15,6 +15,6 @@ internal sealed partial class MissingMailConnectionWarning(ILogger<MissingMailCo
 
     [LoggerMessage(
         Level = LogLevel.Warning,
-        Message = "No connection string '{Name}' is configured: mails stay in the outbox and are not sent.")]
-    private partial void LogNotConfigured(string name);
+        Message = "No connection string '{Connection}' is configured: mails stay in the outbox and are not sent.")]
+    private partial void LogNotConfigured(string connection);
 }

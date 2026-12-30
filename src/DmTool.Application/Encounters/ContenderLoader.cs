@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
+using DmTool.Application.Logging;
 using DmTool.Application.RulePlugins;
 using DmTool.Application.Statblocks;
 using DmTool.Domain.Campaigns;
@@ -102,5 +103,5 @@ public sealed partial class ContenderLoader(
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The fighting values of '{Name}' could not be read.")]
-    private static partial void LogNotDescribed(ILogger logger, Exception exception, string name);
+    private static partial void LogNotDescribed(ILogger logger, Exception exception, [PrivateContent] string name);
 }

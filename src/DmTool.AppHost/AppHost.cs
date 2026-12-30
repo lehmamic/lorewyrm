@@ -19,6 +19,7 @@ var registry = builder.AddContainerRegistry("registry", "ghcr.io", "lehmamic/lor
 var k8s = builder
     .AddKubernetesEnvironment("k8s")
     .WithContainerRegistry(registry)
+    .WithDashboard(false)
     .WithHelm(helm => helm.WithNamespace("lorewyrm"));
 
 var webClientSecret = builder.AddParameter("web-client-secret", secret: true);
@@ -105,6 +106,9 @@ if (isPublishing)
     // Cloudflare tunnel -> Traefik -> server: the server builds its redirect URIs from X-Forwarded-Proto.
     server
         .WithEnvironment("ASPNETCORE_FORWARDEDHEADERS_ENABLED", "true")
+        .WithEnvironment("OTEL_EXPORTER_OTLP_ENDPOINT", DeploymentSettings.TelemetryCollector)
+        .WithEnvironment("OTEL_EXPORTER_OTLP_PROTOCOL", "grpc")
+        .WithEnvironment("OTEL_SERVICE_NAME", "lorewyrm")
         .PublishAsKubernetesService(service =>
         {
             service.Workload!.PodTemplate.Spec.ImagePullSecrets.Add(

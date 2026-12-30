@@ -9,7 +9,8 @@ public sealed record EntryRules(
     string? Prerequisites,
     string? Params,
     string? Capacity,
-    string? Contents = null)
+    string? Contents = null,
+    string? RollTable = null)
 {
     public static EntryRules None { get; } = new(null, null, null, null, null, null, null, null);
 }

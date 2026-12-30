@@ -92,7 +92,7 @@ public sealed class InstallRulePluginTests
     }
 
     [Theory]
-    [InlineData("1.54", "host API 1.54 is not supported")]
+    [InlineData("1.55", "host API 1.55 is not supported")]
     [InlineData("2.0", "host API 2.0 is not supported")]
     public async Task RejectsAnUnsupportedHostApi(string api, string message)
     {

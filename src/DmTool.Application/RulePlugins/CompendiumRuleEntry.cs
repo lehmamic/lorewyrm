@@ -44,6 +44,7 @@ internal static class CompendiumRuleEntry
             WriteRaw(json, "params", rules.Params);
             WriteRaw(json, "capacity", rules.Capacity);
             WriteRaw(json, "contents", rules.Contents);
+            WriteRaw(json, "rollTable", rules.RollTable);
             json.WriteEndObject();
         }
 

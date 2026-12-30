@@ -368,5 +368,29 @@
         "message": "Craft tool: choose one."
       }
     ]
+  },
+  {
+    "name": "the statblock keeps grit and harm",
+    "operation": "readStatblock",
+    "seed": 1,
+    "input": { "name": "Dune jackal", "data": { "grit": 4, "harm": "1d4" } },
+    "expected": { "grit": 4, "harm": "1d4" }
+  },
+  {
+    "name": "the statblock shows grit and harm",
+    "operation": "describeStatblock",
+    "seed": 1,
+    "locale": "de",
+    "input": { "data": { "grit": 4, "harm": "1W4" } },
+    "expected": {
+      "summary": "Zähigkeit 4",
+      "facts": [
+        { "label": "Zähigkeit", "value": "4" },
+        { "label": "Schaden", "value": "1W4" }
+      ],
+      "scores": [],
+      "sections": [],
+      "values": {}
+    }
   }
 ]

@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
+import type { MutationQueue } from './use-mutation-queue';
 import { useQueuedValues } from './use-queued-values';
 
 const onlyKey = 'value';
@@ -8,7 +9,7 @@ export function useQueuedValue<T>(
   saved: T,
   save: (value: T) => Promise<unknown>,
   load: () => Promise<T>,
-  options?: { loadsBeforeChange?: boolean },
+  options?: { loadsBeforeChange?: boolean; queue?: MutationQueue },
 ) {
   const {
     values,

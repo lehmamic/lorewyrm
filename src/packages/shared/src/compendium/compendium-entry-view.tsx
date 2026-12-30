@@ -12,6 +12,8 @@ import { LinkScope } from '../links/link-scope';
 import { MarkdownText } from '../markdown/markdown-text';
 import { parseTheme } from '../plugin-display/parse-theme';
 import { PluginDisplay } from '../plugin-display/plugin-display';
+import { RollTable } from '../roll-tables/roll-table';
+import { parseRollTable } from '../roll-tables/table-entry';
 import type {
   compendiumEntryView_entry$data,
   compendiumEntryView_entry$key,
@@ -128,6 +130,7 @@ export function CompendiumEntryView({
         view
         theme
         rolls
+        rollTable
         rarity {
           level
           name
@@ -167,6 +170,7 @@ export function CompendiumEntryView({
   const picture = entry.imageId ? imageUrl(entry.imageId, entry.imageCampaignId) : entry.imageUrl;
   const hasRolls = !body && parseRolls(entry.rolls).length > 0;
   const content = contentOf(entry);
+  const rollTable = body ? null : parseRollTable(entry.rollTable);
   const canMoveFacts = content.facts.length > 0 && content.body !== '';
   const preferredSide = picture
     ? EntryViewArea.Picture
@@ -212,6 +216,15 @@ export function CompendiumEntryView({
           <EntryViewPart $area={EntryViewArea.Body}>
             {body ?? (
               <EntryBody content={hasFactsBeside ? { ...content, facts: [] } : content} language={entry.language} />
+            )}
+            {rollTable && (
+              <RollTable
+                key={entry.id}
+                tableId={entry.id}
+                campaignId={campaignId}
+                shownTable={rollTable}
+                isReadOnly={isShort}
+              />
             )}
           </EntryViewPart>
           {hasRolls && (

@@ -4,6 +4,7 @@ using DmTool.Application.Articles;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Encounters;
+using DmTool.Application.Encounters.Commands.ChangeCombatantLoot;
 using DmTool.Application.Encounters.Commands.ChangeEncounterCombatants;
 using DmTool.Application.Encounters.Commands.ChangeEncounterParticipants;
 using DmTool.Application.Encounters.Commands.CreateEncounter;
@@ -635,6 +636,74 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
         Assert.Equal(["Vex", "Cave Toad"], back.Combatants.Select(combatant => combatant.Name));
         Assert.DoesNotContain(vex.Id.Value, back.Party.Select(member => member.CharacterId));
     }
+
+    [Fact]
+    public async Task ChangesTheLootOfOneCombatantRelativeToWhatIsSaved()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        var filled = await FillAsync(
+            id,
+            Entry(quantity: 4) with
+            {
+                Loot = [new LootItemData(Text: "Gold", Carriers: 2), new LootItemData(Text: "Gold"), new LootItemData(EntryId: CaveToad, Count: 3)],
+            },
+            Entry() with { Loot = [new LootItemData(Text: "Gold")] });
+        var row = CombatantId.From(filled.Combatants[0].Id);
+
+        var changed = await LootAsync(
+            id,
+            row,
+            add: [new LootItemData(EntryId: CaveToad), new LootItemData(Text: "Ring", Carriers: 0)],
+            remove: [new LootItemData(Text: "Gold"), new LootItemData(Text: "Gone"), new LootItemData(EntryId: CaveToad)]);
+
+        Assert.Equal(
+            [(null, "Gold", 2, 1), (CaveToad, null, null, 3), (CaveToad, null, null, 1), (null, "Ring", null, 1)],
+            changed.Combatants[0].Loot.Select(item => (item.EntryId, item.Text, item.Carriers, item.Count)));
+        Assert.Equal(["Gold"], changed.Combatants[1].Loot.Select(item => item.Text));
+    }
+
+    [Fact]
+    public async Task KeepsLootThatSomeoneElseAddedMeanwhile()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        var row = CombatantId.From((await FillAsync(id, Entry())).Combatants[0].Id);
+        _encounters.CompetingChange = stored => stored.ChangeCombatants(
+            [stored.Combatants[0].WithChangedLoot([], [new CombatantLoot(LootItem.OfText("Ring"))], entry => entry)],
+            WorldFactory.CreatedAt);
+
+        var changed = await LootAsync(id, row, add: [new LootItemData(Text: "Gold")]);
+
+        Assert.Equal(["Ring", "Gold"], changed.Combatants[0].Loot.Select(item => item.Text));
+    }
+
+    [Fact]
+    public async Task RefusesLootOfALockedEntryAndAnUnknownCombatant()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        var row = CombatantId.From((await FillAsync(id, Own(Guard().Id))).Combatants[0].Id);
+        _context.SourceAccess.UnlockedBooks.Clear();
+
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(
+            () => LootAsync(id, row, add: [new LootItemData(EntryId: CaveToad)]));
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(
+            () => LootAsync(id, CombatantId.New(), add: [new LootItemData(Text: "Gold")]));
+        Assert.Empty((await GetAsync(id)).Combatants[0].Loot);
+    }
+
+    [Fact]
+    public async Task APlayerChangesNoLoot()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        var row = CombatantId.From((await FillAsync(id, Entry())).Combatants[0].Id);
+        _context.SignedIn = _player;
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => LootAsync(id, row, add: [new LootItemData(Text: "Gold")]));
+    }
+
+    private async Task<EncounterResponse> LootAsync(
+        EncounterId id, CombatantId combatant, IReadOnlyList<LootItemData>? add = null, IReadOnlyList<LootItemData>? remove = null) =>
+        await new ChangeCombatantLootCommandHandler(Editor, _context.LootReferences, _context.Policy)
+            .Handle(new ChangeCombatantLootCommand(id, combatant, add ?? [], remove ?? []), Token);
 
     private Character Add(Character character)
     {

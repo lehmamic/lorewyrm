@@ -9,7 +9,7 @@ function packWith(omits: unknown) {
 describe('the parts that an entry leaves out on purpose', () => {
   it.each([
     [['image', 'tags', 'wordForms', 'listForms']],
-    [['choices', 'grants', 'rolls', 'progression', 'prerequisites', 'params', 'capacity', 'contents']],
+    [['choices', 'grants', 'rolls', 'progression', 'prerequisites', 'params', 'capacity', 'contents', 'rollTable']],
     [['data', 'data.choices']],
     [['name.de', 'description', 'description.de', 'summary']],
   ])('are accepted: %j', (omits) => {

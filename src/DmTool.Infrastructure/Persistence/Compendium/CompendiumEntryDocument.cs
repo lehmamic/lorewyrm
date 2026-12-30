@@ -34,7 +34,8 @@ internal sealed record CompendiumEntryDocument(
     Dictionary<string, string>? SortNames = null,
     List<EntryLayerDocument>? Layers = null,
     List<EntryViewDocument>? SearchViews = null,
-    [property: BsonIgnoreIfNull] string? Contents = null)
+    [property: BsonIgnoreIfNull] string? Contents = null,
+    [property: BsonIgnoreIfNull] string? RollTable = null)
 {
     public const string CollectionName = "compendiumEntries";
 
@@ -71,7 +72,8 @@ internal sealed record CompendiumEntryDocument(
             SearchableText.SortNames(main.Name, main.OriginalLanguage, main.Untranslated),
             [.. entry.Layers.Select(EntryLayerDocument.From)],
             entry.IsRemoved ? [] : [.. entry.Views.Select(EntryViewDocument.From)],
-            main.Rules.Contents);
+            main.Rules.Contents,
+            main.Rules.RollTable);
     }
 
     public static string FacetValue(EntryFacet facet) => $"{facet.Key}={facet.Value}";
@@ -101,7 +103,7 @@ internal sealed record CompendiumEntryDocument(
                     [.. Variants.Select(variant => variant.ToVariant())],
                     Image?.ToImage(),
                     Untranslated,
-                    new EntryRules(Data, Choices, Grants, Rolls, Progression, Prerequisites, Params, Capacity, Contents),
+                    new EntryRules(Data, Choices, Grants, Rolls, Progression, Prerequisites, Params, Capacity, Contents, RollTable),
                     [.. (FacetValues ?? []).Select(ToFacet)],
                     SchemaVersion,
                     ContentHash,

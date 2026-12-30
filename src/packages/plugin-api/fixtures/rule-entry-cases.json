@@ -19,6 +19,10 @@
       "params": { "rating": { "min": 1, "max": 3, "default": 1 } },
       "capacity": { "size": 2, "slots": [{ "id": "wick", "size": 1 }] },
       "contents": [{ "entry": "dnd-2024:gear:spare-wick", "quantity": 3 }],
+      "rollTable": {
+        "dice": "1d2",
+        "rows": [{ "when": { "min": 1, "max": 2 }, "results": [{ "text": { "en": "A spark" } }] }]
+      },
       "choices": [{ "id": "hum", "type": "pick", "count": 1, "options": [{ "id": "low" }, { "id": "high" }] }],
       "grants": [{ "type": "value", "target": "perception", "amount": 1 }],
       "progression": { "track": "level", "steps": [{ "at": 3, "values": { "perception": 2 } }] },
@@ -56,7 +60,11 @@
       "prerequisites": { "value": "wisdom", "min": 12 },
       "params": { "rating": { "min": 1, "max": 3, "default": 1 } },
       "capacity": { "size": 2, "slots": [{ "id": "wick", "size": 1 }] },
-      "contents": [{ "entry": "dnd-2024:gear:spare-wick", "quantity": 3 }]
+      "contents": [{ "entry": "dnd-2024:gear:spare-wick", "quantity": 3 }],
+      "rollTable": {
+        "dice": "1d2",
+        "rows": [{ "when": { "min": 1, "max": 2 }, "results": [{ "text": { "en": "A spark" } }] }]
+      }
     }
   },
   {

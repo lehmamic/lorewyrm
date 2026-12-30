@@ -2,6 +2,7 @@ import { fixedOptions } from './character-entries.ts';
 import { craftingErrors } from './crafting.ts';
 import { changesOf } from './helpers.ts';
 import { isIconPath } from './icon-path.ts';
+import { rollTableErrors } from './roll-table.ts';
 import type {
   Choice,
   Entry,
@@ -642,6 +643,7 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     ...aliasesErrors(pack),
     ...tableErrors(pack),
     ...contentsErrors(pack.entries),
+    ...rollTableErrors(pack.entries),
   ];
 }
 

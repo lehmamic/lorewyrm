@@ -833,7 +833,8 @@ export function createFixtureApi({
           entry.name.toLowerCase().includes(search) &&
           (!types?.length || types.includes(entry.type)) &&
           (!tags || tags.every((tag) => entry.tags.includes(tag))) &&
-          (!anyTags || anyTags.some((tag) => entry.tags.includes(tag))),
+          (!anyTags || anyTags.some((tag) => entry.tags.includes(tag))) &&
+          (!variables.onlyRollTables || entry.rollTable !== null),
       );
     };
 

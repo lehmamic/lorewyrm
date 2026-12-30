@@ -19,6 +19,7 @@ const searchQuery = graphql`
     $locale: String!
     $campaignId: ID
     $onlyUnlocked: Boolean!
+    $onlyRollTables: Boolean!
     $cursor: String
   ) {
     compendiumEntries(
@@ -28,6 +29,7 @@ const searchQuery = graphql`
       locale: $locale
       campaignId: $campaignId
       onlyUnlocked: $onlyUnlocked
+      onlyRollTables: $onlyRollTables
       first: 50
       after: $cursor
     ) {
@@ -88,7 +90,10 @@ export type EntrySearch = {
 export type EntrySearchScope = { campaignId: string; systemId: string; types: readonly string[] | null };
 
 // Without a campaign administrators search every book
-type AnyEntrySearchScope = Omit<EntrySearchScope, 'campaignId'> & { campaignId: string | null };
+type AnyEntrySearchScope = Omit<EntrySearchScope, 'campaignId'> & {
+  campaignId: string | null;
+  onlyRollTables?: boolean;
+};
 
 type SearchVariables = Omit<useEntrySearchQuery['variables'], 'cursor'>;
 
@@ -170,7 +175,10 @@ function withPage(search: LoadedSearch, page: EntryPage): LoadedSearch {
   };
 }
 
-export function useEntrySearch({ campaignId, systemId, types }: AnyEntrySearchScope, text: string): EntrySearch {
+export function useEntrySearch(
+  { campaignId, systemId, types, onlyRollTables = false }: AnyEntrySearchScope,
+  text: string,
+): EntrySearch {
   const environment = useRelayEnvironment();
   const { locale } = useLocale();
   const [search, setSearch] = useState(nothingLoaded);
@@ -189,6 +197,7 @@ export function useEntrySearch({ campaignId, systemId, types }: AnyEntrySearchSc
       locale,
       campaignId,
       onlyUnlocked: campaignId !== null,
+      onlyRollTables,
     };
     setSearch((current) => ({ ...current, isLoading: true }));
     const timer = setTimeout(() => {
@@ -206,7 +215,7 @@ export function useEntrySearch({ campaignId, systemId, types }: AnyEntrySearchSc
       active = false;
       clearTimeout(timer);
     };
-  }, [campaignId, environment, locale, systemId, text, types]);
+  }, [campaignId, environment, locale, onlyRollTables, systemId, text, types]);
 
   const sections = useMemo(() => sectionsOf(search.entries, types), [search.entries, types]);
 

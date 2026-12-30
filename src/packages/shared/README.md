@@ -114,7 +114,8 @@ which, for Markdown (`MarkdownText`) and plain text (`PluginText`) with the same
   the name and of the text count, for a text without a known language that of the reader. `falseFriends` are words that only
   stop a name of another language: the German `Sage` is no `Sage`, but an NPC called so still links.
 - A compendium entry can have `listForms`, short names that only count in a list of terms: `PluginText` with `isTermList`,
-  such as the properties of an action, the notes of an attack, the subtitle of an option or a fact of flags. The list is split at commas and `·` outside of
+  such as the properties of an action, the notes of an attack, the subtitle of an option or a fact of flags.
+  A fact in a description, a facet or a described option is one too when the view of its type has a fact of flags with that name (`useMarkTermLists`). The list is split at commas and `·` outside of
   parentheses. An item without its trailing parentheses that equals a list form links that term, also a stop word or a
   short one, and wins over an entry with this name. The rest is read as running text.
 - The forms come from the rule plugin or content pack, per language and without a fallback to another one: a text takes

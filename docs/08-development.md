@@ -113,7 +113,7 @@ The [verify tool](../tooling/verify/README.md) drives them, and `.claude/skills/
 `@lorewyrm/plugin-api` and `@lorewyrm/cli` are published by the workflow `publish-packages.yml` after every deploy of `main`, each version once.
 Never publish or tag by hand.
 
-- Raise the version in `package.json` when the built content changes. The README belongs to it, and for the CLI also `browser-sign-in`.
+- Raise the version in `package.json` when the built content changes. The README belongs to it, and for the CLI also `browser-sign-in` and `markdown-headings`.
 - The CLI allows the plugin API by a range. A new major of the API needs a new range.
 - The CLI holds the built page of `plugin preview`, so a change of the character sheet, of what it uses of the design system or of the libraries in
   it needs a new version of the CLI. A new text elsewhere in the app does not: the build keeps only the messages of the page.

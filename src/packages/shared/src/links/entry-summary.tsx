@@ -11,7 +11,8 @@ import { EntryFacts } from '../compendium/entry-facts';
 import { EntryRelations } from '../compendium/entry-relations';
 import { ruleShortTextOf, shortTextOf } from '../compendium/short-text';
 import { splitDescription } from '../compendium/split-description';
-import { facetsBesideRelations, factsBesideRelations } from '../compendium/use-entry-content';
+import { facetsBesideRelations, factsBesideRelations, parseView } from '../compendium/use-entry-content';
+import { useMarkTermLists } from '../compendium/use-term-lists';
 import { useLocale } from '../i18n/locale-provider';
 import { useMeasures } from '../measures/use-measures';
 import { parseTheme } from '../plugin-display/parse-theme';
@@ -25,6 +26,7 @@ import type { entrySummaryCompendiumQuery } from './__generated__/entrySummaryCo
 import type { entrySummaryStatblockQuery } from './__generated__/entrySummaryStatblockQuery.graphql';
 import { SummaryRoot } from './entry-summary.styled';
 import { LinkKind } from './link-kind';
+import { LinkScope } from './link-scope';
 import type { LinkTarget } from './link-target';
 import { OpenEntryWithoutText } from './open-entry-without-text';
 import { excerptOf } from './plain-text';
@@ -106,6 +108,8 @@ function StatblockSummaryBody({ id }: SummaryProps) {
 function PackSummary({ entry, head }: { entry: Entry; head: ReactNode }) {
   const measures = useMeasures();
   const localize = useLocalize();
+  const markTermLists = useMarkTermLists();
+  const views = useRuleEntries()?.pack.entryViews;
   const short = ruleShortTextOf(entry, localize, measures.text);
   const description = entry.description ? localize(entry.description) : '';
   const facts = splitDescription(description, { dropTables: true })
@@ -115,7 +119,9 @@ function PackSummary({ entry, head }: { entry: Entry; head: ReactNode }) {
   return (
     <SummaryRoot>
       {head}
-      <EntryFacts facts={facts} />
+      <LinkScope self={{ kind: LinkKind.Compendium, id: entry.id }}>
+        <EntryFacts facts={markTermLists(entry.type, views?.[entry.type], facts)} />
+      </LinkScope>
       {short && <SummaryText>{short}</SummaryText>}
       {!short && facts.length === 0 && <OpenEntryWithoutText id={entry.id} maximumFacts={maximumFacts} />}
     </SummaryRoot>
@@ -125,6 +131,7 @@ function PackSummary({ entry, head }: { entry: Entry; head: ReactNode }) {
 function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: ReactNode }) {
   const measures = useMeasures();
   const { locale } = useLocale();
+  const markTermLists = useMarkTermLists();
   const books = useBookArguments();
   const ruleEntry = useRuleEntries()?.find(id);
   const { compendiumEntriesByIds } = useLazyLoadQuery<entrySummaryCompendiumQuery>(
@@ -143,6 +150,9 @@ function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: Reac
           onlyAssigned: $onlyAssigned
           locale: $locale
         ) {
+          id
+          type
+          view
           restricted
           language
           description
@@ -187,10 +197,12 @@ function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: Reac
     label,
     value: values.join(', '),
   }));
-  const found = facts.length > 0 ? facts : facets;
-  const shown = factsBesideRelations(found, entry.relations)
-    .slice(0, maximumFacts)
-    .map(({ label, value }) => ({ label, value: text(value) }));
+  const hasFacts = facts.length > 0;
+  const found = factsBesideRelations(hasFacts ? facts : facets, entry.relations).slice(0, maximumFacts);
+  const shown = markTermLists(entry.type, parseView(entry.view), found).map((fact) => ({
+    ...fact,
+    value: text(fact.value),
+  }));
   const hasNothing = entry.relations.length === 0 && shown.length === 0;
 
   return (
@@ -204,7 +216,9 @@ function CompendiumSummary({ id, campaignId, head }: SummaryProps & { head: Reac
             </Text>
           )}
           <EntryRelations entry={entry} language={entry.language} campaignId={campaignId} isShort />
-          <EntryFacts facts={shown} />
+          <LinkScope self={{ kind: LinkKind.Compendium, id: entry.id }}>
+            <EntryFacts facts={shown} language={hasFacts ? entry.language : locale} />
+          </LinkScope>
           {short && <SummaryText>{short}</SummaryText>}
           {!short && hasNothing && <OpenEntryWithoutText id={id} maximumFacts={maximumFacts} />}
         </SummaryRoot>

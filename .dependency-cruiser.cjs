@@ -79,9 +79,9 @@ module.exports = {
     },
     {
       name: 'command-line-packages-stay-free-of-the-apps',
-      comment: 'The CLI is published and runs in plain Node. The sign-in is bundled into it and into the Studio.',
+      comment: 'The CLI is published and runs in plain Node. The sign-in and the heading slugs are bundled into it.',
       severity: 'error',
-      from: { path: '^src/packages/(cli|browser-sign-in)/' },
+      from: { path: '^src/packages/(cli|browser-sign-in|markdown-headings)/' },
       to: {
         path: [
           reactAndRelay,

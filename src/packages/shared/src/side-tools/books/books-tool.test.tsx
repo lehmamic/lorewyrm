@@ -237,6 +237,40 @@ describe('books tool', () => {
     expect(panel.getByRole('link', { name: 'CC BY 4.0' })).toBeInTheDocument();
   });
 
+  it('jumps to a heading, comes back and keeps the heading for the large reader', async () => {
+    const spy = vi.spyOn(Element.prototype, 'scrollIntoView');
+    const caves = '[the mist](section:magic/schools#mist)\n\n[below](section:deep/caves#below)\n\n## Below';
+    const { user, router, entry } = open(at(`${book.bookId}/deep/caves`), bookQueries(true, 'campaign-1', caves));
+    const panel = await findPanel();
+
+    const below = await panel.findByRole('link', { name: 'below' });
+    await user.click(below);
+    const heading = panel.getByRole('heading', { name: 'Below' });
+    expect(heading).toHaveFocus();
+    expect(entry()).toBe(`${book.bookId}/deep/caves#below`);
+    // Why: the same node proves that the jump within the section did not build the text anew.
+    expect(below).toBeInTheDocument();
+
+    spy.mockClear();
+    await user.click(below);
+    expect(heading).toHaveFocus();
+    expect(spy).toHaveBeenCalledExactlyOnceWith({ block: 'start', behavior: 'smooth' });
+
+    spy.mockClear();
+    await user.click(panel.getByRole('button', { name: 'Back' }));
+    expect(entry()).toBe(`${book.bookId}/deep/caves`);
+    expect(spy.mock.contexts).toEqual([panel.getByRole('heading', { level: 3, name: 'Caves' })]);
+
+    spy.mockClear();
+    await user.click(panel.getByRole('link', { name: 'the mist' }));
+    expect(await panel.findByRole('heading', { name: 'Mist' })).toHaveFocus();
+    expect(spy).toHaveBeenCalledExactlyOnceWith({ block: 'start', behavior: 'auto' });
+
+    await user.click(panel.getByRole('link', { name: 'Open in the large reader' }));
+    expect(await screen.findByRole('heading', { name: 'Mist' })).toHaveFocus();
+    expect(router.state.location).toMatchObject({ pathname: `${reader}/magic/schools`, hash: '#mist' });
+  });
+
   it('is a sheet from below on a phone', async () => {
     const real = window.matchMedia.bind(window);
     const matching: string[] = [viewport.belowLaptop, viewport.phone];

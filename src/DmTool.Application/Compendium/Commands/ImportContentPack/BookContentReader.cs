@@ -69,11 +69,16 @@ internal sealed partial class BookContentReader(
             return [];
         }
 
-        var paths = sections.Select(section => section.Path).ToHashSet(StringComparer.Ordinal);
+        var targets = new BookTargets(
+            sections.ToDictionary(
+                section => section.Path,
+                section => ContentPackJson.Text(section.Element.GetProperty("text")),
+                StringComparer.Ordinal),
+            originalLanguage);
         return
         [
             .. sections.Select((section, position) =>
-                ReadSection(source, position, section.Path, section.Chapter, section.ChapterTitle, section.Element, paths)),
+                ReadSection(source, position, section.Path, section.Chapter, section.ChapterTitle, section.Element, targets)),
         ];
     }
 
@@ -84,7 +89,7 @@ internal sealed partial class BookContentReader(
         string chapter,
         LocalizedText chapterTitle,
         JsonElement element,
-        HashSet<string> paths)
+        BookTargets book)
     {
         var where = $"{source.Id}:{path}";
         var title = ContentPackJson.Text(element.GetProperty("title"));
@@ -104,13 +109,17 @@ internal sealed partial class BookContentReader(
             }
         }
 
-        var targets = text.Texts.Values
-            .SelectMany(markdown => TargetPattern().Matches(markdown))
-            .Select(match => (IsImage: match.Groups[1].Length > 0, Target: match.Groups[2].Value))
-            .Distinct()
+        var targets = text.Texts
+            .SelectMany(entry => TargetPattern().Matches(entry.Value)
+                .Select(match => (Language: entry.Key, IsImage: match.Groups[1].Length > 0, Target: match.Groups[2].Value)))
             .ToArray();
-        CheckLinks(where, targets.Where(target => !target.IsImage).Select(target => target.Target), paths);
-        var (sectionImages, hashes) = ReadImages(where, targets.Where(target => target.IsImage).Select(target => target.Target));
+        problems.AddRange(targets
+            .Where(target => !target.IsImage)
+            .Select(target => LinkProblem(where, target.Language, target.Target, book))
+            .OfType<string>()
+            .Distinct());
+        var (sectionImages, hashes) =
+            ReadImages(where, targets.Where(target => target.IsImage).Select(target => target.Target).Distinct());
 
         return new BookSection(
             BookSectionId.Of(BookId.Of(systemId, source.Id), chapter, ContentPackJson.String(element, "id")),
@@ -137,21 +146,27 @@ internal sealed partial class BookContentReader(
             ]));
     }
 
-    private void CheckLinks(string where, IEnumerable<string> targets, HashSet<string> paths)
+    private static string? LinkProblem(string where, string language, string target, BookTargets book)
     {
-        foreach (var target in targets)
+        if (target.StartsWith(EntryScheme, StringComparison.Ordinal) && !CompendiumEntryId.IsValid(target[EntryScheme.Length..]))
         {
-            if (target.StartsWith(EntryScheme, StringComparison.Ordinal)
-                && !CompendiumEntryId.IsValid(target[EntryScheme.Length..]))
-            {
-                problems.Add($"{where}: {target} is no link to a compendium entry");
-            }
-
-            if (target.StartsWith(SectionScheme, StringComparison.Ordinal) && !paths.Contains(target[SectionScheme.Length..]))
-            {
-                problems.Add($"{where}: {target} links to no section of the book");
-            }
+            return $"{where}: {target} is no link to a compendium entry";
         }
+
+        if (!target.StartsWith(SectionScheme, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var parts = target[SectionScheme.Length..].Split('#', 2);
+        if (!book.Has(parts[0]))
+        {
+            return $"{where}: {target} links to no section of the book";
+        }
+
+        return parts.Length == 2 && book.LanguageWithoutHeading(parts[0], language, Uri.UnescapeDataString(parts[1])) is { } checkedLanguage
+            ? $"{where}: {target} links to no heading of the '{checkedLanguage}' text of the section"
+            : null;
     }
 
     private (List<BookSectionImage> Images, List<string> Hashes) ReadImages(string where, IEnumerable<string> targets)
@@ -176,6 +191,25 @@ internal sealed partial class BookContentReader(
 
     private static IEnumerable<string> Duplicates(IEnumerable<string> values) =>
         values.GroupBy(value => value, StringComparer.Ordinal).Where(group => group.Count() > 1).Select(group => group.Key);
+
+    private sealed class BookTargets(IReadOnlyDictionary<string, LocalizedText> texts, string originalLanguage)
+    {
+        private readonly Dictionary<(string Path, string Language), IReadOnlyList<string>> _slugs = [];
+
+        public bool Has(string path) => texts.ContainsKey(path);
+
+        // Null when the text shown for the language has the heading.
+        public string? LanguageWithoutHeading(string path, string language, string slug)
+        {
+            var shown = texts[path].Resolve(language, originalLanguage);
+            if (!_slugs.TryGetValue((path, shown.Language), out var slugs))
+            {
+                _slugs[(path, shown.Language)] = slugs = HeadingSlugs.Of(shown.Text);
+            }
+
+            return slug.Length > 0 && slugs.Contains(slug, StringComparer.Ordinal) ? null : shown.Language;
+        }
+    }
 
     [GeneratedRegex(@"(!?)\[[^\]]*\]\(\s*<?([^)\s>]+)")]
     private static partial Regex TargetPattern();

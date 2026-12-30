@@ -1,6 +1,6 @@
 {
   "id": "cinder-watch",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "api": "1.52",
   "name": { "en": "Cinder Watch (fixture)", "de": "Glutwacht (Fixture)" },
   "languages": ["en", "de"],

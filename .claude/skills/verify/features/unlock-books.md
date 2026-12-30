@@ -12,6 +12,7 @@ assigned to them.
 - `book-shelf` shows the readable books with their covers as a tab of the compendium.
 - `book-read` reads it by chapter in the full width of the page and searches in it.
 - `book-tool` reads it beside the page, with its links to entries and sections.
+- `book-heading` jumps to a heading inside a section, from a link in a text, on the page and in the tool.
 - `book-administration` shows the covers to an administrator, opens a book with text from the list and leads back.
 - `book-revoke` locks it again at once.
 
@@ -180,6 +181,33 @@ shot tool-reading
 see h1 "Compendium"
 click in complementary "Tool: Books" button "Close"
 gone complementary "Tool: Books"
+```
+
+- **To a heading.** A link names a heading of another section or of its own. The page opens there and has it in the address, the tool stays on
+  the same section and `Back` returns. Look at both shots: the heading is at the top, below the shell or the head of the tool.
+
+```steps player
+size 1440 600
+goto /campaigns/<campaign>/compendium/books/dnd-2024%3Asample-book/magic/casting
+click link "the quiet school"
+see h2 "The quiet school"
+url /\/magic\/schools#the-quiet-school$/
+shot heading-from-another-section
+reload
+see h2 "The quiet school"
+click link "the quiet one"
+url /#the-quiet-school$/
+click in navigation "Campaign modes" link "Compendium"
+click in navigation "Tools" button "Books"
+click in complementary "Tool: Books" link /Sample Handbook/
+click in complementary "Tool: Books" link "Previous: Casting spells"
+click in complementary "Tool: Books" link "the quiet school"
+see in complementary "Tool: Books" h4 "The quiet school"
+shot heading-in-tool
+click in complementary "Tool: Books" button "Back"
+see in complementary "Tool: Books" h3 "Casting spells"
+click in complementary "Tool: Books" button "Close"
+size 1440 900
 ```
 
 ```steps player

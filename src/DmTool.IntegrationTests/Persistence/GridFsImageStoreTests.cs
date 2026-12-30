@@ -78,8 +78,8 @@ public sealed class GridFsImageStoreTests(MongoFixture mongo) : IClassFixture<Mo
         Assert.Equivalent(
             new[]
             {
-                new StoredImageInfo(image.Id, IsUploadedByUser: true, WorldFactory.CreatedAt, 3),
-                new StoredImageInfo(ofPack.Id, IsUploadedByUser: false, WorldFactory.CreatedAt, 1),
+                new StoredImageInfo(image.Id, "image/png", image.UploadedBy, WorldFactory.CreatedAt, 3),
+                new StoredImageInfo(ofPack.Id, "image/png", UploadedBy: null, WorldFactory.CreatedAt, 1),
             },
             await store.ListAsync(Token),
             strict: true);
@@ -89,6 +89,7 @@ public sealed class GridFsImageStoreTests(MongoFixture mongo) : IClassFixture<Mo
 
         Assert.False(await store.ExistsAsync(image.Id, Token));
         Assert.Null(await store.FindAsync(image.Id, Token));
+        Assert.Null(await store.FindInfoAsync(image.Id, Token));
         Assert.Equal(ofPack.Id, Assert.Single(await store.ListAsync(Token)).Id);
         foreach (var collection in new[] { GridFsImageStore.FilesCollectionName, GridFsImageStore.ChunksCollectionName })
         {

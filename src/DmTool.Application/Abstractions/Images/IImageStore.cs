@@ -9,6 +9,8 @@ public interface IImageStore
 
     Task<StoredImage?> FindAsync(ImageId id, CancellationToken cancellationToken);
 
+    Task<StoredImageInfo?> FindInfoAsync(ImageId id, CancellationToken cancellationToken);
+
     Task<bool> ExistsAsync(ImageId id, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<StoredImageInfo>> ListAsync(CancellationToken cancellationToken);

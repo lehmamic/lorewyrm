@@ -194,7 +194,7 @@ public sealed class MongoBookContentRepositoryTests(MongoFixture mongo) : IClass
     public async Task ARetiredPackLeavesTheBookToTheOtherPackUntilItIsRestored()
     {
         var repository = await CreateAsync();
-        var packs = new MongoContentPackRepository(_database);
+        var packs = new MongoContentPackRepository(_database, new ContentPackCache());
         await packs.SaveAsync(ContentPackFactory.Pack("1.0.0", "first-pack"), Token);
         await packs.SaveAsync(
             ContentPackFactory.Pack("1.0.0", "second-pack", WorldFactory.CreatedAt + Duration.FromDays(1)), Token);
@@ -305,7 +305,7 @@ public sealed class MongoBookContentRepositoryTests(MongoFixture mongo) : IClass
     private async Task<IBookContentRepository> SeedTwoPacksAsync()
     {
         var repository = await CreateAsync();
-        var packs = new MongoContentPackRepository(_database);
+        var packs = new MongoContentPackRepository(_database, new ContentPackCache());
         await packs.SaveAsync(ContentPackFactory.Pack("1.0.0", "first-pack"), Token);
         await packs.SaveAsync(
             ContentPackFactory.Pack("1.0.0", "a-second-pack", WorldFactory.CreatedAt + Duration.FromDays(1)), Token);

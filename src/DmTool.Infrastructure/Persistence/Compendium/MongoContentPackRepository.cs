@@ -6,7 +6,7 @@ using MongoDB.Driver.Linq;
 
 namespace DmTool.Infrastructure.Persistence.Compendium;
 
-internal sealed class MongoContentPackRepository(IMongoDatabase database) : IContentPackRepository
+internal sealed class MongoContentPackRepository(IMongoDatabase database, ContentPackCache cache) : IContentPackRepository
 {
     private readonly IMongoCollection<ContentPackDocument> _packs =
         database.GetCollection<ContentPackDocument>(ContentPackDocument.CollectionName);
@@ -23,8 +23,29 @@ internal sealed class MongoContentPackRepository(IMongoDatabase database) : ICon
 
     public async Task<IReadOnlyList<ContentPack>> ListAsync(CancellationToken cancellationToken)
     {
-        var documents = await _packs.Find(_ => true).ToListAsync(cancellationToken);
-        return [.. documents.Select(document => document.ToPack())];
+        var keys = await _packs.Find(_ => true)
+            .Project(pack => new ContentPackKey(
+                pack.Id,
+                pack.ContentHash,
+                pack.Origin,
+                pack.ImportedAt,
+                pack.FirstImportedAt,
+                pack.Retirement,
+                pack.ReleasedByPluginAt))
+            .ToListAsync(cancellationToken);
+        var kept = cache.Packs;
+        var changed = keys.Where(key => !kept.ContainsKey(key)).Select(key => key.Id).ToList();
+        if (changed.Count > 0)
+        {
+            var loaded = await _packs.Find(pack => changed.Contains(pack.Id)).ToListAsync(cancellationToken);
+            kept = keys.Where(kept.ContainsKey).Select(key => KeyValuePair.Create(key, kept[key]))
+                .Concat(loaded.Select(document => KeyValuePair.Create(ContentPackKey.Of(document), document.ToPack())))
+                .ToDictionary();
+            cache.Packs = kept;
+        }
+
+        var packs = kept.ToDictionary(pack => pack.Key.Id, pack => pack.Value, StringComparer.Ordinal);
+        return [.. keys.Select(key => packs.GetValueOrDefault(key.Id)).OfType<ContentPack>()];
     }
 
     public async Task<IReadOnlyDictionary<BookId, int>> CountEntriesBySourceAsync(CancellationToken cancellationToken)

@@ -15,6 +15,15 @@ public sealed record LayerVersion(
 {
     public bool IsRemoved => RemovedAt is not null || RetiredAt is not null;
 
+    public bool IsOf(EntryLayer layer) =>
+        PackId == layer.PackId
+        && Origin == layer.Origin
+        && FirstImportedAt == layer.FirstImportedAt
+        && ContentHash == layer.ContentHash
+        && RemovedAt == layer.RemovedAt
+        && RetiredAt == layer.RetiredAt
+        && Facets.SequenceEqual(layer.Facets);
+
     public static LayerVersion Of(EntryLayer layer) =>
         new(
             layer.PackId,

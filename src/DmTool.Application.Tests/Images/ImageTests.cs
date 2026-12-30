@@ -147,10 +147,43 @@ public sealed class ImageTests
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await Get().Handle(new GetImageQuery(image.Id), Token));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AnImageThatTheReaderHasIsCheckedButNotRead(bool isUploaded)
+    {
+        var image = Stored(isUploaded ? _context.SignedIn : null);
+        var hidden = Stored(isUploaded ? UserId.New() : null);
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(
+            sources: [new EntrySource(CompendiumEntryFactory.Srd, SourceKind.Srd, null)],
+            image: new EntryImage(image.Id, null, null)));
+
+        var content = await Get().Handle(new GetImageQuery(image.Id, ReaderHasIt: true), Token);
+
+        Assert.Equal((image.ContentType, null, false), (content.ContentType, content.Data, content.NeedsLicense));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(
+            async () => await Get().Handle(new GetImageQuery(hidden.Id, ReaderHasIt: true), Token));
+        await _context.Images.DidNotReceive().FindAsync(image.Id, Token);
+    }
+
+    [Fact]
+    public async Task AnImageOfABookThatTheReaderHasStillNeedsTheLicense()
+    {
+        var image = Stored(null);
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(image: new EntryImage(image.Id, null, null)));
+        var query = new GetImageQuery(image.Id, _context.SourceAccess.CampaignWithBooks, ReaderHasIt: true);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await Get().Handle(query, Token));
+        _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
+
+        var content = await Get().Handle(query, Token);
+        Assert.Equal((null, true), (content.Data, content.NeedsLicense));
+    }
+
     private StoredImage Stored(UserId? uploader)
     {
         var image = new StoredImage(ImageId.New(), "image/png", Png, uploader, WorldFactory.CreatedAt);
-        _context.Images.FindAsync(image.Id, Token).Returns(image);
+        _context.Images.Holds(image);
         return image;
     }
 

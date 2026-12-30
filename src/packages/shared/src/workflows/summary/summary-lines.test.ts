@@ -135,7 +135,7 @@ describe('swapOf', () => {
       ...contextOf({ [members[0]!.key]: { options: now.slice(0, 1) }, [members[1]!.key]: { options: now.slice(1) } }),
       kept: { [members[0]!.key]: { options: before.slice(0, 1) }, [members[1]!.key]: { options: before.slice(1) } },
     };
-    const swap = swapOf(members, context);
+    const swap = swapOf(members, members, context);
     return swap && [partsText(swap.gone), partsText(swap.added)];
   };
 
@@ -148,13 +148,18 @@ describe('swapOf', () => {
     expect(swapped(['alder', 'birch'], ['alder'])).toBeUndefined();
   });
 
-  it('says nothing when the entry only moved to another choice', () => {
-    const [early, late] = members.map(({ key }) => ({ key, choice: { ...tunes, options: undefined } }));
+  it.each([
+    { list: 'tunes', swap: undefined },
+    { list: undefined, swap: ['alder', 'birch'] },
+  ])('names a pick that moved to another choice only without a shared list ($list)', ({ list, swap }) => {
+    const [early, late] = members.map(({ key }) => ({ key, choice: { ...tunes, list, options: undefined } }));
     const context: SummaryContext = {
       ...contextOf({ [early!.key]: { entries: ['birch'] }, [late!.key]: { entries: ['alder'] } }),
       kept: { [early!.key]: { entries: ['alder'] } },
     };
 
-    expect(swapOf([early!], context)).toBeUndefined();
+    const found = swapOf([early!], [early!, late!], context);
+
+    expect(found && [partsText(found.gone), partsText(found.added)]).toEqual(swap);
   });
 });

@@ -55,17 +55,22 @@ export function shownChoices(step: WorkflowStep, { options, hasFailed }: StepOpt
 
 const picksOf = ({ options = [], entries = [] }: ChoiceSelection = {}) => [...options, ...entries];
 
-export function swapOf(members: readonly ShownChoice[], context: SummaryContext): Swap | undefined {
+const listOf = ({ choice }: ShownChoice) => (choice.type === 'pick' ? choice.list : undefined);
+
+export function swapOf(
+  members: readonly ShownChoice[],
+  asked: readonly ShownChoice[],
+  context: SummaryContext,
+): Swap | undefined {
   const { character, kept } = context;
   if (!kept || members.some(({ choice }) => choice.type !== 'pick')) {
     return undefined;
   }
+  const list = listOf(members[0]!);
+  // A pick that only moved to another choice of its list is not swapped.
+  const sharers = list ? asked.filter((open) => listOf(open) === list) : members;
   const partsBeside = (choices: CharacterDraft['choices'], others: CharacterDraft['choices']) => {
-    // An entry that only moved to another choice is not swapped.
-    const left = new Set([
-      ...members.flatMap(({ key }) => picksOf(others[key])),
-      ...Object.values(others).flatMap(({ entries = [] }) => entries),
-    ]);
+    const left = new Set(sharers.flatMap(({ key }) => picksOf(others[key])));
     return joinParts(
       members
         .map(({ key, choice }) => {
@@ -94,7 +99,7 @@ export function choiceLines(step: WorkflowStep, options: StepOptionsState, conte
       listed.map((member) => selectionParts(member.choice, member.key, context)).filter((parts) => parts.length > 0),
     );
     const label = choice.label ? localize(choice.label) : choice.id;
-    return text.length > 0 ? [{ id: key, label, text, swapped: swapOf(listed, context) }] : [];
+    return text.length > 0 ? [{ id: key, label, text, swapped: swapOf(listed, asked, context) }] : [];
   });
   return lines.map((line) => {
     const isAmbiguous = lines.filter(({ label }) => label === line.label).length > 1;

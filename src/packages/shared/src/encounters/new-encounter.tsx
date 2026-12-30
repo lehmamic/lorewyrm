@@ -7,7 +7,10 @@ import { Field, Heading, Input } from '@lorewyrm/design-system';
 
 import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { ArticleCategory } from '../articles/article-category';
+import { CharacterStatus } from '../characters/character-status';
 import { useErrorToast } from '../feedback/use-error-toast';
+import { EncounterHazardsFields } from '../hazards/encounter-hazards';
+import { type HazardRow, partyLevels } from '../hazards/hazard-row';
 import { useLocale } from '../i18n/locale-provider';
 import { NewEntryActions } from '../new-entry/new-entry-actions';
 import { useOpenCreatedEntry } from '../new-entry/new-entry-form';
@@ -36,6 +39,7 @@ type EncounterDraft = {
   sessionId: string | null;
   combatants: readonly CombatantRow[];
   participantIds: Participants;
+  hazards: readonly HazardRow[];
 };
 
 export function NewEncounter({ campaign: campaignRef }: { campaign: newEncounter_campaign$key }) {
@@ -63,6 +67,7 @@ export function NewEncounter({ campaign: campaignRef }: { campaign: newEncounter
           title
         }
         ...encounterCombatants_campaign
+        ...encounterHazards_campaign
         ...useNpcChoices_campaign
       }
     `,
@@ -103,6 +108,7 @@ export function NewEncounter({ campaign: campaignRef }: { campaign: newEncounter
       sessionId: startSession?.id ?? null,
       combatants: [],
       participantIds: null,
+      hazards: [],
     };
   });
   const [draft, setDraft] = useState(initial);
@@ -123,6 +129,7 @@ export function NewEncounter({ campaign: campaignRef }: { campaign: newEncounter
           sessionId: draft.sessionId,
           combatants: draft.combatants.map(combatantInputOf),
           participantIds: draft.participantIds,
+          hazards: [...draft.hazards],
         },
         locale,
       });
@@ -182,6 +189,18 @@ export function NewEncounter({ campaign: campaignRef }: { campaign: newEncounter
             change={(update) => setDraft((current) => ({ ...current, combatants: update(current.combatants) }))}
           />
         </EncounterColumns>
+        <EncounterHazardsFields
+          campaign={campaign}
+          rows={draft.hazards}
+          change={(update) => setDraft((current) => ({ ...current, hazards: update(current.hazards) }))}
+          party={partyLevels(
+            fresh.newEncounterParty.filter(({ characterId, status }) =>
+              draft.participantIds === null
+                ? status === CharacterStatus.Active
+                : draft.participantIds.includes(characterId),
+            ),
+          )}
+        />
         <NewEntryActions isProcessing={isProcessing} onCancel={cancel} />
       </NewEntryFields>
     </NewEntryRoot>

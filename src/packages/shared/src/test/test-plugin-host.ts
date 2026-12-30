@@ -28,6 +28,7 @@ const directories = {
   'salt-ledger': 'src/packages/plugin-api/fixtures/plugins/salt-ledger',
   'drift-caravan': 'src/packages/plugin-api/fixtures/plugins/drift-caravan',
   'ember-choir': 'src/packages/plugin-api/fixtures/plugins/ember-choir',
+  'rope-warden': 'src/packages/plugin-api/fixtures/plugins/rope-warden',
   'kite-yard': 'src/packages/plugin-api/fixtures/plugins/kite-yard',
   'knot-loft': 'src/packages/plugin-api/fixtures/plugins/knot-loft',
   'moss-courier': 'src/packages/plugin-api/fixtures/plugins/moss-courier',

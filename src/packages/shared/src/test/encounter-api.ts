@@ -6,6 +6,7 @@ import {
   encounterRatingFixture,
   encounterSceneFixture,
   type FixtureApiOptions,
+  hazardFixture,
 } from './api-fixtures';
 
 type CombatantInput = {
@@ -32,6 +33,11 @@ export function createEncounterMutations(campaign: CampaignFixture, scenes: Reco
         }
       : null;
 
+  const hazardsOf = (hazards: unknown) =>
+    ((hazards as { id: string | null }[] | undefined) ?? []).map((hazard) =>
+      hazardFixture({ ...hazard, id: hazard.id ?? `hazard-new-${++created}` }),
+    );
+
   const apply = (name: string, input: Input, encounter: EncounterFixture): Partial<EncounterFixture> => {
     switch (name) {
       case 'renameEncounter':
@@ -57,6 +63,8 @@ export function createEncounterMutations(campaign: CampaignFixture, scenes: Reco
           rating: encounterRatingFixture(enemies === 0 ? 'trivial' : enemies > 2 ? 'high' : 'low', enemies * 100),
         };
       }
+      case 'changeEncounterHazards':
+        return { hazards: hazardsOf(input.hazards) };
       case 'changeEncounterParticipants': {
         const ids = input.participantIds as string[] | null;
         return {
@@ -97,6 +105,7 @@ export function createEncounterMutations(campaign: CampaignFixture, scenes: Reco
         id: `encounter-${campaign.encounters.length + 1}`,
         title: input.title,
         scenes: (input.sceneIds as string[]).map(sceneOf),
+        hazards: hazardsOf(input.hazards),
         session: sessionOf(input.sessionId),
         rating: encounterRatingFixture('trivial', 0),
       });

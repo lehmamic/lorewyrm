@@ -140,7 +140,11 @@
           "maxLength": 100
         },
         "authors": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
-        "homepage": { "type": "string", "format": "uri", "maxLength": 500 }
+        "homepage": { "type": "string", "format": "uri", "maxLength": 500 },
+        "offeredEntries": {
+          "description": "The plugin gets the ids of the entries that a choice offers, in StepRequest.offered. Since API 1.53.",
+          "type": "boolean"
+        }
       }
     },
     "PluginPack": {
@@ -1538,6 +1542,22 @@
         "kept": {
           "$ref": "#/$defs/KeptChoices",
           "description": "Only for a character that was finished before. Since API 1.21."
+        },
+        "offered": {
+          "$ref": "#/$defs/OfferedEntries"
+        }
+      }
+    },
+    "OfferedEntries": {
+      "description": "The ids of the entries that each pick with from offers, sorted, without those of closed books, by the key of the choice. Only for a plugin whose manifest sets offeredEntries. Since API 1.53.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/ChoiceKey"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/EntryId"
         }
       }
     },

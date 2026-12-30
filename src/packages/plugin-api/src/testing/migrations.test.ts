@@ -227,6 +227,27 @@ describe('verifyPluginMigrations', () => {
     });
   });
 
+  it('gives validateStep the offered entries of a plugin that asks for them', () => {
+    const { manifest, ...bundle } = plugin(
+      `options: () => ({ choices: [{ key: 'create#own', choice: { id: 'own', type: 'pick', count: 1, from: { types: ['fur'] } } }] }),
+      validateStep: ({ offered }) => [{ code: 'offered', message: JSON.stringify(offered) }],`,
+    );
+    const compendium: Entry[] = ['mouse:fur:red', 'mouse:fur:grey', 'mouse:body:vole'].map((id) => ({
+      id: id as Entry['id'],
+      type: id.split(':')[1]!,
+      name: { en: id },
+    }));
+    const failuresOf = (offeredEntries: boolean) =>
+      verifyPluginMigrations({ ...bundle, manifest: { ...manifest, offeredEntries } }, [snapshot('1.0.0')], {
+        compendium,
+      }).failures;
+
+    expect(failuresOf(true)).toEqual([
+      'mouse / 1.0.0/pip: validateStep create/body: offered ({"create#own":["mouse:fur:grey","mouse:fur:red"]})',
+    ]);
+    expect(failuresOf(false)).toEqual(['mouse / 1.0.0/pip: validateStep create/body: offered (undefined)']);
+  });
+
   it('skips steps that do not apply and workflows that create no character', () => {
     const when = { value: 'pips', min: 1 };
     const [step] = createWorkflow.steps;

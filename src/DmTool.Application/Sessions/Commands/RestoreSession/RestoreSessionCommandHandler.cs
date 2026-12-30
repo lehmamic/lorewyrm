@@ -20,9 +20,10 @@ public sealed class RestoreSessionCommandHandler(
         var campaign = await access.AuthorizeEditAsync(session, policy, cancellationToken);
 
         var before = SessionSnapshot.Of(session);
+        var deletedAt = session.DeletedAt;
         session.Restore(clock.GetCurrentInstant());
         await sessions.UpdateAsync(session, cancellationToken);
-        await notifier.NotifyAsync(before, session, campaign);
+        await notifier.NotifyAsync(before, session, campaign, deletedAt);
 
         return await responses.CreateAsync(session, campaign, cancellationToken);
     }

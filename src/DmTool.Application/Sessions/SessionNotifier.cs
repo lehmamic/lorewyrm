@@ -18,7 +18,7 @@ public sealed partial class SessionNotifier(
     ILogger<SessionNotifier> logger)
 {
     // The session is already saved, so neither a failure nor a disconnected client may stop its news
-    public async Task NotifyAsync(SessionSnapshot before, Session session, Campaign campaign)
+    public async Task NotifyAsync(SessionSnapshot before, Session session, Campaign campaign, Instant? restoredFrom = null)
     {
         var now = clock.GetCurrentInstant();
         var after = SessionSnapshot.Of(session);
@@ -27,12 +27,19 @@ public sealed partial class SessionNotifier(
 
         try
         {
-            await SaveAsync(
-            [
-                .. news is null
-                    ? Proposed(before, session, campaign, now)
-                    : others.Select(recipient => Create(recipient, news.Kind, session, news.Date, now)),
-            ]);
+            if (restoredFrom is { } deletedAt && now < deletedAt + options.QuietPeriod)
+            {
+                await notifications.RemoveCancellationsAsync(session.Id, deletedAt, CancellationToken.None);
+            }
+            else
+            {
+                await SaveAsync(
+                [
+                    .. news is null
+                        ? Proposed(before, session, campaign, now)
+                        : others.Select(recipient => Create(recipient, news.Kind, session, news.Date, now)),
+                ]);
+            }
         }
         catch (Exception exception)
         {

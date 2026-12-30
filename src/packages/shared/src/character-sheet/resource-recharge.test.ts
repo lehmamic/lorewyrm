@@ -89,7 +89,7 @@ describe('the recharges of a resource', () => {
   });
 
   it('counts the chosen dice of the resource that the rest spends', () => {
-    expect(returnedUses(breather, stats, { used: { health: 10 } }, 2)).toEqual([
+    expect(returnedUses(breather, stats, { used: { health: 10 } }, { dice: 2 })).toEqual([
       { key: 'health', count: 2, max: 20, isLimited: true },
       { key: 'dice', count: 1, max: 4, isLimited: true },
     ]);

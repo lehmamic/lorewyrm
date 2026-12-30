@@ -1,5 +1,7 @@
-import { type CharacterDraft, type FindEntry, traceEntries } from '@lorewyrm/plugin-api';
+import type { CharacterDraft } from '@lorewyrm/plugin-api';
 
+import { traceEntries } from '../rule-engine/character-entries';
+import type { PackFind } from '../rule-engine/pack-find';
 import { reduceWithEntries, type WorkflowDraftAction, type WorkflowDraftState } from '../workflows/workflow-draft';
 import type { PickMember } from './chosen-lists';
 import { answersOfReturned, type Made } from './list-selection';
@@ -10,7 +12,7 @@ function withReturnedAnswers(
   before: CharacterDraft,
   after: CharacterDraft,
   former: Made,
-  find: FindEntry,
+  find: PackFind,
 ): CharacterDraft {
   const madeOf = (character: CharacterDraft): Made => ({
     choices: character.choices,
@@ -31,7 +33,7 @@ export function reduceChange(
   state: WorkflowDraftState,
   { action, members }: ChangeDraftAction,
   former: Made,
-  find: FindEntry,
+  find: PackFind,
 ): WorkflowDraftState {
   const joined =
     action.type === 'choose' && members ? { ...action, joined: { members, former: former.choices } } : action;

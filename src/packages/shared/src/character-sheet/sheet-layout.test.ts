@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { PluginPack } from '@lorewyrm/plugin-api';
 
+import { packFind } from '../rule-engine/pack-find';
 import type { SheetContent } from './sheet-content';
 import { arrangeSections, openPanel, panelIds, type SheetLayout, sheetLayout, startTabId } from './sheet-layout';
 
@@ -35,7 +36,7 @@ function contentWith(resources: Record<string, { max: number }>): SheetContent {
   return {
     character: { systemId: 'demo', level: 1, values: {}, choices: {}, entries: [] },
     data: { stats: { values: { str: 3 }, resources }, rolls: [], hasFailed: false },
-    find: () => null,
+    find: packFind(() => null, {}),
   };
 }
 

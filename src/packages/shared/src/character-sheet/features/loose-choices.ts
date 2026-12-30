@@ -1,9 +1,10 @@
-import { type SheetField, traceEntries } from '@lorewyrm/plugin-api';
+import type { SheetField } from '@lorewyrm/plugin-api';
 
 import type { ChosenList } from '../../features/chosen-lists';
 import { groupedEntries } from '../../features/feature-groups';
 import { featureRows } from '../../features/feature-rows';
 import { type PlacementField, placementOf } from '../../features/placement';
+import { traceEntries } from '../../rule-engine/character-entries';
 import { type SheetContent, shownAttacks, shownEntries, shownFields, shownItems } from '../sheet-content';
 import type { SheetLayout } from '../sheet-layout';
 

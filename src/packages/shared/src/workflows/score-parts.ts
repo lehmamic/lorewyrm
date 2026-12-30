@@ -1,12 +1,7 @@
-import {
-  type CharacterDraft,
-  type FindEntry,
-  type OpenChoice,
-  type PluginPack,
-  sum,
-  traceEntries,
-} from '@lorewyrm/plugin-api';
+import { type CharacterDraft, type OpenChoice, type PluginPack, sum } from '@lorewyrm/plugin-api';
 
+import { traceEntries } from '../rule-engine/character-entries';
+import type { PackFind } from '../rule-engine/pack-find';
 import { assignAction } from './assign-numbers';
 import { type BonusChoice, isBonus } from './bonus-choices';
 import { boughtValue } from './budget';
@@ -28,7 +23,7 @@ export function gainsOn(
   target: string,
   character: CharacterDraft,
   onTiles: readonly BonusChoice[],
-  find: FindEntry,
+  find: PackFind,
 ): { key: string; amount: number }[] {
   const tileKeys = onTiles.map(({ key }) => key);
   const others = traceEntries(character, find).flatMap(({ entry, choices }) =>

@@ -12,9 +12,10 @@ import {
   type PluginPack,
   type RollDescription,
   type SheetField,
-  traceEntries,
 } from '@lorewyrm/plugin-api';
 
+import { traceEntries } from '../rule-engine/character-entries';
+import type { PackFind } from '../rule-engine/pack-find';
 import type { Localize } from '../rule-engine/use-localize';
 import { bindValue, boundKey } from './bind-value';
 import { inOrder } from './inventory-order';
@@ -32,12 +33,13 @@ export type ShownDetails = {
 export type SheetContent = {
   character: CharacterDraft;
   data: CharacterSheetData;
-  find: FindEntry;
+  find: PackFind;
   details?: ShownDetails;
   groupedKeys?: ReadonlySet<string>;
 };
 
-export type ItemsContent = Pick<SheetContent, 'find'> & {
+export type ItemsContent = {
+  find: FindEntry;
   character: Pick<CharacterDraft, 'play'>;
   data: Pick<CharacterSheetData, 'stats'>;
 };

@@ -1,15 +1,9 @@
-import {
-  type CharacterDraft,
-  type Choice,
-  type Entry,
-  type FindEntry,
-  type OpenChoice,
-  openChoices,
-  type WorkflowStep,
-} from '@lorewyrm/plugin-api';
+import type { CharacterDraft, Choice, Entry, FindEntry, OpenChoice, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { joinedByList, type PickMember } from '../features/chosen-lists';
 import { joinedPick } from '../features/list-selection';
+import { openChoices } from '../rule-engine/character-entries';
+import { packFind } from '../rule-engine/pack-find';
 
 type AssignChoice = Extract<Choice, { type: 'assign' }>;
 
@@ -94,7 +88,9 @@ export function offersBonus(
   find: FindEntry,
 ): boolean {
   const picked = { ...character, entries: [{ id: entry.id }] };
-  return openChoices(picked, (id) => (id === entry.id ? entry : find(id))).some(
+  // An offered entry has no level of its own yet
+  const findOffered = packFind((id) => (id === entry.id ? entry : find(id)), {});
+  return openChoices(picked, findOffered).some(
     ({ choice }) => isBonus(choice) && choice.targets.every((target) => targets.includes(target)),
   );
 }

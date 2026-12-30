@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { RollDescription, SheetAction } from '@lorewyrm/plugin-api';
 
+import { packFind } from '../rule-engine/pack-find';
 import {
   type ActionFilter,
   damageText,
@@ -50,7 +51,7 @@ function contentOf(actions: SheetAction[], used: Record<string, number> = {}): S
       rolls,
       hasFailed: false,
     },
-    find: () => null,
+    find: packFind(() => null, {}),
   };
 }
 

@@ -16,7 +16,8 @@ import { useChoiceChanges } from './choice-changes-context';
 import { returnedUses } from './resource-recharge';
 import { OfferList, OfferRow, RestBar, RestRoot } from './rest-actions.styled';
 import { RestDialog, type ReturnedRow } from './rest-dialog';
-import { diceLeft, restPatch, rollableDice } from './rest-patch';
+import { restPatch } from './rest-patch';
+import { type DiceCounts, diceLeft, rollableDice, shownSpends, spendsOf } from './rest-spends';
 import { shownResources } from './sheet-content';
 import { type SheetPlay, useSheetPlay } from './sheet-play';
 import { useDieLabel } from './use-die-label';
@@ -34,6 +35,10 @@ function rowsOf(lists: readonly ChosenList[]): OfferedRow[] {
     rows.set(id, [...(rows.get(id) ?? []), list]);
   }
   return [...rows].map(([id, grouped]) => ({ id, lists: grouped }));
+}
+
+function iconOf(rest: SheetRest) {
+  return spendsOf(rest).length > 0 ? <Coffee aria-hidden /> : <BedDouble aria-hidden />;
 }
 
 type RestOfferProps = {
@@ -91,24 +96,36 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
     : [];
 
   const take = useCallback(
-    (rest: SheetRest, dice = 0) => {
-      const { count, sides } = rollableDice(rest, stats, dice);
-      const rolls = Array.from({ length: count }, () => rollDie(sides));
+    (rest: SheetRest, dice: DiceCounts = {}) => {
+      const counts = rollableDice(rest, stats, dice);
+      const kinds = shownSpends(rest, stats);
+      const rolls = Object.fromEntries(
+        kinds.map(({ resource, sides }) => [
+          resource,
+          Array.from({ length: counts[resource] ?? 0 }, () => rollDie(stats.values[sides] ?? 0)),
+        ]),
+      );
       const { patch, restored } = restPatch(rest, stats, character.play ?? {}, rolls);
-      const rolled = rolls.join(', ');
+      const rolled = kinds
+        .filter(({ resource }) => rolls[resource]!.length > 0)
+        .map(({ resource, sides }) => {
+          const results = rolls[resource]!.join(', ');
+          return kinds.length > 1 ? `${dieLabel(stats.values[sides])}: ${results}` : results;
+        })
+        .join(' · ');
       void play.changeWithUndo({
         title: localize(rest.label),
-        description: rolls.length > 0 ? t`Rolled ${rolled}, restored ${restored}.` : undefined,
+        description: rolled ? t`Rolled ${rolled}, restored ${restored}.` : undefined,
         patch,
         onSaved: () => setOffer({ rest, settled: [] }),
         onUndone: () => setOffer((current) => (current?.rest.id === rest.id ? null : current)),
       });
     },
-    [character.play, localize, play, stats, t],
+    [character.play, dieLabel, localize, play, stats, t],
   );
   const returnsOf = useCallback(
-    (rest: SheetRest, dice: number): ReturnedRow[] => {
-      const returned = returnedUses(rest, stats, character.play ?? {}, rollableDice(rest, stats, dice).count);
+    (rest: SheetRest, dice: DiceCounts = {}): ReturnedRow[] => {
+      const returned = returnedUses(rest, stats, character.play ?? {}, rollableDice(rest, stats, dice));
       if (!returned.some(({ isLimited }) => isLimited)) {
         return [];
       }
@@ -130,13 +147,13 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
   );
   const start = useCallback(
     (rest: SheetRest) => {
-      if (rest.spend || returnsOf(rest, 0).length > 0) {
+      if (shownSpends(rest, stats).length > 0 || returnsOf(rest).length > 0) {
         setAsked(rest);
       } else {
         take(rest);
       }
     },
-    [returnsOf, take],
+    [returnsOf, stats, take],
   );
 
   const commands = useMemo(
@@ -146,7 +163,7 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
         title: localize(rest.label),
         section: AppCommandSection.Character,
         effect: AppCommandEffect.Change,
-        icon: rest.spend ? <Coffee aria-hidden /> : <BedDouble aria-hidden />,
+        icon: iconOf(rest),
         parameters: noParameters,
         isAvailable: true,
         run: () => start(rest),
@@ -162,12 +179,7 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
     <RestRoot>
       <RestBar>
         {rests.map((rest) => (
-          <Button
-            key={rest.id}
-            ref={buttons.get(rest.id)}
-            iconStart={rest.spend ? <Coffee aria-hidden /> : <BedDouble aria-hidden />}
-            onClick={() => start(rest)}
-          >
+          <Button key={rest.id} ref={buttons.get(rest.id)} iconStart={iconOf(rest)} onClick={() => start(rest)}>
             {localize(rest.label)}
           </Button>
         ))}
@@ -191,13 +203,12 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
         <RestDialog
           label={localize(asked.label)}
           description={asked.description && localize(asked.description)}
-          spend={
-            asked.spend && {
-              diceLabel: valueLabel(pack, asked.spend.resource, localize),
-              die: dieLabel(stats.values[asked.spend.sides]),
-              left: diceLeft(asked, stats, character.play ?? {}),
-            }
-          }
+          spends={shownSpends(asked, stats).map((spend) => ({
+            resource: spend.resource,
+            diceLabel: valueLabel(pack, spend.resource, localize),
+            die: dieLabel(stats.values[spend.sides]),
+            left: diceLeft(spend, stats, character.play ?? {}),
+          }))}
           returnsOf={(dice) => returnsOf(asked, dice)}
           onRest={(dice) => take(asked, dice)}
           onClose={() => setAsked(null)}

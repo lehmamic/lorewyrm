@@ -8,8 +8,10 @@ import type {
   SheetField,
   TracedEntry,
 } from '@lorewyrm/plugin-api';
-import { addedSource, ownedSource, purchasedRole, traceEntries } from '@lorewyrm/plugin-api';
+import { addedSource, ownedSource, purchasedRole } from '@lorewyrm/plugin-api';
 
+import { traceEntries } from '../rule-engine/character-entries';
+import type { PackFind } from '../rule-engine/pack-find';
 import { ownerOfKey } from './chosen-lists';
 
 export const otherGroupId = '_other';
@@ -96,7 +98,7 @@ export function originsOf(
 }
 
 // Everything the character has, with the entries that its origins name.
-export function idsWithOrigins(character: CharacterDraft, find: FindEntry, featureOfChoice: FeatureOfChoice): string[] {
+export function idsWithOrigins(character: CharacterDraft, find: PackFind, featureOfChoice: FeatureOfChoice): string[] {
   return traceEntries(character, find).flatMap((traced) => [
     traced.id,
     ...originsOf(traced, {}, featureOfChoice).flatMap((origin) => (origin.kind === 'entry' ? origin.entryId : [])),

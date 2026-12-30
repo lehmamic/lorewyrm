@@ -1495,15 +1495,25 @@ export interface SheetRest {
    * @minItems 1
    */
   lowersConditions?: EntryId[];
+  spend?: RestSpend;
   /**
-   * Dice the player can spend: each die of the resource restores its roll plus the bonus, at least 1.
+   * Kinds of dice the player can spend, each with a resource of its own. Never together with spend, which is the short form for one kind. Since API 1.50.
+   *
+   * @minItems 1
    */
-  spend?: {
-    resource: ValueKey;
-    restores: ValueKey;
-    sides: ValueKey;
-    bonus: ValueKey;
-  };
+  spends?: RestSpend[];
+}
+/**
+ * Dice of one kind that the player can spend: each die of the resource restores its roll plus the bonus, at least 1.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "RestSpend".
+ */
+export interface RestSpend {
+  resource: ValueKey;
+  restores: ValueKey;
+  sides: ValueKey;
+  bonus: ValueKey;
 }
 /**
  * Places sections of this sheet in the header above all others. Each place names the id of a section. A section in the header ignores its area, cannot be on a tab and takes one place only. API 1.20.
@@ -1618,6 +1628,37 @@ export interface Workflow {
    * @minItems 1
    */
   preview?: Slug[];
+  /**
+   * Gives some entries, such as classes, a level of their own. A choice of this workflow decides which of them rises. The level is counted from the choices and never stored, the first entry also has every level without a pick. What an entry gives has the level of that entry. Only on one workflow of the kind advance. Since API 1.50.
+   */
+  entryLevels?: {
+    /**
+     * Id of the choice of this workflow that picks exactly one entry, the one that rises.
+     */
+    choice: string;
+    entries: EntryFilter;
+    /**
+     * What every such entry except the first one leaves out, also in the steps of its progression, and gives instead.
+     */
+    later?: {
+      /**
+       * Roles whose granted entries and whose picks are left out.
+       *
+       * @minItems 1
+       */
+      withoutRoles?: Slug[];
+      /**
+       * Ids of choices that are left out.
+       *
+       * @minItems 1
+       */
+      withoutChoices?: Slug[];
+      /**
+       * Field in the data of the entry with the grants and choices that it gives instead.
+       */
+      data?: string;
+    };
+  };
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -1865,7 +1906,7 @@ export interface Loot {
   entryTypes: Slug[];
 }
 /**
- * Lets characters make items of the compendium while playing. Without it the app shows nothing about crafting. Since API 1.50.
+ * Lets characters make items of the compendium while playing. Without it the app shows nothing about crafting. Since API 1.51.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Crafting".
@@ -1881,7 +1922,7 @@ export interface Crafting {
   currencies: CraftingCurrency[];
 }
 /**
- * A coin that pays for material. Its key is the value of the character that counts these coins, tracked while playing. Since API 1.50.
+ * A coin that pays for material. Its key is the value of the character that counts these coins, tracked while playing. Since API 1.51.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingCurrency".
@@ -2262,7 +2303,7 @@ export interface CharacterPlay {
    */
   notes?: string;
   /**
-   * Work on items that is running, by an id that is unique within the character. Since API 1.50.
+   * Work on items that is running, by an id that is unique within the character. Since API 1.51.
    */
   crafting?: {
     [k: string]: CraftingWork;
@@ -2284,7 +2325,7 @@ export interface Inventory {
   [k: string]: InventoryItem;
 }
 /**
- * Work on one item, a snapshot of its recipe: it goes on by its own terms when the rules answer differently later. Since API 1.50.
+ * Work on one item, a snapshot of its recipe: it goes on by its own terms when the rules answer differently later. Since API 1.51.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingWork".
@@ -2306,7 +2347,7 @@ export interface CraftingWork {
   pace?: number[];
 }
 /**
- * Coins of one currency of the crafting. Since API 1.50.
+ * Coins of one currency of the crafting. Since API 1.51.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingPrice".
@@ -3218,7 +3259,7 @@ export interface OptionDescriptions {
   [k: string]: OptionDescription;
 }
 /**
- * The entries the app wants to know about for one character. Since API 1.50.
+ * The entries the app wants to know about for one character. Since API 1.51.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingRequest".
@@ -3232,7 +3273,7 @@ export interface CraftingRequest {
   entries: EntryId[];
 }
 /**
- * How the character makes the asked entries. An entry that is missing cannot be crafted. Since API 1.50.
+ * How the character makes the asked entries. An entry that is missing cannot be crafted. Since API 1.51.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingRecipes".
@@ -3241,7 +3282,7 @@ export interface CraftingRecipes {
   [k: string]: CraftingRecipe;
 }
 /**
- * What it takes to make one entry. Since API 1.50.
+ * What it takes to make one entry. Since API 1.51.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingRecipe".
@@ -3269,7 +3310,7 @@ export interface CraftingRecipe {
   note?: string;
 }
 /**
- * One thing a recipe asks for. Since API 1.50.
+ * One thing a recipe asks for. Since API 1.51.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingRequirement".
@@ -3279,7 +3320,7 @@ export interface CraftingRequirement {
   met: boolean;
 }
 /**
- * How others shorten the work. Since API 1.50.
+ * How others shorten the work. Since API 1.51.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "CraftingHelpers".

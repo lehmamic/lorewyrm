@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
-import type { FindEntry } from '@lorewyrm/plugin-api';
-
 import { useAnnounceUnsavedInput } from '../app-steering/unsaved-input-context';
 import { FailureKind, failureOf } from '../relay/failure';
 import { useMutationQueue } from '../relay/use-mutation-queue';
+import type { PackFind } from '../rule-engine/pack-find';
 import {
   reduceWithEntries,
   type WorkflowDraftAction,
@@ -38,7 +37,7 @@ export function useWorkflowDraft(
   { saveDraft, autosaveDelay: delay = autosaveDelay }: WorkflowSaving,
   initial: WorkflowDraftState,
   savedStepId: string,
-  find: FindEntry,
+  find: PackFind,
 ) {
   const [state, dispatch] = useReducer(
     (current: WorkflowDraftState, action: WorkflowDraftAction) => reduceWithEntries(current, action, find),

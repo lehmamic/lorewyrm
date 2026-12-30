@@ -5,7 +5,7 @@ using DmTool.Application.Exceptions;
 namespace DmTool.Application.Characters;
 
 internal sealed record PluginWorkflow(
-    string Id, string? Kind, IReadOnlyList<PluginWorkflowStep> Steps, JsonElement? When, JsonElement? Label)
+    string Id, string? Kind, IReadOnlyList<PluginWorkflowStep> Steps, JsonElement? When, JsonElement? Label, string? LevelChoice)
 {
     public const string Create = "create";
     public const string Advance = "advance";
@@ -77,7 +77,8 @@ internal sealed record PluginWorkflow(
                 .. workflow.GetProperty("steps").EnumerateArray().Select(ReadStep),
             ],
             WhenOf(workflow),
-            OptionalOf(workflow, "label"));
+            OptionalOf(workflow, "label"),
+            workflow.TryGetProperty("entryLevels", out var levels) ? levels.GetProperty("choice").GetString() : null);
 
     private static PluginWorkflowStep ReadStep(JsonElement step) =>
         new(

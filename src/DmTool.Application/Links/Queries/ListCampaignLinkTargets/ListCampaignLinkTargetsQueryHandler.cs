@@ -30,8 +30,8 @@ public sealed class ListCampaignLinkTargetsQueryHandler(
 
         var scope = ArticleScope.OfCampaign(campaign.WorldId, campaign.Id);
         var visibility = await scopes.VisibilityAsync(scope, policy, cancellationToken);
-        var found = (await articles.ListByScopeAsync(scope, cancellationToken))
-            .Concat(await articles.ListByScopeAsync(ArticleScope.OfWorld(campaign.WorldId), cancellationToken))
+        var found = (await articles.ListOutlinesByScopeAsync(scope, cancellationToken))
+            .Concat(await articles.ListOutlinesByScopeAsync(ArticleScope.OfWorld(campaign.WorldId), cancellationToken))
             .Where(visibility.CanSee);
 
         var reader = await readers.GetAsync(cancellationToken);
@@ -45,7 +45,7 @@ public sealed class ListCampaignLinkTargetsQueryHandler(
         return
         [
             .. found.Select(article => article.ToLinkTarget(reader)),
-            .. (await characters.ListByCampaignAsync(campaign.Id, cancellationToken))
+            .. (await characters.ListOutlinesByCampaignAsync(campaign.Id, cancellationToken))
                 .Where(character => character.Name is not null && characterAccess.CanRead(character, campaign, policy))
                 .Select(character => character.ToLinkTarget()),
             .. seesSecrets

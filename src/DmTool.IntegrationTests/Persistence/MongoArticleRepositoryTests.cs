@@ -138,6 +138,37 @@ public sealed class MongoArticleRepositoryTests(MongoFixture mongo) : IClassFixt
         Assert.Empty((await repository.FindByIdAsync(scene.Id, Token))!.AssignedNpcs.Value);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AnOutlineHasNoContentAndCannotBeSaved(bool isFromAnOlderServer)
+    {
+        var database = mongo.NewDatabase();
+        var repository = await CreateAsync(database);
+        var owner = UserId.New();
+        var campaign = CampaignFactory.Start(WorldFactory.Own(owner), owner);
+        var npc = ArticleFactory.InCampaign(campaign, "Captain Vex", ArticleCategory.Person);
+        npc.Update(ContentLanguage.English, "Captain Vex", ArticleCategory.Person, null, "Smuggler", "# Vex", Later);
+        npc.ChangeStatus(ArticleStatus.Published, Later);
+        npc.ChangeAliases(ContentLanguage.English, ["The Grey"], Later);
+        npc.ChangeNpcTexts(ContentLanguage.English, new NpcTexts("Scar", "Navy", "Gold", "Hates Mira", "A ghost", "A spy"), Later);
+        await repository.AddAsync(npc, Token);
+        if (isFromAnOlderServer)
+        {
+            await database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName).UpdateManyAsync(
+                _ => true, Builders<ArticleDocument>.Update.Unset(document => document.Texts), cancellationToken: Token);
+        }
+
+        var outline = Assert.Single(await repository.ListOutlinesByScopeAsync(npc.Scope, Token));
+
+        Assert.Equal((npc.Id, npc.Category, true), (outline.Id, outline.Category, outline.IsPublished));
+        var text = Assert.Single(outline.Texts);
+        Assert.Equal(("Captain Vex", "Smuggler", null, NpcTexts.Empty), (text.Name, text.Summary, text.Content, text.Npc));
+        Assert.Equal(["The Grey"], text.Aliases);
+        await Assert.ThrowsAsync<ConcurrentChangeException>(() => repository.UpdateAsync(outline, Token));
+        Assert.Equal("# Vex", (await repository.FindByIdAsync(npc.Id, Token))!.Text().Content);
+    }
+
     [Fact]
     public async Task ListsLiveArticlesOfExactlyOneScope()
     {

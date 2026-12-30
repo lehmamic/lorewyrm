@@ -16,7 +16,7 @@ public sealed class ListWorldArticlesQueryHandler(
     {
         var grant = await scopes.AuthorizeAsync(query.WorldId, null, ArticleAccessLevel.View, policy, cancellationToken);
 
-        var live = await articles.ListByScopeAsync(grant.Scope, cancellationToken);
+        var live = await articles.ListOutlinesByScopeAsync(grant.Scope, cancellationToken);
 
         return grant.SeesOnlyPublished
             ? await responses.PublishedSummariesAsync(live, cancellationToken)

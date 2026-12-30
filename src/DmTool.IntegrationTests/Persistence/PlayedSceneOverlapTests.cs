@@ -109,6 +109,9 @@ public sealed class PlayedSceneOverlapTests(MongoFixture mongo) : IClassFixture<
         public Task<IReadOnlyList<Article>> ListByScopeAsync(ArticleScope scope, CancellationToken cancellationToken) =>
             articles.ListByScopeAsync(scope, cancellationToken);
 
+        public Task<IReadOnlyList<Article>> ListOutlinesByScopeAsync(ArticleScope scope, CancellationToken cancellationToken) =>
+            articles.ListOutlinesByScopeAsync(scope, cancellationToken);
+
         public Task<IReadOnlyList<Article>> ListByIdsAsync(
             IReadOnlyCollection<ArticleId> ids, CancellationToken cancellationToken) =>
             articles.ListByIdsAsync(ids, cancellationToken);

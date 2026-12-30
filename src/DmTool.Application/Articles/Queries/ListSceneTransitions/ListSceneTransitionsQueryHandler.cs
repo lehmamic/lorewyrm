@@ -24,7 +24,7 @@ public sealed class ListSceneTransitionsQueryHandler(
             return [];
         }
 
-        var live = (await articles.ListByScopeAsync(
+        var live = (await articles.ListOutlinesByScopeAsync(
                 ArticleScope.OfCampaign(campaign.WorldId, campaign.Id), cancellationToken))
             .ToDictionary(article => article.Id);
 

@@ -1,5 +1,6 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Articles;
+using MongoDB.Bson;
 using MongoDB.Driver;
 using NodaTime;
 
@@ -7,6 +8,12 @@ namespace DmTool.Infrastructure.Persistence.Articles;
 
 internal sealed class MongoArticleRepository(IMongoDatabase database) : IArticleRepository
 {
+    private static readonly BsonDocument[] ToOutline =
+    [
+        new("$set", new BsonDocument { ["content"] = BsonNull.Value, ["version"] = OutlineVersion.NeverStored }),
+        new("$unset", new BsonArray { "npc", "vitals", "texts.content", "texts.npc" }),
+    ];
+
     private readonly IMongoCollection<ArticleDocument> _articles =
         database.GetCollection<ArticleDocument>(ArticleDocument.CollectionName);
 
@@ -25,6 +32,16 @@ internal sealed class MongoArticleRepository(IMongoDatabase database) : IArticle
             .ToListAsync(cancellationToken);
 
         return await ToArticlesAsync(documents, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Article>> ListOutlinesByScopeAsync(
+        ArticleScope scope, CancellationToken cancellationToken)
+    {
+        var found = _articles.Aggregate().Match(article =>
+            article.DeletedAt == null && article.WorldId == scope.WorldId && article.CampaignId == scope.CampaignId);
+        var outlines = ToOutline.Aggregate(found, (stages, stage) => stages.AppendStage<ArticleDocument>(stage));
+
+        return await ToArticlesAsync(await outlines.ToListAsync(cancellationToken), cancellationToken);
     }
 
     public async Task<IReadOnlyList<Article>> ListByIdsAsync(

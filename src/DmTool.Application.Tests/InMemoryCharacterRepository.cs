@@ -36,6 +36,9 @@ internal sealed class InMemoryCharacterRepository : ICharacterRepository
         Task.FromResult<IReadOnlyList<Character>>(
             [.. _characters.Where(character => !character.IsDeleted && character.CampaignId == campaignId)]);
 
+    public Task<IReadOnlyList<Character>> ListOutlinesByCampaignAsync(CampaignId campaignId, CancellationToken cancellationToken) =>
+        ListByCampaignAsync(campaignId, cancellationToken);
+
     public Task<IReadOnlyList<Character>> ListByOwnerAsync(UserId ownerId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Character>>(
             [.. _characters.Where(character => !character.IsDeleted && character.OwnerId == ownerId)]);

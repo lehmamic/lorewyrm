@@ -26,6 +26,9 @@ internal sealed class InMemoryArticleRepository : IArticleRepository
     public Task<IReadOnlyList<Article>> ListByScopeAsync(ArticleScope scope, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Article>>([.. _articles.Where(article => !article.IsDeleted && article.Scope == scope)]);
 
+    public Task<IReadOnlyList<Article>> ListOutlinesByScopeAsync(ArticleScope scope, CancellationToken cancellationToken) =>
+        ListByScopeAsync(scope, cancellationToken);
+
     public Task<IReadOnlyList<Article>> ListByIdsAsync(IReadOnlyCollection<ArticleId> ids, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Article>>([.. _articles.Where(article => ids.Contains(article.Id))]);
 

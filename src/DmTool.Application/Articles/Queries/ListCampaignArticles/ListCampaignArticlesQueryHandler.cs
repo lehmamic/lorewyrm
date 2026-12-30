@@ -20,7 +20,7 @@ public sealed class ListCampaignArticlesQueryHandler(
         var campaign = await campaigns.LoadLiveAsync(query.CampaignId, cancellationToken);
         policy.EnsureCan(campaign.Members, CampaignPermission.View);
 
-        var live = await articles.ListByScopeAsync(
+        var live = await articles.ListOutlinesByScopeAsync(
             ArticleScope.OfCampaign(campaign.WorldId, campaign.Id), cancellationToken);
 
         return policy.Can(campaign.Members, CampaignPermission.ViewSecrets)

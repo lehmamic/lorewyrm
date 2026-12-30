@@ -680,7 +680,7 @@ The pack declares which entries the app asks about and which coins pay for the m
 }
 ```
 
-`key` is the value of the character that counts these coins, tracked while playing. `value` is the worth in the smallest unit, as in a shop.
+`key` is the value of the character that counts these coins, tracked while playing. `deriveStats` returns it in `values`. `value` is the worth in the smallest unit, as in a shop.
 
 The hook `crafting` gets the character and some of these entries. It answers a recipe for each entry the character can make at all. Leave an
 entry out when nobody can make it.

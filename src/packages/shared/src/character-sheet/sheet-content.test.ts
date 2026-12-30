@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Entry, PluginPack, SheetField } from '@lorewyrm/plugin-api';
 
-import { hasContent, type SheetContent, shownEntries, shownFields } from './sheet-content';
+import { hasContent, type SheetContent, shownEntries, shownFields, usedEntries } from './sheet-content';
 import { sheetLayout } from './sheet-layout';
 
 const entry = (slug: string, type: string, tags?: string[]) =>
@@ -22,6 +22,14 @@ function contentWith(active: { id: string; roles?: string[] }[]): SheetContent {
     find: (id) => entries.find((candidate) => candidate.id === id) ?? null,
   };
 }
+
+it('asks for the entries of running work and skips what is left of removed work', () => {
+  const work = { entry: 'demo:supply:rope', cost: { amount: 3, currency: 'crowns' }, days: 5, done: 0 };
+  const { character, data } = contentWith([]);
+  const play = { crafting: { rope: work, gone: { done: 1 } as typeof work } };
+
+  expect(usedEntries({ ...character, play }, data)).toEqual(['demo:supply:rope']);
+});
 
 const content = contentWith([
   ...entries.map(({ id }) => ({ id, roles: ['proficiency'] })),

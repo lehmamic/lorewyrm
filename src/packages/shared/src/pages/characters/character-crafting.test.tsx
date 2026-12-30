@@ -5,10 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import type { CharacterDraft, CharacterPlay, CraftingWork } from '@lorewyrm/plugin-api';
 
+import type { PluginHost } from '../../rule-engine/plugin-host';
 import { campaignFixture, characterFixture, createFixtureApi } from '../../test/api-fixtures';
 import { createCharacterMutations } from '../../test/character-api';
 import { renderApp } from '../../test/render-app';
-import { rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
+import { createTestPluginHost, rulePluginFixture, testBundleWithPackEntries } from '../../test/test-plugin-host';
 
 const watch = testBundleWithPackEntries('cinder-watch');
 
@@ -51,6 +52,8 @@ type Options = {
   viewerCanEdit?: boolean;
   isLocked?: boolean;
   hasCrafting?: boolean;
+  craft?: PluginHost['crafting'];
+  undoSaved?: Promise<never>;
 };
 
 function setUp({
@@ -60,6 +63,8 @@ function setUp({
   viewerCanEdit = true,
   isLocked = false,
   hasCrafting = true,
+  craft,
+  undoSaved,
 }: Options = {}) {
   const { crafting: _crafting, ...plain } = watch.pack;
   const rulePlugin = rulePluginFixture({ ...watch, pack: hasCrafting ? watch.pack : plain });
@@ -79,7 +84,9 @@ function setUp({
     }),
   ];
   const { onMutation } = createCharacterMutations(characters, warden, rulePlugin);
+  const pluginHost = createTestPluginHost();
   const app = renderApp({
+    pluginHost: craft ? { ...pluginHost, crafting: craft } : pluginHost,
     path: `${hasCampaign ? '/campaigns/campaign-1' : ''}/characters/character-1?tab=kit`,
     fetchGraphQL: createFixtureApi({
       campaigns: [
@@ -89,7 +96,10 @@ function setUp({
           characters,
         }),
       ],
-      onMutation,
+      onMutation: (name, variables) => {
+        const { patch } = variables.input as { patch?: string };
+        return undoSaved && patch?.includes('"entry"') ? undoSaved : onMutation(name, variables);
+      },
     }),
   });
   const stored = () => JSON.parse(characters[0]!.play ?? '{}') as CharacterPlay;
@@ -375,22 +385,57 @@ describe('Crafting on the character sheet', () => {
     expect(screen.queryByRole('button', { name: 'Craft an item' })).not.toBeInTheDocument();
   });
 
-  it('locks every action while the sheet is locked', async () => {
-    setUp({ isLocked: true, isGameMaster: true, play: { crafting: { 'supply-tar-rope-1': rope() } } });
+  it('keeps the sheet when an undo fails that a queued day waits for', async () => {
+    let fail = (_reason: Error) => {};
+    const undoSaved = new Promise<never>((_resolve, reject) => (fail = reject));
+    const { user, works } = setUp({ undoSaved, play: { crafting: { 'supply-tar-rope-1': rope() } } });
+    await group();
+
+    await user.click(button('Cancel crafting Tar rope'));
+    await waitFor(() => expect(works()).toEqual([]));
+    await undo(user, 'Cancelled crafting Tar rope');
+    await user.click(await screen.findByRole('button', { name: 'Add a day to Tar rope' }));
+    fail(new Error('offline'));
+
+    await waitFor(() => expect(screen.queryByRole('progressbar', { name: /Tar rope/ })).not.toBeInTheDocument());
+    expect(screen.getByRole('table', { name: 'Equipment' })).toBeInTheDocument();
+    expect(button('Craft an item')).toBeEnabled();
+  });
+
+  it('refuses a broken answer of the plugin and asks again', async () => {
+    const id = 'cinder-watch:supply:tar-rope';
+    const cost = { amount: 2.5, currency: 'crowns' };
+    const { user } = setUp({
+      craft: () => Promise.resolve({ [id]: { cost: { ...cost }, days: 5 } }),
+    });
+
+    const dialog = await choose(user, 'Tar rope');
+    expect(await within(dialog).findByText('The rule system could not answer')).toBeInTheDocument();
+    expect(startButton(dialog)).toBeDisabled();
+
+    cost.amount = 3;
+    await user.click(within(dialog).getByRole('button', { name: 'Try again' }));
+    expect(await within(dialog).findByText('You can craft this.')).toBeInTheDocument();
+  });
+
+  it('locks every action but the cancel while the sheet is locked', async () => {
+    const { user, works } = setUp({
+      isLocked: true,
+      isGameMaster: true,
+      play: { crafting: { 'supply-tar-rope-1': rope() } },
+    });
     await group();
     const lock = /locked until the missing option is available again/;
 
-    for (const name of [
-      'Craft an item',
-      'Add a day to Tar rope',
-      'Change cost and time of Tar rope',
-      'Cancel crafting Tar rope',
-    ]) {
+    for (const name of ['Craft an item', 'Add a day to Tar rope', 'Change cost and time of Tar rope']) {
       const action = await screen.findByRole('button', { name });
       expect(action).toBeDisabled();
       expect(action).toHaveAccessibleDescription(lock);
     }
     expect(screen.getByRole('spinbutton', { name: 'Helpers for Tar rope' })).toBeDisabled();
+
+    await user.click(button('Cancel crafting Tar rope'));
+    await waitFor(() => expect(works()).toEqual([]));
   });
 
   it('shows a reader the progress without actions', async () => {

@@ -66,7 +66,6 @@ type CraftItemDialogProps = {
   onReturnFocus: () => void;
 };
 
-// Unset terms are those of the recipe.
 type Input = { helpers: number; amount?: number | null; days?: number | null };
 
 const untouched: Input = { helpers: 0 };

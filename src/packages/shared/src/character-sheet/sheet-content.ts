@@ -1,5 +1,7 @@
 import {
   type CharacterDraft,
+  type CharacterPlay,
+  type CraftingWork,
   type DerivedStats,
   type Entry,
   type EntryFilter,
@@ -163,6 +165,11 @@ function badgeEntries(entryIds: readonly string[], views: PluginPack['entryViews
   return [...types].flatMap((type) => views?.[type]?.badges?.flatMap(({ entry }) => entry ?? []) ?? []);
 }
 
+// Why: a queued change can outlive its work when an undo fails, what is left of it is no work.
+export function worksOf(play: CharacterPlay | undefined): [string, CraftingWork][] {
+  return Object.entries(play?.crafting ?? {}).filter(([, work]) => 'entry' in work && 'cost' in work);
+}
+
 export function usedEntries(
   character: CharacterDraft,
   data: CharacterSheetData | null,
@@ -181,7 +188,7 @@ export function usedEntries(
     ),
     ...(character.additions ?? []).map(({ id }) => id),
     ...items.flatMap((item) => ('entry' in item ? [item.entry] : [])),
-    ...Object.values(character.play?.crafting ?? {}).map(({ entry }) => entry),
+    ...worksOf(character.play).map(([, { entry }]) => entry),
     ...Object.keys(character.play?.conditions ?? {}),
   ];
 }

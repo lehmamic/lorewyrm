@@ -7,12 +7,13 @@ import type { Crafting } from '@lorewyrm/plugin-api';
 
 import { useLocale } from '../../i18n/locale-provider';
 import { useMeasures } from '../../measures/use-measures';
+import { worksOf } from '../sheet-content';
 import { useSheetPlay } from '../sheet-play';
 import type { WidgetProps } from '../widgets/widget-props';
 import { ChangeTermsDialog } from './change-terms-dialog';
 import { CraftItemDialog } from './craft-item-dialog';
 import { CraftingBody, WorkList } from './crafting.styled';
-import { addDay, cancelWork, changeHelpers, worksOf } from './crafting-patches';
+import { addDay, cancelWork, changeHelpers } from './crafting-patches';
 import { useMayChangeTerms } from './crafting-terms';
 import { useCraftingTexts } from './use-crafting-texts';
 import { WorkRow } from './work-row';

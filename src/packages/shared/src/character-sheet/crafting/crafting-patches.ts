@@ -8,13 +8,14 @@ import {
   type DerivedStats,
   pacePerDay,
   payment,
+  priceWorth,
   refund,
 } from '@lorewyrm/plugin-api';
 
 import { addEntry, freeId, idPrefix } from '../inventory-rows';
 import { addingPatches } from '../inventory-taking-off';
 import type { PatchOf, PlayPatch } from '../merge-patch';
-import { type ItemsContent, shownItems } from '../sheet-content';
+import { type ItemsContent, shownItems, worksOf } from '../sheet-content';
 
 export type CraftingContent = ItemsContent;
 
@@ -33,10 +34,6 @@ const heldIn =
 
 export function purseOf(crafting: Crafting, { character, data }: CraftingContent) {
   return craftingPurse(crafting, heldIn(character.play, data.stats));
-}
-
-export function worksOf(play: CharacterPlay | undefined): [string, CraftingWork][] {
-  return Object.entries(play?.crafting ?? {});
 }
 
 // The largest coin up to the named one that pays the worth evenly
@@ -126,7 +123,6 @@ export function startWork(
   };
 }
 
-// The work leaves and its pieces are in the inventory. The undo brings back `former`, the work as it was before.
 function finishWork(content: CraftingContent, id: string, work: CraftingWork, former: CraftingWork): WorkChange {
   const adding = addingPatches(content, addEntry(shownItems(content), work.entry, work.quantity ?? 1));
 
@@ -182,6 +178,9 @@ export function changeTerms(
   const difference = amount - work.cost.amount;
   const price = { amount: Math.abs(difference), currency: work.cost.currency };
   const purse = purseOf(crafting, content);
+  if (difference !== 0 && priceWorth(crafting.currencies, price) === null) {
+    return null;
+  }
   const paid = difference > 0 ? payment(purse, price) : null;
   if (paid?.kind === 'missing') {
     return { kind: 'missing', missing: paid.missing };
@@ -207,7 +206,7 @@ export function changeTerms(
     isFinished: false,
     patch: { ...valuesPatch(coins), crafting: { [id]: { cost: changed.cost, days } } },
     undoPatch: (current) =>
-      hasCost(current.crafting?.[id], changed)
+      hasCost(current.crafting?.[id], changed) && (current.crafting?.[id]?.done ?? 0) < work.days
         ? { crafting: { [id]: { cost: work.cost, days: work.days } }, ...back(current) }
         : {},
   };
@@ -220,8 +219,7 @@ export function cancelWork(crafting: Crafting, content: CraftingContent, id: str
   if (!work) {
     return null;
   }
-  // Why: before the first day the material is unused.
-  const isRefunded = work.done === 0;
+  const isRefunded = work.done === 0 && priceWorth(crafting.currencies, work.cost) !== null;
   const coins = isRefunded ? refund(purseOf(crafting, content), work.cost) : {};
   const back = movedBack(crafting, content, coins, work.cost);
 

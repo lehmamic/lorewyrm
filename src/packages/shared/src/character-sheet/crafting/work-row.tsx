@@ -30,7 +30,6 @@ import {
 import type { useCraftingTexts } from './use-crafting-texts';
 
 export type WorkRowActions = {
-  // Set while the sheet is locked, with the id of the text that says why.
   lockedBy: string | undefined;
   onAddDay: () => void;
   onHelpers: (helpers: number) => void;
@@ -41,7 +40,6 @@ export type WorkRowActions = {
 type WorkRowProps = {
   id: string;
   work: CraftingWork;
-  // Unique among the works, such as "Tar rope, 2 of 2".
   copy: string;
   name: string;
   entryId: string | null;
@@ -130,13 +128,7 @@ export function WorkRow({ id, work, copy, name, entryId, texts, actions }: WorkR
                 onClick={actions.onChangeTerms}
               />
             )}
-            <IconButton
-              label={t`Cancel crafting ${copy}`}
-              icon={<X aria-hidden />}
-              aria-describedby={lock}
-              disabled={lock !== undefined}
-              onClick={actions.onCancel}
-            />
+            <IconButton label={t`Cancel crafting ${copy}`} icon={<X aria-hidden />} onClick={actions.onCancel} />
           </WorkTools>
         </WorkActions>
       )}

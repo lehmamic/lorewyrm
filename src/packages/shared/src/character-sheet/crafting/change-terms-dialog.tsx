@@ -98,7 +98,7 @@ export function ChangeTermsDialog({
                 onDaysChange={setDays}
               />
               <div role="status">
-                {change?.kind !== 'missing' && <Text size={TextSize.Small}>{difference()}</Text>}
+                {change?.kind === 'changed' && <Text size={TextSize.Small}>{difference()}</Text>}
                 {days !== null && days <= work.done && <Text size={TextSize.Small}>{t`This finishes the work.`}</Text>}
               </div>
             </RecipeResult>

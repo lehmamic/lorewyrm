@@ -217,6 +217,27 @@ describe('Changing cost and time', () => {
     expect(change?.kind === 'changed' && applied(play, change.patch).values).toEqual({ crowns: 11 });
   });
 
+  it('keeps the terms on undo when more days are done than there were', () => {
+    const { play } = started();
+    const change = changeTerms(crafting, contentOf(play), 'supply-tar-rope-1', { amount: 3, days: 10 });
+    const changed = applied(play, change?.kind === 'changed' ? change.patch : {});
+    const later = applied(changed, { crafting: { 'supply-tar-rope-1': { done: 7 } } });
+
+    expect(change?.kind === 'changed' && change.undoPatch(later)).toEqual({});
+  });
+
+  it('changes no cost in a coin that the rules no longer have', () => {
+    const { play } = started();
+    const bitsOnly = { ...crafting, currencies: crafting.currencies.slice(1) };
+
+    expect(changeTerms(bitsOnly, contentOf(play), 'supply-tar-rope-1', { amount: 1, days: 5 })).toBeNull();
+    expect(changeTerms(bitsOnly, contentOf(play), 'supply-tar-rope-1', { amount: 3, days: 4 })?.kind).toBe('changed');
+    expect(cancelWork(bitsOnly, contentOf(play), 'supply-tar-rope-1')).toMatchObject({
+      isRefunded: false,
+      patch: { crafting: { 'supply-tar-rope-1': null } },
+    });
+  });
+
   it('says what is missing for a higher cost', () => {
     const { play } = started();
 

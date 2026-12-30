@@ -31,7 +31,6 @@ import { useMeasures } from '../../measures/use-measures';
 import { useSearchDraft } from '../../routing/url-state';
 import { boundNumber } from '../bind-value';
 import { CraftingGroup } from '../crafting/crafting-group';
-import { worksOf } from '../crafting/crafting-patches';
 import { levelBelow, useSheetFeatures } from '../features/sheet-features-context';
 import {
   addEntry,
@@ -55,7 +54,7 @@ import { useInventoryView } from '../inventory-view-context';
 import { ItemStateRow } from '../item-state-row';
 import { ItemStateList } from '../item-state-row.styled';
 import { stateObstacle, statePlaces } from '../item-states';
-import { itemName, shownItems } from '../sheet-content';
+import { itemName, shownItems, worksOf } from '../sheet-content';
 import { FieldBlock } from '../sheet-field.styled';
 import { useSheetPlay } from '../sheet-play';
 import { AddEquipment, AddOwnItem } from './inventory-adding';

@@ -6,11 +6,20 @@ import { parseArgs } from 'node:util';
 import { type Api, createApi } from '../verify/api.ts';
 import { accessToken } from '../verify/client.ts';
 import { localUrl, repository, requireInstance } from '../verify/instance.ts';
-import { judge, openStudio, runAgent, type Verdict } from './agent.ts';
-import { type EvalCase, missingKeeps, parseRun, readCases, readTriggers, skillsWithEvals } from './cases.ts';
+import { findHabits, judge, openStudio, runAgent, type Verdict } from './agent.ts';
+import {
+  type AgentRun,
+  type EvalCase,
+  missingKeeps,
+  parseRun,
+  readCases,
+  readTriggers,
+  skillsWithEvals,
+} from './cases.ts';
+import { countHabits, type Habit, writtenTexts } from './habits.ts';
 import { type Place, seedWorld, worldFile } from './world.ts';
 
-const help = `Runs the evals of the Studio's own skills with a real Claude Code against the launched app.
+const help = `Runs the evals of the Studio's own skills, and of how it writes (writing), with a real Claude Code against the launched app.
 
 Usage: node tooling/skill-evals/run.ts [triggers | <skill>[:<file>[:<id>]] …]
 Without a name all skills run. Needs: node tooling/verify/verify.ts launch, and claude on the PATH, signed in.
@@ -74,7 +83,35 @@ const contextOf = (place: Place | undefined) => ({
 
 const studio = options.help ? null : await openStudio(resolve(options.checkout));
 
-async function runCase(name: string, skill: string, test: EvalCase): Promise<{ passed: number; all: number }> {
+type Counted = { words: number; habits: Map<string, number> };
+const counted = new Map<string, Counted>();
+
+async function checkHabits(language: string, request: string, run: AgentRun): Promise<(Verdict & { text: string })[]> {
+  const texts = writtenTexts(run);
+  const scripted = texts.map(countHabits);
+  const found = scripted.flatMap((habits) => habits.found);
+  const judged = (await Promise.all(texts.map((text) => findHabits(options.judge, request, text)))).flat();
+  const sum: Counted = counted.get(language) ?? { words: 0, habits: new Map<string, number>() };
+  counted.set(language, sum);
+  sum.words += scripted.reduce((all, { words }) => all + words, 0);
+  [...found, ...judged].forEach(({ habit }) => sum.habits.set(habit, (sum.habits.get(habit) ?? 0) + 1));
+  const check = (who: string, habits: Habit[]) => ({
+    text: `The ${who} finds no habit of machine text`,
+    passed: habits.length === 0,
+    evidence: habits.map(({ habit, text }) => `${habit}: ${text}`).join('; '),
+  });
+  return [check('script', found), check('judge', judged)];
+}
+
+const habitsPerLanguage = () =>
+  [...counted].map(([language, { words, habits }]) => {
+    const all = [...habits.values()].reduce((sum, count) => sum + count, 0);
+    const each = [...habits].map(([habit, count]) => `${habit} ${count}`).join(', ');
+    return `habits in ${language}: ${all} in ${words} words, ${((all / words) * 1000).toFixed(1)} per 1000 (${each})`;
+  });
+
+async function runCase(name: string, folder: string, test: EvalCase): Promise<{ passed: number; all: number }> {
+  const skill = test.skill === undefined ? folder : test.skill;
   const { api, server } = newAccount();
   const { places, names } = await seedWorld(api);
   const messages = [test.prompt, ...(test.replies ?? [])];
@@ -103,9 +140,12 @@ async function runCase(name: string, skill: string, test: EvalCase): Promise<{ p
   const verdicts = await judge(options.judge, material, test.expectations);
   const missing = missingKeeps(test, run.turns.at(-1)!.answer);
   const checks: (Verdict & { text: string })[] = [
-    { text: `The skill ${skill} is used`, passed: run.skills.includes(skill), evidence: run.skills.join(', ') },
+    ...(skill
+      ? [{ text: `The skill ${skill} is used`, passed: run.skills.includes(skill), evidence: run.skills.join(', ') }]
+      : []),
     ...test.expectations.map((text, index) => ({ text, ...verdicts[index]! })),
     ...(test.keeps ? [{ text: 'Word for word kept', passed: missing.length === 0, evidence: missing.join(', ') }] : []),
+    ...(test.newText ? await checkHabits(test.newText, messages.join('\n\n'), run) : []),
   ];
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, `${name}.jsonl`), stream);
@@ -183,6 +223,7 @@ async function runEvals(names: string[]): Promise<{ passed: number; all: number 
       console.log(`${name}: no result. ${error instanceof Error ? error.message : String(error)}`);
     }
   });
+  habitsPerLanguage().forEach((line) => console.log(line));
   console.log(`evals: ${sum.passed}/${sum.all}`);
   return sum;
 }

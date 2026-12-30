@@ -10,8 +10,10 @@ import {
   followUpsOf,
   joinedPick,
   joinedPicks,
+  newPicksBudget,
   restoredFollowUps,
   reversedChanges,
+  type ShownList,
   shownLists,
   splitPicks,
   withChanges,
@@ -174,7 +176,15 @@ describe('Follow-ups of entries that a pick grants', () => {
 });
 
 describe('The lists of the dialog', () => {
-  const oathList = { id: oath.key, featureId: null, members: [oath], changing: [oath], isGap: false, occasions: [] };
+  const oathList = {
+    id: oath.key,
+    list: null,
+    featureId: null,
+    members: [oath],
+    changing: [oath],
+    isGap: false,
+    occasions: [],
+  };
   const lessons: PickMember = { ...lesson, choice: { id: 'lesson', type: 'pick', count: 1, options } };
   const lessonList = { ...oathList, id: lesson.key, members: [lessons], changing: [lessons] };
   const shown = (offered: OfferedChoice[], choices: CharacterDraft['choices'], before: CharacterDraft['choices']) =>
@@ -192,6 +202,57 @@ describe('The lists of the dialog', () => {
       [oath.key, 0],
       [lesson.key, 0],
     ]);
+  });
+});
+
+describe('The new picks that lists share', () => {
+  const night = { id: 'night', label: { en: 'Night' }, recharge: [] };
+  const shownList = (id: string, list: string | null, count: number | undefined): ShownList => {
+    const changes = [{ at: night.id, count }];
+    const member: PickMember = { key: id, step, choice: { id, type: 'pick', count: 2, options, changes } };
+    const occasions = [{ rest: night, count: count ?? null, feature: null }];
+    const chosen = { id, list, featureId: null, members: [member], changing: [member], isGap: false, occasions };
+    return { list: chosen, members: [member], followUps: [] };
+  };
+  const small = shownList('small', 'knots', 1);
+  const great = shownList('great', 'knots', 2);
+  const rope = shownList('rope', null, 1);
+  const shown = [small, great, rope];
+  const before = { small: { options: ['a', 'b'] }, great: { options: ['c', 'd'] }, rope: { options: ['a'] } };
+  const left = (choices: CharacterDraft['choices'], one: ShownList) =>
+    newPicksBudget(shown, one, night, { former: before, choices: { ...before, ...choices } })?.left;
+
+  it('have the most generous amount and name everyone who shares it', () => {
+    expect(newPicksBudget(shown, small, night, { former: before, choices: before })).toEqual({
+      max: 2,
+      left: 2,
+      sharers: [small, great],
+    });
+    expect(newPicksBudget(shown, rope, null, { former: before, choices: before })).toEqual({
+      max: 1,
+      left: 1,
+      sharers: [rope],
+    });
+  });
+
+  it('are left over from the other fields, never from the own one', () => {
+    const choices = { great: { options: ['a', 'd'] } };
+
+    expect(left(choices, small)).toBe(1);
+    expect(left(choices, great)).toBe(2);
+    expect(left(choices, rope)).toBe(1);
+  });
+
+  it('count an option that moves to another field, and never go below zero', () => {
+    expect(left({ great: { options: ['a', 'b', 'c'] } }, small)).toBe(0);
+    expect(left({ great: { options: ['a', 'b', 'd', 'x'] } }, small)).toBe(0);
+    expect(left({ great: { options: ['c'] } }, small)).toBe(2);
+  });
+
+  it('have no limit as soon as one of the choices has none', () => {
+    const free = shownList('free', 'knots', undefined);
+
+    expect(newPicksBudget([small, free], small, night, { former: before, choices: before })).toBeNull();
   });
 });
 

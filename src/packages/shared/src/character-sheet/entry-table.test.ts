@@ -315,6 +315,7 @@ const pick = (from: PickDefinition['from'], more: Partial<PickDefinition> = {}):
 
 const listOf = (changing: PickMember[], members: PickMember[] = changing): ChosenList => ({
   id: 'list',
+  list: null,
   featureId: 'x:feature:one',
   members,
   changing,

@@ -15,6 +15,7 @@ const sources = [pick.id, 'x:calling:one', 'x:feature:hands'];
 const choices = { [pick.key]: { entries: [pick.id] } };
 const list: ChosenList = {
   id: pick.key,
+  list: null,
   featureId: 'x:feature:hands',
   members: [
     {

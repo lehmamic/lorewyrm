@@ -263,38 +263,6 @@ function featureErrors(pack: PluginPack): string[] {
   });
 }
 
-function offerOf(choice: Choice): string {
-  if (choice.type !== 'pick') {
-    return choice.type;
-  }
-  const sorted = (items: readonly string[] | undefined) => (items ? [...items].sort() : null);
-  const { types, tags, anyTags, ids, exceptIds } = choice.from ?? {};
-  return JSON.stringify([
-    sorted(choice.options?.map((option) => option.id)),
-    choice.from ? [types, tags, anyTags, ids, exceptIds].map(sorted) : null,
-  ]);
-}
-
-function listErrors(pack: PluginPack): string[] {
-  const firstOfList = new Map<string, DeclaredChoice>();
-  return declaredChoices(pack).flatMap((declared) => {
-    const { choice } = declared;
-    if (choice.type !== 'pick' || choice.list === undefined) {
-      return [];
-    }
-    const first = firstOfList.get(choice.list);
-    if (!first) {
-      firstOfList.set(choice.list, declared);
-      return [];
-    }
-    return offerOf(first.choice) === offerOf(choice)
-      ? []
-      : [
-          `choices of the list '${choice.list}' offer different options: ${describeChoice(first)} and ${describeChoice(declared)}`,
-        ];
-  });
-}
-
 function headerColumns(layout: HeaderLayout) {
   return layout.rows.flatMap((row) => row.columns);
 }
@@ -669,7 +637,6 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     ...changeErrors(pack),
     ...entryLevelErrors(pack),
     ...featureErrors(pack),
-    ...listErrors(pack),
     ...detailErrors(pack),
     ...previewSectionErrors(pack),
     ...aliasesErrors(pack),

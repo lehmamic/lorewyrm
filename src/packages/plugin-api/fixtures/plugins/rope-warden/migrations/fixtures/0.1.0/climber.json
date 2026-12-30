@@ -1,0 +1,7 @@
+{
+  "systemId": "rope-warden",
+  "level": 3,
+  "values": {},
+  "choices": {},
+  "entries": [{ "id": "rope-warden:trade:climber" }]
+}

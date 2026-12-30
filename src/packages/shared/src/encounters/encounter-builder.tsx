@@ -8,6 +8,7 @@ import { ControlSize, Heading, HeadingSize, IconButton, Switch } from '@lorewyrm
 import { ArticleCategory } from '../articles/article-category';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { EncounterHazards } from '../hazards/encounter-hazards';
 import { useLocale } from '../i18n/locale-provider';
 import { useNpcChoices } from '../npcs/use-npc-choices';
 import { campaignEncountersPath } from '../routing/app-path';
@@ -63,6 +64,7 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
         ...encounterDifficulty_encounter
         ...encounterParty_encounter
         ...encounterCombatants_encounter
+        ...encounterHazards_encounter
       }
     `,
     encounterRef,
@@ -82,6 +84,7 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
           title
         }
         ...encounterCombatants_campaign
+        ...encounterHazards_campaign
         ...useNpcChoices_campaign
       }
     `,
@@ -139,6 +142,7 @@ export function EncounterBuilder({ encounter: encounterRef, campaign: campaignRe
       <EncounterDifficulty encounter={encounter} />
       <EncounterParty encounter={encounter} />
       <EncounterCombatants encounter={encounter} campaign={campaign} npcs={npcs} />
+      <EncounterHazards encounter={encounter} campaign={campaign} />
       <EncounterSection aria-labelledby="links-heading">
         <Heading level={3} size={HeadingSize.Small} id="links-heading">
           {t`Scenes and session`}

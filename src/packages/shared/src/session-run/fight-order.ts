@@ -30,6 +30,8 @@ export type Fighter = {
   temporaryHitPoints: number;
   conditions: readonly FighterCondition[];
   isOut: boolean;
+  // Set for a hazard of the encounter, whose side means nothing
+  hazardId: string | null;
   // Set for an NPC that keeps hit points and conditions on its article
   liveNpcId?: string;
   // What its stat block says, whatever maximum the game master has set
@@ -94,11 +96,21 @@ export function isDown({
   return characterId === null && maximumHitPoints !== null && damage >= maximumHitPoints;
 }
 
-const canAct = (fighter: Fighter) => !fighter.isOut && !isDown(fighter);
+export const isHazard = ({ hazardId }: Pick<Fighter, 'hazardId'>) => hazardId !== null;
+
+// A hazard without an initiative is in the fight and not in the turn order.
+export const isWaiting = (fighter: Pick<Fighter, 'hazardId' | 'initiative'>) =>
+  isHazard(fighter) && fighter.initiative === null;
+
+const takesTurns = (fighter: Fighter) => !fighter.isOut && !isWaiting(fighter);
+
+const canAct = (fighter: Fighter) => takesTurns(fighter) && !isDown(fighter);
 
 export function turnOrder(fighters: readonly Fighter[]): FightGroup[] {
   const groups = new Map<string, Fighter[]>();
-  fighters.forEach((fighter) => groups.set(fighter.groupKey, [...(groups.get(fighter.groupKey) ?? []), fighter]));
+  fighters
+    .filter((fighter) => !isWaiting(fighter))
+    .forEach((fighter) => groups.set(fighter.groupKey, [...(groups.get(fighter.groupKey) ?? []), fighter]));
 
   return [...groups]
     .map(([key, members]) => ({ key, initiative: members[0]!.initiative, fighters: members }))
@@ -133,7 +145,7 @@ export function undoTurn(fight: Fight, before: Fight, after: Fight): Fight {
 }
 
 function withValidTurn(fight: Fight, before: Fight): Fight {
-  const isActing = (id: string | null) => fight.fighters.some((fighter) => fighter.id === id && !fighter.isOut);
+  const isActing = (id: string | null) => fight.fighters.some((fighter) => fighter.id === id && takesTurns(fighter));
 
   if (fight.round === 0 || isActing(fight.activeFighterId)) {
     return fight;
@@ -147,7 +159,7 @@ function withValidTurn(fight: Fight, before: Fight): Fight {
 
   return isActing(next.activeFighterId)
     ? next
-    : { ...fight, activeFighterId: fight.fighters.find(({ isOut }) => !isOut)?.id ?? null };
+    : { ...fight, activeFighterId: fight.fighters.find(takesTurns)?.id ?? null };
 }
 
 export function startRounds(fight: Fight): Fight {
@@ -223,10 +235,18 @@ export function undoRemove(fight: Fight, ids: readonly string[], before: Fight, 
 }
 
 export function withInitiatives(fight: Fight, initiatives: ReadonlyMap<string, number | null>): Fight {
-  const fighters = fight.fighters.map((fighter) =>
-    initiatives.has(fighter.groupKey) ? { ...fighter, initiative: initiatives.get(fighter.groupKey)! } : fighter,
+  const changed = (fighter: Fighter) =>
+    initiatives.has(fighter.groupKey) ? { ...fighter, initiative: initiatives.get(fighter.groupKey)! } : fighter;
+  const fighters = fight.fighters.map(changed);
+  const leaving = fight.fighters.map((fighter) =>
+    takesTurns(fighter) && !takesTurns(changed(fighter)) ? { ...fighter, isOut: true } : fighter,
   );
-  return withValidTurn({ ...fight, fighters }, fight);
+  if (!leaving.some(({ id, isOut }) => isOut && id === fight.activeFighterId)) {
+    return withValidTurn({ ...fight, fighters }, fight);
+  }
+  // The turn is passed on while they are still in the order
+  const passed = withValidTurn({ ...fight, fighters: leaving }, fight);
+  return withValidTurn({ ...passed, fighters }, passed);
 }
 
 export function canMoveGroup(groups: readonly FightGroup[], key: string, offset: -1 | 1): boolean {
@@ -244,7 +264,8 @@ export function moveGroup(fight: Fight, key: string, offset: -1 | 1): Fight {
 
   const index = groups.findIndex((group) => group.key === key);
   const moved = groups.with(index, groups[index + offset]!).with(index + offset, groups[index]!);
-  return withValidTurn({ ...fight, fighters: moved.flatMap(({ fighters }) => fighters) }, fight);
+  const fighters = [...moved.flatMap(({ fighters }) => fighters), ...fight.fighters.filter(isWaiting)];
+  return withValidTurn({ ...fight, fighters }, fight);
 }
 
 export function groupNameOf(fighters: readonly Fighter[]): string {

@@ -8,6 +8,7 @@ import {
   type DifficultyResult,
   type Entry,
   type FailedPlugin,
+  type HazardAnswer,
   type HoldingAnswer,
   migrateChoices,
   type OptionDescriptions,
@@ -310,6 +311,8 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
       (await call(pluginId, 'describeOptions', request, 0, callOptions)) as OptionDescriptions,
     crafting: async (pluginId, request, callOptions) =>
       (await call(pluginId, 'crafting', request, 0, callOptions)) as CraftingRecipes,
+    hazard: async (pluginId, request, callOptions) =>
+      (await call(pluginId, 'hazard', request, 0, callOptions)) as HazardAnswer,
     holding: async (pluginId, request, callOptions) =>
       (await call(pluginId, 'holding', request, 0, callOptions)) as HoldingAnswer,
     migrate: (pluginId, request, callOptions) =>

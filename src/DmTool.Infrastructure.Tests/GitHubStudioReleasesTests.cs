@@ -18,12 +18,12 @@ public sealed class GitHubStudioReleasesTests
     public async Task ReadsThePluginApisOfTheNewestStudio()
     {
         HasRelease("v0.12.0", withFile: true);
-        _answers.ByUrl[FileUrl] = """{"pluginApis":["1.59","2.3"]}""";
+        _answers.ByUrl[FileUrl] = """{"pluginApis":["1.60","2.3"]}""";
 
         var studio = await FindAsync();
 
         Assert.Equal("0.12.0", studio!.Version);
-        Assert.Equal([ApiVersion.From("1.59"), ApiVersion.From("2.3")], studio.PluginApis);
+        Assert.Equal([ApiVersion.From("1.60"), ApiVersion.From("2.3")], studio.PluginApis);
     }
 
     [Theory]
@@ -39,10 +39,10 @@ public sealed class GitHubStudioReleasesTests
     }
 
     [Theory]
-    [InlineData("""{"pluginApis":["1.59","next"]}""")]
+    [InlineData("""{"pluginApis":["1.60","next"]}""")]
     [InlineData("""{"pluginApis":[]}""")]
     [InlineData("""{"pluginApis":[null]}""")]
-    [InlineData("""{"apis":["1.59"]}""")]
+    [InlineData("""{"apis":["1.60"]}""")]
     [InlineData("null")]
     [InlineData("<html>")]
     public async Task AFileThatIsNotUnderstoodMeansThatTheApisAreUnknown(string content)

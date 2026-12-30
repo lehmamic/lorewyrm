@@ -60,6 +60,7 @@ public static class GraphQLServiceCollectionExtensions
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<NotificationId>(id => id.Value, NotificationId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<EncounterId>(id => id.Value, EncounterId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<CombatantId>(id => id.Value, CombatantId.From))
+            .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<HazardId>(id => id.Value, HazardId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<SessionPathStepId>(id => id.Value, SessionPathStepId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<FighterId>(id => id.Value, FighterId.From))
             .AddNodeIdValueSerializer(new GuidIdNodeIdValueSerializer<MigrationRunId>(id => id.Value, MigrationRunId.From))
@@ -102,6 +103,11 @@ public static class GraphQLServiceCollectionExtensions
                 descriptor.Field(combatant => combatant.Id).ID("Combatant");
                 descriptor.Field(combatant => combatant.StatblockId).ID("Statblock");
                 descriptor.Field(combatant => combatant.NpcId).ID("Article");
+            })
+            .AddInputObjectType<HazardData>(descriptor =>
+            {
+                descriptor.Name("HazardInput");
+                descriptor.Field(hazard => hazard.Id).ID("Hazard");
             })
             .AddInputObjectType<FightSelectionData>(descriptor =>
             {

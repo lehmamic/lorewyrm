@@ -1,0 +1,8 @@
+{
+  "id": "rope-warden",
+  "version": "0.1.0",
+  "api": "1.60",
+  "name": { "en": "Rope Warden (fixture)", "de": "Seilwacht (Fixture)" },
+  "languages": ["en", "de"],
+  "license": "CC-BY-4.0"
+}

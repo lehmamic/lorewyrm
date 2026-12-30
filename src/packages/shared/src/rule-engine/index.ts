@@ -13,6 +13,8 @@ export type {
   DifficultyRequest,
   DifficultyResult,
   Entry,
+  HazardAnswer,
+  HazardRequest,
   HoldingAnswer,
   HoldingRequest,
   MigrateRequest,

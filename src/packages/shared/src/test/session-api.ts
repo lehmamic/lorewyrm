@@ -36,7 +36,11 @@ type SessionLog = ReturnType<typeof sessionLogFixture>;
 const viewerId = 'user-1';
 const sessionLogMutation = /^(add|update|delete|restore|set)SessionLog/;
 
-export function createSessionMutations(campaign: CampaignFixture, names: Record<string, string> = {}) {
+export function createSessionMutations(
+  campaign: CampaignFixture,
+  names: Record<string, string> = {},
+  hitPoints: Record<string, number> = {},
+) {
   const calls: { name: string; input: Input }[] = [];
   const failures = new Map<string, string>();
   const deleted = new Map<string, SessionFixture>();
@@ -69,9 +73,40 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
     temporaryHitPoints: 0,
     conditions: [],
     isOut: false,
+    hazardId: null,
     npc: null,
     ...overrides,
   });
+
+  // As the server does: as many copies as the encounter has, and removed ones come back
+  const withHazards = (fighters: FighterFixture[], encounterId: string, ids: readonly string[] | null) =>
+    campaign.encounters
+      .find((encounter) => encounter.id === encounterId)!
+      .hazards.filter(({ id }) => ids === null || ids.includes(id))
+      .reduce((current, { id, name, entryId, quantity, initiative }) => {
+        const standing = current.filter((fighter) => fighter.hazardId === id);
+        const returning = [...removed.values()]
+          .filter((fighter) => fighter.hazardId === id)
+          .slice(0, quantity - standing.length);
+        const known = [...standing, ...removed.values()].filter((fighter) => fighter.hazardId === id);
+        const last = Math.max(0, ...known.map(({ number }) => number as number));
+        return [
+          ...current,
+          ...returning.map((fighter) => ({ ...fighter, isOut: false })),
+          ...Array.from({ length: Math.max(0, quantity - standing.length - returning.length) }, (_, index) =>
+            fighterFixture(`${id}-${last + index + 1}`, {
+              hazardId: id,
+              name,
+              entryId,
+              side: 'ENEMY',
+              number: last + index + 1,
+              groupKey: `hazard:${id}:${entryId}`,
+              maximumHitPoints: hitPoints[entryId] ?? null,
+              initiative,
+            }),
+          ),
+        ];
+      }, fighters);
 
   const withCombatant = (fighters: FighterFixture[], id: string, combatant: CombatantInput) => {
     const { name, side, quantity, entryId, statblockId, npcId } = combatant;
@@ -131,7 +166,7 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
       const choice = selection?.combatants.find(({ combatantId }) => combatantId === combatant.id);
       return withCombatant(fighters, combatant.id, { ...combatant, quantity: choice?.quantity ?? combatant.quantity });
     }, []);
-    return party
+    const fighting = party
       .filter(
         ({ characterId, takesPart }) =>
           selection?.characters.find((choice) => choice.characterId === characterId)?.takesPart ?? takesPart,
@@ -140,6 +175,7 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
         (fighters, { characterId }) => withCharacter(fighters, encounterId, characterId),
         withAdded(prepared, selection?.added ?? []),
       );
+    return withHazards(fighting, encounterId, null);
   };
 
   const withFight = (session: SessionFixture, encounterId: unknown, change: Record<string, unknown>) => ({
@@ -343,9 +379,13 @@ export function createSessionMutations(campaign: CampaignFixture, names: Record<
         const { fighters } = session.run!.fights.find((fight) => fight.encounterId === encounterId)!;
         return withFight(session, encounterId, {
           fighters: forget(
-            withAdded(
-              (input.characterIds as string[]).reduce((all, id) => withCharacter(all, encounterId, id), fighters),
-              input.combatants as CombatantInput[],
+            withHazards(
+              withAdded(
+                (input.characterIds as string[]).reduce((all, id) => withCharacter(all, encounterId, id), fighters),
+                input.combatants as CombatantInput[],
+              ),
+              encounterId,
+              (input.hazardIds as string[] | undefined) ?? [],
             ),
           ),
           removedFighters: [...removed.values()],

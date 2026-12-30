@@ -12,4 +12,5 @@ public sealed record CreateEncounterCommand(
     IReadOnlyList<ArticleId>? SceneIds = null,
     SessionId? SessionId = null,
     IReadOnlyList<CombatantData>? Combatants = null,
-    IReadOnlyList<CharacterId>? ParticipantIds = null) : ICommand<EncounterResponse>;
+    IReadOnlyList<CharacterId>? ParticipantIds = null,
+    IReadOnlyList<HazardData>? Hazards = null) : ICommand<EncounterResponse>;

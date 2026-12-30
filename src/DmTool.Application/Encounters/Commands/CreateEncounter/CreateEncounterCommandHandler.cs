@@ -32,6 +32,11 @@ public sealed class CreateEncounterCommandHandler(
             encounter.ChangeCombatants(await references.ResolveNewAsync(campaign, combatants, cancellationToken), now);
         }
 
+        if (command.Hazards is { } hazards)
+        {
+            encounter.ChangeHazards(await references.ResolveHazardsAsync(campaign, [], hazards, cancellationToken), now);
+        }
+
         if (command.ParticipantIds is { } participantIds)
         {
             await references.EnsureParticipantsAsync(encounter, campaign, participantIds, cancellationToken);

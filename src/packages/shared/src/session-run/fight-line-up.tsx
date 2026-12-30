@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Swords } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import { Alert, Button, ButtonVariant, Heading, HeadingSize } from '@lorewyrm/design-system';
 
@@ -37,6 +37,9 @@ type FightLineUpProps = {
   combatants: readonly PreparedCombatant[];
   sources: LineUpSources;
   onCancel?: () => void;
+  // Every hazard of the encounter comes along
+  hasHazards: boolean;
+  renderHazards: (party: readonly LineUpCharacter[]) => ReactNode;
 };
 
 export function FightLineUp({
@@ -48,6 +51,8 @@ export function FightLineUp({
   combatants,
   sources,
   onCancel,
+  hasHazards,
+  renderHazards,
 }: FightLineUpProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
@@ -76,6 +81,7 @@ export function FightLineUp({
         .join(', ')
     : '';
   const isEmpty =
+    !hasHazards &&
     chosenIds.length === 0 &&
     !combatants.some((combatant) => choiceOf(lineUp, combatant).isIn) &&
     !lineUp.added.some(({ isIn }) => isIn);
@@ -129,6 +135,7 @@ export function FightLineUp({
           );
         })}
       />
+      {renderHazards(party.filter(({ characterId }) => chosenIds.includes(characterId)))}
       <LineUpFooter>
         <EncounterHint role="status">
           {isEmpty

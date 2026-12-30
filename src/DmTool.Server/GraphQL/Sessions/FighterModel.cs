@@ -30,7 +30,10 @@ public sealed record FighterModel(
     [property: ID("Statblock")] StatblockId? StatblockId,
     [property: ID("Article")] ArticleId? NpcId,
     [property: GraphQLDescription("What the stat block of an NPC without a character sheet says, whatever maximum the game master has set. Null for every other fighter.")]
-    int? StatblockMaximumHitPoints)
+    int? StatblockMaximumHitPoints,
+    [property: ID("Hazard"), GraphQLDescription(
+        "The hazard of the encounter, null for every other fighter. Without an initiative it is not in the turn order.")]
+    HazardId? HazardId)
 {
     public static FighterModel From(FighterResponse fighter) =>
         new(
@@ -52,5 +55,6 @@ public sealed record FighterModel(
             fighter.EntryId,
             fighter.StatblockId is { } statblockId ? Domain.Statblocks.StatblockId.From(statblockId) : null,
             fighter.NpcId is { } npcId ? ArticleId.From(npcId) : null,
-            fighter.StatblockMaximumHitPoints);
+            fighter.StatblockMaximumHitPoints,
+            fighter.HazardId is { } hazardId ? Domain.Encounters.HazardId.From(hazardId) : null);
 }

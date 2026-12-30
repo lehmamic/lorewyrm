@@ -397,6 +397,20 @@ export function encounterSceneFixture(articleId: string, name: string) {
   return { __typename: 'EncounterScene', articleId, name };
 }
 
+export function hazardFixture(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    __typename: 'Hazard',
+    id: 'hazard-1',
+    name: 'Snapping line',
+    entryId: 'rope-warden:snare:snapping-line',
+    quantity: 1,
+    note: null as string | null,
+    initiative: null as number | null,
+    level: null as number | null,
+    ...overrides,
+  };
+}
+
 export function encounterFixture(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     __typename: 'Encounter',
@@ -405,6 +419,7 @@ export function encounterFixture(overrides: Partial<Record<string, unknown>> = {
     title: 'Ambush at the docks',
     combatants: [] as ReturnType<typeof combatantFixture>[],
     party: [] as ReturnType<typeof encounterCharacterFixture>[],
+    hazards: [] as ReturnType<typeof hazardFixture>[],
     usesActiveParty: true,
     isPlayed: false,
     scenes: [] as ReturnType<typeof encounterSceneFixture>[],

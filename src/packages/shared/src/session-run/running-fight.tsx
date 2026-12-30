@@ -8,10 +8,12 @@ import { CharacterStatus } from '../characters/character-status';
 import { useCharacterLabels } from '../characters/use-character-labels';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
+import { useLocale } from '../i18n/locale-provider';
 import type { EntryRef } from '../links/entry-ref';
 import { AddCombatantsDialog } from './add-combatants-dialog';
 import { FightActions, FightBar, FightStatus, GroupList } from './fight.styled';
 import { FightGroup } from './fight-group';
+import { type HazardControlsOfFight, hazardElementId } from './fight-hazards';
 import {
   activeGroupKey,
   canMoveGroup,
@@ -33,6 +35,7 @@ import { fighterElementId } from './fighter-row';
 import { isInFight, type LineUpCharacter } from './line-up';
 import { NpcVitalsProvider } from './npc-vitals-context';
 import { groupsToRoll, rollGroup, rollInitiative } from './roll-initiative';
+import { useAddSessionFightersMutation } from './use-add-session-fighters-mutation';
 import { useEndSessionFightMutation } from './use-end-session-fight-mutation';
 import type { LineUpSources } from './use-line-up-sources';
 import { useNextTurnCommand } from './use-next-turn-command';
@@ -50,6 +53,7 @@ type RunningFightProps = {
   isLootShown: boolean;
   onShowLoot: (isShown: boolean) => void;
   renderLoot: (id: string) => ReactNode;
+  hazards: (controls: HazardControlsOfFight) => ReactNode;
 };
 
 export function RunningFight({
@@ -63,6 +67,7 @@ export function RunningFight({
   isLootShown,
   onShowLoot,
   renderLoot,
+  hazards,
 }: RunningFightProps) {
   const { t } = useLingui();
   const lootId = useId();
@@ -73,6 +78,8 @@ export function RunningFight({
   const showUndo = useUndoToast();
   const [withCharacters, setWithCharacters] = useState(false);
   const end = useEndSessionFightMutation();
+  const adding = useAddSessionFightersMutation();
+  const { locale } = useLocale();
   const reopen = useReopenSessionFightMutation();
   useNextTurnCommand({ fight, change });
   const { round, fighters } = fight;
@@ -108,7 +115,14 @@ export function RunningFight({
     const isStaying = (id: string) => !ids.includes(id);
     const last = order.findLastIndex((id) => ids.includes(id));
     const neighbour = order.slice(last).find(isStaying) ?? order.findLast(isStaying);
-    const next = neighbour ? document.getElementById(fighterElementId(neighbour)) : null;
+    const hazardId = removed[0]?.hazardId;
+    // A waiting hazard is not in the order, so its card is next to it
+    const next =
+      last < 0 && hazardId
+        ? document.getElementById(hazardElementId(hazardId))
+        : neighbour
+          ? document.getElementById(fighterElementId(neighbour))
+          : null;
     // The button under the focus goes away with the row
     (next ?? statusRef.current)?.focus();
 
@@ -119,6 +133,22 @@ export function RunningFight({
       onUndo: () => change((current) => undoRemove(current, ids, fight, after)),
     });
   };
+
+  const addHazard = (hazardId: string) =>
+    void state
+      .write(() =>
+        adding.execute({
+          input: {
+            id: sessionId,
+            encounterId: encounter.id,
+            characterIds: [],
+            combatants: [],
+            hazardIds: [hazardId],
+            locale,
+          },
+        }),
+      )
+      .catch(showError);
 
   const endFight = async () => {
     const input = { id: sessionId, encounterId: encounter.id };
@@ -185,7 +215,7 @@ export function RunningFight({
             <Button
               variant={ButtonVariant.Primary}
               iconStart={<SkipForward aria-hidden />}
-              disabled={fighters.length === 0}
+              disabled={groups.length === 0}
               onClick={() => change(nextTurn)}
             >
               {t`Next turn`}
@@ -195,7 +225,12 @@ export function RunningFight({
       </FightBar>
       {isLootShown && renderLoot(lootId)}
       {round === 0 && absent && <Text color={TextColor.Muted}>{t`Not in this fight: ${absent}`}</Text>}
-      {groups.length === 0 && <Text color={TextColor.Muted}>{t`Nobody is in this fight any more.`}</Text>}
+      {fighters.length === 0 && <Text color={TextColor.Muted}>{t`Nobody is in this fight any more.`}</Text>}
+      {fighters.length > 0 && groups.length === 0 && (
+        <Text color={TextColor.Muted}>
+          {t`Nobody is in the initiative. Put a hazard into it, or add somebody to the fight.`}
+        </Text>
+      )}
       <NpcVitalsProvider value={state.npcs}>
         <GroupList aria-label={t`Order of initiative`}>
           {groups.map((group) => (
@@ -227,6 +262,17 @@ export function RunningFight({
           ))}
         </GroupList>
       </NpcVitalsProvider>
+      {hazards({
+        round,
+        rules,
+        isAdding: isSaving || adding.isProcessing,
+        onAdd: addHazard,
+        onInitiative: (copies, initiative) =>
+          change((current) => withInitiatives(current, new Map(copies.map(({ groupKey }) => [groupKey, initiative])))),
+        onChangeFighter: (id, update) => change((current) => changeFighter(current, id, update)),
+        onTakeOut: takeOutWithUndo,
+        onRemove: removeWithUndo,
+      })}
     </>
   );
 }

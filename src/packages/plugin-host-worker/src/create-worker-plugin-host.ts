@@ -2,6 +2,7 @@ import { type PluginBundle, pluginKey, type PluginOperation } from '@lorewyrm/pl
 import {
   type CharacterDraft,
   type ChoiceIssue,
+  type CraftingRecipes,
   type DerivedStats,
   type DifficultyResult,
   type Entry,
@@ -290,6 +291,8 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
       (await call(pluginId, 'describeStatblock', request, 0, callOptions)) as StatblockView,
     describeOptions: async (pluginId, request, callOptions) =>
       (await call(pluginId, 'describeOptions', request, 0, callOptions)) as OptionDescriptions,
+    crafting: async (pluginId, request, callOptions) =>
+      (await call(pluginId, 'crafting', request, 0, callOptions)) as CraftingRecipes,
     migrate: (pluginId, request, callOptions) =>
       migrateChoices(
         request,

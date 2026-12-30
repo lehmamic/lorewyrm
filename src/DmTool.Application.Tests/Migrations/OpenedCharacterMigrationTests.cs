@@ -202,6 +202,16 @@ public sealed class OpenedCharacterMigrationTests
         AssertPlay("""{"inventoryOrder":["c"]}""", play);
     }
 
+    [Fact]
+    public async Task AMigrationThatDropsTheRunningWorkKeepsIt()
+    {
+        const string play =
+            """{"crafting":{"rope-1":{"entry":"dnd-2024:item:rope","cost":{"amount":3,"currency":"gp"},"days":5,"done":2}}}""";
+        _scenario.Engine.ChangesPlay = migrated => migrated.Remove("crafting");
+
+        AssertPlay(play, await MigratedPlayAsync(play));
+    }
+
     private async Task<string> MigratedPlayAsync(string play)
     {
         var character = _scenario.Finished();

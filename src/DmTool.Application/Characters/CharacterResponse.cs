@@ -38,4 +38,5 @@ public sealed record CharacterResponse(
     bool IsCompanion,
     Guid? CompanionArticleId,
     Instant? NpcReturnRequestedAt,
-    bool ViewerCanMakeNpc);
+    bool ViewerCanMakeNpc,
+    bool ViewerIsGameMaster);

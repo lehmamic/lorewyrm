@@ -127,7 +127,8 @@ public sealed class CharacterResponses(
             ruleOptions: CharacterRules.PlaysBy(character, live) ? RuleOptionResponse.From(live.RuleOptions) : [],
             viewerCanChangeAdditions: access.CanChangeAdditions(character, live, policy),
             companionArticleId: npc is not null && live is not null && CanOpen(npc, live) ? npc.Id.Value : null,
-            viewerCanMakeNpc: npc is { IsNpc: true } && isGameMaster);
+            viewerCanMakeNpc: npc is { IsNpc: true } && isGameMaster,
+            viewerIsGameMaster: isGameMaster);
 
         bool CanOpen(Article article, Campaign campaign) =>
             policy.Can(campaign.Members, CampaignPermission.ViewSecrets)

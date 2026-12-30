@@ -26,9 +26,25 @@ resource "mongodbatlas_advanced_cluster" "lorewyrm" {
   }]
 }
 
+data "terraform_remote_state" "cluster" {
+  backend = "remote"
+
+  config = {
+    organization = "lehmamic"
+    workspaces   = { name = "infrastructure-as-code" }
+  }
+}
+
+moved {
+  from = mongodbatlas_project_ip_access_list.k3s
+  to   = mongodbatlas_project_ip_access_list.k3s["k3s-server-1"]
+}
+
 resource "mongodbatlas_project_ip_access_list" "k3s" {
+  for_each = data.terraform_remote_state.cluster.outputs.k3s_node_ips
+
   project_id = mongodbatlas_project.lorewyrm.id
-  ip_address = var.cluster_egress_ip
+  ip_address = each.value
   comment    = "k3s node (Hetzner)"
 }
 

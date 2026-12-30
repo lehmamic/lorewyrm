@@ -27,12 +27,6 @@ variable "atlas_org_id" {
   type        = string
 }
 
-variable "cluster_egress_ip" {
-  description = "Public IPv4 of the k3s node, the source address of the server pods (output k3s_ip in infrastructure-as-code)"
-  type        = string
-  default     = "46.224.149.126"
-}
-
 variable "mailtrap_api_token" {
   description = "Mailtrap Sending API token with access to the sending domain, the SMTP password"
   type        = string

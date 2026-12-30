@@ -132,6 +132,8 @@ export async function openStudioSurface(
       studioMain,
       `--user-data-dir=${userData}`,
       '--lang=en-US',
+      // As in the headless browser of the web app, so that a size leaves the page the same room on both.
+      '--hide-scrollbars',
     ],
     cwd: studioRoot,
     env: {

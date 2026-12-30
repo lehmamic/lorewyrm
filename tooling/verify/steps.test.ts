@@ -16,6 +16,20 @@ describe('the feature map', () => {
     }
   });
 
+  it.each(listJourneys())('%s signs in where a block has a window of its own', (feature) => {
+    const seen = new Set<string>();
+    for (const { person, on, script } of readJourney(feature)) {
+      const window = `${person} on ${on}`;
+      if (on && !seen.has(window)) {
+        expect(
+          script,
+          `Start the first block "${window}" with signin, the blocks before it may use another window.`,
+        ).toMatch(/^signin$/m);
+        seen.add(window);
+      }
+    }
+  });
+
   it('names the journeys that exist when one is missing', () => {
     expect(() => readJourney('nothing')).toThrow(
       expect.objectContaining({ next: expect.stringContaining('create-campaign') }),

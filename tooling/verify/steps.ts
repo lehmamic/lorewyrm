@@ -801,7 +801,8 @@ function parseAxe(tokens: string[]): Run {
       const { axe } = window as unknown as { axe: { run: (context: Element) => Promise<AxeResults> } };
       const results = await axe.run(element);
       return results.violations.map(
-        ({ id, help, nodes }) => `${id}: ${help} (${nodes.map(({ target }) => target.join(' ')).join(', ')})`,
+        ({ id, help, nodes }) =>
+          `${id}: ${help}\n${nodes.map(({ target, failureSummary }) => `  ${target.join(' ')}: ${failureSummary}`).join('\n')}`,
       );
     });
     if (violations.length > 0) {

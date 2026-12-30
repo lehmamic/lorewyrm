@@ -80,7 +80,8 @@ see h2 "Session 1"
 see button /^Status: Scheduled/
 ```
 
-- **Build the encounter.** Two guards, linked to the session and to two scenes.
+- **Build the encounter.** Two guards, linked to the session and to two scenes. The list of the picker keeps its height, so that a search with few
+  matches moves nothing below it.
 
 ```steps gm
 click in navigation "Campaign modes" link "Plan"
@@ -101,6 +102,11 @@ see in list "Scenes" link "Fog on the pier"
 click button "Add a scene"
 click option "The cellar door"
 see in list "Scenes" link "The cellar door"
+see option /^Aboleth/
+place scenes button "Add a scene"
+fill combobox "Search monsters, stat blocks and NPCs" "Wax Guard"
+gone option /^Aboleth/
+unmoved scenes button "Add a scene"
 settle
 reload
 see in list "Scenes" link "Fog on the pier"
@@ -194,6 +200,14 @@ click in complementary "Tool: Live notes" button "Close"
 - **On a phone** the tool comes from below, like the others.
 
 ```steps gm on web
+signin
+goto /
+click link /^The Dimming Lamps/
+click in navigation "Campaign modes" link "Sessions"
+click link /Session 1/
+see h2 "Session 1"
+click link "Run session"
+see h2 "The cellar door"
 size 390 844
 click button ="Tools"
 click in dialog button "Live notes"
@@ -780,6 +794,7 @@ click option /^Amulet of Health/
 click in radiogroup "Who has Amulet of Health" radio "Only some"
 value spinbutton "How many have Amulet of Health" "1"
 axe dialog "Loot of Wax Guard"
+style in dialog "Loot of Wax Guard" first text "srd-5-2-1" transition-property "color"
 shot loot-editor
 size 320 700
 unscrolled dialog "Loot of Wax Guard"

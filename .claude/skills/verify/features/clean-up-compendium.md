@@ -49,7 +49,7 @@ see h1 "Whistle Reef"
 signin
 graphql mutation { startOwnCharacter(input: { ruleSystemId: "dnd-2024" }) { character { id } errors { ... on Error { message } } } }
 keep hummer startOwnCharacter character id
-graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<hummer>", stepId: "review", state: $state, name: "Tansy Hum" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"dnd-2024\",\"level\":1,\"values\":{},\"choices\":{},\"entries\":[{\"id\":\"dnd-2024:spell:lantern-hum\"}]}"}
+graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<hummer>", stepId: "review", state: $state, name: "Tansy Hum" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"dnd-2024\",\"level\":1,\"values\":{},\"choices\":{\"create#alignment\":{\"options\":[\"neutral\"]}},\"entries\":[{\"id\":\"dnd-2024:spell:lantern-hum\"}]}"}
 answer "\"errors\": null"
 ```
 

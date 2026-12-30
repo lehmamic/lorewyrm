@@ -9,9 +9,9 @@ const { Metric, Imperial } = MeasurementSystem;
 
 const remaining = {
   [Imperial]:
-    /(?<!\d*[dW]\d*)(?<!\d ?[+] ?\d*)(?<![\p{L}\d])\d+[\s-](?:feet|foot|ft|inch|inches|miles?|pounds?|lb|ounces?)(?!\p{L})/gu,
+    /(?<!\d*[dW]\d*)(?<!\d ?[+] ?\d*)(?<![\p{L}\d])\d+[\s-](?:feet|foot|ft|inch|inches|miles?|mph|pounds?|lb|ounces?)(?!\p{L})/gu,
   [Metric]:
-    /(?<![\p{L}\d])(?:\d+|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|zwölf)[\s-](?:(?:Zenti|Kilo)?[Mm]etern?|(?:Kilo)?[Gg]ramm|k?m|cm|k?g)(?!\p{L})/gu,
+    /(?<![\p{L}\d])(?:\d+|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|zwölf)[\s-](?:(?:Zenti|Kilo)?[Mm]etern?|(?:Kilo)?[Gg]ramm|km\/h|k?m|cm|k?g)(?!\p{L})/gu,
 };
 
 type SrdText = { text: string; language: Locale };

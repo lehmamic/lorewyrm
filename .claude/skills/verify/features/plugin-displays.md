@@ -96,7 +96,7 @@ style link ="Acorn Helmet" --accent "#3b82f6"
 shot link-dark
 ```
 
-- **A section with a label.** The theme of D&D has a heading font and no header line.
+- **A section with a label.** The theme of D&D has a heading font, and its header has the color of the card.
 
 ```steps gm
 goto /
@@ -107,11 +107,11 @@ click in navigation "Planning" link "Stat blocks"
 click link /^Wax Guard/
 see h2 "Wax Guard"
 style h3 "Traits" font-family "Source Serif"
-style h3 "Traits" background-color "rgba(0, 0, 0, 0)"
+style h3 "Traits" background-color "rgb(23, 23, 25)"
 click link "Print card"
 see h1 "Print view"
 style h3 "Traits" font-family "Source Serif"
-style h3 "Traits" background-color "rgba(0, 0, 0, 0)"
+style h3 "Traits" background-color "rgb(255, 255, 255)"
 shot print-section
 ```
 
@@ -149,10 +149,85 @@ click radio "System"
 settle
 ```
 
+- **The theme of D&D,** which the pictures of a pull request need: near black or white cards, red lines and headings, a red accent. A finished
+  fighter and one that is still to be made.
+
+```steps gm
+graphql mutation { startOwnCharacter(input: { ruleSystemId: "dnd-2024" }) { character { id } errors { ... on Error { message } } } }
+keep orla startOwnCharacter character id
+graphql mutation($draft: SaveCharacterDraftInput!, $complete: CompleteCharacterWorkflowInput!) { saveCharacterDraft(input: $draft) { errors { ... on Error { message } } } completeCharacterWorkflow(input: $complete) { errors { ... on Error { message } } } } variables {"draft":{"id":"<orla>","stepId":"review","name":"Orla Fenn","state":"{\"systemId\":\"dnd-2024\",\"level\":1,\"values\":{\"str\":15,\"dex\":14,\"con\":13,\"int\":8,\"wis\":10,\"cha\":12},\"choices\":{\"dnd-2024:class:fighter#skills\":{\"entries\":[\"dnd-2024:skill:history\",\"dnd-2024:skill:perception\"]},\"dnd-2024:class:fighter#weapon-mastery-1\":{\"entries\":[\"dnd-2024:weapon:flail\",\"dnd-2024:weapon:greatsword\",\"dnd-2024:weapon:javelin\"]},\"dnd-2024:class:fighter#equipment\":{\"options\":[\"b\"]},\"dnd-2024:feature:fighter-fighting-style#fighting-style\":{\"entries\":[\"dnd-2024:feat:defense\"]},\"dnd-2024:background:soldier#tool\":{\"entries\":[\"dnd-2024:tool:dice\"]},\"dnd-2024:background:soldier#equipment\":{\"options\":[\"b\"]},\"create#alignment\":{\"options\":[\"neutral\"]},\"create#ability-method\":{\"options\":[\"standard-array\"]},\"create#standard-array\":{\"assign\":{\"str\":15,\"dex\":14,\"con\":13,\"int\":8,\"wis\":10,\"cha\":12}},\"create#languages\":{\"entries\":[\"dnd-2024:language:elvish\",\"dnd-2024:language:giant\"]},\"dnd-2024:background:soldier#ability-scores\":{\"assign\":{\"str\":2,\"con\":1}}},\"entries\":[{\"id\":\"dnd-2024:class:fighter\"},{\"id\":\"dnd-2024:background:soldier\"},{\"id\":\"dnd-2024:species:orc\"}]}"},"complete":{"id":"<orla>"}}
+lacks "\"message\""
+graphql mutation { startOwnCharacter(input: { ruleSystemId: "dnd-2024" }) { character { id } errors { ... on Error { message } } } }
+keep nils startOwnCharacter character id
+```
+
+```steps gm
+goto /settings/appearance
+click radio "Dark"
+goto /characters/<orla>
+see h1 "Orla Fenn"
+style h1 "Orla Fenn" font-family "Source Serif"
+style button "Profile and settings" --accent "#3b82f6"
+style h2 "Hit Points" --surface "#171719"
+style h2 "Hit Points" --accent "#d13438"
+shot dnd-sheet-dark
+click button ="Long rest"
+click first button "Change Weapon Mastery"
+style in dialog "Change Weapon Mastery" first checkbox --surface "#171719"
+settle
+shot dnd-change-dark
+press "Escape"
+click button "Level up"
+style first radio --accent "#d13438"
+style button "Next" --accent "#3b82f6"
+shot dnd-level-up-dark
+goto /characters/<orla>
+click button "Discard"
+goto /characters/<nils>/workflow
+click button "Next"
+style first radio --accent "#d13438"
+style first radio --surface "#171719"
+style button "Next" --accent "#3b82f6"
+shot dnd-creation-dark
+```
+
+```steps gm
+goto /settings/appearance
+click radio "Light"
+goto /characters/<orla>
+see h1 "Orla Fenn"
+style h1 "Orla Fenn" font-family "Source Serif"
+style button "Profile and settings" --accent "#2563eb"
+style h2 "Hit Points" --surface "#ffffff"
+style h2 "Hit Points" --accent "#b3261e"
+shot dnd-sheet-light
+click button ="Long rest"
+click first button "Change Weapon Mastery"
+style in dialog "Change Weapon Mastery" first checkbox --surface "#ffffff"
+settle
+shot dnd-change-light
+press "Escape"
+click button "Level up"
+style first radio --accent "#b3261e"
+style button "Next" --accent "#2563eb"
+shot dnd-level-up-light
+goto /characters/<orla>
+click button "Discard"
+goto /characters/<nils>/workflow
+style first radio --accent "#b3261e"
+style first radio --surface "#ffffff"
+style button "Next" --accent "#2563eb"
+shot dnd-creation-light
+goto /settings/appearance
+click radio "System"
+settle
+```
+
 ## Gotchas
 
+- An unfinished level up or change of the choices keeps the sheet from offering a change after a rest, so the journey discards it.
 - `mausritter` gives its sections no label, so `Habits` is a heading inside the text. A label is only driven with D&D.
 - `style` reads what the browser computed. A custom property such as `--surface` tells which theme an element stands in.
 - A second launch is not needed: the upload of an installed version answers `unchanged`.
-- Not driven: the side panel, the stat block of an NPC and the printed sheet, which the tests of `@lorewyrm/shared` hold. Without a test of its
-  own: the level up, and the dialog that changes a choice on the sheet, which takes the theme too.
+- Not driven: the side panel, the stat block of an NPC and the printed sheet, which the tests of `@lorewyrm/shared` hold.
+- `lorewyrm plugin preview` shows the same theme in creation, level up and the dialog that changes a choice. The tests of `@lorewyrm/plugin-preview` hold it.

@@ -158,7 +158,7 @@ disabled button "More: Trade dice (d10)"
 unscrolled dialog "Pause"
 shot rest-phone
 click button "Roll and rest"
-see text /Rolled d8: \d+, \d+ · d10: \d+, restored \d+\./
+see text /^Rolled d8: \d+, \d+ · d10: \d+, restored \d+\./
 shot rest-rolled
 click button /^Undo/
 size 1440 900
@@ -169,7 +169,7 @@ description spinbutton "Trade dice (d8) to spend" "3 left, d8 each"
 description spinbutton "Trade dice (d10) to spend" "1 left, d10 each"
 click button "More: Trade dice (d10)"
 click button "Roll and rest"
-see text /Rolled d10: \d+, restored \d+\./
+see text /^Rolled d10: \d+, restored \d+\./
 click button ="Pause"
 description spinbutton "Trade dice (d8) to spend" "3 left, d8 each"
 description spinbutton "Trade dice (d10) to spend" "0 left, d10 each"

@@ -217,17 +217,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Level",
-              "values": [
-                "Cantrip"
-              ]
-            },
-            {
               "key": "school",
               "label": "School",
               "values": [
                 "Evocation"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Level",
+              "values": [
+                "Cantrip"
               ]
             }
           ],
@@ -278,17 +278,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Level",
-              "values": [
-                "Level 1"
-              ]
-            },
-            {
               "key": "school",
               "label": "School",
               "values": [
                 "Abjuration"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Level",
+              "values": [
+                "Level 1"
               ]
             }
           ],
@@ -337,17 +337,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Level",
-              "values": [
-                "Level 2"
-              ]
-            },
-            {
               "key": "school",
               "label": "School",
               "values": [
                 "Abjuration"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Level",
+              "values": [
+                "Level 2"
               ]
             }
           ],
@@ -1050,17 +1050,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Grad",
-              "values": [
-                "Zaubertrick"
-              ]
-            },
-            {
               "key": "school",
               "label": "Schule",
               "values": [
                 "Hervorrufung"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Grad",
+              "values": [
+                "Zaubertrick"
               ]
             }
           ],
@@ -1111,17 +1111,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Grad",
-              "values": [
-                "Grad 1"
-              ]
-            },
-            {
               "key": "school",
               "label": "Schule",
               "values": [
                 "Bannzauber"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Grad",
+              "values": [
+                "Grad 1"
               ]
             }
           ],
@@ -1170,17 +1170,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Grad",
-              "values": [
-                "Grad 2"
-              ]
-            },
-            {
               "key": "school",
               "label": "Schule",
               "values": [
                 "Bannzauber"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Grad",
+              "values": [
+                "Grad 2"
               ]
             }
           ],
@@ -1910,19 +1910,35 @@
             "count": 3
           },
           {
-            "type": "monster",
-            "count": 1
+            "type": "spell",
+            "count": 3
           },
           {
             "type": "rule",
             "count": 1
           },
           {
-            "type": "spell",
-            "count": 3
+            "type": "monster",
+            "count": 1
           }
         ],
         "facets": [
+          {
+            "key": "school",
+            "label": "School",
+            "values": [
+              {
+                "value": "abjuration",
+                "label": "Abjuration",
+                "count": 2
+              },
+              {
+                "value": "evocation",
+                "label": "Evocation",
+                "count": 1
+              }
+            ]
+          },
           {
             "key": "level",
             "label": "Level",
@@ -1943,22 +1959,6 @@
                 "count": 1
               }
             ]
-          },
-          {
-            "key": "school",
-            "label": "School",
-            "values": [
-              {
-                "value": "abjuration",
-                "label": "Abjuration",
-                "count": 2
-              },
-              {
-                "value": "evocation",
-                "label": "Evocation",
-                "count": 1
-              }
-            ]
           }
         ]
       },
@@ -1973,16 +1973,16 @@
             "count": 3
           },
           {
-            "type": "monster",
-            "count": 1
+            "type": "spell",
+            "count": 3
           },
           {
             "type": "rule",
             "count": 1
           },
           {
-            "type": "spell",
-            "count": 3
+            "type": "monster",
+            "count": 1
           }
         ],
         "facets": [
@@ -2472,17 +2472,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Level",
-              "values": [
-                "Cantrip"
-              ]
-            },
-            {
               "key": "school",
               "label": "School",
               "values": [
                 "Evocation"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Level",
+              "values": [
+                "Cantrip"
               ]
             }
           ],
@@ -2533,17 +2533,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Level",
-              "values": [
-                "Level 1"
-              ]
-            },
-            {
               "key": "school",
               "label": "School",
               "values": [
                 "Abjuration"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Level",
+              "values": [
+                "Level 1"
               ]
             }
           ],
@@ -2592,17 +2592,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Level",
-              "values": [
-                "Level 2"
-              ]
-            },
-            {
               "key": "school",
               "label": "School",
               "values": [
                 "Abjuration"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Level",
+              "values": [
+                "Level 2"
               ]
             }
           ],
@@ -3382,17 +3382,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Grad",
-              "values": [
-                "Zaubertrick"
-              ]
-            },
-            {
               "key": "school",
               "label": "Schule",
               "values": [
                 "Hervorrufung"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Grad",
+              "values": [
+                "Zaubertrick"
               ]
             }
           ],
@@ -3443,17 +3443,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Grad",
-              "values": [
-                "Grad 1"
-              ]
-            },
-            {
               "key": "school",
               "label": "Schule",
               "values": [
                 "Bannzauber"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Grad",
+              "values": [
+                "Grad 1"
               ]
             }
           ],
@@ -3502,17 +3502,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Grad",
-              "values": [
-                "Grad 2"
-              ]
-            },
-            {
               "key": "school",
               "label": "Schule",
               "values": [
                 "Bannzauber"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Grad",
+              "values": [
+                "Grad 2"
               ]
             }
           ],
@@ -4294,19 +4294,35 @@
             "count": 5
           },
           {
-            "type": "monster",
-            "count": 3
+            "type": "spell",
+            "count": 4
           },
           {
             "type": "rule",
             "count": 1
           },
           {
-            "type": "spell",
-            "count": 4
+            "type": "monster",
+            "count": 3
           }
         ],
         "facets": [
+          {
+            "key": "school",
+            "label": "School",
+            "values": [
+              {
+                "value": "abjuration",
+                "label": "Abjuration",
+                "count": 2
+              },
+              {
+                "value": "evocation",
+                "label": "Evocation",
+                "count": 1
+              }
+            ]
+          },
           {
             "key": "level",
             "label": "Level",
@@ -4332,22 +4348,6 @@
                 "count": 1
               }
             ]
-          },
-          {
-            "key": "school",
-            "label": "School",
-            "values": [
-              {
-                "value": "abjuration",
-                "label": "Abjuration",
-                "count": 2
-              },
-              {
-                "value": "evocation",
-                "label": "Evocation",
-                "count": 1
-              }
-            ]
           }
         ]
       },
@@ -4362,16 +4362,16 @@
             "count": 5
           },
           {
-            "type": "monster",
-            "count": 3
+            "type": "spell",
+            "count": 4
           },
           {
             "type": "rule",
             "count": 1
           },
           {
-            "type": "spell",
-            "count": 4
+            "type": "monster",
+            "count": 3
           }
         ],
         "facets": [
@@ -4918,17 +4918,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Level",
-              "values": [
-                "Cantrip"
-              ]
-            },
-            {
               "key": "school",
               "label": "School",
               "values": [
                 "Evocation"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Level",
+              "values": [
+                "Cantrip"
               ]
             }
           ],
@@ -4979,17 +4979,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Level",
-              "values": [
-                "Level 1"
-              ]
-            },
-            {
               "key": "school",
               "label": "School",
               "values": [
                 "Abjuration"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Level",
+              "values": [
+                "Level 1"
               ]
             }
           ],
@@ -5038,17 +5038,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Level",
-              "values": [
-                "Level 2"
-              ]
-            },
-            {
               "key": "school",
               "label": "School",
               "values": [
                 "Abjuration"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Level",
+              "values": [
+                "Level 2"
               ]
             }
           ],
@@ -5797,17 +5797,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Grad",
-              "values": [
-                "Zaubertrick"
-              ]
-            },
-            {
               "key": "school",
               "label": "Schule",
               "values": [
                 "Hervorrufung"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Grad",
+              "values": [
+                "Zaubertrick"
               ]
             }
           ],
@@ -5858,17 +5858,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Grad",
-              "values": [
-                "Grad 1"
-              ]
-            },
-            {
               "key": "school",
               "label": "Schule",
               "values": [
                 "Bannzauber"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Grad",
+              "values": [
+                "Grad 1"
               ]
             }
           ],
@@ -5917,17 +5917,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Grad",
-              "values": [
-                "Grad 2"
-              ]
-            },
-            {
               "key": "school",
               "label": "Schule",
               "values": [
                 "Bannzauber"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Grad",
+              "values": [
+                "Grad 2"
               ]
             }
           ],
@@ -6681,7 +6681,7 @@
             "count": 3
           },
           {
-            "type": "monster",
+            "type": "spell",
             "count": 3
           },
           {
@@ -6689,11 +6689,27 @@
             "count": 1
           },
           {
-            "type": "spell",
+            "type": "monster",
             "count": 3
           }
         ],
         "facets": [
+          {
+            "key": "school",
+            "label": "School",
+            "values": [
+              {
+                "value": "abjuration",
+                "label": "Abjuration",
+                "count": 2
+              },
+              {
+                "value": "evocation",
+                "label": "Evocation",
+                "count": 1
+              }
+            ]
+          },
           {
             "key": "level",
             "label": "Level",
@@ -6714,22 +6730,6 @@
                 "count": 1
               }
             ]
-          },
-          {
-            "key": "school",
-            "label": "School",
-            "values": [
-              {
-                "value": "abjuration",
-                "label": "Abjuration",
-                "count": 2
-              },
-              {
-                "value": "evocation",
-                "label": "Evocation",
-                "count": 1
-              }
-            ]
           }
         ]
       },
@@ -6744,7 +6744,7 @@
             "count": 3
           },
           {
-            "type": "monster",
+            "type": "spell",
             "count": 3
           },
           {
@@ -6752,7 +6752,7 @@
             "count": 1
           },
           {
-            "type": "spell",
+            "type": "monster",
             "count": 3
           }
         ],
@@ -7310,17 +7310,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Level",
-              "values": [
-                "Cantrip"
-              ]
-            },
-            {
               "key": "school",
               "label": "School",
               "values": [
                 "Evocation"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Level",
+              "values": [
+                "Cantrip"
               ]
             }
           ],
@@ -7371,17 +7371,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Level",
-              "values": [
-                "Level 1"
-              ]
-            },
-            {
               "key": "school",
               "label": "School",
               "values": [
                 "Abjuration"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Level",
+              "values": [
+                "Level 1"
               ]
             }
           ],
@@ -7430,17 +7430,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Level",
-              "values": [
-                "Level 2"
-              ]
-            },
-            {
               "key": "school",
               "label": "School",
               "values": [
                 "Abjuration"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Level",
+              "values": [
+                "Level 2"
               ]
             }
           ],
@@ -8244,17 +8244,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Grad",
-              "values": [
-                "Zaubertrick"
-              ]
-            },
-            {
               "key": "school",
               "label": "Schule",
               "values": [
                 "Hervorrufung"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Grad",
+              "values": [
+                "Zaubertrick"
               ]
             }
           ],
@@ -8305,17 +8305,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Grad",
-              "values": [
-                "Grad 1"
-              ]
-            },
-            {
               "key": "school",
               "label": "Schule",
               "values": [
                 "Bannzauber"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Grad",
+              "values": [
+                "Grad 1"
               ]
             }
           ],
@@ -8364,17 +8364,17 @@
           "schemaVersion": 1,
           "facets": [
             {
-              "key": "level",
-              "label": "Grad",
-              "values": [
-                "Grad 2"
-              ]
-            },
-            {
               "key": "school",
               "label": "Schule",
               "values": [
                 "Bannzauber"
+              ]
+            },
+            {
+              "key": "level",
+              "label": "Grad",
+              "values": [
+                "Grad 2"
               ]
             }
           ],
@@ -9158,7 +9158,7 @@
             "count": 5
           },
           {
-            "type": "monster",
+            "type": "spell",
             "count": 4
           },
           {
@@ -9166,11 +9166,27 @@
             "count": 1
           },
           {
-            "type": "spell",
+            "type": "monster",
             "count": 4
           }
         ],
         "facets": [
+          {
+            "key": "school",
+            "label": "School",
+            "values": [
+              {
+                "value": "abjuration",
+                "label": "Abjuration",
+                "count": 2
+              },
+              {
+                "value": "evocation",
+                "label": "Evocation",
+                "count": 1
+              }
+            ]
+          },
           {
             "key": "level",
             "label": "Level",
@@ -9196,22 +9212,6 @@
                 "count": 1
               }
             ]
-          },
-          {
-            "key": "school",
-            "label": "School",
-            "values": [
-              {
-                "value": "abjuration",
-                "label": "Abjuration",
-                "count": 2
-              },
-              {
-                "value": "evocation",
-                "label": "Evocation",
-                "count": 1
-              }
-            ]
           }
         ]
       },
@@ -9226,7 +9226,7 @@
             "count": 5
           },
           {
-            "type": "monster",
+            "type": "spell",
             "count": 4
           },
           {
@@ -9234,7 +9234,7 @@
             "count": 1
           },
           {
-            "type": "spell",
+            "type": "monster",
             "count": 4
           }
         ],

@@ -375,8 +375,11 @@ describe('Printing a character sheet', () => {
     expect(sheet).not.toHaveTextContent('1d8 Radiant');
   });
 
-  it('labels a hint of the plugin only when it applies', async () => {
-    const texts = { ...stats.texts, inactiveFeatures: { en: 'Still Water (only without armor)' } };
+  it.each([
+    ['labels a hint of the plugin when it applies', { inactiveFeatures: { en: 'Still Water (only without armor)' } }],
+    ['prints no label without a hint', {}],
+  ])('%s', async (_, hint) => {
+    const texts = { ...stats.texts, ...hint };
     setUp({
       host: {
         deriveStats: vi.fn(() => Promise.resolve({ ...stats, texts })),
@@ -386,9 +389,9 @@ describe('Printing a character sheet', () => {
 
     const sheet = await findSheet();
 
-    expect(within(sheet).getByText('Inactive Features')).toBeInTheDocument();
-    expect(within(sheet).getByText('Still Water (only without armor)')).toBeInTheDocument();
-    expect(within(sheet).queryByText('Worn Armor')).not.toBeInTheDocument();
+    const shown = 'inactiveFeatures' in hint ? 1 : 0;
+    expect(within(sheet).queryAllByText('Worn Armor & Inactive Features')).toHaveLength(shown);
+    expect(within(sheet).queryAllByText('Still Water (only without armor)')).toHaveLength(shown);
   });
 
   it('leaves what changes at the table blank', async () => {
@@ -526,14 +529,27 @@ describe('Printing a character sheet', () => {
   });
 
   it('prints only the name of a locked option and does not ask the plugin', async () => {
+    const harbor = 'dnd-2024:background:harbor-hand';
+    const withHarbor = <T extends { entries?: readonly object[] }>(of: T) => ({
+      ...of,
+      entries: [...(of.entries ?? []), { id: harbor }],
+    });
+    const locked = entryFixture({ id: harbor, type: 'background', name: 'Harbor Hand', facets: [] });
     const { host } = setUp({
-      compendium: [{ ...singer, restricted: true, description: null, data: null }, ...tides],
+      compendium: [{ ...locked, restricted: true, description: null, data: null }, singer, ...tides],
       character: {
+        state: JSON.stringify(withHarbor(hero)),
+        calculation: {
+          __typename: 'CharacterCalculation',
+          pluginVersion: testBundle('dnd-2024').manifest.version,
+          stats: JSON.stringify(withHarbor(stats)),
+          rolls: JSON.stringify(rolls),
+        },
         lockedOptions: [
           {
             __typename: 'LockedOption',
-            entryId: guild,
-            name: 'Tide Singer',
+            entryId: harbor,
+            name: 'Harbor Hand',
             books: ['Sample Handbook'],
             isChosen: true,
             isItem: false,
@@ -543,7 +559,7 @@ describe('Printing a character sheet', () => {
     });
     await findSheet();
 
-    expect(screen.getAllByText('Tide Singer').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Harbor Hand').length).toBeGreaterThan(0);
     expect(screen.getByRole('region', { name: 'Page 1' })).toHaveTextContent('28');
     expect(host.deriveStats).not.toHaveBeenCalled();
     expect(host.describeRolls).not.toHaveBeenCalled();

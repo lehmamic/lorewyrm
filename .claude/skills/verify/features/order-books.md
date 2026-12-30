@@ -20,7 +20,8 @@ Two unlocked books can define the same entry differently. The newest book applie
 ## Driving it with verify.ts
 
 Preconditions: `create-character` and `invite-players` have passed on this launch. Run it after 1 to 34 of the order in
-`README.md`, because it adds two books, which changes counts in other journeys, and before `clean-up-compendium`, which uploads one of them too.
+`README.md`, because it adds two books, which changes counts in other journeys. `clean-up-compendium` uploads one of them too and
+needs another launch.
 
 - **Upload two books.** The armory has no other book to contradict. The almanac names the armor and the toad, but not the spell, whose text alone differs.
 

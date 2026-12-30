@@ -358,7 +358,7 @@ describe('the versions of production', () => {
 
   it.each([
     ['a plugin without a pin', ['mothership@1.0.0'], 'mothership@1.0.0 runs in production but has no entry'],
-    ['a version without a release', ['mausritter@0.1.0'], 'mausritter@0.1.0: it runs in production but has no release'],
+    ['a version without a release', ['mausritter@0.1.0'], 'so it cannot be checked. This version runs in production.'],
     ['nothing released', ['mausritter@2.0.0-next.1'], 'nothing can be checked'],
   ])('fails for %s and does not fall back', async (_, versions, message) => {
     pin(release('1.0.0'));
@@ -408,5 +408,65 @@ describe('the versions of production', () => {
       kind: 'unavailable',
       reason: expect.stringContaining('cannot be reached'),
     });
+  });
+});
+
+describe('--newest', () => {
+  const listed = '/api-github/repos/someone/mice/releases?per_page=100';
+  const list = (...releases: object[]) => answers.set(listed, bytes(JSON.stringify(releases)));
+  const tag = (tag_name: string, more = {}) => ({ tag_name, draft: false, ...more });
+
+  it('still names the newest release when its checksum is unknown', async () => {
+    pin(release('1.9.0'));
+    list(tag('mausritter@1.10.0'));
+
+    const { status, output } = await call('--newest');
+
+    expect(status).toBe(0);
+    expect(output).toMatch(
+      /^::warning [^\n]*mausritter@1\.9\.0 is behind 1\.10\.0[^\n]*Its checksum is unknown: it has no release[^\n]*$/,
+    );
+  });
+
+  it('warns with everything to change when the pin is behind, and passes', async () => {
+    const newest = archive('1.10.0');
+    githubRelease('1.10.0', newest);
+    pin(release('1.9.0'));
+    list(tag('mausritter@1.9.0'), tag('mausritter@1.10.0'), tag('mausritter@1.2.0'));
+
+    const { status, output, errors } = await call('--newest');
+
+    expect({ status, errors }).toEqual({ status: 0, errors: '' });
+    expect(output).toMatch(/^::warning file=rule-plugins\.json,[^\n]*mausritter@1\.9\.0 is behind 1\.10\.0[^\n]*$/);
+    expect(output).toContain(sha256(newest));
+    expect(existsSync(folder())).toBe(false);
+  });
+
+  it('is quiet about the newest release, a prerelease, a draft and another plugin', async () => {
+    pin(release('1.9.0'));
+    list(
+      tag('mausritter@1.9.0'),
+      tag('mausritter@2.0.0-next.1'),
+      tag('mausritter@1.10.0', { draft: true }),
+      tag('mothership@3.0.0'),
+    );
+
+    expect(await call('--newest')).toEqual({ status: 0, output: 'mausritter@1.9.0: the newest release', errors: '' });
+  });
+
+  it.each<[string, Answer]>([
+    ['answers with an error', (response) => response.writeHead(403).end()],
+    ['answers with HTML', bytes('<!doctype html>')],
+    ['answers with another form', bytes('{}')],
+    ['lists no release', bytes('[]')],
+    ['does not answer in time', () => {}],
+  ])('warns and passes when GitHub %s', async (_, answer) => {
+    pin(release('1.9.0'));
+    answers.set(listed, answer);
+
+    const { status, output, errors } = await call('--newest');
+
+    expect({ status, errors }).toEqual({ status: 0, errors: '' });
+    expect(output).toMatch(/^::warning [^\n]*mausritter@1\.9\.0: /);
   });
 });

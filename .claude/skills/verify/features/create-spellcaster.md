@@ -41,23 +41,26 @@ click button "Next"
 see h2 "Origin: Background"
 click radio "Acolyte"
 see region "Acolyte"
-click in group "Ability Scores" combobox "Wisdom"
-click first option "+2"
-click in group "Ability Scores" combobox "Charisma"
-click first option "+1"
 click button "Next"
 see h2 "Origin: Species"
 click radio "Dwarf"
 see region "Dwarf"
+click checkbox /^Dwarvish/
+click checkbox /^Giant/
 see in list "Steps" button /^Class \d+ open$/
 click in list "Steps" button /Class/
 see h2 "Class"
 see in group "Divine Order" text "Divine Order: make your choice."
 shot open-points
 click radio "Protector"
+text first list "Already yours" /Insight.*Origin: Background Acolyte/
+gone in first list "Already yours" checkbox
+gone checkbox /^Insight/
+click checkbox /^History/
+click checkbox /^Medicine/
 ```
 
-- **Ability scores, skills and equipment.**
+- **Ability scores and equipment.**
 
 ```steps player
 click in list "Steps" button /Species/
@@ -77,16 +80,9 @@ click in group "Standard array" combobox "Wisdom"
 click option ="15"
 click in group "Standard array" combobox "Charisma"
 click option ="12"
+click button "+2 Wisdom from Acolyte"
+click button "+1 Charisma from Acolyte"
 text group "Standard array" "+ 2 Acolyte"
-click button "Next"
-see h2 "Skills"
-text first list "Already yours" /Insight.*Origin: Acolyte/
-gone in first list "Already yours" checkbox
-gone checkbox /^Insight/
-click checkbox /^History/
-click checkbox /^Medicine/
-click checkbox /^Dwarvish/
-click checkbox /^Giant/
 click button "Next"
 see h2 "Equipment"
 click first radio "Package A"
@@ -129,6 +125,7 @@ click in group "Spellcasting Ability" radio "Wisdom"
 click button "Next"
 see h2 "Details"
 see in list "Steps" button "Spells done"
+click radio ="Lawful Good"
 ```
 
 - **Finish.** A missing name is named, and the sheet has the calculated values: Wisdom 15 + 2, saving throw and `Insight` 3 + 2.
@@ -221,7 +218,7 @@ see h1 "Level up"
 click radio /^Average/
 click button ="Next"
 see h2 ="Features"
-see button /^Channel Divinity/
+see first button /^Channel Divinity/
 click button ="Next"
 see h2 "Spells"
 click radio "Sanctuary"

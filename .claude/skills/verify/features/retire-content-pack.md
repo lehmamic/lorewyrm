@@ -170,7 +170,7 @@ answer "Casting in the second pack"
 answer "only-second"
 lacks "deep-caves"
 lacks "schools"
-graphql { searchBooks(systemId: "dnd-2024", campaignId: "<campaign>", search: "moonlit") { totalCount } }
+graphql { searchBooks(systemId: "dnd-2024", campaignId: "<campaign>", search: "nobody reads") { totalCount } }
 answer "\"totalCount\": 1"
 click in navigation "Campaign modes" link "Compendium"
 click in tablist "Entry types" tab "Books"
@@ -203,7 +203,7 @@ click in alertdialog button "Retire pack"
 text row /dnd-2024-second-sample/ "Retired"
 click in navigation "Administration sections" link "Books"
 see h2 "Books"
-see text "No book imported"
+settle
 gone link "Sample Handbook"
 shot no-book
 refused "is in no content pack" graphql mutation { assignBook(input: { userId: "<greta>", bookId: "dnd-2024:sample-book" }) { bookOwner { id } errors { ... on Error { message } } } }
@@ -218,7 +218,7 @@ click in navigation "Campaign modes" link "Compendium"
 click in tablist "Entry types" tab "Books"
 see tabpanel "Books"
 reload
-see text "No books to read"
+see link /SRD 5\.2\.1/
 gone link /Sample Handbook/
 click in navigation "Campaign modes" link "Overview"
 click link "Campaign settings"

@@ -136,6 +136,10 @@ export const CommandItemDescription = styled.span`
   text-overflow: ellipsis;
   white-space: nowrap;
 
+  [data-selected='true'] > & {
+    color: var(--text-2);
+  }
+
   @media ${viewport.phone} {
     overflow-wrap: anywhere;
     white-space: normal;

@@ -120,7 +120,7 @@ describe('A required choice that a finished character never made', () => {
   ])('is not asked %s', async (_, options) => {
     setUp(options);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument());
     await expect(screen.findByRole('button', { name: 'Choose Birth tide' }, { timeout: 500 })).rejects.toThrow();
   });
 });

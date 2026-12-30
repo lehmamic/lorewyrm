@@ -28,19 +28,31 @@ describe.each([
 ])('the D&D view of a $type', ({ type, minimum }) => {
   const entries = srd.filter((entry) => entry.type === type);
 
+  // The parser knows no rules, so only a view has the German letter of the somatic component.
+  const inWordsOfTheView = <T extends { label: string; value?: unknown }>(facts: readonly T[], locale: Locale) =>
+    facts.map((fact) =>
+      type === 'spell' && locale === Locale.German && fact.label === 'Komponenten' && typeof fact.value === 'string'
+        ? { ...fact, value: fact.value.replace(/^(V, )?S\b/, '$1G') }
+        : fact,
+    );
+
   it.each([Locale.English, Locale.German])('shows the whole SRD like the parser in %s', async (locale) => {
     const { contentOf, names } = await readers(locale);
     const named = (content: EntryContent) =>
       content.kind === 'statblock'
         ? { ...content, abilities: content.abilities.map((score) => ({ label: names[score.key], ...score })) }
         : content;
+    const withFactsOfTheView = <T extends EntryContent>(content: T) => ({
+      ...content,
+      facts: inWordsOfTheView(content.facts, locale),
+    });
     const facets = [{ label: 'Facet', values: ['one', 'two'] }];
     const compared = entries.flatMap(({ description, data }) =>
       [description?.[locale] ?? null, null].map((text) => {
         const source = { type, language: locale, description: text, data: JSON.stringify(data), facets };
         return {
           withView: named(contentOf({ ...source, view: JSON.stringify(entryViews[type]) })),
-          withParser: named(contentOf({ ...source, view: null })),
+          withParser: withFactsOfTheView(named(contentOf({ ...source, view: null }))),
         };
       }),
     );
@@ -55,10 +67,21 @@ describe.each([
     const values = (view: (typeof entryViews)[string] | null) =>
       entries.map(({ data }) => {
         const { facts = [], badges = [] } = viewOf(type, view, data) ?? {};
-        return [...facts, ...badges].map((shown) => ({ ...shown, isListOnly: shown.isListOnly === true }));
+        // The parser knows no rules, so only a view names the entry that explains a badge.
+        const unlinked = badges.map(({ entry: _, ...badge }) => badge);
+        return inWordsOfTheView([...facts, ...unlinked], Locale.German).map((shown) => ({
+          ...shown,
+          isListOnly: shown.isListOnly === true,
+        }));
       });
 
     expect(values(entryViews[type]!)).toEqual(values(null));
+  });
+
+  it('explains its badges with entries of the SRD', () => {
+    const explained = (entryViews[type]?.badges ?? []).flatMap(({ entry }) => entry ?? []);
+
+    expect(explained.filter((id) => !srd.some((entry) => entry.id === id))).toEqual([]);
   });
 
   it('uses only formats the app knows', () => {

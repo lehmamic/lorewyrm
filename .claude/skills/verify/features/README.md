@@ -16,7 +16,7 @@ The maintained description of how a user reaches each feature and what proves th
 - **Web and Studio are the same map.** A journey runs in the web app, and with `--on studio` in the Studio. A block marked
   `steps <person> on web` or `on studio` always runs there, such as a link in a mail or the agent of the Studio.
 - A block mixes clicks with `graphql`, `mcp`, `agent` and `http`. A block with calls only opens no window.
-- A journey changes data and runs once per launch, on one of the two. All pass on one launch in the order below.
+- A journey changes data and runs once per launch, on one of the two. Unless "Needs" says otherwise, all pass on one launch in the order below.
 - Each person has a window of their own. Journeys for different people can run at the same time.
 - When a journey fails because the app changed on purpose, change the map in the same commit. Never remove a check to make it pass.
 
@@ -71,7 +71,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 32 | [See the theme of a rule system only in its displays](plugin-displays.md) | sheet, workflow, stat block, entry, print, dark and light | |
 | 33 | [Retire a content pack](retire-content-pack.md) | preview, retire, undo, restore, upload again, rights | 28 |
 | 34 | [Open every page](open-every-page.md) | every route in every width, print views on paper | 1 |
-| 35 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 7, after 1 to 34, before 48 |
+| 35 | [Order the books of a campaign](order-books.md) | newest book, own order, contradictions, recalculated sheet | 1, 7, after 1 to 34 |
 | 36 | [Use actions and change choices at a rest](actions-and-choices.md) | action list, features, pencil, filters, uses, rests, partial returns, change dialog, print, side panel, phone | after 1 to 35, or alone |
 | 37 | [Read why a rule plugin could not finish](rule-plugin-aborts.md) | abort at finishing and at a change, draft kept, refusal, offline, German, agent | after 1 to 36, or alone |
 | 38 | [Read the senses and the training of a character](senses-and-proficiencies.md) | rows with units, rules of values, groups, phone, German, read only | after 1 to 37, or alone |
@@ -84,7 +84,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 45 | [Read the story so far](read-the-story.md) | ways in, order, filters, secrets, private diary, links, paging, print, phone, German | 16 |
 | 46 | [Name the entry types of a rule system](name-entry-types.md) | tabs, list, entry, side bar, command bar, counts of content packs, phone, German | after 1 to 45, or alone |
 | 47 | [Choose the values on their tiles](choose-values.md) | base and bonus on a tile, cap, suggestion, marks, missing origin, change choices, phone | after 1 to 46, or alone |
-| 48 | [Clean up removed content](clean-up-compendium.md) | retired packs, removed layers and entries, counts per place, referencing objects, delete and undo, replacement, plugin versions, unused images, rights, phone, German | 28, 33 |
+| 48 | [Clean up removed content](clean-up-compendium.md) | retired packs, removed layers and entries, counts per place, referencing objects, delete and undo, replacement, plugin versions, unused images, rights, phone, German | 28, 33, on a launch without 35: its second book also brings the coat that this one deletes |
 | 49 | [Fill in a choice that a finished character never made](fill-a-gap.md) | notice on the sheet, final or not, phone, refused second change | after 1 to 48, or alone |
 | 50 | [Shop with the starting money](shop-with-starting-money.md) | buy, keyboard, phone, too little money after another package, give back, finish, sheet | after 1 to 49, or alone |
 | 51 | [Turn an NPC into a character of the group and back](convert-npc.md) | join, player, secrets, consent, withdraw, fight, no character, phone | after 1 to 50, or alone |

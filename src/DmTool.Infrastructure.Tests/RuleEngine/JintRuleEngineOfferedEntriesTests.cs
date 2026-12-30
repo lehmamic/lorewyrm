@@ -32,11 +32,12 @@ public sealed class JintRuleEngineOfferedEntriesTests(ITestOutputHelper output)
     [Theory]
     [InlineData(20, 500)]
     [InlineData(40, 1_000)]
-    public async Task StaysWithinTheLimitsWhenAPluginLoadsEveryOfferedEntryOnce(int choices, int ids)
+    public async Task StaysWithinTheStatementsAndMemoryWhenAPluginLoadsEveryOfferedEntryOnce(int choices, int ids)
     {
         var (request, entries) = Request(choices, ids);
 
-        var engine = new JintRuleEngine(new RuleEngineOptions());
+        // A busy machine must not fail it, the benchmark below measures the time
+        var engine = new JintRuleEngine(new RuleEngineOptions { Timeout = TimeSpan.FromMinutes(1) });
         var options = await AskAsync(engine, request, entries);
         var issues = await AskAsync(engine, request, entries, PluginOperation.ValidateStep);
 

@@ -4,6 +4,10 @@
     "system": "reed-ferry",
     "version": "1.0.0",
     "schemaVersion": 1,
+    "name": {
+      "en": "Ferry almanac (fixture)",
+      "de": "Fähralmanach (Fixture)"
+    },
     "originalLanguage": "en",
     "languages": ["en", "de"],
     "sources": [
@@ -13,7 +17,8 @@
         "name": {
           "en": "Ferry Almanac",
           "de": "Fähralmanach"
-        }
+        },
+        "license": "proprietary"
       }
     ]
   },

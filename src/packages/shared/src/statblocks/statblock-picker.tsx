@@ -70,7 +70,7 @@ export function StatblockPicker({
   };
 
   return (
-    <PickerFrame>
+    <PickerFrame $fitsRows={scope.types === null}>
       <Command
         shouldFilter={false}
         label={label}

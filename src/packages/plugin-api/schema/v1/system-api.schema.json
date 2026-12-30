@@ -3760,7 +3760,10 @@
         "entry": { "$ref": "#/$defs/EntryId" },
         "name": { "type": "string", "maxLength": 200 },
         "type": { "$ref": "#/$defs/Slug" },
-        "description": { "description": "In the language of the reader.", "type": "string" },
+        "description": {
+          "description": "In the language of the reader, or in the original language when it is not translated.",
+          "type": "string"
+        },
         "data": { "$ref": "#/$defs/SystemData" },
         "rolls": { "type": "array", "items": { "$ref": "#/$defs/Roll" } },
         "party": {
@@ -3794,7 +3797,7 @@
           "items": { "$ref": "#/$defs/Roll" }
         },
         "description": {
-          "description": "In place of the description, in the language of the request.",
+          "description": "In place of the description, in the language of the reader.",
           "type": "string"
         },
         "level": {

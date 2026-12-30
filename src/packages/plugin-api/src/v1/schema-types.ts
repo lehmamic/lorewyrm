@@ -3873,7 +3873,7 @@ export interface HazardRequest {
   name: string;
   type: Slug;
   /**
-   * In the language of the reader.
+   * In the language of the reader, or in the original language when it is not translated.
    */
   description?: string;
   data?: SystemData;
@@ -3904,7 +3904,7 @@ export interface HazardAnswer {
    */
   rolls?: Roll[];
   /**
-   * In place of the description, in the language of the request.
+   * In place of the description, in the language of the reader.
    */
   description?: string;
   /**

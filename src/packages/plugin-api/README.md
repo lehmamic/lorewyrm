@@ -917,13 +917,17 @@ export const hazard: NonNullable<PluginV1['hazard']> = ({ data, party, level }) 
 };
 ```
 
-- `data`, `rolls` and `description` take the place of those of the entry, so facts, hit points and rolls follow. Leave out what stays.
+- `data`, `rolls` and `description` take the place of those of the entry, so facts, rolls and the hit points it joins a fight with follow. Leave out what stays.
 - `levels` are the ranges the game master may choose from, ascending and without overlap. Choosing one saves its `min`, which the next call gets as
   `level`.
 - `level` is the level that counts now. With `levels` it must lie in one of them.
 - How the levels of a party combine is up to you.
 
-`description` of the request and of the answer is in the language of the reader, use `host.localize` for your own texts.
+`description` of the request is in the language of the reader, or in the original language when it is not translated. The app shows the
+`description` of the answer as a text in the language of the reader, use `host.localize` for your own texts.
+
+The app reads the maximum hit points once, when the hazard joins the fight, for the level that counts then. A level chosen later changes text, values
+and rolls, not the hit points. The game master can change the maximum in the fight.
 
 Add a golden case of `hazard`, `plugin test` asks for it.
 

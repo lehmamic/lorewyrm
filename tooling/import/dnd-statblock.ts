@@ -39,7 +39,14 @@ const skills = new Map([
 
 const skillIds = new Set(skills.values());
 
-const challengeRatings = new Set(['1/8', '1/4', '1/2', ...Array.from({ length: 31 }, (_, rating) => String(rating))]);
+const challengeRatings = new Set([
+  'none',
+  '0-without-xp',
+  '1/8',
+  '1/4',
+  '1/2',
+  ...Array.from({ length: 31 }, (_, rating) => String(rating)),
+]);
 
 const textKeys = new Map([
   ['type', 'type'],

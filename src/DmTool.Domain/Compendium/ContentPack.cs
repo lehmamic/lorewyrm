@@ -19,7 +19,8 @@ public sealed class ContentPack : Entity<ContentPackId>
         IReadOnlyList<FacetDefinition>? facets = null,
         PackOrigin origin = PackOrigin.ContentPack,
         Instant? firstImportedAt = null,
-        PackRetirement? retirement = null)
+        PackRetirement? retirement = null,
+        IReadOnlyList<ValueLabel>? values = null)
     {
         if (sources.Count == 0)
         {
@@ -44,6 +45,7 @@ public sealed class ContentPack : Entity<ContentPackId>
         Origin = origin;
         FirstImportedAt = firstImportedAt ?? importedAt;
         Retirement = retirement;
+        Values = values ?? [];
     }
 
     public RuleSystemId SystemId { get; }
@@ -65,6 +67,8 @@ public sealed class ContentPack : Entity<ContentPackId>
     public Instant ImportedAt { get; }
 
     public IReadOnlyList<FacetDefinition> Facets { get; }
+
+    public IReadOnlyList<ValueLabel> Values { get; }
 
     public PackOrigin Origin { get; }
 
@@ -128,5 +132,5 @@ public sealed class ContentPack : Entity<ContentPackId>
     private ContentPack With(string contentHash, Instant importedAt, Instant firstImportedAt, PackRetirement? retirement) =>
         new(
             Id, SystemId, Version, OriginalLanguage, Languages, Sources, contentHash, EntryCount, importedAt, Facets, Origin,
-            firstImportedAt, retirement);
+            firstImportedAt, retirement, Values);
 }

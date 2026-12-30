@@ -515,7 +515,15 @@ function drillTexts({ character }: StepRequest, key: string, host: HostApiV1): N
   );
 }
 
-function issuesOf({ step, character }: StepRequest, host: HostApiV1): StepIssue[] {
+function swappable({ workflow, character, kept }: StepRequest, host: HostApiV1) {
+  return openChoices(character, (id) => host.entries.get<Entry>(id)).filter(
+    ({ key, choice }) =>
+      kept?.choices[key] && choice.type === 'pick' && choice.changes?.some(({ at }) => at === workflow),
+  );
+}
+
+function issuesOf(request: StepRequest, host: HostApiV1): StepIssue[] {
+  const { step, character } = request;
   const issue = (code: string, en: string, de: string, choice?: string): StepIssue => ({
     code,
     message: host.localize({ en, de }),
@@ -525,6 +533,16 @@ function issuesOf({ step, character }: StepRequest, host: HostApiV1): StepIssue[
     return character.entries.some(({ id }) => id.startsWith('cinder-watch:calling:'))
       ? []
       : [issue('missing-entry', 'Choose a calling.', 'Wähle eine Berufung.')];
+  }
+  const miscounted = (key: string, id: string): StepIssue[] => {
+    const rule = pickRules[id];
+    const selection = character.choices[key];
+    return !rule || (!selection && !rule.isRequired) || picksOf(selection).length === rule.count
+      ? []
+      : [issue('wrong-count', rule.en, rule.de, key)];
+  };
+  if (step === 'knacks') {
+    return swappable(request, host).flatMap(({ key, choice }) => miscounted(key, choice.id));
   }
   if (step === 'drills') {
     const open = openChoices(character, (id) => host.entries.get<Entry>(id));
@@ -537,18 +555,14 @@ function issuesOf({ step, character }: StepRequest, host: HostApiV1): StepIssue[
     return [
       ...repeated,
       ...open.flatMap(({ key, choice }) => {
-        const selection = character.choices[key];
-        const picked = picksOf(selection);
         if (choice.id === 'drills') {
+          const picked = picksOf(character.choices[key]);
           const tools = picked.filter((id) => host.entries.get<Entry>(id)?.type === 'tool');
           return picked.length === 2 && tools.length === 2 && new Set(tools).size === 2
             ? []
             : [issue('wrong-count', 'Drill exactly two tools.', 'Übe genau zwei Werkzeuge ein.', key)];
         }
-        const rule = pickRules[choice.id];
-        return !rule || (!selection && !rule.isRequired) || picked.length === rule.count
-          ? []
-          : [issue('wrong-count', rule.en, rule.de, key)];
+        return miscounted(key, choice.id);
       }),
     ];
   }
@@ -690,6 +704,9 @@ export default definePlugin({
   },
 
   options(request, host): StepOptions {
+    if (request.step === 'knacks') {
+      return { choices: swappable(request, host) };
+    }
     if (request.step !== 'drills') {
       return {};
     }

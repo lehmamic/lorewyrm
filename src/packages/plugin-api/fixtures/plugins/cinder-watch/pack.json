@@ -1897,6 +1897,15 @@
       },
       "steps": [
         {
+          "id": "knacks",
+          "kind": "choices",
+          "hideEmpty": true,
+          "label": {
+            "en": "Knacks",
+            "de": "Kniffe"
+          }
+        },
+        {
           "id": "review",
           "kind": "review",
           "label": {

@@ -2,6 +2,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Characters.Commands.ChangeCharacterStep;
+using DmTool.Application.Characters.Commands.CompleteCharacterWorkflow;
+using DmTool.Application.Characters.Commands.SaveCharacterDraft;
 using DmTool.Application.Characters.Queries.GetCharacterWorkflow;
 using DmTool.Application.Characters.Queries.ListCharacterWorkflows;
 using DmTool.Application.Characters.Workflows;
@@ -135,6 +137,20 @@ internal sealed class CharacterWorkflowFixture
         $$"""{"systemId":"orchard-game","level":1,"values":{{values}},"choices":{{choices}},"entries":{{entries}}}""";
 
     public static string Planted(string choices = "{}") => State($$"""[{"id":"{{Tree}}"}]""", choices);
+
+    public async Task SaveAsync(Character character, string step, string state) =>
+        await new SaveCharacterDraftCommandHandler(
+                Context.Characters, Context.CharacterLoader(_engine), Context.CharacterRules, Context.CharacterOptions,
+                Context.CharacterRuleEngine(_engine), Context.EntryReplacementCatalog, Context.CharacterResponses,
+                Context.Policy, Context.Clock)
+            .Handle(new SaveCharacterDraftCommand(character.Id, step, state, "Pip"), Token);
+
+    public async Task CompleteAsync(Character character) =>
+        await new CompleteCharacterWorkflowCommandHandler(
+                Context.Characters, Context.CharacterLoader(_engine), Context.CharacterRules, Context.CharacterOptions,
+                Context.CharacterRuleEngine(_engine), Context.CharacterCalculator(_engine), Context.CharacterResponses,
+                Context.Policy, Context.Clock)
+            .Handle(new CompleteCharacterWorkflowCommand(character.Id, "en"), Token);
 
     public async Task<CharacterStepChangeResponse> ChangeAsync(Character character, string step, CharacterStepChanges changes) =>
         await new ChangeCharacterStepCommandHandler(

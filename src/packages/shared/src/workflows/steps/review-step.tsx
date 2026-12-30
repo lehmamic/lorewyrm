@@ -20,6 +20,7 @@ import { characterForWorkflow } from '../local/character-state';
 import { PurchasesNotLoaded } from '../shop/purchases-not-loaded';
 import { moneyText } from '../shop/shop-text';
 import { useShopAccount } from '../shop/use-shop-account';
+import { useStepInputs } from '../step-inputs';
 import { KeyValues } from '../summary/key-values';
 import { newSince, received } from '../summary/received';
 import { ReceivedSection } from '../summary/received-section';
@@ -36,7 +37,8 @@ export function ReviewStep(props: StepProps) {
   const findAddition = useFindAddition();
   const { character } = state;
   const additionOriginOf = (id: string) => findAddition(id)?.origin;
-  const context = { workflow, character, pack, find, localize, measures, additionOriginOf };
+  const kept = useStepInputs().kept?.choices;
+  const context = { workflow, character, pack, find, localize, measures, additionOriginOf, kept };
   const featureOfChoice = featuresOfOfferedChoices(pack, offered, character.choices, find);
   const originsOf = useEntryOrigins({ pack, character, find, localize }, featureOfChoice);
   // With the same inventory, so that only the workflow makes a difference.

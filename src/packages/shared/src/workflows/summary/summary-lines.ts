@@ -1,5 +1,7 @@
 import {
   type CharacterDraft,
+  type ChoiceSelection,
+  type KeptChoices,
   type PluginPack,
   type Shop,
   shopOffers,
@@ -29,7 +31,10 @@ export type SummaryLine = {
   label: string;
   origin?: { entryId: string; name: string };
   text: TextPart[] | string;
+  swapped?: Swap;
 };
+
+export type Swap = { gone: TextPart[]; added: TextPart[] };
 
 export type SummaryContext = {
   workflow: Workflow;
@@ -39,6 +44,8 @@ export type SummaryContext = {
   localize: Localize;
   measures: Measures;
   additionOriginOf: (entryId: string) => string | undefined;
+  // What the character had when the workflow started.
+  kept?: KeptChoices['choices'];
 };
 
 export function shownChoices(step: WorkflowStep, { options, hasFailed }: StepOptionsState, context: SummaryContext) {
@@ -46,17 +53,53 @@ export function shownChoices(step: WorkflowStep, { options, hasFailed }: StepOpt
   return hasFailed && !step.choices ? [] : choicesOfOfferedStep(workflow, step, options, character, find);
 }
 
+const picksOf = ({ options = [], entries = [] }: ChoiceSelection = {}) => [...options, ...entries];
+
+const listOf = ({ choice }: ShownChoice) => (choice.type === 'pick' ? choice.list : undefined);
+
+export function swapOf(
+  members: readonly ShownChoice[],
+  asked: readonly ShownChoice[],
+  context: SummaryContext,
+): Swap | undefined {
+  const { character, kept } = context;
+  if (!kept || members.some(({ choice }) => choice.type !== 'pick')) {
+    return undefined;
+  }
+  const list = listOf(members[0]!);
+  // A pick that only moved to another choice of its list is not swapped.
+  const sharers = list ? asked.filter((open) => listOf(open) === list) : members;
+  const partsBeside = (choices: CharacterDraft['choices'], others: CharacterDraft['choices']) => {
+    const left = new Set(sharers.flatMap(({ key }) => picksOf(others[key])));
+    return joinParts(
+      members
+        .map(({ key, choice }) => {
+          const { options, entries } = choices[key] ?? {};
+          const only = {
+            options: options?.filter((id) => !left.has(id)),
+            entries: entries?.filter((id) => !left.has(id)),
+          };
+          return selectionParts(choice, key, { ...context, character: { ...character, choices: { [key]: only } } });
+        })
+        .filter((parts) => parts.length > 0),
+    );
+  };
+  const gone = partsBeside(kept, character.choices);
+  const added = partsBeside(character.choices, kept);
+  return gone.length > 0 && added.length > 0 ? { gone, added } : undefined;
+}
+
 export function choiceLines(step: WorkflowStep, options: StepOptionsState, context: SummaryContext): SummaryLine[] {
   const { find, localize } = context;
   const asked = shownChoices(step, options, context);
   const fields: readonly ShownChoice[] = step.kind === 'choices' ? withJoinedLists(asked, step) : asked;
   const lines: SummaryLine[] = fields.flatMap(({ key, choice, members }) => {
+    const listed = members ?? [{ key, choice }];
     const text = joinParts(
-      (members ?? [{ key, choice }])
-        .map((member) => selectionParts(member.choice, member.key, context))
-        .filter((parts) => parts.length > 0),
+      listed.map((member) => selectionParts(member.choice, member.key, context)).filter((parts) => parts.length > 0),
     );
-    return text.length > 0 ? [{ id: key, label: choice.label ? localize(choice.label) : choice.id, text }] : [];
+    const label = choice.label ? localize(choice.label) : choice.id;
+    return text.length > 0 ? [{ id: key, label, text, swapped: swapOf(listed, asked, context) }] : [];
   });
   return lines.map((line) => {
     const isAmbiguous = lines.filter(({ label }) => label === line.label).length > 1;
@@ -166,7 +209,15 @@ export function summaryEntryIds(
       const { options: picked = [], entries = [] } = character.choices[key] ?? {};
       const pickedOptions =
         choice.type === 'pick' ? (choice.options ?? []).filter(({ id }) => picked.includes(id)) : [];
-      return [...entries, ...grantedIds(pickedOptions), ...(choice.type === 'table' ? picked : [])];
+      const before = context.kept?.[key];
+      const gone =
+        choice.type === 'pick' ? (choice.options ?? []).filter(({ id }) => before?.options?.includes(id)) : [];
+      return [
+        ...entries,
+        ...(before?.entries ?? []),
+        ...grantedIds([...pickedOptions, ...gone]),
+        ...(choice.type === 'table' ? picked : []),
+      ];
     });
     const owned = ownedOptions(step, options, context).flatMap(({ id, originEntryId }) => [id, originEntryId ?? '']);
     return [...(options.options.gains ?? []), ...chosen, ...owned].filter((id) => id.includes(':'));

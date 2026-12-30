@@ -35,6 +35,7 @@ import { ValuesStep } from './steps/values-step';
 import { loadedSteps, useOptionsByStep } from './summary/use-options-by-step';
 import { useFallenChoices } from './use-fallen-choices';
 import { useLeaveWorkflow } from './use-leave-workflow';
+import { useLockedChoices } from './use-locked-choices';
 import { emptyStepIds as emptyStepsOf } from './use-step-checks';
 import { useStepOptions } from './use-step-options';
 import { useStepProgress } from './use-step-progress';
@@ -135,7 +136,8 @@ export function WorkflowRunner({
   const askedStepIds = visibleSteps(workflow, state.character).flatMap(({ id, kind }) =>
     kind === 'review' ? [] : [id],
   );
-  const knownOptions = useOptionsByStep(pluginId, workflow.id, askedStepIds, state.character);
+  const answers = useOptionsByStep(pluginId, workflow.id, askedStepIds, state.character);
+  const knownOptions = answers.byStep;
   const optionsByStep = loadedSteps(knownOptions, askedStepIds);
   const offered = offeredChoices(
     workflow,
@@ -144,6 +146,9 @@ export function WorkflowRunner({
     new Map(Object.entries(knownOptions ?? {}).map(([id, loaded]) => [id, loaded.options])),
   );
   const fallen = useFallenChoices(offered, state.character.choices, optionsByStep !== null, state.fallen, find);
+  const isAnswered =
+    answers.isCurrent && optionsByStep !== null && askedStepIds.every((id) => !optionsByStep[id]!.hasFailed);
+  useLockedChoices(workflow, state.character, offered, isAnswered, find, dispatch);
   const emptyStepIds = emptyStepsOf(workflow, knownOptions, state.character, find);
   const steps = wizardSteps(
     workflow,

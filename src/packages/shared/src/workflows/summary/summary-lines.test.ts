@@ -4,7 +4,7 @@ import type { CharacterDraft, PluginPack, StepOptions, Workflow, WorkflowStep } 
 
 import { partsText, type TextPart } from '../../links/text-part';
 import { packFind } from '../../rule-engine/pack-find';
-import { alreadyOwned, choiceLines, type SummaryContext, summaryEntryIds } from './summary-lines';
+import { alreadyOwned, choiceLines, type SummaryContext, summaryEntryIds, swapOf } from './summary-lines';
 
 const step: WorkflowStep = {
   id: 'story',
@@ -110,5 +110,56 @@ describe('choiceLines', () => {
 
     expect(lines.map(({ label }) => label)).toEqual(['Tunes']);
     expect(partsText(lines[0]!.text as TextPart[])).toBe('demo:song:alder, demo:song:birch');
+  });
+});
+
+describe('swapOf', () => {
+  const tunes = {
+    id: 'tunes',
+    type: 'pick' as const,
+    count: 2,
+    options: ['alder', 'birch', 'cedar'].map((id) => ({ id, label: { en: id } })),
+  };
+  const members = ['early', 'late'].map((id) => ({ key: `demo:class:keeper#${id}`, choice: tunes }));
+  const contextOf = (choices: SummaryContext['character']['choices']): SummaryContext => ({
+    workflow,
+    character: { systemId: 'demo', values: {}, choices, entries: [] },
+    pack,
+    find: packFind(() => null, {}),
+    localize: (text) => text.en,
+    measures: { system: 'metric', text: (text) => text, labelled: (labelled) => labelled },
+    additionOriginOf: () => undefined,
+  });
+  const swapped = (now: string[], before: string[]) => {
+    const context: SummaryContext = {
+      ...contextOf({ [members[0]!.key]: { options: now.slice(0, 1) }, [members[1]!.key]: { options: now.slice(1) } }),
+      kept: { [members[0]!.key]: { options: before.slice(0, 1) }, [members[1]!.key]: { options: before.slice(1) } },
+    };
+    const swap = swapOf(members, members, context);
+    return swap && [partsText(swap.gone), partsText(swap.added)];
+  };
+
+  it('names what left the whole list and what came instead', () => {
+    expect(swapped(['alder', 'cedar'], ['alder', 'birch'])).toEqual(['birch', 'cedar']);
+  });
+
+  it('says nothing for a moved or a further pick', () => {
+    expect(swapped(['birch', 'alder'], ['alder', 'birch'])).toBeUndefined();
+    expect(swapped(['alder', 'birch'], ['alder'])).toBeUndefined();
+  });
+
+  it.each([
+    { list: 'tunes', swap: undefined },
+    { list: undefined, swap: ['alder', 'birch'] },
+  ])('names a pick that moved to another choice only without a shared list ($list)', ({ list, swap }) => {
+    const [early, late] = members.map(({ key }) => ({ key, choice: { ...tunes, list, options: undefined } }));
+    const context: SummaryContext = {
+      ...contextOf({ [early!.key]: { entries: ['birch'] }, [late!.key]: { entries: ['alder'] } }),
+      kept: { [early!.key]: { entries: ['alder'] } },
+    };
+
+    const found = swapOf([early!], [early!, late!], context);
+
+    expect(found && [partsText(found.gone), partsText(found.added)]).toEqual(swap);
   });
 });

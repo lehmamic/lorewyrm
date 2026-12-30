@@ -1,0 +1,246 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Characters;
+using DmTool.Application.Characters.Workflows;
+using DmTool.Application.Exceptions;
+using DmTool.Domain.Characters;
+using DmTool.Testing;
+using static DmTool.Application.Tests.Characters.CharacterWorkflowFixture;
+
+namespace DmTool.Application.Tests.Characters;
+
+public sealed class EarlierChoicesTests
+{
+    private const string Swap = "create#swap";
+    private const string Locked = "create#locked";
+    private const string Elsewhere = "create#elsewhere";
+    private const string FollowUp = "create#follow-up";
+    private const string Unlocked = "create#unlocked";
+    private const string Repeated = "create#repeated";
+    private const string Rise = "grow#rise";
+
+    private readonly CharacterWorkflowFixture _fixture = new();
+    private bool _offersSwap = true;
+    private int _optionCalls;
+
+    public EarlierChoicesTests()
+    {
+        _fixture.Answer(PluginOperation.Options, Options);
+        _fixture.Answer(PluginOperation.DeriveStats, _ => """{"values":{}}""");
+        _fixture.Answer(PluginOperation.DescribeRolls, _ => "[]");
+    }
+
+    [Fact]
+    public async Task AnOfferedSwapIsSavedAndCompleted()
+    {
+        var character = LevelingUp();
+
+        await SaveAsync(character, (Swap, "b"));
+        await _fixture.CompleteAsync(character);
+
+        Assert.Equal("b", JsonNode.Parse(character.State!)!["choices"]![Swap]!["options"]![0]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData(Locked)]
+    [InlineData(Elsewhere)]
+    [InlineData(FollowUp)]
+    public async Task AChoiceThatTheStepDoesNotOfferStays(string key)
+    {
+        var character = LevelingUp();
+
+        await RefusedAsync(key, () => SaveAsync(character, (key, "b")));
+    }
+
+    [Fact]
+    public async Task ALockedChangeBesideAnOfferedSwapIsRefused()
+    {
+        var character = LevelingUp();
+
+        await RefusedAsync(Locked, () => SaveAsync(character, (Swap, "b"), (Locked, "b")));
+    }
+
+    [Fact]
+    public async Task AFollowUpChangesOnlyTogetherWithItsSwap()
+    {
+        var character = LevelingUp();
+
+        await SaveAsync(character, (Swap, "b"), (FollowUp, "b"));
+
+        await RefusedAsync(FollowUp, () => SaveAsync(character, (FollowUp, "b")));
+    }
+
+    [Fact]
+    public async Task AChoiceWhoseOfferTheSwapChangesIsAFollowUp()
+    {
+        var character = LevelingUp();
+
+        await SaveAsync(character, (Swap, "b"), (Repeated, "b"));
+
+        await RefusedAsync(Repeated, () => SaveAsync(character, (Repeated, "b")));
+    }
+
+    [Fact]
+    public async Task ARemovedLockedChoiceStaysRemovedAndUnlocksNothing()
+    {
+        var character = LevelingUp();
+
+        await SaveAsync(character, (Locked, null));
+
+        await RefusedAsync(Unlocked, () => SaveAsync(character, (Locked, null), (Unlocked, "b")));
+    }
+
+    [Fact]
+    public async Task ALevelUpWithoutASwapAsksThePluginNothingOnSave()
+    {
+        var character = LevelingUp();
+
+        await SaveAsync(character);
+
+        Assert.Equal(0, _optionCalls);
+    }
+
+    [Fact]
+    public async Task CompletingRefusesASwapThatIsNoLongerOffered()
+    {
+        var character = LevelingUp();
+        await SaveAsync(character, (Swap, "b"));
+        _offersSwap = false;
+
+        await RefusedAsync(Swap, () => _fixture.CompleteAsync(character));
+    }
+
+    [Fact]
+    public async Task AnAgentThatTakesASwapBackGetsItsFollowUpPutBack()
+    {
+        var character = LevelingUp();
+        await SaveAsync(character, (Swap, "b"), (FollowUp, "b"));
+
+        var changed = await _fixture.ChooseAsync(character, "traits", new StepChoiceChange(Swap, Options: ["a"]));
+
+        Assert.Contains(changed.Changed, line => line.Contains(FollowUp, StringComparison.Ordinal));
+        Assert.Equal("a", Made(character, FollowUp));
+    }
+
+    [Fact]
+    public async Task AnAgentThatChoosesAnotherKindGetsItsSwapPutBack()
+    {
+        var character = LevelingUp();
+        await _fixture.ChooseAsync(character, "traits", new StepChoiceChange(Swap, Options: ["b"]));
+
+        var changed = await _fixture.ChooseAsync(character, "traits", new StepChoiceChange(Rise, Entries: [Bush]));
+
+        Assert.Contains(changed.Changed, line => line.Contains(Swap, StringComparison.Ordinal));
+        Assert.Equal("a", Made(character, Swap));
+    }
+
+    [Fact]
+    public async Task AnAgentGetsARemovedChoiceBackThatIsStillOpen()
+    {
+        var character = LevelingUp($$$"""{"{{{Herb}}}":{"options":["sage"]},"{{{Swap}}}":{"options":["a"]}}""");
+        var draft = DraftOf(character);
+        draft["choices"]!.AsObject().Remove(Herb);
+        await _fixture.SaveAsync(character, "traits", draft.ToJsonString());
+
+        await _fixture.ChooseAsync(character, "traits", new StepChoiceChange(Swap, Options: ["b"]));
+
+        Assert.Equal("sage", Made(character, Herb));
+    }
+
+    [Fact]
+    public async Task AnAgentCannotChangeALockedChoice()
+    {
+        var character = LevelingUp();
+
+        await RefusedAsync(
+            Locked, () => _fixture.ChooseAsync(character, "traits", new StepChoiceChange(Locked, Options: ["b"])));
+    }
+
+    private static string Made(Character character, string key) =>
+        DraftOf(character)["choices"]![key]!["options"]![0]!.GetValue<string>();
+
+    private static async Task RefusedAsync(string key, Func<Task> change)
+    {
+        var refused = await Assert.ThrowsAsync<InvalidInputException>(change);
+        Assert.Equal(
+            "Earlier choices of a character do not change in this workflow. "
+            + $"No step offers the choice '{key}' for a swap, and no swap opens it.",
+            refused.Message);
+    }
+
+    private Character LevelingUp(string? choices = null)
+    {
+        choices ??= "{" + string.Join(',', new[] { Swap, Locked, Elsewhere, FollowUp, Unlocked, Repeated }
+            .Select(key => $$$"""
+                "{{{key}}}":{"options":["a"]}
+                """)) + "}";
+        var state = Planted(choices);
+        var character = _fixture.Start(state, stepId: "story");
+        character.CompleteWorkflow(WorldFactory.CreatedAt);
+        character.StartWorkflow(
+            "grow", "traits", CharacterState.ForWorkflow(state, Grow()), WorldFactory.CreatedAt);
+        return character;
+    }
+
+    private static PluginWorkflow Grow() => new("grow", PluginWorkflow.Advance, [], null, null, "rise");
+
+    private Task SaveAsync(Character character, params (string Key, string? Option)[] changes)
+    {
+        var state = JsonNode.Parse(character.WorkflowBase!)!;
+        state["level"] = DraftOf(character)["level"]!.DeepClone();
+        foreach (var (key, option) in changes)
+        {
+            if (option is null)
+            {
+                state["choices"]!.AsObject().Remove(key);
+            }
+            else
+            {
+                state["choices"]![key] = JsonNode.Parse($$"""{"options":["{{option}}"]}""");
+            }
+        }
+
+        return _fixture.SaveAsync(character, "traits", state.ToJsonString());
+    }
+
+    // Offers follow-ups only after what opens them, like a plugin that reads the character
+    private string Options(JsonElement request)
+    {
+        _optionCalls++;
+        var made = request.GetProperty("character").GetProperty("choices");
+        bool Has(string key, string property, string value) =>
+            made.TryGetProperty(key, out var selection)
+            && selection.GetProperty(property)[0].GetString() == value;
+
+        var offered = new List<string> { Choice(Locked), Choice(Elsewhere, "breather"), Rising() };
+        // A bush knows no swap
+        if (_offersSwap && !Has(Rise, "entries", Bush))
+        {
+            offered.Add(Choice(Swap, "grow"));
+        }
+
+        offered.Add(Choice(Repeated, count: Has(Swap, "options", "b") ? 1 : 2));
+        if (Has(Swap, "options", "b"))
+        {
+            offered.Add(Choice(FollowUp));
+        }
+
+        if (!made.TryGetProperty(Locked, out _))
+        {
+            offered.Add(Choice(Unlocked));
+        }
+
+        return $$"""{"choices":[{{string.Join(',', offered)}}]}""";
+    }
+
+    private static string Rising() =>
+        """{"key":"grow#rise","choice":{"id":"rise","type":"pick","count":1,"from":{"types":["kind"]}}}""";
+
+    private static string Choice(string key, string? changesAt = null, int count = 1)
+    {
+        var changes = changesAt is null ? "" : $$""","changes":[{"at":"{{changesAt}}"}]""";
+        var id = key.Split('#')[1];
+        return $$$"""{"key":"{{{key}}}","choice":{"id":"{{{id}}}","type":"pick","count":{{{count}}}{{{changes}}},"options":[{"id":"a"},{"id":"b"}]} }""";
+    }
+}

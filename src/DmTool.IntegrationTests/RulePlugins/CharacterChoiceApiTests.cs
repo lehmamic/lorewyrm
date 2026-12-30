@@ -119,6 +119,52 @@ public sealed class CharacterChoiceApiTests(SharedApi factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ALevelUpSwapsWhatThePluginOffersAndKeepsEveryOtherChoice()
+    {
+        const string knotLore = "cinder-watch:feature:knot-lore";
+        const string emberEye = "cinder-watch:feature:ember-eye";
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString());
+        var campaign = await gameMaster.CreateCampaignAsync("cinder-watch");
+        var id = await FinishedAsync(gameMaster, campaign, new() { [Trade] = Entries(knotLore) });
+        Assert.Null(Refusal(await MutateAsync(
+            gameMaster, "startCharacterWorkflow", "StartCharacterWorkflowInput", new { id, workflowId = "level-up" })));
+        var result = await gameMaster.GraphQLAsync("query($id: ID!) { character(id: $id) { draft { state } } }", new { id });
+        var draft = result.GetProperty("data").GetProperty("character").GetProperty("draft").GetProperty("state").GetString()!;
+        async Task<string?> SaveAsync(params (string Key, string Selection)[] changes)
+        {
+            var state = JsonNode.Parse(draft)!;
+            foreach (var (key, selection) in changes)
+            {
+                state["choices"]![key] = JsonNode.Parse(selection);
+            }
+
+            return Refusal(await MutateAsync(
+                gameMaster, "saveCharacterDraft", "SaveCharacterDraftInput",
+                new { id, stepId = "knacks", state = state.ToJsonString() }));
+        }
+
+        var swap = (Trade, Entries(emberEye));
+        foreach (var locked in ((string, string)[])[(Drills, Entries(Saw, Sling)), ("create#home", Options("ditch"))])
+        {
+            Assert.Equal(
+                "Earlier choices of a character do not change in this workflow. "
+                + $"No step offers the choice '{locked.Item1}' for a swap, and no swap opens it.",
+                await SaveAsync(swap, locked));
+        }
+
+        Assert.Null(await SaveAsync(swap));
+        Assert.Null(Refusal(await MutateAsync(
+            gameMaster, "completeCharacterWorkflow", "CompleteCharacterWorkflowInput", new { id })));
+
+        var character = await ReadAsync(gameMaster, id);
+        Assert.Equal(Entries(emberEye), ChoicesOf(character)[Trade]!.ToJsonString());
+        var stats = JsonNode.Parse(character.GetProperty("calculation").GetProperty("stats").GetString()!)!;
+        var entries = stats["entries"]!.AsArray().Select(entry => entry!["id"]!.GetValue<string>()).ToList();
+        Assert.Contains(emberEye, entries);
+        Assert.DoesNotContain(knotLore, entries);
+    }
+
+    [Fact]
     public async Task SeveralChoicesHaveTheRightsOfTheCharacter()
     {
         using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");

@@ -193,15 +193,8 @@ internal static class CharacterState
             return;
         }
 
+        // EarlierChoices judges the earlier choices, it has to ask the plugin
         var start = JsonNode.Parse(ForWorkflow(finished, workflow))!.AsObject();
-        var choices = sent[Choices]!.AsObject();
-        if (start[Choices]!.AsObject().Any(choice =>
-                choices.TryGetPropertyValue(choice.Key, out var selection)
-                && !JsonNode.DeepEquals(choice.Value, selection)))
-        {
-            throw new InvalidInputException("Earlier choices of a character do not change in this workflow.");
-        }
-
         // Purchases change where there is a shop, CharacterStepCheck judges them when the workflow is finished
         var entries = sent[Entries]!.AsArray();
         if (start[Entries]!.AsArray()

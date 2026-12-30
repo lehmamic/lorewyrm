@@ -23,6 +23,7 @@ internal sealed class CharacterWorkflowContext
     private CharacterWorkflowContext(
         Character character,
         Campaign? campaign,
+        CharacterRuleSet ruleSet,
         RulePlugin plugin,
         CharacterOptions options,
         SourceAccess access,
@@ -41,6 +42,7 @@ internal sealed class CharacterWorkflowContext
 
         var draft = character.RequireDraft();
         Character = character;
+        RuleSet = ruleSet;
         Plugin = plugin;
         Session = session;
         Locale = locale;
@@ -56,6 +58,8 @@ internal sealed class CharacterWorkflowContext
     }
 
     public Character Character { get; }
+
+    public CharacterRuleSet RuleSet { get; }
 
     public RulePlugin Plugin { get; }
 
@@ -88,6 +92,7 @@ internal sealed class CharacterWorkflowContext
         return new CharacterWorkflowContext(
             character,
             campaign,
+            ruleSet,
             plugin,
             options,
             access,
@@ -115,6 +120,11 @@ internal sealed class CharacterWorkflowContext
 
     public Task<IReadOnlyList<TracedEntry>> TraceAsync() =>
         CharacterTrace.OfAsync(State(), FindAsync, _levels, LoadAllAsync);
+
+    public async Task<IReadOnlySet<string>> OpenChoiceKeysAsync() =>
+        (await CharacterTrace.OpenChoicesAsync(State(), FindAsync, _levels, LoadAllAsync))
+            .Select(open => open.Key)
+            .ToHashSet(StringComparer.Ordinal);
 
     public async Task<string> NameOfAsync(string id) =>
         await FindAsync(id) is { } entry ? PluginTexts.Of(entry, "name", Locale) ?? id : id;

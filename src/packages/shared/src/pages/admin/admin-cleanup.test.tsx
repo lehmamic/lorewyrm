@@ -267,7 +267,10 @@ describe('AdminCleanup', () => {
     await user.click(table.getByRole('button', { name: 'Delete D&D 2024 1.4.0' }));
 
     expect(await screen.findByText('Deleted D&D 2024 1.4.0')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Delete all unused versions' })).not.toBeInTheDocument();
+    expect(onMutation).toHaveBeenCalledWith('useDeleteRulePluginVersionsMutation', { ids: ['dnd-2024@1.4.0'] });
+
+    onMutation.mockClear();
+    await user.click(screen.getByRole('button', { name: 'Delete all unused versions' }));
     expect(onMutation).toHaveBeenCalledWith('useDeleteRulePluginVersionsMutation', { ids: ['dnd-2024@1.4.0'] });
   });
 

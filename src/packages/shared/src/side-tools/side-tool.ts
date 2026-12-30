@@ -7,12 +7,16 @@ export type SideToolContentProps = { entry: string | null; campaignId: string | 
 
 export type SideToolWidth = { storageKey: string; min: number; initial: number; max: number };
 
+export type SideToolPlace = CurrentView & { path: string };
+
 export type SideTool = {
   id: string;
   icon: ReactNode;
   title: MessageDescriptor;
   Content: ComponentType<SideToolContentProps>;
-  isAvailable?: (view: CurrentView) => boolean;
+  isAvailable?: (place: SideToolPlace) => boolean;
+  needsOffer?: true;
+  shortcut?: string;
   width?: SideToolWidth;
   outlivesContext?: boolean;
 };

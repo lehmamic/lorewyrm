@@ -7,6 +7,18 @@ import { expectNoAxeViolations } from '../../test/axe';
 import { ToolRail, ToolRailButton } from './tool-rail';
 
 describe('ToolRail', () => {
+  it('names the shortcut in the tooltip', async () => {
+    render(
+      <ToolRail label="Tools">
+        <ToolRailButton label="Notes" icon={<BookOpen aria-hidden />} shortcut="Ctrl J" />
+      </ToolRail>,
+    );
+
+    await userEvent.tab();
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('NotesCtrl J');
+  });
+
   it('shows the open tool and reports a click', async () => {
     const onClick = vi.fn();
     const { container } = render(

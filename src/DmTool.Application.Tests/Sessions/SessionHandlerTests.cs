@@ -553,9 +553,7 @@ public sealed class SessionHandlerTests
         var session = SeedPoll();
         await FixAsync(session);
         _context.SignedIn = _mira;
-        var responses = new Application.Notifications.NotificationResponses(
-            _notifications, _context.Campaigns, _sessions, _context.Characters, _context.CharacterSecrets, _context.Users,
-            _context.CurrentUser, _context.Policy);
+        var responses = _context.NotificationResponsesWith(_sessions);
         var list = new ListMyNotificationsQueryHandler(responses);
         var mark = new MarkNotificationsReadCommandHandler(
             _notifications, responses, _context.CurrentUser, _context.Clock);
@@ -582,9 +580,7 @@ public sealed class SessionHandlerTests
         _context.Clock.Advance(Duration.FromMinutes(1));
         await DeleteAsync(session);
         _context.SignedIn = _mira;
-        var responses = new Application.Notifications.NotificationResponses(
-            _notifications, _context.Campaigns, _sessions, _context.Characters, _context.CharacterSecrets, _context.Users,
-            _context.CurrentUser, _context.Policy);
+        var responses = _context.NotificationResponsesWith(_sessions);
         var center = new GetNotificationCenterQueryHandler(responses);
 
         var all = await center.Handle(new GetNotificationCenterQuery(30), Token);

@@ -23,8 +23,11 @@ internal sealed class InMemoryImageStore : IImageStore
     public Task<bool> ExistsAsync(ImageId id, CancellationToken cancellationToken) =>
         Task.FromResult(_images.ContainsKey(id) && !_deleted.ContainsKey(id));
 
-    public Task<StoredImage?> FindAsync(ImageId id, CancellationToken cancellationToken) =>
-        Task.FromResult(_deleted.ContainsKey(id) ? null : _images.GetValueOrDefault(id));
+    public Task<StoredImageOrigin?> FindAsync(ImageId id, CancellationToken cancellationToken) =>
+        Task.FromResult(Existing(id) is { } image ? new StoredImageOrigin(image.ContentType, image.UploadedBy) : null);
+
+    public Task<byte[]?> ReadAsync(ImageId id, CancellationToken cancellationToken) =>
+        Task.FromResult(Existing(id)?.Data);
 
     public Task<IReadOnlyList<StoredImageInfo>> ListAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<StoredImageInfo>>(
@@ -53,4 +56,6 @@ internal sealed class InMemoryImageStore : IImageStore
 
         return Task.CompletedTask;
     }
+
+    private StoredImage? Existing(ImageId id) => _deleted.ContainsKey(id) ? null : _images.GetValueOrDefault(id);
 }

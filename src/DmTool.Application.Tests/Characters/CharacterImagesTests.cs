@@ -169,12 +169,8 @@ public sealed class CharacterImagesTests
         Assert.Empty(await ListAvatarsAsync(ids));
     }
 
-    private ImageId Uploaded(UserId uploader)
-    {
-        var image = new StoredImage(ImageId.New(), "image/png", [1], uploader, WorldFactory.CreatedAt);
-        _context.Images.FindAsync(image.Id, Token).Returns(image);
-        return image.Id;
-    }
+    private ImageId Uploaded(UserId uploader) =>
+        _context.Has(new StoredImage(ImageId.New(), "image/png", [1], uploader, WorldFactory.CreatedAt)).Id;
 
     private ImageId Attached(bool isAvatar)
     {

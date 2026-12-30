@@ -1,3 +1,4 @@
 namespace DmTool.Application.Images;
 
-public sealed record ImageContentResponse(string ContentType, byte[] Data, bool NeedsLicense = false);
+// Without data when the caller has the image already
+public sealed record ImageContentResponse(string ContentType, byte[]? Data, bool NeedsLicense = false);

@@ -60,7 +60,7 @@ internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
         return await cursor.AnyAsync(cancellationToken);
     }
 
-    public async Task<StoredImage?> FindAsync(ImageId id, CancellationToken cancellationToken)
+    public async Task<StoredImageOrigin?> FindAsync(ImageId id, CancellationToken cancellationToken)
     {
         using var cursor = await _bucket.FindAsync(IsStored(id), cancellationToken: cancellationToken);
         var info = await cursor.FirstOrDefaultAsync(cancellationToken);
@@ -70,17 +70,23 @@ internal sealed class GridFsImageStore(IMongoDatabase database) : IImageStore
             return null;
         }
 
-        var data = await _bucket.DownloadAsBytesAsync(id.Value, cancellationToken: cancellationToken);
-        var metadata = info.Metadata;
-
-        return new StoredImage(
-            id,
-            metadata[ContentTypeKey].AsString,
-            data,
-            metadata.GetValue(UploadedByKey, BsonNull.Value) is BsonBinaryData uploader
+        return new StoredImageOrigin(
+            info.Metadata[ContentTypeKey].AsString,
+            info.Metadata.GetValue(UploadedByKey, BsonNull.Value) is BsonBinaryData uploader
                 ? UserId.From(uploader.ToGuid(GuidRepresentation.Standard))
-                : null,
-            Instant.FromDateTimeUtc(metadata[UploadedAtKey].ToUniversalTime()));
+                : null);
+    }
+
+    public async Task<byte[]?> ReadAsync(ImageId id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _bucket.DownloadAsBytesAsync(id.Value, cancellationToken: cancellationToken);
+        }
+        catch (GridFSFileNotFoundException)
+        {
+            return null;
+        }
     }
 
     public async Task<IReadOnlyList<StoredImageInfo>> ListAsync(CancellationToken cancellationToken)

@@ -147,12 +147,24 @@ public sealed class ImageTests
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await Get().Handle(new GetImageQuery(image.Id), Token));
     }
 
-    private StoredImage Stored(UserId? uploader)
+    [Fact]
+    public async Task ACallerWithTheImageIsCheckedWithoutReadingItAgain()
     {
-        var image = new StoredImage(ImageId.New(), "image/png", Png, uploader, WorldFactory.CreatedAt);
-        _context.Images.FindAsync(image.Id, Token).Returns(image);
-        return image;
+        var image = Stored(null);
+        await _context.BookContent.SaveAsync(
+            [BookSectionFactory.Section(images: [new BookSectionImage("map.png", image.Id)])], Token);
+        var query = new GetImageQuery(image.Id, _context.SourceAccess.CampaignWithBooks, HasImage: true);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await Get().Handle(query, Token));
+        _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
+        var content = await Get().Handle(query, Token);
+
+        Assert.Equal((null, true), (content.Data, content.NeedsLicense));
+        await _context.Images.DidNotReceiveWithAnyArgs().ReadAsync(image.Id, Token);
     }
+
+    private StoredImage Stored(UserId? uploader) =>
+        _context.Has(new StoredImage(ImageId.New(), "image/png", Png, uploader, WorldFactory.CreatedAt));
 
     private UploadImageCommandHandler Upload() => new(_context.Images, _context.CurrentUser, _context.Clock);
 

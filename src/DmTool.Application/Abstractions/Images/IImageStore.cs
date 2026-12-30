@@ -7,7 +7,9 @@ public interface IImageStore
 {
     Task SaveAsync(StoredImage image, CancellationToken cancellationToken);
 
-    Task<StoredImage?> FindAsync(ImageId id, CancellationToken cancellationToken);
+    Task<StoredImageOrigin?> FindAsync(ImageId id, CancellationToken cancellationToken);
+
+    Task<byte[]?> ReadAsync(ImageId id, CancellationToken cancellationToken);
 
     Task<bool> ExistsAsync(ImageId id, CancellationToken cancellationToken);
 

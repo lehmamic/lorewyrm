@@ -24,10 +24,10 @@ public sealed class GridFsImageStoreTests(MongoFixture mongo) : IClassFixture<Mo
 
         Assert.NotNull(loaded);
         Assert.Equal(image.ContentType, loaded.ContentType);
-        Assert.Equal(image.Data, loaded.Data);
         Assert.Equal(image.UploadedBy, loaded.UploadedBy);
-        Assert.Equal(image.UploadedAt, loaded.UploadedAt);
+        Assert.Equal(image.Data, await store.ReadAsync(image.Id, Token));
         Assert.Null(await store.FindAsync(ImageId.New(), Token));
+        Assert.Null(await store.ReadAsync(ImageId.New(), Token));
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class GridFsImageStoreTests(MongoFixture mongo) : IClassFixture<Mo
 
         await store.SaveAsync(image, Token);
 
-        Assert.Equal(image.Data, (await store.FindAsync(image.Id, Token))!.Data);
+        Assert.Equal(image.Data, await store.ReadAsync(image.Id, Token));
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class GridFsImageStoreTests(MongoFixture mongo) : IClassFixture<Mo
         }
 
         await store.RestoreAsync([image.Id], Token);
-        Assert.Equal(image.Data, (await store.FindAsync(image.Id, Token))!.Data);
+        Assert.Equal(image.Data, await store.ReadAsync(image.Id, Token));
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed class GridFsImageStoreTests(MongoFixture mongo) : IClassFixture<Mo
 
         await store.SaveAsync(image, Token);
 
-        Assert.Equal(image.Data, (await store.FindAsync(image.Id, Token))!.Data);
+        Assert.Equal(image.Data, await store.ReadAsync(image.Id, Token));
     }
 
     [Fact]
@@ -126,6 +126,6 @@ public sealed class GridFsImageStoreTests(MongoFixture mongo) : IClassFixture<Mo
 
         await Assert.ThrowsAnyAsync<MongoException>(() => store.SaveAsync(image, Token));
 
-        Assert.Equal(image.Data, (await store.FindAsync(image.Id, Token))!.Data);
+        Assert.Equal(image.Data, await store.ReadAsync(image.Id, Token));
     }
 }

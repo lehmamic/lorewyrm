@@ -238,7 +238,7 @@ public sealed class LayeredEntryTests
 
     private async Task<bool> IsServed(ImageId id)
     {
-        _context.Images.FindAsync(id, Token).Returns(new StoredImage(id, "image/png", [1], null, WorldFactory.CreatedAt));
+        _context.Has(new StoredImage(id, "image/png", [1], null, WorldFactory.CreatedAt));
         var handler = new GetImageQueryHandler(
             _context.Images, _context.Worlds, _context.Campaigns, _context.Characters, _context.CharacterAccess, _context.Compendium,
             _context.BookContent, new BookCatalog(_context.ContentPacks), _context.SourceAccess,

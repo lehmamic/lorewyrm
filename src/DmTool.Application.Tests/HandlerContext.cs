@@ -413,6 +413,13 @@ internal sealed class HandlerContext
         return user;
     }
 
+    public StoredImage Has(StoredImage image)
+    {
+        Images.FindAsync(image.Id, Arg.Any<CancellationToken>()).Returns(new StoredImageOrigin(image.ContentType, image.UploadedBy));
+        Images.ReadAsync(image.Id, Arg.Any<CancellationToken>()).Returns(image.Data);
+        return image;
+    }
+
     public World Has(World world)
     {
         Worlds.ListForMemberAsync(SignedIn, CancellationToken.None)

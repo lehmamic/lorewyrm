@@ -12,7 +12,7 @@ import { bindValue, boundKey, boundNumber } from '../bind-value';
 import { isImpossible, rollValue } from '../roll-circumstance';
 import { RollMark } from '../roll-mark';
 import { RollText } from '../sheet-field.styled';
-import { signed } from '../signed';
+import { numberText, signed } from '../signed';
 import { valueRoll, withZeroBonus } from '../value-roll';
 import { isOverridden, useEditingPlay, ValueEditor } from './value-editor';
 import { ValueRollButton } from './value-roll.styled';
@@ -28,7 +28,7 @@ export function StatWidget({ field, isDense, label, source, character, data, pac
   const number = boundNumber(field.bind, source);
   const valueKey = boundKey(field.bind);
   const text = bound?.kind === 'text' ? localize(bound.text) : null;
-  const value = bound?.kind === 'value' ? String(bound.value) : text;
+  const value = bound?.kind === 'value' ? numberText(field, bound.value) : text;
   const shown = measures.labelled({ label, value: value ?? missingValue });
   const hasRoll = !isDense && field.widget !== 'resource';
   const own = hasRoll ? valueRoll(field, data.rolls, modifier === null ? number : null) : null;

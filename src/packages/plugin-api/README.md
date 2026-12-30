@@ -475,6 +475,17 @@ A value of the sheet has a button that rolls it when its field names one of the 
 - `describeRolls` has to respect `play.overrides`. The app puts a value changed by hand only into the result of `deriveStats`, so a roll that is
   computed from the unchanged value rolls the old bonus.
 
+## Numbers with a sign
+
+`signed` of a field of the widget `number`, `stat`, `resource` or `text` (API `1.51`) shows its number with a sign, such as `+2` for a proficiency bonus. Zero reads `+0`. It counts on the sheet, in the
+overviews of a character and on a printed sheet without a layout, also after the player has changed the value. A text stays as it is.
+
+```json
+{ "id": "mastery", "widget": "number", "bind": "values.mastery", "edit": "override", "signed": true }
+```
+
+A part of a print layout has a `signed` of its own.
+
 ## Print
 
 `sheet.print` lays out the printed character sheet: pages of blocks with parts of the kinds `fields`, `ability`, `attacks`, `entries`, `checks`,
@@ -729,9 +740,9 @@ without `count` and `feature`, so a choice has one of the two.
   as one per level, are all named. When the choice also names a `feature`, entries of its type that the character gets in a role
   without a choice stand below the choices of the step, not at each of them. The `limits` of each choice count for the whole field. Every pick
   stays stored under its own choice, and goes when the source of that choice goes.
-- Since API `1.51` choices of one `list` may offer different `options` or `from`, such as one small and one great knot. Each stays a field of
+- Since API `1.52` choices of one `list` may offer different `options` or `from`, such as one small and one great knot. Each stays a field of
   its own with only its own options. They share the amount of the list and are changed together in one dialog. New picks are counted per
-  field, so an entry that moves to another field is a new pick there. Name `1.51` in `manifest.json`, because an older server refuses the
+  field, so an entry that moves to another field is a new pick there. Name `1.52` in `manifest.json`, because an older server refuses the
   package.
 - Put `changeAt` or `changes` on a choice of an entry or of a step of the workflow of the kind `create`. The hook `options` may return it too. A
   choice that only another workflow offers cannot be changed.
@@ -1119,6 +1130,8 @@ with the bar. Name both as `{ "section": … }` and the card as `{ "part": "hitP
 
 What the layout does not name is missing. Name and menu are always there; without the part `name` they stand on top.
 
+Sections with a `conditions` or `value-list` field have a frame. Those that follow each other in a column share one, with a line between them.
+
 An `avatar` with other blocks in its column stands to their left. When the head has one column, as on a phone, it stands beside the first
 of them only, and the others take the full width. It must be the first block there. Alone in a column it stands alone.
 
@@ -1207,7 +1220,7 @@ A value can name the entry with its rule in `entry` (API 1.25). The sheet shows 
 click. Without such an entry, or while the sources of the character do not have it, the name is plain text.
 
 In a section with `"layout": "list"`, a `value-list` shows one value per row, and a unit in brackets at the end of its label moves
-to the value: "Dusk sight (ft.)" with 60 reads "Dusk sight 60 ft.".
+to the value: "Dusk sight (ft.)" with 60 reads "Dusk sight 60 ft.". The value follows the name directly.
 
 ```json
 {
@@ -1329,6 +1342,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.51.x` describes API `1.51`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.52.x` describes API `1.52`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

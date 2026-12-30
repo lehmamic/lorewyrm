@@ -21,7 +21,7 @@ public sealed class UploadedImages(IImageStore images, ICurrentUser currentUser)
             return id;
         }
 
-        var image = await images.FindAsync(id, cancellationToken);
+        var image = await images.FindInfoAsync(id, cancellationToken);
 
         return image is not null && image.UploadedBy == currentUser.Id
             ? id

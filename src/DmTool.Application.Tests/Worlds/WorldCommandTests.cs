@@ -60,7 +60,7 @@ public sealed class WorldCommandTests
         var imageId = Guid.CreateVersion7();
         var stored = new Abstractions.Images.StoredImage(
             DmTool.Domain.Images.ImageId.From(imageId), "image/png", [1], UserId.New(), WorldFactory.CreatedAt);
-        _context.Images.FindAsync(stored.Id, Arg.Any<CancellationToken>()).Returns(stored);
+        _context.Images.Holds(stored);
 
         await Assert.ThrowsAsync<ResourceNotFoundException>(async () =>
             await new CreateWorldCommandHandler(_context.Worlds, _context.Drafts, _context.WorldResponses).Handle(

@@ -29,12 +29,13 @@ public sealed class GetImageQueryHandler(
 {
     public async ValueTask<ImageContentResponse> Handle(GetImageQuery query, CancellationToken cancellationToken)
     {
-        var image = await images.FindAsync(query.ImageId, cancellationToken)
+        var image = await images.FindInfoAsync(query.ImageId, cancellationToken)
                     ?? throw new ResourceNotFoundException("image");
 
         if (image.UploadedBy is null)
         {
-            return await ReadCompendiumImageAsync(image, query.CampaignId, cancellationToken);
+            var needsLicense = await NeedsLicenseAsync(image.Id, query.CampaignId, cancellationToken);
+            return await ReadAsync(image, query.ReaderHasIt, needsLicense, cancellationToken);
         }
 
         if (image.UploadedBy != currentUser.Id && !await IsVisibleAsync(image.Id, cancellationToken))
@@ -42,30 +43,41 @@ public sealed class GetImageQueryHandler(
             throw new ResourceNotFoundException("image");
         }
 
-        return new ImageContentResponse(image.ContentType, image.Data);
+        return await ReadAsync(image, query.ReaderHasIt, needsLicense: false, cancellationToken);
     }
 
-    private async Task<ImageContentResponse> ReadCompendiumImageAsync(
-        StoredImage image, CampaignId? campaignId, CancellationToken cancellationToken)
+    private async Task<ImageContentResponse> ReadAsync(
+        StoredImageInfo image, bool readerHasIt, bool needsLicense, CancellationToken cancellationToken)
     {
-        var entries = await compendium.ListByImageAsync(image.Id, cancellationToken);
-        var sections = await books.ListByImageAsync(image.Id, cancellationToken);
+        if (readerHasIt)
+        {
+            return new ImageContentResponse(image.ContentType, Data: null, needsLicense);
+        }
+
+        var stored = await images.FindAsync(image.Id, cancellationToken) ?? throw new ResourceNotFoundException("image");
+        return new ImageContentResponse(stored.ContentType, stored.Data, needsLicense);
+    }
+
+    private async Task<bool> NeedsLicenseAsync(ImageId id, CampaignId? campaignId, CancellationToken cancellationToken)
+    {
+        var entries = await compendium.ListByImageAsync(id, cancellationToken);
+        var sections = await books.ListByImageAsync(id, cancellationToken);
 
         bool IsShown(SourceAccess access) =>
-            entries.Any(entry => entry.ShowsImage(image.Id, access)) || sections.Any(section => section.IsOpen(access));
+            entries.Any(entry => entry.ShowsImage(id, access)) || sections.Any(section => section.IsOpen(access));
 
         if (IsShown(SourceAccess.OnlyOpen))
         {
-            return new ImageContentResponse(image.ContentType, image.Data);
+            return false;
         }
 
-        var covered = await catalog.ListSourcesWithCoverAsync(image.Id, cancellationToken);
+        var covered = await catalog.ListSourcesWithCoverAsync(id, cancellationToken);
 
         bool IsCoverShown(SourceAccess access) => covered.Any(source => access.IsUnlocked(source.BookId, source.Kind));
 
         if (IsCoverShown(SourceAccess.OnlyOpen))
         {
-            return new ImageContentResponse(image.ContentType, image.Data);
+            return false;
         }
 
         // A cover is for who may read the book here, which is narrower than what a character may use.
@@ -74,7 +86,7 @@ public sealed class GetImageQueryHandler(
                 && IsCoverShown(await sourceAccess.GetAsync(campaignId, SourceScope.Reader, cancellationToken)));
 
         return isShown
-            ? new ImageContentResponse(image.ContentType, image.Data, NeedsLicense: true)
+            ? true
             : throw new ResourceNotFoundException("image");
     }
 

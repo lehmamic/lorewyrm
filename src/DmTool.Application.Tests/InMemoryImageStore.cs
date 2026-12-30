@@ -26,11 +26,14 @@ internal sealed class InMemoryImageStore : IImageStore
     public Task<StoredImage?> FindAsync(ImageId id, CancellationToken cancellationToken) =>
         Task.FromResult(_deleted.ContainsKey(id) ? null : _images.GetValueOrDefault(id));
 
+    public async Task<StoredImageInfo?> FindInfoAsync(ImageId id, CancellationToken cancellationToken) =>
+        await FindAsync(id, cancellationToken) is { } image ? ToInfo(image) : null;
+
     public Task<IReadOnlyList<StoredImageInfo>> ListAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<StoredImageInfo>>(
         [
             .. _images.Values.Where(image => !_deleted.ContainsKey(image.Id))
-                .Select(image => new StoredImageInfo(image.Id, image.UploadedBy is not null, image.UploadedAt, image.Data.Length)),
+                .Select(ToInfo),
         ]);
 
     public Task DeleteAsync(IReadOnlyCollection<ImageId> ids, Instant expiresAt, CancellationToken cancellationToken)
@@ -53,4 +56,7 @@ internal sealed class InMemoryImageStore : IImageStore
 
         return Task.CompletedTask;
     }
+
+    private static StoredImageInfo ToInfo(StoredImage image) =>
+        new(image.Id, image.ContentType, image.UploadedBy, image.UploadedAt, image.Data.Length);
 }

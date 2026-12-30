@@ -88,7 +88,7 @@ public sealed class MongoCleanupTests(MongoFixture mongo) : IClassFixture<MongoF
     [Fact]
     public async Task ADeletedEntryComesBackWithoutOverwritingWhatIsStored()
     {
-        var repository = new MongoCompendiumRepository(_database);
+        var repository = new MongoCompendiumRepository(_database, new CompendiumEntryCache());
         var entry = Layered(Lamp.Value, Layer(removedAt: Now), Layer("other", removedAt: Now));
         await repository.SaveAsync([entry], Token);
         await repository.DeleteAsync(Lamp, Token);
@@ -132,7 +132,7 @@ public sealed class MongoCleanupTests(MongoFixture mongo) : IClassFixture<MongoF
     {
         await new EntryReplacementIndexes().CreateAsync(_database, Token);
         var choices = new MongoEntryReplacementRepository(_database);
-        var compendium = new MongoCompendiumRepository(_database);
+        var compendium = new MongoCompendiumRepository(_database, new CompendiumEntryCache());
         await choices.ChooseAsync(new EntryReplacement(Lamp, Torch), Token);
         await choices.ChooseAsync(new EntryReplacement(Lamp, Lantern), Token);
         await choices.KeepClaimsAsync([new ReplacementClaim(Lamp, Torch, IsActive: true)], Token);
@@ -160,7 +160,7 @@ public sealed class MongoCleanupTests(MongoFixture mongo) : IClassFixture<MongoF
     [Fact]
     public async Task ACleanedUpPackKeepsItsMarkAndCanBeDeleted()
     {
-        var packs = new MongoContentPackRepository(_database);
+        var packs = new MongoContentPackRepository(_database, new ContentPackCache());
         await packs.SaveAsync(ContentPackFactory.Pack("1.0.0").Retire(Now).CleanUp(Now), Token);
 
         Assert.Equal(new PackRetirement(Now, null, Now), (await packs.FindByIdAsync(Pack, Token))!.Retirement);

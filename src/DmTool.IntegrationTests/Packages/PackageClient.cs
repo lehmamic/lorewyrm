@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using DmTool.IntegrationTests.Api;
+using DmTool.IntegrationTests.Compendium;
+using DmTool.Testing;
 
 namespace DmTool.IntegrationTests.Packages;
 
@@ -16,5 +19,19 @@ internal static class PackageClient
         var text = await response.Content.ReadAsStringAsync(token);
 
         return (response.StatusCode, text.Length == 0 ? default : JsonDocument.Parse(text).RootElement.Clone());
+    }
+
+    public static async Task InstallFolderAsync(this ApiFactory factory, string folder, params string[] files)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var contents = new List<(string, byte[])>();
+        foreach (var file in files)
+        {
+            contents.Add((file, await File.ReadAllBytesAsync(Path.Combine(folder, file), token)));
+        }
+
+        using var administrator = factory.CreateAdministratorClient();
+        var (status, body) = await administrator.UploadPackageAsync(ContentPackArchive.Of([.. contents]));
+        Assert.True(status == HttpStatusCode.OK, body.ToString());
     }
 }

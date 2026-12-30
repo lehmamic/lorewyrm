@@ -1,0 +1,211 @@
+{
+  "systemId": "fog-market",
+  "openBook": "open-ledger",
+  "closedBook": "closed-ledger",
+  "pack": {
+    "entries": [
+      {
+        "id": "fog-market:stall:lantern-stall",
+        "type": "stall",
+        "name": { "en": "Lantern stall" },
+        "choices": [{ "id": "goods", "type": "pick", "count": 1, "from": { "types": ["ware"] } }]
+      },
+      { "id": "fog-market:ware:net", "type": "ware", "name": { "en": "Net" }, "replaces": ["fog-market:ware:old-net"] },
+      { "id": "fog-market:ware:bell", "type": "ware", "name": { "en": "Bell" }, "tags": ["metal"] },
+      { "id": "fog-market:ware:rusty-bell", "type": "ware", "name": { "en": "Rusty bell" }, "tags": ["metal"] },
+      { "id": "fog-market:ware:amber", "type": "ware", "name": { "en": "Amber" } }
+    ],
+    "workflows": [
+      {
+        "id": "visit",
+        "kind": "create",
+        "label": { "en": "Visit" },
+        "steps": [{ "id": "look", "label": { "en": "Look" }, "kind": "choices" }]
+      },
+      {
+        "id": "trade",
+        "kind": "custom",
+        "label": { "en": "Trade" },
+        "steps": [
+          {
+            "id": "swap",
+            "label": { "en": "Swap" },
+            "kind": "choices",
+            "choices": [
+              {
+                "id": "without",
+                "type": "pick",
+                "count": 1,
+                "from": { "types": ["ware"], "exceptIds": ["fog-market:ware:old-net", "fog-market:ware:cork"] }
+              },
+              {
+                "id": "named",
+                "type": "pick",
+                "count": 1,
+                "from": {
+                  "types": ["ware"],
+                  "ids": [
+                    "fog-market:ware:silver-hook",
+                    "fog-market:ware:rusty-bell",
+                    "fog-market:ware:old-net",
+                    "fog-market:ware:kite",
+                    "fog-market:lamp:oil-lamp"
+                  ]
+                }
+              },
+              { "id": "tagged", "type": "pick", "count": 1, "from": { "anyTags": ["metal", "light"] } },
+              { "id": "fixed", "type": "pick", "count": 1, "options": [{ "id": "coin", "label": { "en": "Coin" } }] }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "stored": [
+    { "id": "fog-market:ware:cork", "book": "open-ledger", "tags": [] },
+    { "id": "fog-market:ware:kite", "book": "open-ledger", "tags": ["light"] },
+    { "id": "fog-market:lamp:oil-lamp", "book": "open-ledger", "tags": ["light"] },
+    { "id": "fog-market:ware:silver-hook", "book": "closed-ledger", "tags": ["metal"] },
+    { "id": "fog-market:ware:rusty-bell", "book": "closed-ledger", "tags": ["metal"] }
+  ],
+  "cases": [
+    {
+      "name": "the pick of an entry, without a closed book, also where it covers an entry of the plugin",
+      "offeredEntries": true,
+      "workflow": "visit",
+      "step": "look",
+      "answer": {},
+      "asked": [
+        {
+          "fog-market:stall:lantern-stall#goods": [
+            "fog-market:ware:amber",
+            "fog-market:ware:bell",
+            "fog-market:ware:cork",
+            "fog-market:ware:kite",
+            "fog-market:ware:net"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the picks of the step beside those of the entries, by every condition of a filter",
+      "offeredEntries": true,
+      "workflow": "trade",
+      "step": "swap",
+      "answer": {},
+      "asked": [
+        {
+          "fog-market:stall:lantern-stall#goods": [
+            "fog-market:ware:amber",
+            "fog-market:ware:bell",
+            "fog-market:ware:cork",
+            "fog-market:ware:kite",
+            "fog-market:ware:net"
+          ],
+          "trade#without": ["fog-market:ware:amber", "fog-market:ware:bell", "fog-market:ware:kite"],
+          "trade#named": ["fog-market:ware:kite", "fog-market:ware:net"],
+          "trade#tagged": ["fog-market:lamp:oil-lamp", "fog-market:ware:bell", "fog-market:ware:kite"]
+        }
+      ]
+    },
+    {
+      "name": "a pick that the plugin builds itself, after a second call",
+      "offeredEntries": true,
+      "workflow": "visit",
+      "step": "look",
+      "answer": {
+        "choices": [
+          {
+            "key": "visit#lamps",
+            "choice": { "id": "lamps", "type": "pick", "count": 1, "from": { "types": ["lamp"] } }
+          }
+        ]
+      },
+      "asked": [
+        {
+          "fog-market:stall:lantern-stall#goods": [
+            "fog-market:ware:amber",
+            "fog-market:ware:bell",
+            "fog-market:ware:cork",
+            "fog-market:ware:kite",
+            "fog-market:ware:net"
+          ]
+        },
+        {
+          "fog-market:stall:lantern-stall#goods": [
+            "fog-market:ware:amber",
+            "fog-market:ware:bell",
+            "fog-market:ware:cork",
+            "fog-market:ware:kite",
+            "fog-market:ware:net"
+          ],
+          "visit#lamps": ["fog-market:lamp:oil-lamp"]
+        }
+      ]
+    },
+    {
+      "name": "a pick that the plugin narrows, after a second call",
+      "offeredEntries": true,
+      "workflow": "visit",
+      "step": "look",
+      "answer": {
+        "choices": [
+          {
+            "key": "fog-market:stall:lantern-stall#goods",
+            "choice": {
+              "id": "goods",
+              "type": "pick",
+              "count": 1,
+              "from": { "types": ["ware"], "tags": ["metal"] }
+            }
+          }
+        ]
+      },
+      "asked": [
+        {
+          "fog-market:stall:lantern-stall#goods": [
+            "fog-market:ware:amber",
+            "fog-market:ware:bell",
+            "fog-market:ware:cork",
+            "fog-market:ware:kite",
+            "fog-market:ware:net"
+          ]
+        },
+        { "fog-market:stall:lantern-stall#goods": ["fog-market:ware:bell"] }
+      ]
+    },
+    {
+      "name": "the picks it knows already, without a second call",
+      "offeredEntries": true,
+      "workflow": "visit",
+      "step": "look",
+      "answer": {
+        "choices": [
+          {
+            "key": "fog-market:stall:lantern-stall#goods",
+            "choice": { "id": "goods", "type": "pick", "count": 1, "from": { "types": ["ware"] } }
+          }
+        ]
+      },
+      "asked": [
+        {
+          "fog-market:stall:lantern-stall#goods": [
+            "fog-market:ware:amber",
+            "fog-market:ware:bell",
+            "fog-market:ware:cork",
+            "fog-market:ware:kite",
+            "fog-market:ware:net"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nothing for a plugin that does not ask for it",
+      "offeredEntries": false,
+      "workflow": "trade",
+      "step": "swap",
+      "answer": {},
+      "asked": []
+    }
+  ]
+}

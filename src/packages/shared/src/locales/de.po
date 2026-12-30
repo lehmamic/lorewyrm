@@ -867,6 +867,10 @@ msgstr "A4"
 msgid "Abilities"
 msgstr "Attribute"
 
+#: src/packages/shared/src/session-run/scene-now.tsx
+msgid "About the NPCs"
+msgstr "Über die NSCs"
+
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "Above High"
 msgstr "Über Hoch"
@@ -886,6 +890,7 @@ msgstr "Angenommen"
 #: src/packages/shared/src/characters/character-facts.tsx
 #: src/packages/shared/src/npcs/npc-group.tsx
 #: src/packages/shared/src/session-run/characters-tab.tsx
+#: src/packages/shared/src/session-run/scene-characters.tsx
 msgid "Accompanies the group"
 msgstr "Begleitet die Gruppe"
 
@@ -1002,6 +1007,7 @@ msgid "Add an item"
 msgstr "Gegenstand hinzufügen"
 
 #: src/packages/shared/src/npcs/npc-picker.tsx
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "Add an NPC"
 msgstr "NSC hinzufügen"
 
@@ -2005,6 +2011,7 @@ msgstr "Charakterbogen"
 #: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/roll-tables/campaign-loot-targets.tsx
 #: src/packages/shared/src/session-run/give-loot-popover.tsx
+#: src/packages/shared/src/session-run/scene-characters.tsx
 #: src/packages/shared/src/session-run/session-runner.tsx
 #: src/packages/shared/src/shell/campaign-modes.tsx
 msgid "Characters"
@@ -3087,7 +3094,7 @@ msgstr "Begegnung {number}"
 #: src/packages/shared/src/encounters/linked-encounters.tsx
 #: src/packages/shared/src/pages/encounters/campaign-encounters-page.tsx
 #: src/packages/shared/src/roll-tables/campaign-loot-targets.tsx
-#: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/session-run/scene-encounters.tsx
 #: src/packages/shared/src/shell/campaign-plan-navigation.tsx
 msgid "Encounters"
 msgstr "Begegnungen"
@@ -4378,6 +4385,7 @@ msgstr "Mehr laden"
 #: src/packages/shared/src/session-run/npc-cards.tsx
 #: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
 #: src/packages/shared/src/side-tools/tool-query-boundary.tsx
 msgid "Loading"
 msgstr "Wird geladen"
@@ -4728,7 +4736,7 @@ msgstr "Mehr dazu: {label}"
 msgid "More dates"
 msgstr "Mehr Termine"
 
-#: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/session-run/scene-encounters.tsx
 msgid "More encounters of this session"
 msgstr "Weitere Begegnungen dieser Session"
 
@@ -5254,7 +5262,6 @@ msgid "No NPC here yet."
 msgstr "Hier ist noch kein NSC."
 
 #: src/packages/shared/src/session-run/npcs-tab.tsx
-#: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "No NPC in this scene yet."
 msgstr "In dieser Szene ist noch kein NSC."
 
@@ -5743,6 +5750,7 @@ msgstr "Jetzt"
 
 #: src/packages/shared/src/encounters/use-combatant-kind.ts
 #: src/packages/shared/src/links/use-target-kind-label.ts
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "NPC"
 msgstr "NSC"
 
@@ -6445,9 +6453,11 @@ msgid "Played"
 msgstr "Gespielt"
 
 #. placeholder {0}: character.owner.displayName
+#. placeholder {0}: owner.displayName
 #. placeholder {0}: personName(owner)
 #: src/packages/shared/src/characters/character-facts.tsx
 #: src/packages/shared/src/session-run/characters-tab.tsx
+#: src/packages/shared/src/session-run/scene-characters.tsx
 msgid "Played by {0}"
 msgstr "Gespielt von {0}"
 
@@ -7396,12 +7406,12 @@ msgstr "Regeln"
 msgid "Rumours"
 msgstr "Gerüchte"
 
-#: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/session-run/scene-encounters.tsx
 msgid "Run initiative"
 msgstr "Initiative führen"
 
 #. placeholder {0}: encounter.title
-#: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/session-run/scene-encounters.tsx
 msgid "Run initiative: {0}"
 msgstr "Initiative führen: {0}"
 
@@ -9063,6 +9073,7 @@ msgstr "Das konnte nicht abgeschlossen werden"
 #: src/packages/shared/src/session-run/npc-cards.tsx
 #: src/packages/shared/src/session-run/npcs-tab.tsx
 #: src/packages/shared/src/session-run/scene-now.tsx
+#: src/packages/shared/src/session-run/scene-npc-block.tsx
 #: src/packages/shared/src/side-tools/tool-query-boundary.tsx
 msgid "This could not be loaded"
 msgstr "Das konnte nicht geladen werden"

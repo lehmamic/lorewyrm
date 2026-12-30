@@ -18,7 +18,7 @@ export type RuleEntryLoader = {
   byIds: (ids: readonly string[]) => Promise<RuleEntry[]>;
 };
 
-export type RuleEntries = RuleEntrySource & {
+export type RuleEntries = Omit<RuleEntrySource, 'search'> & {
   pack: PluginPack;
   pluginId: string | null;
   find: (id: string) => RuleEntry | null;
@@ -98,7 +98,8 @@ export function createRuleEntries(
     remember([...byEntryId(found, identify)].filter(([id, entry]) => entry.entry.id === id || !packed.has(id)));
     const all = new Set([...found.map(({ entry }) => entry.id), ...wanted]);
     const ids = filter.ids?.map((id) => find(id)?.entry.id ?? id);
-    const currentFilter = ids ? { ...filter, ids } : filter;
+    const exceptIds = filter.exceptIds?.map((id) => currentId(id) as Entry['id']);
+    const currentFilter = { ...filter, ...(ids && { ids }), ...(exceptIds && { exceptIds }) };
     const matching = new Map(
       [...all].flatMap((id) => {
         const entry = known.get(id);

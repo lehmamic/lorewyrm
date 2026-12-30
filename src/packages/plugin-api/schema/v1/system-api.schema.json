@@ -140,7 +140,11 @@
           "maxLength": 100
         },
         "authors": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
-        "homepage": { "type": "string", "format": "uri", "maxLength": 500 }
+        "homepage": { "type": "string", "format": "uri", "maxLength": 500 },
+        "offeredEntries": {
+          "description": "The plugin gets the ids of the entries that a choice offers, in StepRequest.offered. Since API 1.55.",
+          "type": "boolean"
+        }
       }
     },
     "PluginPack": {
@@ -1620,6 +1624,22 @@
         "kept": {
           "$ref": "#/$defs/KeptChoices",
           "description": "Only for a character that was finished before. Since API 1.21."
+        },
+        "offered": {
+          "$ref": "#/$defs/OfferedEntries"
+        }
+      }
+    },
+    "OfferedEntries": {
+      "description": "The ids of the entries that each pick with from offers, sorted, without those of closed books, by the key of the choice. Only for a plugin whose manifest sets offeredEntries. Since API 1.55.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/ChoiceKey"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/EntryId"
         }
       }
     },
@@ -3306,7 +3326,7 @@
       }
     },
     "Holding": {
-      "description": "Lets characters own a holding with facilities that take orders turn by turn. The plugin names it. Without it the app shows nothing about holdings. Since API 1.55.",
+      "description": "Lets characters own a holding with facilities that take orders turn by turn. The plugin names it. Without it the app shows nothing about holdings. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "plural", "facilities", "currencies"],
@@ -3328,7 +3348,7 @@
       }
     },
     "HoldingRequest": {
-      "description": "Asks what the holding of a character may have. Since API 1.55.",
+      "description": "Asks what the holding of a character may have. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "required": ["character", "facilities", "rules"],
@@ -3351,13 +3371,13 @@
       }
     },
     "HoldingAnswer": {
-      "description": "Without a holding the character may not have one. Since API 1.55.",
+      "description": "Without a holding the character may not have one. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "properties": { "holding": { "$ref": "#/$defs/HoldingTerms" } }
     },
     "HoldingTerms": {
-      "description": "What the holding of one character may have. Since API 1.55.",
+      "description": "What the holding of one character may have. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "required": ["turnDays", "facilities"],
@@ -3391,7 +3411,7 @@
       }
     },
     "HoldingLimit": {
-      "description": "The most facilities of one group. Since API 1.55.",
+      "description": "The most facilities of one group. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label", "max"],
@@ -3402,7 +3422,7 @@
       }
     },
     "FacilityTerms": {
-      "description": "What one facility needs, costs and does. Since API 1.55.",
+      "description": "What one facility needs, costs and does. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "required": ["sizes"],
@@ -3431,7 +3451,7 @@
       }
     },
     "FacilitySize": {
-      "description": "One size of a facility and what it takes to build it. Since API 1.55.",
+      "description": "One size of a facility and what it takes to build it. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "name", "cost", "days"],
@@ -3459,7 +3479,7 @@
       "maximum": 100000
     },
     "FacilityOrder": {
-      "description": "Something a facility does when it is told to. Since API 1.55.",
+      "description": "Something a facility does when it is told to. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "name", "days"],
@@ -3502,7 +3522,7 @@
       }
     },
     "HoldingYield": {
-      "description": "One thing an order gives: a text, an entry for the inventory or money for the purse. Since API 1.55.",
+      "description": "One thing an order gives: a text, an entry for the inventory or money for the purse. Since API 1.56.",
       "oneOf": [
         {
           "type": "object",
@@ -3534,7 +3554,7 @@
       ]
     },
     "HoldingState": {
-      "description": "The holding of a character while playing. Running works are snapshots of their terms. Since API 1.55.",
+      "description": "The holding of a character while playing. Running works are snapshots of their terms. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -3568,14 +3588,14 @@
       }
     },
     "HeldSize": {
-      "description": "A size with the name it had when it was built. Since API 1.55.",
+      "description": "A size with the name it had when it was built. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "name"],
       "properties": { "id": { "$ref": "#/$defs/Slug" }, "name": { "$ref": "#/$defs/LocalizedText" } }
     },
     "HeldFacility": {
-      "description": "A facility of a holding. It is not usable yet while the work on its own size runs. Since API 1.55.",
+      "description": "A facility of a holding. It is not usable yet while the work on its own size runs. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "required": ["entry", "size"],
@@ -3609,7 +3629,7 @@
       }
     },
     "HoldingTurn": {
-      "description": "What happened in one turn. Since API 1.55.",
+      "description": "What happened in one turn. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "required": ["days"],
@@ -3639,7 +3659,7 @@
       }
     },
     "TurnOrder": {
-      "description": "An order in one turn. Without results it is not done yet. Since API 1.55.",
+      "description": "An order in one turn. Without results it is not done yet. Since API 1.56.",
       "type": "object",
       "additionalProperties": false,
       "required": ["facility", "entry", "name", "left"],
@@ -3658,7 +3678,7 @@
       }
     },
     "TurnResult": {
-      "description": "What an order or an event gave, already rolled. Since API 1.55.",
+      "description": "What an order or an event gave, already rolled. Since API 1.56.",
       "oneOf": [
         {
           "type": "object",

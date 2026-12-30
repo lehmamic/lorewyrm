@@ -10,6 +10,7 @@ export * from './helpers.ts';
 export * from './holding.ts';
 export * from './icon-path.ts';
 export * from './note-limits.ts';
+export * from './offered-entries.ts';
 export * from './pack-references.ts';
 export * from './prerequisites.ts';
 export * from './rarity.ts';

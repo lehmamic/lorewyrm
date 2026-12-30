@@ -521,5 +521,39 @@
         }
       ]
     }
+  },
+  {
+    "name": "offered tongues without a demand stay free",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "tongues",
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 1,
+        "values": {
+          "reach": 1
+        },
+        "choices": {
+          "reed-ferry:crew:pole#tongues": {
+            "entries": ["reed-ferry:tongue:reed-signs"]
+          }
+        },
+        "entries": [
+          {
+            "id": "reed-ferry:crew:pole"
+          }
+        ]
+      },
+      "ruleOptions": {
+        "rare-tongues": false,
+        "river-lore": true
+      },
+      "offered": {
+        "reed-ferry:crew:pole#tongues": ["reed-ferry:tongue:marsh-cant", "reed-ferry:tongue:reed-signs"]
+      }
+    },
+    "expected": []
   }
 ]

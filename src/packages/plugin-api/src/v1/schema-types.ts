@@ -512,7 +512,7 @@ export type InventoryItem =
       note?: string;
     };
 /**
- * One thing an order gives: a text, an entry for the inventory or money for the purse. Since API 1.55.
+ * One thing an order gives: a text, an entry for the inventory or money for the purse. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HoldingYield".
@@ -537,7 +537,7 @@ export type HoldingYield =
       currency: string;
     };
 /**
- * What an order or an event gave, already rolled. Since API 1.55.
+ * What an order or an event gave, already rolled. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "TurnResult".
@@ -720,6 +720,10 @@ export interface PluginManifest {
   license: string;
   authors?: string[];
   homepage?: string;
+  /**
+   * The plugin gets the ids of the entries that a choice offers, in StepRequest.offered. Since API 1.55.
+   */
+  offeredEntries?: boolean;
 }
 /**
  * Text per locale. English is required, it is the fallback.
@@ -2063,7 +2067,7 @@ export interface CraftingCurrency {
   value: number;
 }
 /**
- * Lets characters own a holding with facilities that take orders turn by turn. The plugin names it. Without it the app shows nothing about holdings. Since API 1.55.
+ * Lets characters own a holding with facilities that take orders turn by turn. The plugin names it. Without it the app shows nothing about holdings. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "Holding".
@@ -2529,7 +2533,7 @@ export interface CraftingPrice {
   currency: ValueKey;
 }
 /**
- * The holding of a character while playing. Running works are snapshots of their terms. Since API 1.55.
+ * The holding of a character while playing. Running works are snapshots of their terms. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HoldingState".
@@ -2559,7 +2563,7 @@ export interface HoldingState {
   };
 }
 /**
- * A facility of a holding. It is not usable yet while the work on its own size runs. Since API 1.55.
+ * A facility of a holding. It is not usable yet while the work on its own size runs. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HeldFacility".
@@ -2590,7 +2594,7 @@ export interface HeldFacility {
   };
 }
 /**
- * A size with the name it had when it was built. Since API 1.55.
+ * A size with the name it had when it was built. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HeldSize".
@@ -2600,7 +2604,7 @@ export interface HeldSize {
   name: LocalizedText;
 }
 /**
- * What happened in one turn. Since API 1.55.
+ * What happened in one turn. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HoldingTurn".
@@ -2629,7 +2633,7 @@ export interface HoldingTurn {
   };
 }
 /**
- * An order in one turn. Without results it is not done yet. Since API 1.55.
+ * An order in one turn. Without results it is not done yet. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "TurnOrder".
@@ -3106,6 +3110,7 @@ export interface StepRequest {
     [k: string]: boolean;
   };
   kept?: KeptChoices;
+  offered?: OfferedEntries;
 }
 /**
  * Only for a character that was finished before. Since API 1.21.
@@ -3115,6 +3120,15 @@ export interface KeptChoices {
     [k: string]: ChoiceSelection;
   };
   entries: EntryId[];
+}
+/**
+ * The ids of the entries that each pick with from offers, sorted, without those of closed books, by the key of the choice. Only for a plugin whose manifest sets offeredEntries. Since API 1.55.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "OfferedEntries".
+ */
+export interface OfferedEntries {
+  [k: string]: EntryId[];
 }
 /**
  * What a step offers. Without entries or choices the host offers what the workflow and the entries declare.
@@ -3638,7 +3652,7 @@ export interface CraftingHelpers {
   note?: string;
 }
 /**
- * Asks what the holding of a character may have. Since API 1.55.
+ * Asks what the holding of a character may have. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HoldingRequest".
@@ -3659,7 +3673,7 @@ export interface HoldingRequest {
   rules: EntryId[];
 }
 /**
- * Without a holding the character may not have one. Since API 1.55.
+ * Without a holding the character may not have one. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HoldingAnswer".
@@ -3668,7 +3682,7 @@ export interface HoldingAnswer {
   holding?: HoldingTerms;
 }
 /**
- * What the holding of one character may have. Since API 1.55.
+ * What the holding of one character may have. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HoldingTerms".
@@ -3702,7 +3716,7 @@ export interface HoldingTerms {
   note?: string;
 }
 /**
- * The most facilities of one group. Since API 1.55.
+ * The most facilities of one group. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "HoldingLimit".
@@ -3716,7 +3730,7 @@ export interface HoldingLimit {
   max: number;
 }
 /**
- * What one facility needs, costs and does. Since API 1.55.
+ * What one facility needs, costs and does. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "FacilityTerms".
@@ -3749,7 +3763,7 @@ export interface FacilityTerms {
   orders?: FacilityOrder[];
 }
 /**
- * One size of a facility and what it takes to build it. Since API 1.55.
+ * One size of a facility and what it takes to build it. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "FacilitySize".
@@ -3768,7 +3782,7 @@ export interface FacilitySize {
   };
 }
 /**
- * Something a facility does when it is told to. Since API 1.55.
+ * Something a facility does when it is told to. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "FacilityOrder".

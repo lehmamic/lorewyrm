@@ -35,7 +35,8 @@ public sealed class InstalledRuleSystems
             id,
             NameIn(id, LocalizedText.Fallback),
             ActiveOf(id) is null ? known?.Status ?? RuleSystemStatus.Planned : RuleSystemStatus.Active,
-            known?.OfficialSettings ?? []);
+            known?.OfficialSettings ?? [],
+            ActiveOf(id)?.Manifest.MaxStartLevel ?? 1);
     }
 
     public bool AcceptsContent(RuleSystemId id) => RuleSystemCatalog.Find(id) is not null || _plugins.Contains(id);

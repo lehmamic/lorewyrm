@@ -9,6 +9,7 @@ import {
   packReferenceErrors,
   type PluginManifest,
   rollTableErrors,
+  startLevelErrors,
 } from '@lorewyrm/plugin-api';
 import { hasDynamicImport } from '@lorewyrm/plugin-api/host';
 import { themeContrastErrors } from '@lorewyrm/plugin-api/theme';
@@ -138,7 +139,11 @@ export async function buildPlugin(
   const pack = readPluginPack(directory);
   requireValid('PluginPack', pack, `${name}/pack.json`);
   const { entries, theme } = pack;
-  const problems = [...packReferenceErrors(pack), ...themeContrastErrors(theme ?? {})];
+  const problems = [
+    ...packReferenceErrors(pack),
+    ...startLevelErrors(manifest, pack),
+    ...themeContrastErrors(theme ?? {}),
+  ];
   if (problems.length > 0) {
     throw new Error(`${name}/pack.json:\n  ${problems.join('\n  ')}`);
   }

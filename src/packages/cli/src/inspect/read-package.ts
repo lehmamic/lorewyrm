@@ -10,6 +10,7 @@ import {
   packReferenceErrors,
   type PluginManifest,
   type PluginPack,
+  startLevelErrors,
 } from '@lorewyrm/plugin-api';
 
 import { contentPackProblems } from '../pack/content-pack-problems.ts';
@@ -133,7 +134,11 @@ function readPluginData(directory: string, name: string, source: PluginPack): In
   const packErrors = schemaErrors('PluginPack', { ...source, entries: [] });
   // Why: the rest of a pack that does not match the schema cannot be shown, its entries can.
   const pack = packErrors.length > 0 ? { entries } : { ...source, entries };
-  problems.push(...[...packErrors, ...packReferenceErrors(pack)].map((message) => ({ message })));
+  problems.push(
+    ...[...packErrors, ...packReferenceErrors(pack), ...startLevelErrors(manifest, pack)].map((message) => ({
+      message,
+    })),
+  );
   problems.push(...entryIdProblems(entries, manifest.id));
 
   const goldenFile = join(directory, 'golden.json');

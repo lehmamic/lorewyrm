@@ -17,8 +17,16 @@ export const ruleSystemsFixture = [
     name: 'D&D 2024',
     status: 'ACTIVE',
     officialSettings: ['Forgotten Realms', 'Eberron'],
+    maxStartLevel: 1,
   },
-  { __typename: 'RuleSystem', id: 'mausritter', name: 'Mausritter', status: 'PLANNED', officialSettings: [] },
+  {
+    __typename: 'RuleSystem',
+    id: 'mausritter',
+    name: 'Mausritter',
+    status: 'PLANNED',
+    officialSettings: [],
+    maxStartLevel: 1,
+  },
 ];
 
 export function memberFixture(overrides: Partial<Record<string, unknown>> = {}) {
@@ -453,6 +461,7 @@ export function workflowDraftFixture(overrides: Partial<Record<string, unknown>>
     workflowId: 'create',
     stepId: 'class',
     kept: null as string | null,
+    previousLevel: null as string | null,
     state: JSON.stringify({ systemId: 'dnd-2024', level: 1, values: {}, choices: {}, entries: [] }),
     ...overrides,
   };

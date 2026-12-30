@@ -9,14 +9,16 @@ type Leaving = {
   flush: () => Promise<boolean>;
   isComplete: () => Promise<boolean>;
   complete: () => Promise<unknown>;
+  returnToPreviousLevel: (() => Promise<unknown>) | undefined;
 };
 
-export function useLeaveWorkflow({ flush, isComplete, complete }: Leaving) {
+export function useLeaveWorkflow({ flush, isComplete, complete, returnToPreviousLevel }: Leaving) {
   const { t } = useLingui();
   const messageOf = useErrorMessage();
   const [problem, setProblem] = useState<Problem | null>(null);
   const [isFinishing, setIsFinishing] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
+  const [isReturning, setIsReturning] = useState(false);
   const isLeaving = useRef(false);
   const unsaved = t`The last changes are not saved yet. Try again.`;
   const notFinished = (description: string) => setProblem({ title: t`This could not be finished`, description });
@@ -46,6 +48,28 @@ export function useLeaveWorkflow({ flush, isComplete, complete }: Leaving) {
     }
   };
 
+  const goBackALevel = async () => {
+    if (isLeaving.current) {
+      return;
+    }
+    isLeaving.current = true;
+    setIsReturning(true);
+    setProblem(null);
+    const title = t`Could not go back`;
+    try {
+      if (await flush()) {
+        await returnToPreviousLevel?.();
+      } else {
+        setProblem({ title, description: unsaved });
+      }
+    } catch (error) {
+      setProblem({ title, description: messageOf(error, { kept: t`Your draft is kept.` }) });
+    } finally {
+      isLeaving.current = false;
+      setIsReturning(false);
+    }
+  };
+
   const close = async (leave: () => void) => {
     if (isLeaving.current) {
       return;
@@ -64,5 +88,5 @@ export function useLeaveWorkflow({ flush, isComplete, complete }: Leaving) {
 
   const forget = () => setProblem(null);
 
-  return { problem, forget, finish, close, isFinishing, isClosing };
+  return { problem, forget, finish, goBackALevel, close, isFinishing, isReturning, isClosing };
 }

@@ -17,5 +17,6 @@ export * from './rarity.ts';
 export * from './replaced-ids.ts';
 export * from './roll-table.ts';
 export * from './shop.ts';
+export * from './start-level.ts';
 export * from './statblock-choices.ts';
 export * from './v1/index.ts';

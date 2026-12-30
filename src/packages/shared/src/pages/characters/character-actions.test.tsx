@@ -723,6 +723,7 @@ describe('Changing a choice', () => {
           stepId: 'review',
           state: JSON.stringify(warden),
           kept: null,
+          previousLevel: null,
         },
       },
     ],

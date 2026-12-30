@@ -20,7 +20,7 @@ it('sends the version it was opened with after a refresh brought a newer one', a
   const { result, rerender } = renderHook(
     ({ stateVersion }) =>
       useWorkflowDraft(
-        useServerWorkflowSaving('character-1', stateVersion, 'en'),
+        useServerWorkflowSaving('character-1', stateVersion, 'en', 1),
         { stepId: 'class', name: '', character, startValues: {} },
         'class',
         find,

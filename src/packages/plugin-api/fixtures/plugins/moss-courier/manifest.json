@@ -1,0 +1,9 @@
+{
+  "id": "moss-courier",
+  "version": "0.1.0",
+  "api": "1.57",
+  "name": { "en": "Moss Courier (fixture)", "de": "Moosbotin (Fixture)" },
+  "languages": ["en", "de"],
+  "license": "proprietary",
+  "maxStartLevel": 5
+}

@@ -85,6 +85,15 @@ internal sealed class MigrationScenario
         return character;
     }
 
+    public Character Creating(Func<int, string> stateOf)
+    {
+        var character = Character.Start(
+            null, User, RuleSystemCatalog.DnD2024, "create", "class", stateOf(1), Former, WorldFactory.CreatedAt);
+        character.SaveDraft("class", stateOf(1), "Mira", WorldFactory.CreatedAt);
+        Context.Characters.AddAsync(character, Token);
+        return character;
+    }
+
     public Statblock Statblock(string name = "Guard", string data = """{"ac":14}""", PluginVersion? version = null)
     {
         var statblock = Domain.Statblocks.Statblock.Create(

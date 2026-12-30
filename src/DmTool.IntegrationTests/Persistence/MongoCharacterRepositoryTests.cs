@@ -46,6 +46,24 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
     }
 
     [Fact]
+    public async Task StoresTheOtherLevelsOfACreation()
+    {
+        var repository = await CreateAsync();
+        var character = Start(CampaignId.New());
+        character.SaveDraft("review", """{"level":1}""", "Mira", Now);
+        character.ContinueCreation("level-up", "training", """{"level":2}""", Now);
+        character.ContinueCreation("level-up", "training", """{"level":3}""", Now);
+        character.ReturnToPreviousLevel(Now);
+        await repository.AddAsync(character, Token);
+
+        var resumed = (await repository.FindByIdAsync(character.Id, Token))!;
+
+        Assert.Equal(character.Draft, resumed.Draft);
+        Assert.Single(resumed.Draft!.CreationLevels.Passed);
+        Assert.Single(resumed.Draft.CreationLevels.Waiting);
+    }
+
+    [Fact]
     public async Task StoresAliasesAndLoadsDocumentsWithoutThem()
     {
         var database = mongo.NewDatabase();

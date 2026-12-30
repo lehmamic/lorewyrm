@@ -724,6 +724,10 @@ export interface PluginManifest {
    * The plugin gets the ids of the entries that a choice offers, in StepRequest.offered. Since API 1.55.
    */
   offeredEntries?: boolean;
+  /**
+   * Up to this level the app creates a character: it goes through the workflow of the kind create and then through one of the kind advance per level. Without it the creation has no level-ups. Since API 1.57.
+   */
+  maxStartLevel?: number;
 }
 /**
  * Text per locale. English is required, it is the fallback.
@@ -2387,6 +2391,10 @@ export interface FacetDefinition {
 export interface CharacterDraft {
   systemId: Slug;
   level?: number;
+  /**
+   * The level the character is created up to, from the first draft on and kept for good. Only for a plugin with maxStartLevel, and only above 1. Since API 1.57.
+   */
+  startLevel?: number;
   values: {
     [k: string]: number;
   };
@@ -2900,7 +2908,7 @@ export interface ContentPackManifest {
    */
   facets?: FacetDefinition[];
   /**
-   * Names for values and uses that the plugin does not name, such as a resource only this pack knows. The name of the plugin wins. Since API 1.57.
+   * Names for values and uses that the plugin does not name, such as a resource only this pack knows. The name of the plugin wins. Since API 1.58.
    */
   values?: {
     [k: string]: PackValueDefinition;
@@ -2934,7 +2942,7 @@ export interface ContentSource {
   cover?: string;
 }
 /**
- * The name a content pack gives a value. Limits, default and entry stay with the plugin. Since API 1.57.
+ * The name a content pack gives a value. Limits, default and entry stay with the plugin. Since API 1.58.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "PackValueDefinition".
@@ -3128,7 +3136,7 @@ export interface StepRequest {
   offered?: OfferedEntries;
 }
 /**
- * Only for a character that was finished before. Since API 1.21.
+ * What the character had when the open workflow began. Not in the first workflow of a creation. Since API 1.21.
  */
 export interface KeptChoices {
   choices: {

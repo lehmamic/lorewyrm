@@ -31,7 +31,7 @@ These parts of `pack.json` are optional:
   app draws a cover with the name of the book. This needs plugin API 1.47.
 - `manifest.facets`: labels for filter values that the plugin does not name. A key that the plugin does not declare as a filter works only for the
   entries of this pack.
-- `manifest.values`: [names for values and uses](#name-values-and-uses) that the plugin does not name. This needs plugin API 1.57.
+- `manifest.values`: [names for values and uses](#name-values-and-uses) that the plugin does not name. This needs plugin API 1.58.
 - `books`: the text of a source, as chapters with sections in GitHub Markdown without HTML.
 - `entries`: leave them out for a pack that is only a book.
 
@@ -69,7 +69,7 @@ ones the plugin gets from your entries. Name them in the manifest, like the plug
 - A name of the plugin wins, so a pack cannot rename a value of the plugin.
 - When several packs name a key, an active pack wins over a retired one, then the first by id.
 
-This needs plugin API 1.57.
+This needs plugin API 1.58.
 
 ### Short descriptions
 

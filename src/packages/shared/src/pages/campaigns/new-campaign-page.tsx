@@ -73,6 +73,7 @@ function NewCampaignWizard() {
           name
           status
           officialSettings
+          maxStartLevel
         }
       }
     `,

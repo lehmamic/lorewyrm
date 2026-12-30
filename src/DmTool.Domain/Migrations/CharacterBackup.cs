@@ -27,9 +27,7 @@ public sealed record CharacterBackup(
         this with
         {
             State = State is { } state ? map("state", EntryReferenceForm.Json, state, Character.StateMaxLength) : null,
-            Draft = Draft is { } draft
-                ? draft with { State = map("draft", EntryReferenceForm.Json, draft.State, Character.StateMaxLength) }
-                : null,
+            Draft = Draft?.MapStates(state => map("draft", EntryReferenceForm.Json, state, Character.StateMaxLength)),
             Play = Play is { } play ? map("play", EntryReferenceForm.Json, play, Character.PlayMaxLength) : null,
             Calculation = Calculation?.WithEntryReferences(map),
             Additions = Additions is { } additions

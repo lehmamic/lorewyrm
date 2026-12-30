@@ -168,6 +168,50 @@
     "skill": "chronist"
   },
   {
+    "query": "übersetz den artikel über port ember ins englische",
+    "skill": "uebersetzer"
+  },
+  {
+    "query": "Eine Mitspielerin kann kein Deutsch. Kannst du die ganze Welt für sie auf Englisch machen?",
+    "skill": "uebersetzer"
+  },
+  {
+    "query": "Welche Artikel gibt es noch nicht auf Englisch?",
+    "skill": "uebersetzer"
+  },
+  {
+    "query": "Stimmt die englische Fassung vom Laternenorden noch mit der deutschen überein?",
+    "skill": "uebersetzer"
+  },
+  {
+    "query": "translate Jorun Haake into English, including his secret",
+    "skill": "uebersetzer"
+  },
+  {
+    "query": "I wrote the Mira Voss article in English by now, can you do the German one?",
+    "skill": "uebersetzer"
+  },
+  {
+    "query": "the German version of the Ember Pier sounds like Google Translate, fix it against the English one",
+    "skill": "uebersetzer"
+  },
+  {
+    "query": "Gib mir den Bericht vom letzten Abend auf Englisch, ein Gast will nachlesen",
+    "skill": "uebersetzer"
+  },
+  {
+    "query": "bring my plot and its scenes into English for a guest GM",
+    "skill": "uebersetzer"
+  },
+  {
+    "query": "Lies mal den Artikel über Mira Voss Korrektur, die Sätze holpern",
+    "skill": "lektor"
+  },
+  {
+    "query": "write an English wiki article about the lighthouse keepers, there is none yet",
+    "skill": "autor"
+  },
+  {
     "query": "Lass uns brainstormen: Ich will irgendwann eine neue Kampagne leiten, weiss aber noch gar nicht, worum es gehen soll und welches System passt",
     "skill": "brainstorming"
   },

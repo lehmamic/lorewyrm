@@ -31,7 +31,7 @@ public sealed class ArticleTools(IMediator mediator)
     private const string ScopeHint = "Pass exactly one of worldId (the world wiki) or campaignId (the campaign's own articles).";
 
     [McpServerTool(Name = "list_articles", ReadOnly = true)]
-    [Description("Lists the articles of a world wiki or of a campaign, without their content. Players of a campaign and readers of a world get only the published ones. For plots and scenes, game masters also get isPlayed and playedAt. Names and short descriptions are in the user's language, searchTexts holds those of the other languages. " + ScopeHint)]
+    [Description("Lists the articles of a world wiki or of a campaign, without their content. Players of a campaign and readers of a world get only the published ones. For plots and scenes, game masters also get isPlayed and playedAt. Names and short descriptions are in the user's language, searchTexts holds those of the other languages, languages says in which ones an article has its texts. " + ScopeHint)]
     public async Task<IReadOnlyList<ArticleSummaryResponse>> ListArticles(
         [Description("The id of the world (a UUID).")] Guid? worldId = null,
         [Description("The id of the campaign (a UUID).")] Guid? campaignId = null,

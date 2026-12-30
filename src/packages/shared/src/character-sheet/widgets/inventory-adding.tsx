@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, memo, useCallback, useEffect, useRef, useState } from 'react';
 
 import { Button, ButtonVariant, Combobox, Input, Spinner } from '@lorewyrm/design-system';
 
@@ -11,7 +11,18 @@ import type { WidgetProps } from './widget-props';
 
 type AddEquipmentProps = Pick<WidgetProps, 'field' | 'pack' | 'localize'> & { onAdd: (entryId: string) => void };
 
-export function AddEquipment({ field, pack, localize, onAdd }: AddEquipmentProps) {
+export function AddEquipment({ onAdd, ...props }: AddEquipmentProps) {
+  const newest = useRef(onAdd);
+  useEffect(() => {
+    newest.current = onAdd;
+  }, [onAdd]);
+  const add = useCallback((entryId: string) => newest.current(entryId), []);
+
+  return <EquipmentField {...props} onAdd={add} />;
+}
+
+// Why: the sheet renders often, and the open field lists more than a thousand items.
+const EquipmentField = memo(function EquipmentField({ field, pack, localize, onAdd }: AddEquipmentProps) {
   const { t } = useLingui();
   const isFrozen = Boolean(useSheetPlay()?.isFrozen);
   const [wasOpened, setWasOpened] = useState(false);
@@ -33,7 +44,7 @@ export function AddEquipment({ field, pack, localize, onAdd }: AddEquipmentProps
       emptyText={offered.status === OfferStatus.Loading ? <Spinner label={t`Loading`} /> : t`No item found`}
     />
   );
-}
+});
 
 export function AddOwnItem({ onAdd }: { onAdd: (name: string) => void }) {
   const { t } = useLingui();

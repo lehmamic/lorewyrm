@@ -159,6 +159,34 @@
         "choices": { "level-up@1#path": { "entries": ["lantern-guild:path:warden"] } },
         "entries": ["lantern-guild:path:warden", "lantern-guild:path:seer"]
       }
+    },
+    {
+      "name": "a further pick of the same entry in one selection keeps its number on the owned entry",
+      "workflow": { "id": "level-up", "kind": "advance", "steps": [{ "id": "gifts", "kind": "choices" }] },
+      "finished": {
+        "systemId": "lantern-guild",
+        "level": 1,
+        "values": {},
+        "choices": {
+          "level-up#gift": { "entries": ["lantern-guild:boon:spark", "lantern-guild:boon:spark"] },
+          "lantern-guild:boon:spark#aim@2": { "options": ["low"] }
+        },
+        "entries": []
+      },
+      "started": {
+        "systemId": "lantern-guild",
+        "level": 2,
+        "values": {},
+        "choices": {
+          "lantern-guild:boon:spark#aim@2": { "options": ["low"] },
+          "level-up@1#gift": { "entries": ["lantern-guild:boon:spark", "lantern-guild:boon:spark"] }
+        },
+        "entries": [{ "id": "lantern-guild:boon:spark" }, { "id": "lantern-guild:boon:spark", "pick": 2 }]
+      },
+      "kept": {
+        "choices": { "lantern-guild:boon:spark#aim@2": { "options": ["low"] } },
+        "entries": ["lantern-guild:boon:spark", "lantern-guild:boon:spark"]
+      }
     }
   ]
 }

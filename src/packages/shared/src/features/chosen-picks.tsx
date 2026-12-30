@@ -44,8 +44,8 @@ export function ChosenPicks({
       {!hidesPicks && isEmpty && (emptyMark || <PickText>{t`Nothing chosen`}</PickText>)}
       {!hidesPicks && !isEmpty && (
         <PickList aria-label={name}>
-          {options.map(({ id, label, summary, description }) => (
-            <PickItem key={id}>
+          {options.map(({ id, label, summary, description }, index) => (
+            <PickItem key={`${index} ${id}`}>
               <span>{label}</span>
               {summary ? (
                 <PickDetail>
@@ -64,8 +64,8 @@ export function ChosenPicks({
               )}
             </PickItem>
           ))}
-          {entries.map(({ id, key, name: entryName, marks, description }) => (
-            <PickItem key={`${key} ${id}`}>
+          {entries.map(({ id, key, name: entryName, marks, description }, index) => (
+            <PickItem key={`${key} ${index} ${id}`}>
               <EntryName entryId={id}>{entryName}</EntryName>
               {marks}
               {description && (

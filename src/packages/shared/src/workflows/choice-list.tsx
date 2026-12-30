@@ -39,6 +39,8 @@ export function ChoiceList({ choices, offered = [], states, issues, dispatch, ..
           open={open}
           state={states?.[key]}
           error={choiceError(issues, key)}
+          offered={offered}
+          states={states}
           bonuses={tileBonuses(open, states, issues)}
           dispatch={dispatch}
           {...context}

@@ -1,0 +1,8 @@
+{
+  "id": "charm-loom",
+  "version": "0.1.0",
+  "api": "1.61",
+  "name": { "en": "Charm Loom (fixture)", "de": "Zauberwebstuhl (Fixture)" },
+  "languages": ["en", "de"],
+  "license": "proprietary"
+}

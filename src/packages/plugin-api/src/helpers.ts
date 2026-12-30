@@ -4,8 +4,26 @@ export function pluginKey(manifest: Pick<PluginManifest, 'id' | 'version'>): str
   return `${manifest.id}@${manifest.version}`;
 }
 
-export function choiceKey(entryId: string, choiceId: string): string {
-  return `${entryId}#${choiceId}`;
+export function choiceKey(entryId: string, choiceId: string, pick = 1): string {
+  return pickKey(`${entryId}#${choiceId}`, pick);
+}
+
+export function pickKey(base: string, pick: number): string {
+  return pick > 1 ? `${base}@${pick}` : base;
+}
+
+// What the first pick brings has the number of the pick around it.
+export function pickWithin(around: number, pick: number): number {
+  return pick === 1 ? around : pick;
+}
+
+export function splitPickKey(key: string): { base: string; pick: number } {
+  const [, base = key, pick = '1'] = /^(.+#[^@]+)@([0-9]+)$/.exec(key) ?? [];
+  return { base, pick: Number(pick) };
+}
+
+export function numberedPicks(ids: readonly string[]): { id: string; pick: number }[] {
+  return ids.map((id, index) => ({ id, pick: ids.slice(0, index).filter((other) => other === id).length + 1 }));
 }
 
 export function countRange(count: Count): { min: number; max: number } {

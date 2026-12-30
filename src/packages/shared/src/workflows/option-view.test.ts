@@ -151,3 +151,21 @@ describe('optionView with kept picks', () => {
     expect(locked('heron', { state: strict, picked: [], kept: ['heron'] }).lockedReason).toBe('Never.');
   });
 });
+
+describe('optionView of an option that can be picked again', () => {
+  const again: ChoiceState = {
+    options: { axe: { repeatable: true, confirm: { title: 'Sure?' } } },
+    limits: [{ options: ['axe'], max: 2, reason: 'Two axes at most.' }],
+  };
+  const furtherOf = (id: string, picked: string[]) => optionView({ id }, { state: again, picked }).further;
+
+  it('offers a further pick once it is picked, up to its limit', () => {
+    expect(furtherOf('axe', [])).toBeUndefined();
+    expect(furtherOf('axe', ['axe'])).toEqual({ confirm: { title: 'Sure?' } });
+    expect(furtherOf('axe', ['axe', 'axe'])).toBeUndefined();
+  });
+
+  it('offers none that the plugin does not name', () => {
+    expect(furtherOf('bow', ['bow'])).toBeUndefined();
+  });
+});

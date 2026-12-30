@@ -12,6 +12,7 @@ import {
   type PluginPack,
 } from '@lorewyrm/plugin-api';
 
+import { leftOf } from '../../features/pick-counts';
 import { joinedConfirm } from '../option-view';
 import { suggestionAction, suggestionApplies } from '../suggestion';
 import { useEntryName } from '../use-entry-name';
@@ -40,7 +41,7 @@ function confirmOf(items: readonly Suggested[]) {
 }
 
 function keepsTo(limit: NewPicksLimit | undefined, suggested: ChoiceSelection): boolean {
-  return !limit || pickedIds(suggested).filter((id) => !limit.former.includes(id)).length <= limit.max;
+  return !limit || leftOf(pickedIds(suggested), limit.former).length <= limit.max;
 }
 
 type SuggestionButtonProps = {

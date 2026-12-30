@@ -1,16 +1,19 @@
 import {
   type CharacterDraft,
   type Choice,
-  choiceKey,
   type ChoiceOption,
   type ChoiceSelection,
   countRange,
+  numberedPicks,
+  pickWithin,
   type SheetRest,
+  splitPickKey,
+  type StepOptions,
   sum,
   type TracedEntry,
 } from '@lorewyrm/plugin-api';
 
-import { nestedChoiceKeys } from '../workflows/nested-choice-keys';
+import { choicesOfPick, droppedChoiceKeys, nestedChoiceKeys } from '../workflows/nested-choice-keys';
 import {
   amountOf,
   type ChosenList,
@@ -20,14 +23,14 @@ import {
   sharersOf,
 } from './chosen-lists';
 import type { OfferedChoice } from './offered-choices';
+import { comparable, countOf, leftOf, missingAnswer, picksOf } from './pick-counts';
+import { type PickPlace, placeOfPick } from './repeated-picks';
 
 type Choices = CharacterDraft['choices'];
 
 export type SelectionChange = { key: string; selection: ChoiceSelection | null };
 
-export function picksOf(selection: ChoiceSelection | undefined): string[] {
-  return selection?.options ?? selection?.entries ?? [];
-}
+export { picksOf };
 
 export function joinedPicks(members: readonly PickMember[], choices: Choices): string[] {
   return members.flatMap(({ key }) => picksOf(choices[key]));
@@ -74,17 +77,19 @@ export function splitPicks(
   former: Choices,
   picked: readonly string[],
 ): SelectionChange[] {
-  const places = members.map(({ key, choice }) => ({
-    key,
-    choice,
-    ...countRange(choice.count),
-    picks: picksOf(current[key]).filter((id) => picked.includes(id)),
-  }));
-  const isPlaced = (id: string) => places.some(({ picks }) => picks.includes(id));
-  for (const id of picked.filter((candidate) => !isPlaced(candidate))) {
+  let unplaced = picked;
+  const places = members.map(({ key, choice }) => {
+    const before = picksOf(current[key]);
+    const picks = leftOf(before, leftOf(before, unplaced));
+    unplaced = leftOf(unplaced, picks);
+    return { key, choice, ...countRange(choice.count), picks };
+  });
+  for (const id of unplaced) {
     const hasRoom = (place: (typeof places)[number]) => place.picks.length < place.max;
     const place =
-      places.find((candidate) => hasRoom(candidate) && picksOf(former[candidate.key]).includes(id)) ??
+      places.find(
+        (candidate) => hasRoom(candidate) && countOf(picksOf(former[candidate.key]), id) > countOf(candidate.picks, id),
+      ) ??
       places.find((candidate) => candidate.picks.length < candidate.min) ??
       places.find(hasRoom) ??
       places.at(-1)!;
@@ -103,31 +108,53 @@ export type Choose = {
   values?: Record<string, number | null>;
   drops?: readonly string[];
   resets?: readonly string[];
+  // The place of the pick that goes, counted over all lists of the field.
+  removed?: { index: number; choice: PickDefinition };
+  // Of every choice, they name the choices that the plugin makes up for a pick.
+  states?: StepOptions['states'];
 };
 
 export function splitChoose(
   action: Choose,
   members: readonly PickMember[],
-  current: Choices,
+  before: Choices,
   former: Choices,
 ): Choose[] {
-  const split = splitPicks(members, current, former, picksOf(action.selection ?? undefined));
-  const nestedKeys = (isOpen: (optionId: string, index: number) => boolean) =>
-    members.flatMap(({ key, choice }, index) =>
-      nestedChoiceKeys(
-        key,
-        (choice.options ?? []).filter(({ id }) => isOpen(id, index)),
-        [],
-      ),
+  const removed =
+    action.removed &&
+    placeOfPick(
+      members.map(({ key }) => key),
+      before,
+      action.removed.index,
     );
-  const kept = nestedKeys((id, index) => picksOf(split[index]!.selection ?? undefined).includes(id));
-  const drops = nestedKeys(() => true).filter((key) => !kept.includes(key));
+  const current = removed ? withoutPick(before, removed) : before;
+  const split = splitPicks(members, current, former, picksOf(action.selection ?? undefined));
+  const kept = members.flatMap(({ key, choice }, index) =>
+    nestedChoiceKeys(key, choice.options ?? [], picksOf(split[index]!.selection ?? undefined)),
+  );
+  const drops = members
+    .flatMap(({ key, choice }) => droppedChoiceKeys(key, choice.options ?? [], picksOf(before[key]), []))
+    .filter((key) => !kept.includes(key));
   return split.map(({ key, selection }, index) => ({
     type: 'choose',
     key,
     selection,
     ...(index === 0 && { drops, resets: action.resets }),
   }));
+}
+
+// The pick stands at the last place of its option, see withPickLast.
+function withoutPick(choices: Choices, { key, id }: PickPlace): Choices {
+  const without = (ids: readonly string[]) => ids.filter((_, index) => index !== ids.lastIndexOf(id));
+  const { options, entries, ...selection } = choices[key]!;
+  return {
+    ...choices,
+    [key]: {
+      ...selection,
+      ...(options && { options: without(options) }),
+      ...(entries && { entries: without(entries) }),
+    },
+  };
 }
 
 function ownedKeys(entryId: string, keys: readonly string[]): string[] {
@@ -175,17 +202,24 @@ export function followUpsOf(
   const formerPicks = joinedPicks(members, former.choices);
   const formerEntries = new Set(former.traced.map(currentId));
   const found: FollowUp[] = [];
-  const openedKeys = ({ key, choice }: OfferedChoice, pick: string) => {
-    const owner = ownerOf(key);
-    const nested = (optionOf(choice, pick)?.grants ?? []).flatMap((grant) =>
-      grant.type === 'choice' ? [choiceKey(owner, grant.choice.id)] : [],
-    );
-    const entries = entriesOfPick(choice, pick, draft.traced).filter((id) => !formerEntries.has(id));
-    return [...nested, ...entries.flatMap((id) => ownedKeys(id, keys))];
+  const openedKeys = ({ key, choice }: OfferedChoice, id: string, pick: number) => {
+    const option = optionOf(choice, id);
+    const nested = option ? choicesOfPick(key, option, pick).map((one) => one.key) : [];
+    const number = pickWithin(splitPickKey(key).pick, pick);
+    const isOfPick = (candidate: string) => splitPickKey(candidate).pick === number;
+    // The entry of a further pick is known, only the choices with its number are new
+    const entries = entriesOfPick(choice, id, draft.traced).filter((one) => pick > 1 || !formerEntries.has(one));
+    return [...nested, ...entries.flatMap((one) => ownedKeys(one, keys).filter((own) => pick === 1 || isOfPick(own)))];
   };
   const open = (opener: OfferedChoice, before: readonly string[]) => {
-    for (const pick of picksOf(draft.choices[opener.key]).filter((id) => !before.includes(id))) {
-      for (const key of openedKeys(opener, pick)) {
+    let known = before;
+    const added = numberedPicks(picksOf(draft.choices[opener.key])).filter(({ id }) => {
+      const isKnown = known.includes(id);
+      known = leftOf(known, [id]);
+      return !isKnown;
+    });
+    for (const { id: pick, pick: number } of added) {
+      for (const key of openedKeys(opener, pick, number)) {
         const next = offered.find((candidate) => candidate.key === key);
         if (next && !seen.has(key)) {
           seen.add(key);
@@ -224,8 +258,7 @@ export type NewPicksBudget = { max: number; left: number; sharers: readonly Show
 
 // Counted per field: an entry that moves to another field is a new pick there.
 function countNewPicks({ members }: ShownList, choices: Choices, former: Choices): number {
-  const known = joinedPicks(members, former);
-  return joinedPicks(members, choices).filter((id) => !known.includes(id)).length;
+  return leftOf(joinedPicks(members, choices), joinedPicks(members, former)).length;
 }
 
 export function newPicksBudget(
@@ -259,10 +292,17 @@ export function restoredFollowUps(
   const formerPicks = joinedPicks(members, former);
   const next = { ...choices };
   for (const { key, choice } of members) {
-    const again = picksOf(choices[key]).filter((id) => formerPicks.includes(id) && !picksBefore.includes(id));
-    const options = again.flatMap((id) => optionOf(choice, id) ?? []);
-    for (const nested of nestedChoiceKeys(key, options, [])) {
-      const answer = next[nested] ?? former[nested];
+    const isAgain = (id: string) => countOf(formerPicks, id) > countOf(picksBefore, id);
+    const again = numberedPicks(picksOf(choices[key])).filter(({ id, pick }) => {
+      const isNew = countOf(picksBefore, id) === 0 || pick > countOf(picksOf(before[key]), id);
+      return isNew && isAgain(id);
+    });
+    const nestedKeys = again.flatMap(({ id, pick }) => {
+      const option = optionOf(choice, id);
+      return option ? choicesOfPick(key, option, pick).map((open) => open.key) : [];
+    });
+    for (const nested of nestedKeys) {
+      const answer = next[nested] ?? missingAnswer(former, next, nested);
       if (answer) {
         next[nested] = answer;
       }
@@ -275,18 +315,20 @@ export function answersOfReturned(before: Made, after: Made, former: Made): Choi
   const present = new Set(before.traced.map(currentId));
   const known = new Set(former.traced.map(currentId));
   const returned = after.traced.map(currentId).filter((id) => known.has(id) && !present.has(id));
-  const keys = returned.flatMap((id) => ownedKeys(id, Object.keys(former.choices)));
-  return Object.fromEntries(keys.filter((key) => !after.choices[key]).map((key) => [key, former.choices[key]!]));
-}
-
-function comparable(selection: ChoiceSelection | undefined): string {
-  return JSON.stringify(
-    selection && {
-      ...selection,
-      ...(selection.options && { options: [...selection.options].sort() }),
-      ...(selection.entries && { entries: [...selection.entries].sort() }),
-    },
+  const isOfFirst = (key: string) => splitPickKey(key).pick === 1;
+  const keys = returned.flatMap((id) => ownedKeys(id, Object.keys(former.choices)).filter(isOfFirst));
+  const answers = Object.fromEntries(
+    keys.filter((key) => !after.choices[key]).map((key) => [key, former.choices[key]!]),
   );
+  const openKeys = ({ traced }: Made) => traced.flatMap(({ choices }) => choices.map(({ key }) => key));
+  const wereOpen = new Set(openKeys(before));
+  for (const key of openKeys(after).filter((one) => !isOfFirst(one) && !wereOpen.has(one) && !after.choices[one])) {
+    const answer = missingAnswer(former.choices, { ...after.choices, ...answers }, key);
+    if (answer) {
+      answers[key] = answer;
+    }
+  }
+  return answers;
 }
 
 export function changesBetween(

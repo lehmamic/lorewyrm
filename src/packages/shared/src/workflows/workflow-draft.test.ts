@@ -555,4 +555,130 @@ describe('lockedChanges', () => {
     expect(restored.character.values).toEqual({ edge: 1 });
     expect(lockedChanges(restored.character, { 'create#spent': { spend: { edge: 1 } } }, new Set(), open)).toEqual({});
   });
+
+  it('lets the answer of another pick move when one goes, and nothing else', () => {
+    const [low, high, mid] = ['low', 'high', 'mid'].map((id) => ({ options: [id] }));
+    const twice = { 'demo:feat:a#aim': low!, 'demo:feat:a#aim@2': high! };
+    const open = new Set(Object.keys(twice));
+    const gifts = (count: number) => ({
+      'create#gift': { entries: Array.from({ length: count }, () => 'demo:feat:a') },
+    });
+    const lockedOf = (choices: CharacterDraft['choices'], picks: number, former: CharacterDraft['choices'] = twice) => {
+      const kept = { ...gifts(Object.keys(former).length), ...former };
+      const now = { ...start.character, choices: { ...gifts(picks), ...choices } };
+      return lockedChanges(now, kept, new Set(['create#gift']), open);
+    };
+
+    expect(lockedOf({ 'demo:feat:a#aim': high! }, 1)).toEqual({ 'demo:feat:a#aim@2': low });
+    expect(lockedOf({ 'demo:feat:a#aim': mid! }, 1)).toEqual(twice);
+    expect(lockedOf({ 'demo:feat:a#aim': high!, 'demo:feat:a#aim@2': low! }, 1)).toEqual(twice);
+    // The pick was taken again, so nothing went
+    expect(lockedOf({ 'demo:feat:a#aim': high! }, 2)).toEqual(twice);
+    // An invented pick explains nothing
+    expect(lockedOf({ 'demo:feat:a#aim': mid!, 'demo:feat:a#aim@2': low!, 'demo:feat:a#aim@3': high! }, 2)).toEqual(
+      twice,
+    );
+    const once = { 'demo:feat:a#aim': low! };
+    expect(lockedOf({ 'demo:feat:a#aim': mid!, 'demo:feat:a#aim@2': low! }, 1, once)).toEqual(once);
+    // Without an answer of the first pick the others move all the same
+    const later = { 'create#gift': gifts(3)['create#gift'], 'demo:feat:a#aim@2': low!, 'demo:feat:a#aim@3': high! };
+    const moved = { ...gifts(2), 'demo:feat:a#aim': low!, 'demo:feat:a#aim@2': high! };
+    expect(lockedChanges({ ...start.character, choices: moved }, later, new Set(['create#gift']), new Set())).toEqual(
+      {},
+    );
+  });
+});
+
+describe('picks of the same option', () => {
+  const aim = {
+    id: 'aim',
+    type: 'pick' as const,
+    count: 1,
+    options: [{ id: 'low' }, { id: 'high' }, { id: 'far' }],
+  };
+  const spark: Entry = { id: 'demo:charm:spark', type: 'charm', name: { en: 'Spark' }, choices: [aim] };
+  const find = packFind((id) => (id === spark.id ? spark : null), {});
+  const gift = { id: 'gift', type: 'pick' as const, count: 3, from: { types: ['charm'] } };
+  const sparks = (count: number) => ({ entries: Array.from({ length: count }, () => spark.id) });
+  const answers = {
+    [`${spark.id}#aim`]: { options: ['low'] },
+    [`${spark.id}#aim@2`]: { options: ['high'] },
+    [`${spark.id}#aim@3`]: { options: ['far'] },
+  };
+  const state = {
+    ...start,
+    character: { ...start.character, choices: { 'create#gift': sparks(3), ...answers } },
+  };
+
+  it.each([
+    [0, 'low', ['high', 'far']],
+    [1, 'high', ['low', 'far']],
+    [2, 'far', ['low', 'high']],
+  ])('go one by one, pick %i with its own answer %s', (index, gone, left) => {
+    const { character, fallen } = reduceWithEntries(
+      state,
+      { type: 'choose', key: 'create#gift', selection: sparks(2), removed: { index, choice: gift } },
+      find,
+    );
+
+    expect(character.choices).toEqual({
+      'create#gift': sparks(2),
+      [`${spark.id}#aim`]: { options: [left[0]] },
+      [`${spark.id}#aim@2`]: { options: [left[1]] },
+    });
+    expect(Object.values(fallen ?? {})).toEqual([{ options: [gone] }]);
+  });
+
+  it('leave the answer of an entry that something else brings too', () => {
+    const sing: Entry = {
+      id: 'demo:skill:sing',
+      type: 'skill',
+      name: { en: 'Sing' },
+      choices: [{ ...aim, id: 'tone' }],
+    };
+    const climb: Entry = { id: 'demo:skill:climb', type: 'skill', name: { en: 'Climb' } };
+    const echo: Entry = {
+      id: 'demo:charm:echo',
+      type: 'charm',
+      name: { en: 'Echo' },
+      choices: [{ id: 'skill', type: 'pick', count: 1, from: { types: ['skill'] } }],
+    };
+    const known = [sing, climb, echo];
+    const unpickFirst = (first: string, second: string, tones: CharacterDraft['choices']) =>
+      reduceWithEntries(
+        {
+          ...start,
+          character: {
+            ...start.character,
+            entries: [{ id: sing.id }],
+            choices: {
+              'create#gift': { entries: [echo.id, echo.id] },
+              [`${echo.id}#skill`]: { entries: [first] },
+              [`${echo.id}#skill@2`]: { entries: [second] },
+              ...tones,
+            },
+          },
+        },
+        {
+          type: 'choose',
+          key: 'create#gift',
+          selection: { entries: [echo.id] },
+          removed: { index: 0, choice: gift },
+        },
+        packFind((id) => known.find((entry) => entry.id === id) ?? null, {}),
+      ).character.choices;
+    const left = (skill: string) => ({
+      'create#gift': { entries: [echo.id] },
+      [`${echo.id}#skill`]: { entries: [skill] },
+      [`${sing.id}#tone`]: { options: ['low'] },
+    });
+
+    expect(unpickFirst(sing.id, climb.id, { [`${sing.id}#tone`]: { options: ['low'] } })).toEqual(left(climb.id));
+    expect(
+      unpickFirst(climb.id, sing.id, {
+        [`${sing.id}#tone`]: { options: ['low'] },
+        [`${sing.id}#tone@2`]: { options: ['high'] },
+      }),
+    ).toEqual(left(sing.id));
+  });
 });

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { type CharacterDraft, choiceKey, type PluginPack } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, choiceKey, type PluginPack, splitPickKey } from '@lorewyrm/plugin-api';
 
 import { useFindAddition } from '../../characters/additions-context';
 import { featureOf } from '../../features/chosen-lists';
@@ -21,7 +21,7 @@ export function featuresOfWorkflowChoices({ workflows = [] }: PluginPack): Featu
       steps.flatMap(({ choices = [] }) => choices.map((choice) => [choiceKey(id, choice.id), choice.feature] as const)),
     ),
   );
-  return (key) => features.get(key);
+  return (key) => features.get(splitPickKey(key).base);
 }
 
 // Also of the choices that the plugin offers only while a workflow runs.

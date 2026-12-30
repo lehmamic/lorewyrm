@@ -202,10 +202,11 @@ internal sealed class CharacterDraftEditor(
         var current = await TraceAsync(Character);
         var left = current.Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
         var isOfGone = BelongsTo([.. earlier.Select(entry => entry.Id).Where(id => !left.Contains(id))]);
-        // Where entries have levels, one that another entry took closes choices although their entry stays
-        HashSet<string> closed = levels is null
-            ? []
-            : KeysOf(earlier).Except(KeysOf(current), StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal);
+        // Where entries have levels, one that another entry took closes choices although their entry stays,
+        // and so does a pick less of an entry for the choices of its last pick
+        var closed = KeysOf(earlier).Except(KeysOf(current), StringComparer.Ordinal)
+            .Where(key => levels is not null || PickKeys.Split(key).Pick > 1)
+            .ToHashSet(StringComparer.Ordinal);
         RemoveChoices(key => isOfGone(key) || closed.Contains(key));
 
         while (true)

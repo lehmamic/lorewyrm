@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using DmTool.Application.Characters;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.RuleSystems;
@@ -160,7 +161,9 @@ internal static partial class MigrationTrialMessage
     }
 
     private static string WithoutEntryId(string name) =>
-        name.Split('#', 2) is [var id, var choice] && CompendiumEntryId.IsValid(id) ? choice : name;
+        PickKeys.Split(name).Base is var key && key.Split('#', 2) is [var id, var choice] && CompendiumEntryId.IsValid(id)
+            ? choice
+            : key;
 
     private static bool IsOneOf(HashSet<double> numbers, string text) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)

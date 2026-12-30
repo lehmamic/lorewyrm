@@ -7,4 +7,4 @@ internal sealed record TracedEntry(
     JsonElement? Entry,
     int Level,
     List<EntryOrigin> Sources,
-    IReadOnlyList<(string Key, JsonElement Choice)> Choices);
+    List<(string Key, JsonElement Choice)> Choices);

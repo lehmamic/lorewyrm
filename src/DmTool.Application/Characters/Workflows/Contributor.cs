@@ -5,32 +5,34 @@ namespace DmTool.Application.Characters.Workflows;
 
 // What an entry gives a character at its level, without a giving entry nothing
 internal sealed record Contributor(
-    int Level, JsonElement? Giving, IReadOnlyList<(string Key, JsonElement Choice)> Choices)
+    int Level, JsonElement? Giving, IReadOnlyList<(string Key, JsonElement Choice, int Pick)> Choices, int Pick)
 {
-    public static Contributor Of(JsonElement? entry, JsonElement character, int level) =>
+    public static Contributor Of(JsonElement? entry, JsonElement character, int level, int pick) =>
         new(
             level,
             entry,
-            entry is { } giving ? [.. PluginPackReferences.OpenEntryChoices(giving, character, level)] : []);
+            entry is { } giving ? [.. PluginPackReferences.OpenEntryChoices(giving, character, level, pick)] : [],
+            pick);
 
-    public IEnumerable<(string Id, string From, string? Role)> Entries(string id, JsonElement character)
+    public IEnumerable<(string Id, string From, string? Role, int Pick)> Entries(string id, JsonElement character)
     {
-        foreach (var grant in Grants(character).Where(grant => PluginTexts.String(grant, "type") == "entry"))
+        foreach (var (grant, pick) in Grants(character).Where(given => PluginTexts.String(given.Grant, "type") == "entry"))
         {
-            yield return (grant.GetProperty("entry").GetString()!, id, PluginTexts.String(grant, "as"));
+            yield return (grant.GetProperty("entry").GetString()!, id, PluginTexts.String(grant, "as"), pick);
         }
 
-        foreach (var (key, choice) in Choices)
+        foreach (var (key, choice, around) in Choices)
         {
             var role = PluginTexts.String(choice, "type") == "pick" ? PluginTexts.String(choice, "grantAs") : null;
-            foreach (var picked in PluginTexts.Strings(SelectionOf(character, key), "entries"))
+            var picked = PluginTexts.Strings(SelectionOf(character, key), "entries");
+            foreach (var (entry, pick) in PickKeys.Numbered(picked))
             {
-                yield return (picked, key, role);
+                yield return (entry, key, role, PickKeys.Within(around, pick));
             }
         }
     }
 
-    private IEnumerable<JsonElement> Grants(JsonElement character)
+    private IEnumerable<(JsonElement Grant, int Pick)> Grants(JsonElement character)
     {
         if (Giving is not { } entry)
         {
@@ -38,17 +40,12 @@ internal sealed record Contributor(
         }
 
         var (_, steps) = PluginPackReferences.ReachedSteps(entry, character, Level);
-        var chosen = Choices.SelectMany(open => ChosenOptions(character, open.Key, open.Choice));
-        return steps.Prepend(entry).Concat(chosen).SelectMany(giving => PluginTexts.Items(giving, "grants"));
-    }
-
-    private static IEnumerable<JsonElement> ChosenOptions(JsonElement character, string key, JsonElement choice)
-    {
-        var picked = PluginTexts.Strings(SelectionOf(character, key), "options").ToHashSet(StringComparer.Ordinal);
-        var offered = PluginTexts.String(choice, "type") == "table"
-            ? PluginTexts.Items(choice, "rows").Select(row => row.GetProperty("result"))
-            : PluginTexts.Items(choice, "options");
-        return offered.Where(option => picked.Contains(PluginTexts.String(option, "id")!));
+        var chosen = Choices.SelectMany(open => PluginPackReferences
+            .ChosenOptions(open.Choice, SelectionOf(character, open.Key))
+            .Select(one => (Giving: one.Option, Pick: PickKeys.Within(open.Pick, one.Pick))));
+        return steps.Prepend(entry).Select(giving => (Giving: giving, Pick))
+            .Concat(chosen)
+            .SelectMany(from => PluginTexts.Items(from.Giving, "grants").Select(grant => (grant, from.Pick)));
     }
 
     private static JsonElement? SelectionOf(JsonElement character, string key) =>

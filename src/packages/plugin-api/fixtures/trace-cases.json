@@ -1659,5 +1659,547 @@
       }
     ],
     "openChoices": ["vale:class:seer#sign"]
+  },
+  {
+    "name": "a further pick of the same entry has choices of its own, one in another choice shares those of the first",
+    "entries": [
+      {
+        "id": "vale:class:guild",
+        "type": "class",
+        "name": { "en": "Guild" },
+        "choices": [
+          { "id": "boons", "type": "pick", "count": 3, "from": { "types": ["boon"] }, "grantAs": "boon" },
+          { "id": "more", "type": "pick", "count": 2, "from": { "types": ["boon"] } },
+          {
+            "id": "drills",
+            "type": "pick",
+            "count": 2,
+            "options": [
+              {
+                "id": "bold",
+                "grants": [
+                  { "type": "entry", "entry": "vale:feat:nerve" },
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "focus",
+                      "type": "pick",
+                      "count": 1,
+                      "options": [
+                        {
+                          "id": "left",
+                          "grants": [
+                            {
+                              "type": "choice",
+                              "choice": { "id": "depth", "type": "pick", "count": 1, "options": [{ "id": "low" }] }
+                            }
+                          ]
+                        },
+                        { "id": "right" }
+                      ]
+                    }
+                  }
+                ]
+              },
+              { "id": "calm" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "vale:boon:spark",
+        "type": "boon",
+        "name": { "en": "Spark" },
+        "choices": [{ "id": "aim", "type": "pick", "count": 1, "from": { "types": ["skill"] } }],
+        "grants": [{ "type": "entry", "entry": "vale:feat:warmth" }]
+      },
+      {
+        "id": "vale:feat:warmth",
+        "type": "feat",
+        "name": { "en": "Warmth" },
+        "choices": [{ "id": "source", "type": "pick", "count": 1, "options": [{ "id": "sun" }] }]
+      },
+      {
+        "id": "vale:feat:nerve",
+        "type": "feat",
+        "name": { "en": "Nerve" },
+        "choices": [{ "id": "sign", "type": "pick", "count": 1, "options": [{ "id": "scar" }] }]
+      },
+      { "id": "vale:skill:track", "type": "skill", "name": { "en": "Track" } },
+      { "id": "vale:skill:swim", "type": "skill", "name": { "en": "Swim" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 1,
+      "values": {},
+      "entries": [{ "id": "vale:class:guild" }],
+      "choices": {
+        "vale:class:guild#boons": { "entries": ["vale:boon:spark", "vale:boon:spark"] },
+        "vale:class:guild#more": { "entries": ["vale:boon:spark"] },
+        "vale:boon:spark#aim": { "entries": ["vale:skill:track"] },
+        "vale:boon:spark#aim@2": { "entries": ["vale:skill:swim"] }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:guild",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "owned", "root": "vale:class:guild" }],
+        "choices": ["vale:class:guild#boons", "vale:class:guild#more", "vale:class:guild#drills"]
+      },
+      {
+        "id": "vale:boon:spark",
+        "known": true,
+        "level": 1,
+        "sources": [
+          { "from": "vale:class:guild#boons", "root": "vale:class:guild", "role": "boon" },
+          { "from": "vale:class:guild#boons", "root": "vale:class:guild", "role": "boon", "pick": 2 },
+          { "from": "vale:class:guild#more", "root": "vale:class:guild" }
+        ],
+        "choices": ["vale:boon:spark#aim", "vale:boon:spark#aim@2"]
+      },
+      {
+        "id": "vale:feat:warmth",
+        "known": true,
+        "level": 1,
+        "sources": [
+          { "from": "vale:boon:spark", "root": "vale:class:guild" },
+          { "from": "vale:boon:spark", "root": "vale:class:guild", "pick": 2 }
+        ],
+        "choices": ["vale:feat:warmth#source", "vale:feat:warmth#source@2"]
+      },
+      {
+        "id": "vale:skill:track",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "vale:boon:spark#aim", "root": "vale:class:guild" }],
+        "choices": []
+      },
+      {
+        "id": "vale:skill:swim",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "vale:boon:spark#aim@2", "root": "vale:class:guild", "pick": 2 }],
+        "choices": []
+      }
+    ],
+    "openChoices": ["vale:class:guild#boons", "vale:class:guild#more", "vale:class:guild#drills"]
+  },
+  {
+    "name": "a further pick of the same option opens its choices again and brings its entry again",
+    "entries": [
+      {
+        "id": "vale:class:guild",
+        "type": "class",
+        "name": { "en": "Guild" },
+        "choices": [
+          { "id": "boons", "type": "pick", "count": 3, "from": { "types": ["boon"] }, "grantAs": "boon" },
+          { "id": "more", "type": "pick", "count": 2, "from": { "types": ["boon"] } },
+          {
+            "id": "drills",
+            "type": "pick",
+            "count": 2,
+            "options": [
+              {
+                "id": "bold",
+                "grants": [
+                  { "type": "entry", "entry": "vale:feat:nerve" },
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "focus",
+                      "type": "pick",
+                      "count": 1,
+                      "options": [
+                        {
+                          "id": "left",
+                          "grants": [
+                            {
+                              "type": "choice",
+                              "choice": { "id": "depth", "type": "pick", "count": 1, "options": [{ "id": "low" }] }
+                            }
+                          ]
+                        },
+                        { "id": "right" }
+                      ]
+                    }
+                  }
+                ]
+              },
+              { "id": "calm" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "vale:boon:spark",
+        "type": "boon",
+        "name": { "en": "Spark" },
+        "choices": [{ "id": "aim", "type": "pick", "count": 1, "from": { "types": ["skill"] } }],
+        "grants": [{ "type": "entry", "entry": "vale:feat:warmth" }]
+      },
+      {
+        "id": "vale:feat:warmth",
+        "type": "feat",
+        "name": { "en": "Warmth" },
+        "choices": [{ "id": "source", "type": "pick", "count": 1, "options": [{ "id": "sun" }] }]
+      },
+      {
+        "id": "vale:feat:nerve",
+        "type": "feat",
+        "name": { "en": "Nerve" },
+        "choices": [{ "id": "sign", "type": "pick", "count": 1, "options": [{ "id": "scar" }] }]
+      },
+      { "id": "vale:skill:track", "type": "skill", "name": { "en": "Track" } },
+      { "id": "vale:skill:swim", "type": "skill", "name": { "en": "Swim" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 1,
+      "values": {},
+      "entries": [{ "id": "vale:class:guild" }],
+      "choices": {
+        "vale:class:guild#drills": { "options": ["bold", "bold"] },
+        "vale:class:guild#focus@2": { "options": ["left"] }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:guild",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "owned", "root": "vale:class:guild" }],
+        "choices": [
+          "vale:class:guild#boons",
+          "vale:class:guild#more",
+          "vale:class:guild#drills",
+          "vale:class:guild#focus",
+          "vale:class:guild#focus@2",
+          "vale:class:guild#depth@2"
+        ]
+      },
+      {
+        "id": "vale:feat:nerve",
+        "known": true,
+        "level": 1,
+        "sources": [
+          { "from": "vale:class:guild", "root": "vale:class:guild" },
+          { "from": "vale:class:guild", "root": "vale:class:guild", "pick": 2 }
+        ],
+        "choices": ["vale:feat:nerve#sign", "vale:feat:nerve#sign@2"]
+      }
+    ],
+    "openChoices": [
+      "vale:class:guild#boons",
+      "vale:class:guild#more",
+      "vale:class:guild#drills",
+      "vale:class:guild#focus",
+      "vale:class:guild#focus@2",
+      "vale:class:guild#depth@2"
+    ]
+  },
+  {
+    "name": "picks of a finished workflow keep their number, the same entry owned twice without one does not get one",
+    "entries": [
+      {
+        "id": "vale:class:guild",
+        "type": "class",
+        "name": { "en": "Guild" },
+        "choices": [
+          { "id": "boons", "type": "pick", "count": 3, "from": { "types": ["boon"] }, "grantAs": "boon" },
+          { "id": "more", "type": "pick", "count": 2, "from": { "types": ["boon"] } },
+          {
+            "id": "drills",
+            "type": "pick",
+            "count": 2,
+            "options": [
+              {
+                "id": "bold",
+                "grants": [
+                  { "type": "entry", "entry": "vale:feat:nerve" },
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "focus",
+                      "type": "pick",
+                      "count": 1,
+                      "options": [
+                        {
+                          "id": "left",
+                          "grants": [
+                            {
+                              "type": "choice",
+                              "choice": { "id": "depth", "type": "pick", "count": 1, "options": [{ "id": "low" }] }
+                            }
+                          ]
+                        },
+                        { "id": "right" }
+                      ]
+                    }
+                  }
+                ]
+              },
+              { "id": "calm" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "vale:boon:spark",
+        "type": "boon",
+        "name": { "en": "Spark" },
+        "choices": [{ "id": "aim", "type": "pick", "count": 1, "from": { "types": ["skill"] } }],
+        "grants": [{ "type": "entry", "entry": "vale:feat:warmth" }]
+      },
+      {
+        "id": "vale:feat:warmth",
+        "type": "feat",
+        "name": { "en": "Warmth" },
+        "choices": [{ "id": "source", "type": "pick", "count": 1, "options": [{ "id": "sun" }] }]
+      },
+      {
+        "id": "vale:feat:nerve",
+        "type": "feat",
+        "name": { "en": "Nerve" },
+        "choices": [{ "id": "sign", "type": "pick", "count": 1, "options": [{ "id": "scar" }] }]
+      },
+      { "id": "vale:skill:track", "type": "skill", "name": { "en": "Track" } },
+      { "id": "vale:skill:swim", "type": "skill", "name": { "en": "Swim" } }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 1,
+      "values": {},
+      "entries": [
+        { "id": "vale:boon:spark" },
+        { "id": "vale:boon:spark", "pick": 2 },
+        { "id": "vale:feat:nerve" },
+        { "id": "vale:feat:nerve" }
+      ],
+      "choices": { "grow@1#boon": { "entries": ["vale:boon:spark", "vale:boon:spark"] } }
+    },
+    "expected": [
+      {
+        "id": "vale:boon:spark",
+        "known": true,
+        "level": 1,
+        "sources": [
+          { "from": "owned", "root": "vale:boon:spark" },
+          { "from": "owned", "root": "vale:boon:spark", "pick": 2 },
+          { "from": "grow@1#boon", "root": "grow@1#boon" },
+          { "from": "grow@1#boon", "root": "grow@1#boon", "pick": 2 }
+        ],
+        "choices": ["vale:boon:spark#aim", "vale:boon:spark#aim@2"]
+      },
+      {
+        "id": "vale:feat:nerve",
+        "known": true,
+        "level": 1,
+        "sources": [
+          { "from": "owned", "root": "vale:feat:nerve" },
+          { "from": "owned", "root": "vale:feat:nerve" }
+        ],
+        "choices": ["vale:feat:nerve#sign"]
+      },
+      {
+        "id": "vale:feat:warmth",
+        "known": true,
+        "level": 1,
+        "sources": [
+          { "from": "vale:boon:spark", "root": "vale:boon:spark" },
+          { "from": "vale:boon:spark", "root": "vale:boon:spark", "pick": 2 }
+        ],
+        "choices": ["vale:feat:warmth#source", "vale:feat:warmth#source@2"]
+      }
+    ],
+    "openChoices": ["vale:boon:spark#aim", "vale:boon:spark#aim@2", "vale:feat:nerve#sign"]
+  },
+  {
+    "name": "a repeated entry keeps its number where entries have levels",
+    "entries": [
+      {
+        "id": "vale:class:guild",
+        "type": "class",
+        "name": { "en": "Guild" },
+        "choices": [
+          { "id": "boons", "type": "pick", "count": 3, "from": { "types": ["boon"] }, "grantAs": "boon" },
+          { "id": "more", "type": "pick", "count": 2, "from": { "types": ["boon"] } },
+          {
+            "id": "drills",
+            "type": "pick",
+            "count": 2,
+            "options": [
+              {
+                "id": "bold",
+                "grants": [
+                  { "type": "entry", "entry": "vale:feat:nerve" },
+                  {
+                    "type": "choice",
+                    "choice": {
+                      "id": "focus",
+                      "type": "pick",
+                      "count": 1,
+                      "options": [
+                        {
+                          "id": "left",
+                          "grants": [
+                            {
+                              "type": "choice",
+                              "choice": { "id": "depth", "type": "pick", "count": 1, "options": [{ "id": "low" }] }
+                            }
+                          ]
+                        },
+                        { "id": "right" }
+                      ]
+                    }
+                  }
+                ]
+              },
+              { "id": "calm" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "vale:boon:spark",
+        "type": "boon",
+        "name": { "en": "Spark" },
+        "choices": [{ "id": "aim", "type": "pick", "count": 1, "from": { "types": ["skill"] } }],
+        "grants": [{ "type": "entry", "entry": "vale:feat:warmth" }]
+      },
+      {
+        "id": "vale:feat:warmth",
+        "type": "feat",
+        "name": { "en": "Warmth" },
+        "choices": [{ "id": "source", "type": "pick", "count": 1, "options": [{ "id": "sun" }] }]
+      },
+      {
+        "id": "vale:feat:nerve",
+        "type": "feat",
+        "name": { "en": "Nerve" },
+        "choices": [{ "id": "sign", "type": "pick", "count": 1, "options": [{ "id": "scar" }] }]
+      },
+      { "id": "vale:skill:track", "type": "skill", "name": { "en": "Track" } },
+      { "id": "vale:skill:swim", "type": "skill", "name": { "en": "Swim" } }
+    ],
+    "workflows": [
+      {
+        "id": "grow",
+        "kind": "advance",
+        "label": { "en": "Grow" },
+        "entryLevels": { "entries": { "types": ["class"] }, "choice": "rise" },
+        "steps": []
+      }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 2,
+      "values": {},
+      "entries": [{ "id": "vale:class:guild" }],
+      "choices": {
+        "grow@1#rise": { "entries": ["vale:class:guild"] },
+        "vale:class:guild#boons": { "entries": ["vale:boon:spark", "vale:boon:spark"] }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:guild",
+        "known": true,
+        "level": 2,
+        "sources": [
+          { "from": "owned", "root": "vale:class:guild" },
+          { "from": "grow@1#rise", "root": "grow@1#rise" }
+        ],
+        "choices": ["vale:class:guild#boons", "vale:class:guild#more", "vale:class:guild#drills"]
+      },
+      {
+        "id": "vale:boon:spark",
+        "known": true,
+        "level": 2,
+        "sources": [
+          { "from": "vale:class:guild#boons", "root": "vale:class:guild", "role": "boon" },
+          { "from": "vale:class:guild#boons", "root": "vale:class:guild", "role": "boon", "pick": 2 }
+        ],
+        "choices": ["vale:boon:spark#aim", "vale:boon:spark#aim@2"]
+      },
+      {
+        "id": "vale:feat:warmth",
+        "known": true,
+        "level": 2,
+        "sources": [
+          { "from": "vale:boon:spark", "root": "vale:class:guild" },
+          { "from": "vale:boon:spark", "root": "vale:class:guild", "pick": 2 }
+        ],
+        "choices": ["vale:feat:warmth#source", "vale:feat:warmth#source@2"]
+      }
+    ],
+    "openChoices": ["vale:class:guild#boons", "vale:class:guild#more", "vale:class:guild#drills"]
+  },
+  {
+    "name": "two rows of a table with the same result are one pick",
+    "entries": [
+      {
+        "id": "demo:class:scout",
+        "type": "class",
+        "name": { "en": "Scout" },
+        "choices": [
+          {
+            "id": "find",
+            "type": "table",
+            "dice": ["1d2"],
+            "rows": [
+              {
+                "when": [1],
+                "result": {
+                  "id": "key",
+                  "label": { "en": "Key" },
+                  "grants": [{ "type": "entry", "entry": "demo:item:key" }]
+                }
+              },
+              {
+                "when": [2],
+                "result": {
+                  "id": "key",
+                  "label": { "en": "Key" },
+                  "grants": [{ "type": "entry", "entry": "demo:item:key" }]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "demo:item:key",
+        "type": "item",
+        "name": { "en": "Key" },
+        "choices": [{ "id": "mark", "type": "pick", "count": 1, "options": [{ "id": "sun" }] }]
+      }
+    ],
+    "character": {
+      "systemId": "demo",
+      "values": {},
+      "choices": { "demo:class:scout#find": { "rolls": [1], "options": ["key"] } },
+      "entries": [{ "id": "demo:class:scout" }]
+    },
+    "expected": [
+      {
+        "id": "demo:class:scout",
+        "known": true,
+        "level": 1,
+        "sources": [{ "from": "owned", "root": "demo:class:scout" }],
+        "choices": ["demo:class:scout#find"]
+      },
+      {
+        "id": "demo:item:key",
+        "known": true,
+        "level": 1,
+        "sources": [
+          { "from": "demo:class:scout", "root": "demo:class:scout" },
+          { "from": "demo:class:scout", "root": "demo:class:scout" }
+        ],
+        "choices": ["demo:item:key#mark"]
+      }
+    ]
   }
 ]

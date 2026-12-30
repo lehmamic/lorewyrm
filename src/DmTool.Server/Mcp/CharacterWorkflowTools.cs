@@ -82,7 +82,8 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
     [Description(
         "Shows the steps of the open workflow and one of them in detail: its choices with the keys and the options to choose "
         + "from, its list of entries, its values, texts, shop, what is gained and problems, which says what is still missing. "
-        + "An option with isAvailable false cannot be taken, reason says why. Long lists come in pages (total, hasMore): "
+        + "An option with isAvailable false cannot be taken, reason says why. One with isRepeatable can be taken again; "
+        + "repeatReason says why another pick is refused now, the present one stays. Long lists come in pages (total, hasMore): "
         + "search by name, or name a choiceKey and move the offset.")]
     public async Task<CharacterWorkflowResponse> GetCharacterWorkflowStep(
         [Description(CharacterIdText)] Guid characterId,
@@ -116,7 +117,8 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
         [Description(
             "Choices of the step, each replaced as a whole, all empty clears it, applied in order: its key and the fields that "
             + "its takes names. options and entries are option ids, assign and spend are {target: number}, rolls are one per "
-            + "die or target.")]
+            + "die or target. An option with isRepeatable may be listed several times; an id listed one time fewer removes "
+            + "its last pick with what was chosen for that pick.")]
         StepChoiceChange[]? choices = null,
         [Description("Numbers of the step's values, {key: number}, within their min and max.")]
         Dictionary<string, int>? values = null,

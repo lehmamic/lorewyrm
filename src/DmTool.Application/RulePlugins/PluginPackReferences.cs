@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using DmTool.Application.Characters;
 
 namespace DmTool.Application.RulePlugins;
 
@@ -656,38 +657,49 @@ internal static partial class PluginPackReferences
         return (progress, [.. Items(progression, "steps").Where(step => step.GetProperty("at").GetInt32() <= progress)]);
     }
 
-    internal static IEnumerable<(string Key, JsonElement Choice)> OpenEntryChoices(
-        JsonElement entry, JsonElement character, int level)
+    internal static IEnumerable<(string Key, JsonElement Choice, int Pick)> OpenEntryChoices(
+        JsonElement entry, JsonElement character, int level, int pick = 1)
     {
         var (progress, steps) = ReachedSteps(entry, character, level);
-        var pending = new Queue<JsonElement>(
-        [
-            .. Items(entry, "choices")
-                .Where(choice => (choice.TryGetProperty("level", out var from) ? from.GetInt32() : 0) <= progress),
-            .. steps.SelectMany(step => Items(step, "choices")),
-            .. GrantedChoices(entry),
-            .. steps.SelectMany(GrantedChoices),
-        ]);
+        var pending = new Queue<(JsonElement Choice, int Around)>(
+            Items(entry, "choices")
+                .Where(choice => (choice.TryGetProperty("level", out var from) ? from.GetInt32() : 0) <= progress)
+                .Concat(steps.SelectMany(step => Items(step, "choices")))
+                .Concat(GrantedChoices(entry))
+                .Concat(steps.SelectMany(GrantedChoices))
+                .Select(choice => (choice, pick)));
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var made = character.GetProperty("choices");
-        while (pending.TryDequeue(out var choice))
+        while (pending.TryDequeue(out var next))
         {
-            var key = $"{Id(entry)}#{Id(choice)}";
+            var (choice, around) = next;
+            var key = PickKeys.Key(Id(entry), Id(choice), around);
             if (!seen.Add(key))
             {
                 continue;
             }
 
-            yield return (key, choice);
+            yield return (key, choice, around);
 
-            var picked = made.TryGetProperty(key, out var selection)
-                ? Items(selection, "options").Select(option => option.GetString()).ToHashSet(StringComparer.Ordinal)
-                : [];
-            foreach (var next in FixedOptions(choice).Where(option => picked.Contains(Id(option))).SelectMany(GrantedChoices))
+            JsonElement? selection = made.TryGetProperty(key, out var found) ? found : null;
+            foreach (var (option, number) in ChosenOptions(choice, selection))
             {
-                pending.Enqueue(next);
+                foreach (var granted in GrantedChoices(option))
+                {
+                    pending.Enqueue((granted, PickKeys.Within(around, number)));
+                }
             }
         }
+    }
+
+    // An option picked several times comes once per pick, numbered
+    internal static IEnumerable<(JsonElement Option, int Pick)> ChosenOptions(JsonElement choice, JsonElement? selection)
+    {
+        var picked = selection is { } made
+            ? Items(made, "options").Select(option => option.GetString()!).ToList()
+            : [];
+        return FixedOptions(choice).SelectMany(option =>
+            Enumerable.Range(1, picked.Count(id => id == Id(option))).Select(number => (option, number)));
     }
 
     private static IEnumerable<JsonElement> WithNested(IEnumerable<JsonElement> choices) =>

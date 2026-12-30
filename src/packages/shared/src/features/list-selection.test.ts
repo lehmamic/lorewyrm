@@ -15,6 +15,7 @@ import {
   reversedChanges,
   type ShownList,
   shownLists,
+  splitChoose,
   splitPicks,
   withChanges,
 } from './list-selection';
@@ -74,6 +75,38 @@ describe('A list of several choices', () => {
 
   it('empties a choice whose last pick was removed', () => {
     expect(splitPicks([calls, spare], former, former, ['a', 'b'])[1]).toEqual({ key: spare.key, selection: null });
+  });
+});
+
+describe('A list with an option that is picked again', () => {
+  const twice = { [calls.key]: { options: ['a', 'b'] }, [spare.key]: { options: ['a'] } };
+
+  it('leaves one pick in its choice when the other one goes', () => {
+    expect(splitPicks([calls, spare], twice, twice, ['a', 'b'])).toEqual([
+      { key: calls.key, selection: { options: ['a', 'b'] } },
+      { key: spare.key, selection: null },
+    ]);
+  });
+
+  it('takes the pick out of the list that the player unchecked it in', () => {
+    const removed = { index: 0, choice: calls.choice };
+    const action = { type: 'choose' as const, key: calls.key, selection: { options: ['b', 'a'] }, removed };
+
+    expect(splitChoose(action, [calls, spare], twice, twice).map(({ selection }) => selection)).toEqual([
+      { options: ['b'] },
+      { options: ['a'] },
+    ]);
+  });
+
+  it('puts a further pick on the free place', () => {
+    expect(splitPicks([calls, spare], former, former, ['a', 'b', 'c', 'c'])).toEqual([
+      { key: calls.key, selection: { options: ['a', 'b'] } },
+      { key: spare.key, selection: { options: ['c', 'c'] } },
+    ]);
+    expect(splitPicks([calls, spare], { [calls.key]: { options: ['a'] } }, {}, ['a', 'a'])[0]).toEqual({
+      key: calls.key,
+      selection: { options: ['a', 'a'] },
+    });
   });
 });
 

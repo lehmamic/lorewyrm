@@ -1,0 +1,198 @@
+{
+  "entries": [
+    {
+      "id": "charm-loom:calling:weaver",
+      "type": "calling",
+      "name": { "en": "Weaver", "de": "Weberin" },
+      "description": { "en": "Ties small charms into cloth.", "de": "Knüpft kleine Zauber in Stoff." },
+      "progression": {
+        "track": "level",
+        "steps": [
+          {
+            "at": 1,
+            "choices": [
+              {
+                "id": "charms-1",
+                "type": "pick",
+                "list": "charms",
+                "label": { "en": "Charms", "de": "Zauber" },
+                "count": 3,
+                "from": { "types": ["charm"] },
+                "changes": [{ "at": "level-up" }]
+              },
+              {
+                "id": "gift",
+                "type": "pick",
+                "label": { "en": "Gifts of the guild", "de": "Gaben der Gilde" },
+                "count": 2,
+                "options": [
+                  {
+                    "id": "pearl",
+                    "label": { "en": "Glass pearl", "de": "Glasperle" },
+                    "grants": [
+                      {
+                        "type": "choice",
+                        "choice": {
+                          "id": "pearl-color",
+                          "type": "pick",
+                          "label": { "en": "Color of the pearl", "de": "Farbe der Perle" },
+                          "count": 1,
+                          "options": [
+                            { "id": "amber", "label": { "en": "Amber", "de": "Bernstein" } },
+                            { "id": "jade", "label": { "en": "Jade", "de": "Jade" } }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  { "id": "bell", "label": { "en": "Small bell", "de": "Kleine Glocke" } },
+                  { "id": "spool", "label": { "en": "Silver spool", "de": "Silberspule" } }
+                ]
+              }
+            ]
+          },
+          {
+            "at": 2,
+            "choices": [
+              {
+                "id": "charms-2",
+                "type": "pick",
+                "list": "charms",
+                "label": { "en": "Charms", "de": "Zauber" },
+                "count": 2,
+                "from": { "types": ["charm"] },
+                "changes": [{ "at": "level-up" }]
+              }
+            ]
+          },
+          {
+            "at": 3,
+            "choices": [
+              {
+                "id": "charms-3",
+                "type": "pick",
+                "list": "charms",
+                "label": { "en": "Charms", "de": "Zauber" },
+                "count": 1,
+                "from": { "types": ["charm"] },
+                "changes": [{ "at": "level-up" }]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "charm-loom:charm:echo",
+      "type": "charm",
+      "name": { "en": "Echo", "de": "Echo" },
+      "description": {
+        "en": "One of your skills rings twice. You can tie it twice, for another skill each time.",
+        "de": "Eine deiner Fertigkeiten klingt doppelt. Du kannst ihn zweimal knüpfen, jedes Mal für eine andere Fertigkeit."
+      },
+      "choices": [
+        {
+          "id": "skill",
+          "type": "pick",
+          "label": { "en": "Skill of the echo", "de": "Fertigkeit des Echos" },
+          "count": 1,
+          "from": { "types": ["skill"] }
+        }
+      ]
+    },
+    {
+      "id": "charm-loom:charm:kindle",
+      "type": "charm",
+      "name": { "en": "Kindle", "de": "Funke" },
+      "description": {
+        "en": "A thread glows in a color. You can tie it three times.",
+        "de": "Ein Faden glüht in einer Farbe. Du kannst ihn dreimal knüpfen."
+      }
+    },
+    {
+      "id": "charm-loom:charm:lantern",
+      "type": "charm",
+      "name": { "en": "Lantern", "de": "Laterne" },
+      "description": { "en": "The cloth shines at dusk.", "de": "Der Stoff leuchtet in der Dämmerung." }
+    },
+    {
+      "id": "charm-loom:charm:mist",
+      "type": "charm",
+      "name": { "en": "Mist", "de": "Nebel" },
+      "description": { "en": "The hem trails fog.", "de": "Der Saum zieht Nebel nach." }
+    },
+    {
+      "id": "charm-loom:charm:ward",
+      "type": "charm",
+      "name": { "en": "Ward", "de": "Schutz" },
+      "description": { "en": "The seam turns a blade.", "de": "Die Naht lenkt eine Klinge ab." }
+    },
+    { "id": "charm-loom:skill:climbing", "type": "skill", "name": { "en": "Climbing", "de": "Klettern" } },
+    { "id": "charm-loom:skill:listening", "type": "skill", "name": { "en": "Listening", "de": "Lauschen" } },
+    { "id": "charm-loom:skill:singing", "type": "skill", "name": { "en": "Singing", "de": "Singen" } }
+  ],
+  "values": {
+    "level": { "label": { "en": "Level", "de": "Stufe" } },
+    "threads": { "label": { "en": "Threads", "de": "Fäden" } }
+  },
+  "sheet": {
+    "sections": [
+      {
+        "id": "who",
+        "label": { "en": "Who you are", "de": "Wer du bist" },
+        "fields": [
+          { "id": "level", "widget": "number", "bind": "values.level" },
+          { "id": "threads", "widget": "number", "bind": "values.threads" }
+        ]
+      },
+      {
+        "id": "charms",
+        "label": { "en": "Charms", "de": "Zauber" },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "tied",
+            "widget": "text",
+            "bind": "texts.tied",
+            "label": { "en": "Tied charms", "de": "Geknüpfte Zauber" }
+          },
+          {
+            "id": "charm",
+            "widget": "entries",
+            "bind": "entries:charm",
+            "label": { "en": "Charms", "de": "Zauber" }
+          }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": { "en": "Set up a loom", "de": "Einen Webstuhl aufstellen" },
+      "preview": ["charms"],
+      "steps": [
+        {
+          "id": "calling",
+          "kind": "select-entry",
+          "label": { "en": "Calling", "de": "Berufung" },
+          "entries": { "types": ["calling"] }
+        },
+        { "id": "charms", "kind": "choices", "label": { "en": "Charms", "de": "Zauber" } },
+        { "id": "review", "kind": "review", "label": { "en": "Review", "de": "Übersicht" } }
+      ]
+    },
+    {
+      "id": "level-up",
+      "kind": "advance",
+      "label": { "en": "Level up", "de": "Stufenaufstieg" },
+      "preview": ["charms"],
+      "when": { "not": { "value": "level", "min": 3 } },
+      "steps": [
+        { "id": "charms", "kind": "choices", "label": { "en": "Charms", "de": "Zauber" } },
+        { "id": "review", "kind": "review", "label": { "en": "Review", "de": "Übersicht" } }
+      ]
+    }
+  ]
+}

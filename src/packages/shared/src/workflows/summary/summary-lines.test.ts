@@ -148,6 +148,11 @@ describe('swapOf', () => {
     expect(swapped(['alder', 'birch'], ['alder'])).toBeUndefined();
   });
 
+  it('names one of two picks of the same option', () => {
+    expect(swapped(['alder', 'birch'], ['alder', 'alder'])).toEqual(['alder', 'birch']);
+    expect(swapped(['alder', 'alder'], ['alder', 'birch'])).toEqual(['birch', 'alder']);
+  });
+
   it.each([
     { list: 'tunes', swap: undefined },
     { list: undefined, swap: ['alder', 'birch'] },

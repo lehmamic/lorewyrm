@@ -124,6 +124,54 @@ server refuses the package otherwise.
 A roll on a `table` that lands on a locked result, or on no row, is stored with its `rolls` and empty `options`. A `validateStep` that requires
 a result must check `options`, not only that the selection exists.
 
+## Pick an option several times
+
+An option or entry can be picked once in a choice, unless the state of the choice says otherwise. This needs API `1.61`:
+
+```ts
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+export const options: NonNullable<PluginV1['options']> = (request, host) => ({
+  states: {
+    'demo:class:warden#gifts': {
+      options: { 'demo:gift:echo': { repeatable: true } },
+      limits: [
+        {
+          options: ['demo:gift:echo'],
+          max: 2,
+          reason: host.localize({ en: 'Two echoes at most.', de: 'Höchstens zwei Echos.' }),
+        },
+      ],
+    },
+  },
+});
+```
+
+The option can then be picked as often as the `count` of the choice and its limits allow. A limit counts the picks of one choice. When the
+picks of several choices count together, for example those of each level, check that in `validateStep`. `repeatable` of an owned option is
+something else: it lets the player pick what the character has from somewhere else.
+
+The id stands in `options` or `entries` of the selection once per pick. Each pick has its own answers to the choices that the option or entry
+brings:
+
+| Pick | Key of its choice |
+|---|---|
+| First | `demo:gift:echo#skill` |
+| Second | `demo:gift:echo#skill@2` |
+| Third | `demo:gift:echo#skill@3` |
+
+- `traceEntries`, `openChoices` and `chosenOptions` know the picks. `sources` of a traced entry has one element per pick, a further one with its
+  number in `pick`. Build and read keys with `choiceKey(entryId, choiceId, pick)` and `splitPickKey(key)`, never by hand.
+- What a further pick brings carries its number too, also the choices inside its choices. There is one number only, so let an option be picked
+  again on one level: a repeatable option inside a further pick shares its answers with the picks around it.
+- When a pick goes, the answers of the later ones move up, so the numbers have no gap. Do not save a number anywhere else.
+- Picks of the same entry in different choices share the choices of the entry, as before. To keep them apart, let the plugin make up a choice
+  whose key holds the choice it was picked in, and name that key in `choices` of the option state:
+  `'demo:gift:echo': { repeatable: true, choices: ['demo:gift:echo#skill-gifts'] }`. That is the key of the first pick, the app adds the numbers
+  of the others. It then moves and removes these answers together with their pick. The fixture `charm-loom` shows both ways.
+- `validateStep` of the host reports a repeated option that is not `repeatable` as `repeated-option`, for the choices that `options` names in
+  `states` or `choices`, and only for a plugin of API `1.61` or later. A repetition that the character already had stays.
+
 ## Entries that a choice offers
 
 A pick with `from` also offers entries of content packs, which your plugin cannot name. To lock or suggest them, ask for their ids
@@ -1654,6 +1702,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.60.x` describes API `1.60`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.61.x` describes API `1.61`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

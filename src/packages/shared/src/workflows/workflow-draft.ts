@@ -1,7 +1,15 @@
-import type { CharacterDraft, CharacterEntry, ChoiceSelection, TracedEntry } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  type CharacterEntry,
+  type ChoiceSelection,
+  splitPickKey,
+  type TracedEntry,
+} from '@lorewyrm/plugin-api';
 
 import type { PickMember } from '../features/chosen-lists';
 import { type Choose, restoredFollowUps, splitChoose } from '../features/list-selection';
+import { answersOfPicks, comparable, countOf, leftOf, missingAnswer, picksOf } from '../features/pick-counts';
+import { closedMadeKeys, type PickPlace, placeOfPick, withPickLast } from '../features/repeated-picks';
 import { traceEntries } from '../rule-engine/character-entries';
 import type { PackFind } from '../rule-engine/pack-find';
 import { isPurchase, ownEntries, type Purchase, purchasesOf, quantityOf, withPurchase } from './shop/purchases';
@@ -215,6 +223,41 @@ function isSameJson(left: unknown, right: unknown): boolean {
   );
 }
 
+type Choices = CharacterDraft['choices'];
+
+function repeatsGone(from: Choices, to: Choices, base: string): number {
+  const gone = Object.entries(from)
+    .filter(([key]) => splitPickKey(key).base !== base)
+    .flatMap(([key, selection]) => {
+      const picks = picksOf(selection);
+      return leftOf(picks, picksOf(to[key])).filter((id) => countOf(picks, id) > 1);
+    });
+  return gone.length;
+}
+
+function standInOrder(answers: readonly string[], all: readonly string[]): boolean {
+  let next = 0;
+  for (const answer of all) {
+    next += answer === answers[next] ? 1 : 0;
+  }
+  return next === answers.length;
+}
+
+// The server decides the same way. Only a pick that went or came elsewhere explains answers at other keys.
+function hasOtherPicks(choices: Choices, kept: Choices, key: string): boolean {
+  const { base } = splitPickKey(key);
+  const [now, before] = [choices, kept].map((all) => answersOfPicks(all, base));
+  if ([...now!, ...before!].every(([one]) => splitPickKey(one).pick === 1)) {
+    return false;
+  }
+  const [after, former] = [now, before].map((all) => all!.map(([, answer]) => comparable(answer)));
+  const come = repeatsGone(choices, kept, base);
+  return (
+    (repeatsGone(kept, choices, base) > 0 && standInOrder(after!, former!)) ||
+    (come > 0 && standInOrder(former!, after!) && after!.length - former!.length <= come)
+  );
+}
+
 // Changes of earlier choices that nothing offers any more, the server refuses to save them.
 export function lockedChanges(
   character: CharacterDraft,
@@ -222,13 +265,21 @@ export function lockedChanges(
   offeredKeys: ReadonlySet<string>,
   openKeys: ReadonlySet<string>,
 ): CharacterDraft['choices'] {
+  const changed = Object.entries(kept).filter(
+    ([key, selection]) =>
+      !offeredKeys.has(key) &&
+      (key in character.choices || openKeys.has(key)) &&
+      !isSameJson(character.choices[key], selection),
+  );
   return Object.fromEntries(
-    Object.entries(kept).filter(
-      ([key, selection]) =>
-        !offeredKeys.has(key) &&
-        (key in character.choices || openKeys.has(key)) &&
-        !isSameJson(character.choices[key], selection),
-    ),
+    changed.flatMap(([key, selection]) => {
+      if (!hasOtherPicks(character.choices, kept, key)) {
+        return [[key, selection]];
+      }
+      // When one of several picks goes, the answers of the others stand at another key
+      const missing = key in character.choices ? undefined : missingAnswer(kept, character.choices, key);
+      return missing ? [[key, missing]] : [];
+    }),
   );
 }
 
@@ -298,7 +349,7 @@ function withLateFallen(before: WorkflowDraftState, after: WorkflowDraftState): 
   return { ...after, shelf: { ...before.shelf, [replaced]: shelved } };
 }
 
-// Where entries have levels, one that another entry took closes choices although their entry stays.
+// A pick that goes closes its choices although another one keeps their entry, a level that another entry took does too.
 function closedChoices(before: readonly TracedEntry[], after: readonly TracedEntry[]): ReadonlySet<string> {
   const keysOf = (traced: readonly TracedEntry[]) => traced.flatMap(({ choices }) => choices.map(({ key }) => key));
   const open = new Set(keysOf(after));
@@ -310,8 +361,9 @@ function withoutGone(state: WorkflowDraftState, next: WorkflowDraftState, find: 
   const after = traceEntries(next.character, find);
   const left = new Set(after.map(({ id }) => id));
   const isOfGone = belongsTo(before.map(({ id }) => id).filter((id) => !left.has(id)));
-  const closed = find.entryLevels ? closedChoices(before, after) : new Set<string>();
-  const isDropped = (key: string) => isOfGone(key) || closed.has(key);
+  const closed = closedChoices(before, after);
+  const isClosed = (key: string) => closed.has(key) && (find.entryLevels !== undefined || splitPickKey(key).pick > 1);
+  const isDropped = (key: string) => isOfGone(key) || isClosed(key);
   const cleaned = Object.keys(next.character.choices).some(isDropped)
     ? { ...next, character: withoutChoices(next, isDropped) }
     : next;
@@ -341,6 +393,55 @@ function withFallen(before: WorkflowDraftState, after: WorkflowDraftState, taken
   return fallen.length > 0 || after.fallen ? { ...after, fallen: Object.fromEntries(fallen) } : after;
 }
 
+// Choices that stay open without any pick of this option, another source of the same entry brings them.
+function keysWithoutPicks(character: CharacterDraft, { key, id }: PickPlace, find: PackFind): ReadonlySet<string> {
+  const { options, entries, ...selection } = character.choices[key]!;
+  const others = {
+    ...selection,
+    ...(options && { options: options.filter((one) => one !== id) }),
+    ...(entries && { entries: entries.filter((one) => one !== id) }),
+  };
+  const traced = traceEntries({ ...character, choices: { ...character.choices, [key]: others } }, find);
+  return new Set(traced.flatMap(({ choices }) => choices.map((open) => open.key)));
+}
+
+function chooseWithEntries(
+  state: WorkflowDraftState,
+  { removed, states, joined, ...action }: Choose & { joined?: JoinedList },
+  find: PackFind,
+): WorkflowDraftState {
+  const { character } = state;
+  const { choices } = character;
+  const keys = joined ? joined.members.map(({ key }) => key) : [action.key];
+  const place = removed && placeOfPick(keys, choices, removed.index);
+  const around = {
+    choices,
+    traced: place ? traceEntries(character, find) : [],
+    states,
+    keysBeside: place ? keysWithoutPicks(character, place, find) : new Set<string>(),
+  };
+  const start = place
+    ? { ...state, character: { ...character, choices: withPickLast(place, { ...around, choice: removed.choice }) } }
+    : state;
+  const chosen = joined
+    ? reduceJoined(start, { ...action, removed }, joined, find)
+    : reduceWithEntries(start, action, find);
+  return withoutClosedMade(chosen, states, find);
+}
+
+function withoutClosedMade(state: WorkflowDraftState, states: Choose['states'], find: PackFind): WorkflowDraftState {
+  const closed = closedMadeKeys(state.character.choices, states);
+  if (closed.length === 0) {
+    return state;
+  }
+  const cleaned = withoutGone(
+    state,
+    { ...state, character: withoutChoices(state, (key) => closed.includes(key)) },
+    find,
+  );
+  return withoutClosedMade(withFallen(state, cleaned), states, find);
+}
+
 export function reduceWithEntries(
   state: WorkflowDraftState,
   action: WorkflowDraftAction,
@@ -349,8 +450,8 @@ export function reduceWithEntries(
   if (action.type === 'cleanUp') {
     return state.isCleanupPending ? withFallen(state, withLateFallen(state, withoutOrphans(state, find))) : state;
   }
-  if (action.type === 'choose' && action.joined) {
-    return reduceJoined(state, action, action.joined, find);
+  if (action.type === 'choose' && (action.joined || action.removed || action.states)) {
+    return chooseWithEntries(state, action, find);
   }
   const next = workflowDraftReducer(state, action);
   const { entries, choices } = state.character;

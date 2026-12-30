@@ -4,15 +4,58 @@ namespace DmTool.Application.Characters.Workflows;
 
 internal static class NestedChoices
 {
-    public static IReadOnlyList<string> Dropped(string key, IReadOnlyList<JsonElement> options, IReadOnlyCollection<string> kept)
+    // Answers of picks that are gone, to choices that the plugin names in the state of the option
+    public static IEnumerable<string> MadeByPluginFor(
+        string key, JsonElement? state, IReadOnlyList<string> kept, JsonElement? choices)
     {
-        var owner = key[..Math.Max(key.LastIndexOf('#'), 0)];
-        var remaining = IdsUnder(options.Where(option => kept.Contains(IdOf(option)))).ToHashSet(StringComparer.Ordinal);
+        if (PluginTexts.Field(state, "options") is not { } options || choices is not { } made)
+        {
+            return [];
+        }
+
+        var around = PickKeys.Split(key).Pick;
+        return options.EnumerateObject().SelectMany(option =>
+        {
+            var bases = PluginTexts.Strings(option.Value, "choices");
+            var numbers = Enumerable.Range(1, kept.Count(id => id == option.Name))
+                .Select(number => PickKeys.Within(around, number))
+                .ToHashSet();
+            return made.EnumerateObject().Select(answer => answer.Name).Where(name =>
+                PickKeys.Split(name) is var (basis, pick) && bases.Contains(basis) && !numbers.Contains(pick));
+        });
+    }
+
+    // Of an option picked less often the own choices of its last picks go
+    public static IReadOnlyList<string> Dropped(
+        string key,
+        IReadOnlyList<JsonElement> options,
+        IReadOnlyList<string> before,
+        IReadOnlyList<string> kept,
+        JsonElement? choices)
+    {
+        var (basis, around) = PickKeys.Split(key);
+        var owner = basis[..Math.Max(basis.LastIndexOf('#'), 0)];
+
+        IEnumerable<string> Under(IEnumerable<JsonElement> picked, int outer, Func<string, int> times) =>
+            picked.SelectMany(option => Enumerable.Range(1, times(IdOf(option)))
+                .SelectMany(number => Choices(option).SelectMany(choice =>
+                {
+                    var within = PickKeys.Within(outer, number);
+                    var nested = PickKeys.Key(owner, IdOf(choice), within);
+                    var made = PluginTexts.Strings(PluginTexts.Field(choices, nested), "options");
+                    return Under(
+                            PluginTexts.Items(choice, "options"),
+                            within,
+                            id => Math.Max(1, made.Count(one => one == id)))
+                        .Prepend(nested);
+                })));
+
+        var remaining = Under(options, around, id => kept.Count(one => one == id)).ToHashSet(StringComparer.Ordinal);
         return
         [
-            .. IdsUnder(options.Where(option => !kept.Contains(IdOf(option))))
-                .Where(id => !remaining.Contains(id))
-                .Select(id => $"{owner}#{id}"),
+            .. Under(options, around, id => Math.Max(1, Math.Max(before.Count(one => one == id), kept.Count(one => one == id))))
+                .Where(nested => !remaining.Contains(nested))
+                .Distinct(StringComparer.Ordinal),
         ];
     }
 
@@ -28,9 +71,6 @@ internal static class NestedChoices
         PluginTexts.Items(option, "grants")
             .Where(grant => PluginTexts.String(grant, "type") == "choice")
             .Select(grant => grant.GetProperty("choice"));
-
-    private static IEnumerable<string> IdsUnder(IEnumerable<JsonElement> options) =>
-        options.SelectMany(Choices).SelectMany(choice => IdsUnder(PluginTexts.Items(choice, "options")).Prepend(IdOf(choice)));
 
     private static string IdOf(JsonElement element) => element.GetProperty("id").GetString()!;
 }

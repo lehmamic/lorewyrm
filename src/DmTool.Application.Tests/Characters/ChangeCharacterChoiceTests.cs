@@ -37,6 +37,9 @@ public sealed class ChangeCharacterChoiceTests
     private const string Lesson = "dnd-2024:crew:pole#lesson";
     private const string Riddle = "dnd-2024:crew:pole#riddle";
     private const string Trade = "dnd-2024:crew:pole#trade";
+    private const string Drills = "dnd-2024:crew:pole#drills";
+    private const string Focus = "dnd-2024:crew:pole#focus";
+    private const string SecondFocus = Focus + "@2";
 
     private const string Oaths =
         $$"""
@@ -78,6 +81,10 @@ public sealed class ChangeCharacterChoiceTests
             "choices": [
               { "id": "tongues", "changeAt": ["night"], {{Pick}} },
               { "id": "oar", {{Pick}} },
+              { "id": "drills", "changeAt": ["night"], "type": "pick", "count": { "min": 1, "max": 2 }, "label": { "en": "Drills" },
+                "options": [ { "id": "drill", "label": { "en": "Drill" }, "grants": [ { "type": "choice", "choice":
+                  { "id": "focus", "type": "pick", "count": 1, "label": { "en": "Focus" }, "options": [
+                    { "id": "left", "label": { "en": "Left" } }, { "id": "right", "label": { "en": "Right" } } ] } } ] } ] },
               {{Oaths}}
             ] },
           { "id": "dnd-2024:crew:gone", "type": "crew", "name": { "en": "Gone" },
@@ -89,6 +96,11 @@ public sealed class ChangeCharacterChoiceTests
 
     private const string Declared =
         $$"""{ {{Entries}}, "ruleOptions": [ { "id": "rare", "label": { "en": "Rare" }, "default": false } ], {{Workflows}} }""";
+
+    private static string Drilled(int times) =>
+        $$"""{"options":[{{string.Join(',', Enumerable.Repeat("\"drill\"", times))}}]}""";
+
+    private static string Focused(string side) => $$"""{"options":["{{side}}"]}""";
 
     private readonly HandlerContext _context = new();
     private readonly IRuleEngine _engine = Substitute.For<IRuleEngine>();
@@ -133,6 +145,37 @@ public sealed class ChangeCharacterChoiceTests
         Assert.Equal("""{"values":{"ac":12}}""", changed.Calculation!.Stats);
         var calculated = Assert.Single(Calls(PluginOperation.DeriveStats));
         Assert.Equal(Heron, calculated.GetProperty("choices").GetProperty(Tongues).GetProperty("entries")[0].GetString());
+    }
+
+    [Fact]
+    public async Task RemovingAPickMovesTheAnswersOfTheOtherAndTheUndoMovesThemBack()
+    {
+        var character = Finished();
+        await ChangeAsync(character, Drills, Drilled(2));
+        await ChangeAllAsync(character, new(Focus, Focused("left")), new(SecondFocus, Focused("right")));
+
+        await ChangeAllAsync(character, new(Drills, Drilled(1)), new(Focus, Focused("right")), new(SecondFocus, null));
+        var removed = JsonNode.Parse(character.State!)!["choices"]!;
+        await ChangeAllAsync(character, new(Drills, Drilled(2)), new(Focus, Focused("left")), new(SecondFocus, Focused("right")));
+
+        var undone = JsonNode.Parse(character.State!)!["choices"]!;
+        Assert.Equal("right", (string)removed[Focus]!["options"]![0]!);
+        Assert.Null(removed[SecondFocus]);
+        Assert.Equal(
+            ("left", "right"), ((string)undone[Focus]!["options"]![0]!, (string)undone[SecondFocus]!["options"]![0]!));
+    }
+
+    [Fact]
+    public async Task AnswersOfPicksDoNotSwapByThemselves()
+    {
+        var character = Finished();
+        await ChangeAsync(character, Drills, Drilled(2));
+        await ChangeAllAsync(character, new(Focus, Focused("left")), new(SecondFocus, Focused("right")));
+
+        var refused = await Assert.ThrowsAsync<InvalidInputException>(
+            () => ChangeAllAsync(character, new(Focus, Focused("right")), new(SecondFocus, Focused("left"))));
+
+        Assert.Equal($"The choice '{Focus}' cannot be changed after the character was created.", refused.Message);
     }
 
     [Fact]

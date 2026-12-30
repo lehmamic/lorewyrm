@@ -1,4 +1,11 @@
-import { type CharacterDraft, choiceKey, type KeptChoices, type PluginPack, type Workflow } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  choiceKey,
+  type KeptChoices,
+  numberedPicks,
+  type PluginPack,
+  type Workflow,
+} from '@lorewyrm/plugin-api';
 
 // Why: mirrors CharacterState of the server, checked with the same cases.
 type StartedWorkflow = Pick<Workflow, 'id' | 'kind' | 'entryLevels'>;
@@ -24,9 +31,9 @@ export function characterForWorkflow(finished: CharacterDraft, workflow: Started
       continue;
     }
     const isRise = entryLevels !== undefined && key === choiceKey(id, entryLevels.choice);
-    for (const picked of selection.entries ?? []) {
+    for (const { id: picked, pick } of numberedPicks(selection.entries ?? [])) {
       if (!isRise || entries.every((entry) => entry.id !== picked)) {
-        entries.push({ id: picked });
+        entries.push({ id: picked, ...(pick > 1 && { pick }) });
       }
     }
     if (kind === 'advance') {

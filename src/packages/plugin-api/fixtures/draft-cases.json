@@ -295,5 +295,40 @@
       },
       "fallen": ["vale:class:warden#gift", "vale:class:warden#training", "vale:feat:charge#style"]
     }
+  },
+  {
+    "name": "a pick less of an entry closes the choices of its last pick, also without entry levels",
+    "entries": [
+      {
+        "id": "vale:boon:spark",
+        "type": "boon",
+        "name": { "en": "Spark" },
+        "choices": [{ "id": "aim", "type": "pick", "count": 1, "options": [{ "id": "high" }, { "id": "low" }] }]
+      }
+    ],
+    "character": {
+      "systemId": "vale",
+      "values": {},
+      "entries": [],
+      "choices": {
+        "create#gift": { "entries": ["vale:boon:spark", "vale:boon:spark"] },
+        "vale:boon:spark#aim": { "options": ["high"] },
+        "vale:boon:spark#aim@2": { "options": ["low"] }
+      }
+    },
+    "startValues": {},
+    "actions": [{ "type": "choose", "key": "create#gift", "selection": { "entries": ["vale:boon:spark"] } }],
+    "expected": {
+      "character": {
+        "systemId": "vale",
+        "values": {},
+        "entries": [],
+        "choices": {
+          "create#gift": { "entries": ["vale:boon:spark"] },
+          "vale:boon:spark#aim": { "options": ["high"] }
+        }
+      },
+      "fallen": ["vale:boon:spark#aim@2"]
+    }
   }
 ]

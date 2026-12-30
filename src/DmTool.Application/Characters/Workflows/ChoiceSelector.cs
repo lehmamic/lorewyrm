@@ -34,20 +34,27 @@ internal static class ChoiceSelector
         EnsureOnly(key, change, field);
         var ids = (field == "options" ? change.Options : change.Entries) ?? [];
         var (_, max) = WorkflowChoiceReader.CountOf(choice);
-        EnsureDistinct(key, ids);
         if (ids.Count > max)
         {
             throw new InvalidInputException($"The choice '{key}' takes at most {max}, {ids.Count} were given.");
         }
 
         var before = PluginTexts.Strings(SelectionOf(context, key), field);
-        var picked = ids.Where(before.Contains).ToList();
-        string[] added = [.. ids.Where(id => !before.Contains(id))];
-        await context.EnsureNotClosedAsync(added);
+        var unmatched = before.ToList();
+        var picked = new List<string>();
+        var added = new List<string>();
+        foreach (var id in ids)
+        {
+            (unmatched.Remove(id) ? picked : added).Add(id);
+        }
+
+        await context.EnsureNotClosedAsync([.. added.Distinct(StringComparer.Ordinal)]);
+        var kept = context.KeptPicks(key);
         foreach (var id in added)
         {
             var candidates = await WorkflowChoiceReader.PickCandidatesAsync(context, key, choice, state, picked);
-            EnsureTakeable(key, id, candidates);
+            var times = picked.Count(one => one == id);
+            EnsureTakeable(key, id, candidates, isAgain: times > 0, wasKept: times < kept.Count(one => one == id));
             picked.Add(id);
         }
 
@@ -58,7 +65,11 @@ internal static class ChoiceSelector
         return new ChoiceSelection(
             ids.Count == 0 ? null : new JsonObject { [field] = Array(ids) },
             summary,
-            Drops: NestedChoices.Dropped(key, options, [.. ids]),
+            Drops:
+            [
+                .. NestedChoices.Dropped(key, options, before, ids, ChoicesOf(context)),
+                .. NestedChoices.MadeByPluginFor(key, state, ids, ChoicesOf(context)),
+            ],
             Resets: NestedChoices.BudgetTargets(options.Where(option =>
             {
                 var id = option.GetProperty("id").GetString()!;
@@ -82,10 +93,11 @@ internal static class ChoiceSelector
             .DistinctBy(result => result.GetProperty("id").GetString())
             .ToList();
 
+        var before = PluginTexts.Strings(SelectionOf(context, key), "options");
         if (picks.Count == 0 && rolls.Count == 0)
         {
             return new ChoiceSelection(
-                null, $"{label}: cleared", Drops: NestedChoices.Dropped(key, results, []));
+                null, $"{label}: cleared", Drops: NestedChoices.Dropped(key, results, before, [], ChoicesOf(context)));
         }
 
         if (picks.Count > 0 && rolls.Count > 0)
@@ -148,7 +160,7 @@ internal static class ChoiceSelector
         return new ChoiceSelection(
             selection,
             $"{label}: {name}{note}",
-            Drops: NestedChoices.Dropped(key, results, picked is null ? [] : [picked]),
+            Drops: NestedChoices.Dropped(key, results, before, picked is null ? [] : [picked], ChoicesOf(context)),
             Resets: NestedChoices.BudgetTargets(results.Where(result => result.GetProperty("id").GetString() == picked)));
     }
 
@@ -284,11 +296,18 @@ internal static class ChoiceSelector
                 Values: values);
     }
 
-    private static void EnsureTakeable(string key, string id, IReadOnlyList<OptionCandidate> candidates)
+    private static void EnsureTakeable(
+        string key, string id, IReadOnlyList<OptionCandidate> candidates, bool isAgain = false, bool wasKept = false)
     {
         var candidate = candidates.FirstOrDefault(offered => offered.Id == id)
             ?? throw new InvalidInputException($"The choice '{key}' does not offer the option '{id}'.");
-        if (candidate.View.Reason is { } reason)
+        if (isAgain && !wasKept && !candidate.View.IsRepeatable)
+        {
+            throw new InvalidInputException(
+                $"'{candidate.Name}' cannot be taken again in the choice '{key}', it is taken only once.");
+        }
+
+        if ((isAgain ? candidate.View.RepeatReason : candidate.View.Reason) is { } reason)
         {
             throw new InvalidInputException($"'{candidate.Name}' cannot be taken: {reason}");
         }
@@ -332,14 +351,6 @@ internal static class ChoiceSelector
         }
     }
 
-    private static void EnsureDistinct(string key, IReadOnlyList<string> ids)
-    {
-        if (ids.Distinct(StringComparer.Ordinal).Count() != ids.Count)
-        {
-            throw new InvalidInputException($"The choice '{key}' cannot take the same option twice.");
-        }
-    }
-
     private static void EnsureKnown(string key, IEnumerable<string> targets, IReadOnlyCollection<string> known)
     {
         if (targets.FirstOrDefault(target => !known.Contains(target)) is { } unknown)
@@ -372,7 +383,10 @@ internal static class ChoiceSelector
             : roll >= condition.GetProperty("min").GetInt32() && roll <= condition.GetProperty("max").GetInt32();
 
     private static JsonElement? SelectionOf(CharacterWorkflowContext context, string key) =>
-        PluginTexts.Field(PluginTexts.Field(context.State(), "choices"), key);
+        PluginTexts.Field(ChoicesOf(context), key);
+
+    private static JsonElement? ChoicesOf(CharacterWorkflowContext context) =>
+        PluginTexts.Field(context.State(), "choices");
 
     private static string NameIn(IReadOnlyList<OptionCandidate> candidates, string id) =>
         candidates.FirstOrDefault(candidate => candidate.Id == id)?.Name ?? id;

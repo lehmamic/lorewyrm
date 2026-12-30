@@ -124,6 +124,9 @@ public sealed class ChangeCharacterChoiceCommandHandler(
         var offered = before;
         var pending = sent.ToList();
         var gaps = FilledGaps(made, before, pending);
+        var former = made.DeepClone().AsObject();
+        var wanted = Applied(made, sent);
+        var applied = new List<(string Key, JsonNode? Selection, JsonNode? Before)>();
         var due = pending
             .Where(change => gaps.Contains(change.Key)
                              || (madeBefore.Contains(change.Key)
@@ -143,6 +146,7 @@ public sealed class ChangeCharacterChoiceCommandHandler(
             foreach (var change in due)
             {
                 pending.Remove(change);
+                applied.Add((change.Key, change.Selection, former[change.Key]));
                 if (change.Selection is null)
                 {
                     made.Remove(change.Key);
@@ -154,10 +158,29 @@ public sealed class ChangeCharacterChoiceCommandHandler(
             }
 
             offered = await offeredAsync();
-            due = [.. pending.Where(change => !IsSame(before, offered, change.Key))];
+            due =
+            [
+                .. pending.Where(change => !IsSame(before, offered, change.Key)
+                                           || MovedAnswers.Explains(change.Key, former, wanted, applied)),
+            ];
         }
 
         return offered;
+    }
+
+    private static JsonObject Applied(JsonObject made, IReadOnlyList<(string Key, JsonNode? Selection)> sent)
+    {
+        var applied = made.DeepClone().AsObject();
+        foreach (var (key, selection) in sent)
+        {
+            applied.Remove(key);
+            if (selection is not null)
+            {
+                applied[key] = selection.DeepClone();
+            }
+        }
+
+        return applied;
     }
 
     // A gap can be filled at any time, but only completely: afterwards nothing allows to add the rest.

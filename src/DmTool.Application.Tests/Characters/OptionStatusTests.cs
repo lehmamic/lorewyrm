@@ -32,6 +32,23 @@ public sealed class OptionStatusTests
     public void ALimitLocksWithItsReason(string id, string picked, string kept, string? reason) =>
         Assert.Equal(reason, OptionStatus.Of(id, Context(Limits, picked, kept)).Reason);
 
+    [Theory]
+    [InlineData("a", true, true, null)]
+    [InlineData("a", false, false, null)]
+    [InlineData("b", true, true, "Two at most.")]
+    public void APickedOptionKeepsWhatStandsAgainstAnotherPickApart(
+        string id, bool allowsRepeats, bool isRepeatable, string? repeatReason)
+    {
+        var context = Context(
+            """{"options":{"a":{"repeatable":true},"b":{"repeatable":true}},"limits":[{"options":["b"],"max":1,"reason":"Two at most."}]}""",
+            "a,b") with
+        { AllowsRepeats = allowsRepeats };
+
+        var view = OptionStatus.Of(id, context);
+
+        Assert.Equal((null, isRepeatable, repeatReason), (view.Reason, view.IsRepeatable, view.RepeatReason));
+    }
+
     [Fact]
     public void WhatASingleChoiceReplacesDoesNotCount() =>
         Assert.True(OptionStatus.Of("b", Context(Limits, "a") with { Replaces = ["a"] }).IsAvailable);

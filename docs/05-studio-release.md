@@ -71,7 +71,7 @@ A stable version also gets a copy of its `.dmg` with the fixed name `Lorewyrm-St
 stable release. Never rename that file and never leave it out of a stable release. Test versions do not have it.
 
 Every release also gets `studio-plugin-apis.json` with the versions of the plugin API that this Studio runs, for example
-`{"pluginApis":["1.60"]}`. The server reads it from the newest stable release every hour and after a migration run, and then deletes
+`{"pluginApis":["1.61"]}`. The server reads it from the newest stable release every hour and after a migration run, and then deletes
 the [versions of rule plugins that nobody needs any more](03-content-packs.md#8-retire-a-pack). Without the file it deletes nothing, except for 0.10.0
 and 0.11.0, which are known to run API 1.48. `StudioReleases:NewestUrl` in the settings of the server says where the newest release is. An empty value
 switches the lookup off, and the last known Studio still counts.

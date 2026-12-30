@@ -2,8 +2,9 @@ import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
 import { Heading, HeadingSize } from '@lorewyrm/design-system';
-import type { OptionGroup } from '@lorewyrm/plugin-api';
+import { type OptionGroup, sum } from '@lorewyrm/plugin-api';
 
+import { countOf } from '../features/pick-counts';
 import { ChoiceHint } from './choices/choice-field.styled';
 import { OptionGroupHeader, OptionGroupRoot } from './option-row.styled';
 
@@ -41,7 +42,7 @@ export function OptionGroups<TOption extends { id: string; group?: OptionGroup }
       {[...sections, ...(hasRest ? [{ order: undefined, label: t`Other` }] : [])].map(({ order, label: name }) => {
         const members = options.filter(({ group }) => group?.order === order);
         const shown = members.filter(isShown);
-        const count = members.filter(({ id }) => picked.includes(id)).length;
+        const count = sum(members.map(({ id }) => countOf(picked, id)));
         return shown.length === 0 ? null : (
           <OptionGroupRoot key={order ?? 'other'} aria-label={`${label}: ${name}`}>
             <OptionGroupHeader>

@@ -44,7 +44,9 @@ internal static class OptionPages
                 candidate.View.Confirm,
                 candidate.IsEquipped,
                 candidate.Roll,
-                candidate.Prices));
+                candidate.Prices,
+                candidate.View.IsRepeatable,
+                candidate.View.IsRepeatable ? candidate.View.RepeatReason : null));
         }
 
         return new WorkflowOptionPageResponse(

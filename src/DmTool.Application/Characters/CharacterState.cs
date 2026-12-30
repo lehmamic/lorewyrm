@@ -365,12 +365,18 @@ internal static class CharacterState
     private static void AddPickedEntries(JsonObject character, JsonNode selection, bool skipsOwned)
     {
         var entries = character[Entries]!.AsArray();
-        foreach (var picked in selection["entries"]?.AsArray() ?? [])
+        var picked = selection["entries"]?.AsArray().Select(id => id!.GetValue<string>()) ?? [];
+        foreach (var (id, pick) in PickKeys.Numbered(picked))
         {
-            var id = picked!.GetValue<string>();
             if (!skipsOwned || entries.All(entry => (string?)entry!["id"] != id))
             {
-                entries.Add(new JsonObject { ["id"] = id });
+                var added = new JsonObject { ["id"] = id };
+                if (pick > 1)
+                {
+                    added["pick"] = pick;
+                }
+
+                entries.Add(added);
             }
         }
     }

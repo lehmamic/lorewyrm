@@ -105,6 +105,11 @@ function ListField({ shown, allShown, offered, opened, draft, issues, sheet, dis
   const errorOf = (keys: readonly string[]) =>
     issues.find((issue) => issue.choice !== undefined && keys.includes(issue.choice))?.message;
   const { states } = offered;
+  const choose = (action: ChangeDraftAction['action'], listed?: ChangeDraftAction['members']) =>
+    dispatch({
+      action: action.type === 'choose' ? { ...action, states } : action,
+      members: listed,
+    });
   const field = { character: draft, pack: props.pack, pluginId: props.pluginId, sheet };
 
   return (
@@ -116,7 +121,7 @@ function ListField({ shown, allShown, offered, opened, draft, issues, sheet, dis
         states={states}
         offered={offered.choices}
         startsOpen
-        dispatch={(action) => dispatch({ action, members })}
+        dispatch={(action) => choose(action, members)}
         newPicks={budget ? { former, max: budget.left, reason: reason! } : undefined}
         error={errorOf(members.map((member) => member.key))}
       />
@@ -131,7 +136,9 @@ function ListField({ shown, allShown, offered, opened, draft, issues, sheet, dis
               startsOpen
               state={states[open.key]}
               error={errorOf([open.key])}
-              dispatch={(action) => dispatch({ action })}
+              offered={offered.choices}
+              states={states}
+              dispatch={(action) => choose(action)}
             />
           </ChangeFollowUp>
         );

@@ -11,10 +11,10 @@ export function measuredState(state: ChoiceState, text: (value: string) => strin
     options:
       state.options &&
       Object.fromEntries(
-        Object.entries(state.options).map(([id, { description, group, confirm, recommended }]) => [
+        Object.entries(state.options).map(([id, { description, group, confirm, ...others }]) => [
           id,
           {
-            recommended,
+            ...others,
             description: optional(description),
             group: group && { order: group.order, label: text(group.label) },
             confirm: confirm && { title: text(confirm.title), description: optional(confirm.description) },

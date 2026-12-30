@@ -1,12 +1,17 @@
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.RulePlugins;
 using DmTool.Domain.RulePlugins;
 using Mediator;
 
 namespace DmTool.Application.Cleanup.Queries.ListRulePluginVersions;
 
 public sealed class ListRulePluginVersionsQueryHandler(
-    IRulePluginRepository plugins, RulePluginUsage usage, PluginUpdatePolicy updates, IAuthorizationPolicy policy)
+    IRulePluginRepository plugins,
+    RulePluginUsage usage,
+    SupersededRulePlugins supersededPlugins,
+    PluginUpdatePolicy updates,
+    IAuthorizationPolicy policy)
     : IQueryHandler<ListRulePluginVersionsQuery, IReadOnlyList<RulePluginVersionResponse>>
 {
     public async ValueTask<IReadOnlyList<RulePluginVersionResponse>> Handle(
@@ -16,6 +21,8 @@ public sealed class ListRulePluginVersionsQueryHandler(
 
         var installed = await plugins.ListAsync(cancellationToken);
         var used = await usage.LoadAsync(cancellationToken);
+        var superseded = (await supersededPlugins.ListAsync(installed, cancellationToken))
+            .ToDictionary(version => version.Replacement.Plugin.Id);
         var systems = new InstalledRuleSystems(installed, updates);
         return
         [
@@ -33,8 +40,12 @@ public sealed class ListRulePluginVersionsQueryHandler(
                     plugin.Manifest.License,
                     systems.ActiveOf(plugin.Manifest.SystemId)?.Id == plugin.Id,
                     plugin.InstalledAt,
-                    used.CampaignsOn(plugin),
-                    used.UseOf(plugin, installed))),
+                    used.CampaignsOn(plugin, installed),
+                    used.UseOf(plugin, installed),
+                    superseded.GetValueOrDefault(plugin.Id)?.State,
+                    superseded.GetValueOrDefault(plugin.Id) is { State: SupersededPluginState.KeptForStudio } kept
+                        ? kept.StudioVersion
+                        : null)),
         ];
     }
 }

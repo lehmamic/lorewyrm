@@ -31,6 +31,11 @@ public sealed class MigrationRuns(
         }
     }
 
+    internal async Task<bool> IsInstallFinishedAsync(RulePlugin plugin, CancellationToken cancellationToken) =>
+        await repository.FindByKeyAsync(
+                MigrationRun.InstallKey(plugin.Manifest.SystemId, plugin.Manifest.Version), cancellationToken)
+            is { Status: MigrationRunStatus.Completed or MigrationRunStatus.Reverted };
+
     internal async Task EnsureForReplacementsAsync(
         RuleSystemId systemId, ReplacementCause cause, CancellationToken cancellationToken)
     {

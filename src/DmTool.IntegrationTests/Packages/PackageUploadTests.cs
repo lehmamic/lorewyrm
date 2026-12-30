@@ -18,6 +18,9 @@ public sealed class PackageUploadTests : IAsyncLifetime
     private static readonly string Fixture =
         Path.Combine(Repository.Root, "src", "packages", "plugin-api", "fixtures", "plugins", "mausritter");
 
+    private static string FixtureApi =>
+        JsonNode.Parse(File.ReadAllText(Path.Combine(Fixture, "dist", "manifest.json")))!["api"]!.GetValue<string>();
+
     private readonly ApiFactory _factory = new() { PackPath = string.Empty };
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -115,11 +118,13 @@ public sealed class PackageUploadTests : IAsyncLifetime
     public async Task ANewVersionReplacesTheOldOne()
     {
         using var client = _factory.CreateAdministratorClient();
+        await _factory.PublishStudioAsync("0.11.0", FixtureApi);
         await client.UploadPackageAsync(Plugin());
 
         var (status, body) = await client.UploadPackageAsync(Plugin(version: "9.1.0"));
 
         Assert.True(status == HttpStatusCode.OK, body.ToString());
+        await WaitUntilRemovedAsync("mausritter@9.0.0");
         var data = (await client.GraphQLAsync(
             """{ rulePlugins { id } rulePlugin(systemId: "mausritter", version: "9.0.0") { id } }""")).GetProperty("data");
         Assert.Equal(
@@ -255,6 +260,23 @@ public sealed class PackageUploadTests : IAsyncLifetime
             .FindByIdAsync(RulePluginId.From($"mausritter@{version}"), Token);
 
         return plugin!.Script;
+    }
+
+    private async Task WaitUntilRemovedAsync(string pluginId)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var plugins = scope.ServiceProvider.GetRequiredService<IRulePluginRepository>();
+        for (var attempt = 0; attempt < 60; attempt++)
+        {
+            if (await plugins.FindRemovedAsync(RulePluginId.From(pluginId), Token) is not null)
+            {
+                return;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(500), Token);
+        }
+
+        throw new TimeoutException($"{pluginId} was not removed.");
     }
 
     private async Task<Dictionary<string, long>> Counts()

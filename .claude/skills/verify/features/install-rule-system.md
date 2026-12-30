@@ -12,6 +12,7 @@ An administrator uploads a rule plugin or a content pack to the running server. 
 - `plugin-book` puts the chapters of these rules on the shelf, with their attribution.
 - `package-rename` renames entries with `replaces`, also an opponent of an encounter and its fight, runs the rewriting of references and takes it back.
 - `package-rights` refuses everybody who is neither administrator nor package publisher.
+- `package-superseded` converts what is stored after an install and keeps a former version only for the published Studio.
 - `package-trial` says before an install whether a new version can migrate the stored characters and stat blocks, and writes nothing.
 
 ## How to get to it (user POV)
@@ -331,13 +332,45 @@ graphql { migrationRuns { ruleSystemId targetVersion } }
 lacks /"migrating",\s+"targetVersion": "1\.1\.0"/
 ```
 
+- **Install it.** The run converts one character and lists the other. The former version stays for the published Studio and counts as unused.
+
+```steps admin
+http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/migrating
+answer "\"status\": \"imported\""
+goto /admin/migrations
+text row /Migrating \(fixture\) 1\.1\.0/ "Finished"
+click link "Migrating (fixture) 1.1.0"
+text row /Trial Bramble/ "This character cannot be migrated."
+goto /admin/extensions
+text row /^Migrating \(fixture\)/ "+1 more version"
+text row /^Migrating \(fixture\)/ "Kept for Studio 0.10.0"
+click link "Migrating (fixture)"
+text row /^1\.0\.0/ "Kept for Studio 0.10.0, which cannot run a newer version yet."
+shot kept-for-studio
+goto /admin/cleanup
+text row /Migrating \(fixture\) 1\.0\.0/ "Kept for Studio 0.10.0"
+see button "Delete Migrating (fixture) 1.0.0"
+gone button "Delete Migrating (fixture) 1.1.0"
+```
+
+```steps gm
+graphql { character(id: "<sound>") { stateVersion } }
+answer "\"stateVersion\": \"1.1.0\""
+graphql { character(id: "<broken>") { stateVersion state migrationHold { reason } } }
+answer "\"stateVersion\": \"1.0.0\""
+answer "might"
+answer "\"reason\": \"FAILED\""
+```
+
 ## Gotchas
 
 - `lorewyrm upload` signs in as the package publisher, as in CI. The sign-in in the browser is not driven.
-- Not driven: the install after a trial, which starts a migration run, a trial of a new major and one with a locked book.
+- Not driven: a trial of a new major and one with a locked book.
+- `tooling/verify/studio-release.ts` stands in for the newest release of the Studio, which runs plugins up to API 1.11.
 - A changed package needs a new version. The same version with other content is refused with 409, except a `-dev` version, which is replaced.
 - Entries and chapters belong to a pack. A second pack never changes those of the first, and a book shows the pack imported first (for the
   SRD the one of the plugin). The second pack is invented and lies in `tooling/verify/fixtures/content-packs/`, because the server imports
   everything in `src/packages/plugin-api/fixtures/content-packs/` at its start.
-- A newer version replaces the older ones of its major version. Uploading an old one again answers `unchanged` with a warning.
+- A newer version replaces the older ones of its major version, once the run is finished and the published Studio does not need them.
+  `fill-a-gap` drives a version that goes. Uploading an old one again answers `unchanged` with a warning.
 - A rename starts its run once. A second launch is needed to drive it again, the pairs stay with the earlier run even after taking it back.

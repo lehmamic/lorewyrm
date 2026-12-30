@@ -64,7 +64,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 25 | [Change the settings of a person](change-settings.md) | theme, language, units, paper size, mails, install, sign out | |
 | 26 | [Work with an agent](work-with-an-agent.md) | MCP, characters built by an agent, the tool in the Studio, sessions, steering the app | |
 | 27 | [Update the Studio](update-the-studio.md) | check, download, notice, no restart while an agent works | |
-| 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration | after 1 to 27 |
+| 28 | [Install a rule system](install-rule-system.md) | upload, rights, chosen in the wizard, rename of an entry, trial migration, former version kept for the Studio | after 1 to 27 |
 | 29 | [Choose with explanations, locks and what is already there](choose-with-reasons.md) | locks with reasons, confirmation, own things, groups, level up, change, two languages | after 1 to 28 |
 | 30 | [Play from the header of the character sheet](use-sheet-header.md) | head of the plugin, damage, what stands at 0, rests, conditions, value cards, second layout, phone, German | after 1 to 27 |
 | 31 | [Set rule options and give a character more](rule-options-and-additions.md) | options per campaign, locks, also of entries of a content pack, kept choices, additions, rights, two languages | after 1 to 30 |
@@ -122,6 +122,5 @@ Not mapped, and why:
 - Many MCP tools: the journeys call only some of them. After a change in one, search for its name in this folder. When no journey calls it, drive it
   with `mcp` and prove a refusal with `refused`.
 - Parts of a mapped feature that a journey leaves out are listed under `Gotchas` of its file as "not driven".
-- What a migration run changes, and the confirmation of a new major: they need a second version of a plugin with a hook `migrate`, and no
-  journey installs one yet. `install-rule-system` only tries it in a dry run. It does drive `/admin/migrations` with a run for replaced ids,
-  and `open-every-page` opens the pages of the runs.
+- The confirmation of a new major: no journey installs one yet. `install-rule-system` drives `/admin/migrations` with a run for replaced ids and one
+  for a new version, and `open-every-page` opens the pages of the runs.

@@ -39,6 +39,8 @@ export const pluginVersionFixture = (overrides: Record<string, unknown> = {}) =>
   license: 'CC-BY-4.0',
   installedAt: '2026-11-20T10:00:00Z',
   isActive: true,
+  superseded: null as string | null,
+  keptForStudio: null as string | null,
   ...overrides,
 });
 

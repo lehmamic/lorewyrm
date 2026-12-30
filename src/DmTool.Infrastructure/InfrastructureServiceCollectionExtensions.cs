@@ -4,6 +4,7 @@ using DmTool.Application.Abstractions.Mail;
 using DmTool.Application.Abstractions.Packages;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
+using DmTool.Application.Abstractions.StudioReleases;
 using DmTool.Application.Sessions;
 using DmTool.Domain.RulePlugins;
 using DmTool.Infrastructure.Compendium;
@@ -31,9 +32,11 @@ using DmTool.Infrastructure.Persistence.Statblocks;
 using DmTool.Infrastructure.Persistence.Users;
 using DmTool.Infrastructure.Persistence.Worlds;
 using DmTool.Infrastructure.RuleEngine;
+using DmTool.Infrastructure.StudioReleases;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using NodaTime;
 
 namespace DmTool.Infrastructure;
@@ -90,6 +93,7 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<RulePluginCache>();
         builder.Services.AddScoped<IRulePluginRepository, MongoRulePluginRepository>();
         builder.Services.AddSingleton<ICollectionIndexes, RulePluginIndexes>();
+        builder.Services.AddScoped<IPublishedStudioRepository, MongoPublishedStudioRepository>();
         builder.Services.AddScoped<ICompendiumRepository, MongoCompendiumRepository>();
         builder.Services.AddScoped<ICompendiumEntryReader>(services => services.GetRequiredService<ICompendiumRepository>());
         builder.Services.AddScoped<ICompendiumEntryStore>(services => services.GetRequiredService<ICompendiumRepository>());
@@ -99,7 +103,6 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddScoped<ICleanupJournal, MongoCleanupJournal>();
         builder.Services.AddSingleton<ICollectionIndexes, CleanupIndexes>();
         builder.Services.AddSingleton<ICollectionMigration, CompendiumLayerMigration>();
-        builder.Services.AddSingleton<ICollectionMigration, SearchViewMigration>();
         builder.Services.AddScoped<IBookContentRepository, MongoBookContentRepository>();
         builder.Services.AddScoped<IRetiredBookSectionStore>(services => services.GetRequiredService<IBookContentRepository>());
         builder.Services.AddSingleton<ICollectionIndexes, BookSectionIndexes>();
@@ -139,6 +142,15 @@ public static class InfrastructureServiceCollectionExtensions
         builder.Services.AddSingleton<IPackageArchiveReader, ZipPackageArchiveReader>();
         builder.Services.AddHostedService<CompendiumPackStartup>();
         builder.Services.AddHostedService<MigrationRunDispatcher>();
+        builder.Services.AddSingleton(new StudioReleaseOptions
+        {
+            NewestUrl = builder.Configuration.GetSection(StudioReleaseOptions.Section)[nameof(StudioReleaseOptions.NewestUrl)],
+        });
+        builder.Services.AddSingleton<IStudioReleaseSource>(services => new GitHubStudioReleases(
+            services.GetRequiredService<StudioReleaseOptions>(),
+            new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) },
+            services.GetRequiredService<ILogger<GitHubStudioReleases>>()));
+        builder.Services.AddHostedService<StudioReleaseWatcher>();
 
         return builder;
     }

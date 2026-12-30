@@ -413,10 +413,22 @@ pack has.
   ([Rename an entry](#rename-an-entry)).
 - Uploading a retired pack writes nothing and answers `unchanged` with a warning. Restore it first.
 - A pack that came with a plugin cannot be retired. When the plugin no longer brings it, [upload it on its own](#5-read-the-result) first.
-- An upload only replaces plugin versions of the same major. Everything else is deleted by hand under **Administration > Clean up**:
+- Of a plugin at most two releases per major stay (0.x counts as major 1): the newest, and the highest that the newest published Studio can run when
+  that is another one. The rest goes by itself after an install, at the start of the server and after a release of the Studio:
 
-  - What nothing uses goes at once: removed entries, removed layers, retired packs, plugin versions whose major no campaign stands on, and images
-    that nothing shows. **Undo** brings it back for 30 minutes through the message, and every deletion is in the log of the server.
+  - A replaced version waits until its characters and stat blocks are migrated. A failed one does not keep it. It is listed under
+    **Administration > Migrations** and its stored values stay readable.
+  - A Studio that can run no installed version asks for an update and shows the stored values.
+  - The version kept for the Studio has to be deleted on its own, **Delete all unused versions** leaves it out. A replaced version that **Undo**
+    brings back goes again within the hour.
+  - When it is not known which plugin API the newest Studio can run, nothing goes. See [Studio release](05-studio-release.md#2-release-a-version).
+  - A prerelease goes at the install of a higher version of its major that needs no newer API.
+  - **Administration > Extensions** says why a second version is still there. Uploading a version that is gone writes nothing.
+- Everything else is deleted by hand under **Administration > Clean up**:
+
+  - What nothing uses goes at once: removed entries, removed layers, retired packs, images that nothing shows, and plugin versions that a higher one
+    of the same major replaces or whose major no campaign stands on. **Undo** brings it back for 30 minutes through the message, and every deletion
+    is in the log of the server.
   - What is still used stays. Choose a replacement and the references are rewritten in the background, as with `replaces`.
   - Before you delete the last version of a major, take back the conversions to the next major that you do not want. A character without a campaign
     whose conversion is taken back later can be viewed but not changed until a version of its major is installed again.

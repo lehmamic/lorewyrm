@@ -2410,10 +2410,14 @@ type RulePluginVersion {
   "The version that applies to the system, the newest one that is no prerelease unless the server prefers those"
   isActive: Boolean!
   installedAt: DateTime!
-  "The campaigns on the major of this version, also the deleted ones."
+  "The campaigns on the major of this version, also the deleted ones. 0 when a higher version replaced it."
   campaigns: Int!
   "Why the version cannot be deleted, NONE when it can."
   use: PluginVersionUse!
+  "Why a version that a higher one of the same major replaced is still installed, null for all others."
+  superseded: SupersededPluginState
+  "The version of the Studio that still needs this replaced version, null for all others."
+  keptForStudio: String
 }
 
 type RuleSystem {
@@ -4563,6 +4567,13 @@ enum SessionStatus {
   DATE_POLL
   SCHEDULED
   PLAYED
+}
+
+enum SupersededPluginState {
+  STUDIO_UNKNOWN
+  KEPT_FOR_STUDIO
+  WAITS_FOR_MIGRATION
+  REMOVABLE
 }
 
 enum UserTheme {

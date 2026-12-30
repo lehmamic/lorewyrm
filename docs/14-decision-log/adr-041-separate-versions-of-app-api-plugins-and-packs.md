@@ -20,5 +20,7 @@ returns the highest plugin version they can run.
 - No Studio is forced to update. When no installed plugin version fits, it asks for an update and shows stored values.
 - The server calculates with the highest version, so values can differ from an old Studio until it is updated.
 - A plugin major breaks stored characters and needs a confirmation per campaign. Minor and patch versions apply on their own.
-- Replaced plugin versions are deleted. There is no way back to one, only a higher version.
+- Replaced plugin versions are deleted, also when the newer one needs a newer API. Per major at most two releases stay: the newest, and the highest
+  that the newest published Studio can run. There is no way back to a deleted one, only a higher version.
+- Every release of the Studio publishes the API versions it supports. While they are unknown, no version is deleted.
 - An API major stays supported as long as an installed plugin needs it.

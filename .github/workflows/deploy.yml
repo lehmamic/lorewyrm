@@ -37,6 +37,19 @@ jobs:
         with:
           version: v4.2.3
 
+      # Aspire runs "helm upgrade --wait" without a timeout option, and Helm gives up after 5 minutes
+      - name: Give the rollout 15 minutes
+        run: |
+          helm=$(command -v helm)
+          mkdir -p "$RUNNER_TEMP/helm-with-timeout"
+          cat > "$RUNNER_TEMP/helm-with-timeout/helm" <<EOF
+          #!/bin/sh
+          if [ "\$1" = upgrade ]; then exec "$helm" "\$@" --timeout 15m; fi
+          exec "$helm" "\$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/helm-with-timeout/helm"
+          echo "$RUNNER_TEMP/helm-with-timeout" >> "$GITHUB_PATH"
+
       - name: Setup Terraform
         if: vars.TERRAFORM_ENABLED != 'false'
         uses: hashicorp/setup-terraform@v4
@@ -147,8 +160,8 @@ jobs:
       # The server migrates its data before it answers /health. The logs of a run are public, and the ones of the pod name entries of books
       - name: Wait for the new server
         run: |
-          if ! kubectl -n lorewyrm rollout status deployment/server-deployment --timeout=300s; then
-            echo "::error::The new server is not ready after 5 minutes, the old one keeps running. See: kubectl -n lorewyrm logs -l app.kubernetes.io/component=server --prefix --tail=200"
+          if ! kubectl -n lorewyrm rollout status deployment/server-deployment --timeout=15m; then
+            echo "::error::The new server is not ready after 15 minutes, the old one keeps running. See: kubectl -n lorewyrm logs -l app.kubernetes.io/component=server --prefix --tail=200"
             exit 1
           fi
 

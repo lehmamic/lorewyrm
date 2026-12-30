@@ -43,7 +43,7 @@ pod. Secrets come from the Terraform outputs and the GitHub environment.
 - The server image holds no rule plugin. Plugins and content packs are [uploaded](03-content-packs.md#4-upload) to the running server and stay in the
   database, so a deploy does not change them. A new environment starts without a rule system until an administrator uploads one.
 - The new pod migrates the data. It gets traffic only when `/health` answers, until then the old pod keeps serving.
-- The workflow fails when the new pod is not ready after 5 minutes. The old pod then keeps running.
+- The workflow fails when the new pod is not ready after 15 minutes. The old pod then keeps running.
 - Two versions of the server share the database during a rollout. The rules for that are in
   [02-architecture.md](02-architecture.md#no-breaking-changes).
 - The keys that protect the session cookies are in MongoDB, so people stay signed in after a deploy.

@@ -10,12 +10,19 @@ internal sealed class UsedRulePlugins(
     IReadOnlySet<RuleSystemId> systemsWithContent,
     PluginUpdatePolicy updates)
 {
-    public int CampaignsOn(RulePlugin plugin) =>
-        campaigns.GetValueOrDefault((plugin.Manifest.SystemId, plugin.Manifest.Version.MajorLine));
+    public int CampaignsOn(RulePlugin plugin, IReadOnlyCollection<RulePlugin> installed) =>
+        IsReplaced(plugin, installed)
+            ? 0
+            : campaigns.GetValueOrDefault((plugin.Manifest.SystemId, plugin.Manifest.Version.MajorLine));
 
     public PluginVersionUse UseOf(RulePlugin plugin, IReadOnlyCollection<RulePlugin> installed)
     {
-        if (CampaignsOn(plugin) > 0)
+        if (IsReplaced(plugin, installed))
+        {
+            return PluginVersionUse.None;
+        }
+
+        if (CampaignsOn(plugin, installed) > 0)
         {
             return PluginVersionUse.Campaigns;
         }
@@ -47,4 +54,9 @@ internal sealed class UsedRulePlugins(
             ? PluginVersionUse.Compendium
             : PluginVersionUse.None;
     }
+
+    private bool IsReplaced(RulePlugin plugin, IEnumerable<RulePlugin> installed) =>
+        updates.Resolve(
+            installed.Where(other => other.Manifest.SystemId == plugin.Manifest.SystemId),
+            plugin.Manifest.Version.MajorLine)?.Manifest.Version > plugin.Manifest.Version;
 }

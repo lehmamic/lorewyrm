@@ -851,8 +851,8 @@ msgid "A version appears here when a rule plugin is uploaded to the server."
 msgstr "Eine Version erscheint hier, sobald ein Regel-Plugin auf den Server geladen wird."
 
 #: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
-msgid "A version can go when no campaign stands on its major version any more. Deleted campaigns count as long as they can be restored. Its number and checksum are kept, so nobody can install other content under the same number."
-msgstr "Eine Version kann weg, wenn keine Kampagne mehr auf ihrer Hauptversion steht. Gelöschte Kampagnen zählen, solange sie sich wiederherstellen lassen. Nummer und Prüfsumme bleiben erhalten, damit niemand unter derselben Nummer anderen Inhalt installieren kann."
+msgid "A version can go when no campaign stands on its major version any more, or when a higher version of the same major replaces it. Replaced versions go by themselves as soon as nothing needs them. Deleted campaigns count as long as they can be restored. Its number and checksum are kept, so nobody can install other content under the same number."
+msgstr "Eine Version kann weg, wenn keine Kampagne mehr auf ihrer Hauptversion steht oder eine höhere derselben Hauptversion sie ablöst. Abgelöste Versionen verschwinden von selbst, sobald nichts sie mehr braucht. Gelöschte Kampagnen zählen, solange sie sich wiederherstellen lassen. Nummer und Prüfsumme bleiben erhalten, damit niemand unter derselben Nummer anderen Inhalt installieren kann."
 
 #: src/packages/shared/src/characters/use-load-character-image-prompt.ts
 msgid "A wide cover picture of this character from a tabletop role-playing game."
@@ -2824,8 +2824,8 @@ msgid "Delete this world"
 msgstr "Diese Welt löschen"
 
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
-msgid "Delete what nothing uses any more. Nothing is ever deleted by itself, and every deletion is logged. What is still used stays until you choose a replacement for it: open it to see where. Each number counts objects: an object counts once per place, however often it names an entry, also in the state that taking back a migration would restore."
-msgstr "Lösche, was nichts mehr verwendet. Nichts wird je von selbst gelöscht, und jede Löschung steht im Log. Was noch verwendet wird, bleibt, bis du einen Ersatz dafür wählst: Öffne es, um zu sehen, wo. Jede Zahl zählt Objekte: Ein Objekt zählt je Stelle einmal, egal wie oft es einen Eintrag nennt, auch in dem Stand, den das Zurücknehmen einer Migration wiederherstellen würde."
+msgid "Delete what nothing uses any more. Only replaced versions of rule systems are deleted by themselves, and every deletion is logged. What is still used stays until you choose a replacement for it: open it to see where. Each number counts objects: an object counts once per place, however often it names an entry, also in the state that taking back a migration would restore."
+msgstr "Lösche, was nichts mehr verwendet. Von selbst gelöscht werden nur abgelöste Versionen von Regelsystemen, und jede Löschung steht im Log. Was noch verwendet wird, bleibt, bis du einen Ersatz dafür wählst: Öffne es, um zu sehen, wo. Jede Zahl zählt Objekte: Ein Objekt zählt je Stelle einmal, egal wie oft es einen Eintrag nennt, auch in dem Stand, den das Zurücknehmen einer Migration wiederherstellen würde."
 
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "Delete world"
@@ -3835,6 +3835,10 @@ msgstr "Gehe zum Welt-Wiki"
 msgid "Go to worlds"
 msgstr "Gehe zu Welten"
 
+#: src/packages/shared/src/extensions/use-superseded-reason.ts
+msgid "Goes by itself when the characters and stat blocks are converted."
+msgstr "Verschwindet von selbst, sobald Charaktere und Statblöcke umgestellt sind."
+
 #: src/packages/shared/src/npcs/npc-group.tsx
 msgid "Group"
 msgstr "Gruppe"
@@ -4251,6 +4255,14 @@ msgstr "Weiter bearbeiten"
 #: src/packages/shared/src/characters/npc-return-alert.tsx
 msgid "Keep the character"
 msgstr "Charakter behalten"
+
+#: src/packages/shared/src/extensions/use-superseded-reason.ts
+msgid "Kept because it is not known which version the newest Studio can run."
+msgstr "Bleibt, weil nicht bekannt ist, welche Version das neuste Studio ausführen kann."
+
+#: src/packages/shared/src/extensions/use-superseded-reason.ts
+msgid "Kept for Studio {keptForStudio}, which cannot run a newer version yet."
+msgstr "Bleibt für Studio {keptForStudio}, das noch keine neuere Version ausführen kann."
 
 #: src/packages/shared/src/campaigns/campaign-basics-fields.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
@@ -7127,6 +7139,10 @@ msgstr "Ersetzt durch"
 #: src/packages/shared/src/pages/admin/admin-cleanup.tsx
 msgid "Replaced by {replacementName}"
 msgstr "Ersetzt durch {replacementName}"
+
+#: src/packages/shared/src/extensions/use-superseded-reason.ts
+msgid "Replaced by a newer version, goes by itself soon."
+msgstr "Durch eine neuere Version abgelöst, verschwindet bald von selbst."
 
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "Replaced ids"

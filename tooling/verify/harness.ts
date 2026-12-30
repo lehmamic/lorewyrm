@@ -11,6 +11,7 @@ import { localUrl, runFolder, studioPids } from './instance.ts';
 import { createIssuer, parsePerson, type Person, readBody } from './issuer.ts';
 import { type DriveReport, renderReport } from './report.ts';
 import { parseSteps, runSteps } from './steps.ts';
+import { answerStudioRelease } from './studio-release.ts';
 import { openStudioSurface } from './studio-surface.ts';
 import { parseSurface, parseUpdate, type Surface, type SurfaceName } from './surface.ts';
 import { openWebSurface } from './web-surface.ts';
@@ -122,7 +123,10 @@ const queues = new Map<string, Promise<unknown>>();
 const server = createServer((request, response) => {
   const answer = async () => {
     const url = new URL(request.url ?? '/', localUrl(port));
-    if (url.pathname === '/verify/token') {
+    const release = answerStudioRelease(url.pathname, localUrl(port));
+    if (release) {
+      response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(release));
+    } else if (url.pathname === '/verify/token') {
       const guest = url.searchParams.get('guest') ?? undefined;
       response.end(issuer.accessToken(parsePerson(url.searchParams.get('person') ?? ''), guest));
     } else if (url.pathname === '/verify/drive' && request.method === 'POST') {

@@ -36,8 +36,10 @@ public sealed class InstallBundledRulePluginsTests
     [Fact]
     public async Task DoesNotBringBackABundledVersionThatWasReplaced()
     {
+        _context.PublishedStudios.Has("0.10.0", "1.0");
         await StartAsync(Bundle());
         await _context.RulePluginInstaller.InstallAsync(Install("1.1.0"), Token);
+        await _context.FinishMigrationsAsync();
         var saved = _context.ContentPacks.SavedCount;
 
         await StartAsync(Bundle(change: pack => pack["manifest"]!["version"] = "1.0.1"));

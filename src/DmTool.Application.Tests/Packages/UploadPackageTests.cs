@@ -575,8 +575,7 @@ public sealed class UploadPackageTests
     [InlineData(false)]
     public async Task AReplacedVersionIsUnchangedAndWritesNothing(bool dryRun)
     {
-        await Upload(Plugin());
-        await Upload(Plugin() with { Manifest = Manifest("1.1.0") });
+        await ReplaceThePluginAsync();
 
         var response = await Upload(Plugin(compendium: [Compendium(OpenSample())]), dryRun);
 
@@ -595,8 +594,7 @@ public sealed class UploadPackageTests
     [Fact]
     public async Task AReplacedVersionWithoutCompendiumPacksDoesNotMentionThem()
     {
-        await Upload(Plugin());
-        await Upload(Plugin() with { Manifest = Manifest("1.1.0") });
+        await ReplaceThePluginAsync();
 
         var response = await Upload(Plugin());
 
@@ -1091,6 +1089,14 @@ public sealed class UploadPackageTests
     {
         pack["entries"]![0]!["name"]!["de"] = "Glutgeschoss";
         return pack;
+    }
+
+    private async Task ReplaceThePluginAsync()
+    {
+        _context.PublishedStudios.Has("0.10.0", "1.0");
+        await Upload(Plugin());
+        await Upload(Plugin() with { Manifest = Manifest("1.1.0") });
+        await _context.FinishMigrationsAsync();
     }
 
     private async Task RetireAfterUploadAsync()

@@ -6,7 +6,9 @@ import type {
   ChoiceOption,
   ChoiceSelection,
   ChoiceState,
+  OpenChoice,
   PluginPack,
+  StepOptions,
 } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
@@ -39,6 +41,8 @@ export type ChoiceProps<TType extends Choice['type']> = {
   sheet: CharacterSheetData | null;
   newPicks?: NewPicksLimit;
   memberKeys?: readonly string[];
+  offered?: readonly OpenChoice[];
+  states?: StepOptions['states'];
   startsOpen?: boolean;
   packages?: PackageView;
   bonuses?: readonly TileBonus[];

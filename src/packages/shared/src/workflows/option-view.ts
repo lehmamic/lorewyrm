@@ -33,6 +33,8 @@ export type OptionView = {
   status: OptionStatus;
   owned?: OptionOrigin;
   confirm?: OptionState['confirm'];
+  // Set while the option is picked and can be picked once more.
+  further?: Pick<OptionView, 'confirm'>;
   // Set when the plugin marks the option as important, from is the entry the suggestion belongs to.
   recommended?: { from?: string };
 };
@@ -75,7 +77,7 @@ type ViewInput = { id: string; description?: TextPart[]; group?: OptionGroup };
 export function optionView<TOption extends ViewInput>(
   option: TOption,
   context: OptionContext,
-): TOption & Pick<OptionView, 'status' | 'owned' | 'confirm' | 'recommended'> {
+): TOption & Pick<OptionView, 'status' | 'owned' | 'confirm' | 'further' | 'recommended'> {
   const { id } = option;
   const own = context.state?.options?.[id];
   const isPicked = context.picked.includes(id);
@@ -83,11 +85,9 @@ export function optionView<TOption extends ViewInput>(
   const fixed = context.state?.owned ? undefined : context.fixedOwned?.find((owned) => owned.id === id);
   const source: ShownOwnedOption | undefined = stated ?? fixed;
   const isTaken = stated ? !stated.repeatable : fixed !== undefined && !context.canRetake?.(id);
-  const status: OptionStatus = isPicked
-    ? { kind: 'open' }
-    : isTaken
-      ? { kind: 'taken' }
-      : statusOf(id, context, source !== undefined);
+  const nextStatus: OptionStatus = isTaken ? { kind: 'taken' } : statusOf(id, context, source !== undefined);
+  const status: OptionStatus = isPicked ? { kind: 'open' } : nextStatus;
+  const isFurther = isPicked && own?.repeatable === true && nextStatus.kind === 'open';
   return {
     ...option,
     description:
@@ -98,6 +98,7 @@ export function optionView<TOption extends ViewInput>(
     status,
     owned: source && { origin: source.origin, originEntryId: source.originEntryId },
     confirm: isPicked ? undefined : own?.confirm,
+    ...(isFurther && { further: { confirm: own.confirm } }),
     ...(own?.recommended && { recommended: { from: context.state?.suggestion?.from } }),
   };
 }

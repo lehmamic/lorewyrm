@@ -22,6 +22,7 @@ const directories = {
   'dnd-2024': 'src/systems/dnd-2024',
   mausritter: 'src/packages/plugin-api/fixtures/plugins/mausritter',
   'reed-ferry': 'src/packages/plugin-api/fixtures/plugins/reed-ferry',
+  'charm-loom': 'src/packages/plugin-api/fixtures/plugins/charm-loom',
   'cinder-watch': 'src/packages/plugin-api/fixtures/plugins/cinder-watch',
   'lantern-guild': 'src/packages/plugin-api/fixtures/plugins/lantern-guild',
   tidewardens: 'src/packages/plugin-api/fixtures/plugins/tidewardens',

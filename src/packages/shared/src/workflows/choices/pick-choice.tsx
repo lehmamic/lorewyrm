@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 
 import { countRange, type OptionGroup } from '@lorewyrm/plugin-api';
 
+import { countOf, leftOf } from '../../features/pick-counts';
 import { partsText, textParts } from '../../links/text-part';
 import { useMeasures } from '../../measures/use-measures';
 import { useRuleEntries } from '../../rule-engine/rule-entries/rule-entries-context';
@@ -23,8 +24,9 @@ import { useKeptPicks } from '../step-inputs';
 import type { OptionData } from '../step-option';
 import { toStepOption } from '../to-step-option';
 import { useArrangedOptions, withSectionGroups } from '../use-arranged-options';
-import type { ChoiceProps } from './choice-props';
+import type { ChoiceProps, NewPicksLimit } from './choice-props';
 import { fixedOptionText } from './fixed-option-text';
+import { useAnswersOfPick } from './use-answers-of-pick';
 
 type Offer = {
   options: OptionData[];
@@ -104,6 +106,10 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
   const keptOf = useKeptPicks();
   const count = countRange(choice.count);
   const isSingle = count.max === 1;
+  const exceedsNewPicks = (id: string, { former, max }: NewPicksLimit) => {
+    const next = [...(isSingle ? [] : picked), id];
+    return countOf(next, id) > countOf(former, id) && leftOf(next, former).length > max;
+  };
   const context = {
     state,
     picked,
@@ -113,8 +119,9 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
     canRetake: (id: string) => isSingle && !props.character.additions?.some((addition) => addition.id === id),
     appLimits: newPicks && [
       {
-        options: options.map(({ id }) => id).filter((id) => !newPicks.former.includes(id)),
-        max: newPicks.max,
+        // Only what no former pick covers is new, also when the same option was picked before
+        options: options.map(({ id }) => id).filter((id) => exceedsNewPicks(id, newPicks)),
+        max: 0,
         reason: newPicks.reason,
       },
     ],
@@ -124,7 +131,8 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
     groups,
   );
 
-  const select = (ids: string[]) => dispatch(pickAction(choiceKey, choice, picked, ids));
+  const select = (ids: string[], removed?: number) => dispatch(pickAction(choiceKey, choice, picked, ids, removed));
+  const answersOf = useAnswersOfPick(props);
 
   return (
     <>
@@ -146,6 +154,7 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
           startsOpen={startsOpen}
           extra={packages && (({ id }) => packages.nested(id))}
           isWide={packages && (({ id }) => Boolean(packages.nested(id)))}
+          answersOf={answersOf}
           onChange={select}
         />
       </OfferState>

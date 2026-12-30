@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Check } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { Fragment, type ReactNode, useState } from 'react';
 
 import {
   Accordion,
@@ -15,11 +15,13 @@ import {
   ControlSize,
   Input,
 } from '@lorewyrm/design-system';
-import type { PluginPack } from '@lorewyrm/plugin-api';
+import { numberedPicks, type PluginPack } from '@lorewyrm/plugin-api';
 
 import { useFindAddition } from '../characters/additions-context';
+import { countOf } from '../features/pick-counts';
 import { EntryName } from '../links/entry-name';
 import { PluginText } from '../links/plugin-text';
+import type { TextPart } from '../links/text-part';
 import { TextParts } from '../links/text-parts';
 import { ChoiceActions, ChoiceColumns, ChoiceHint } from './choices/choice-field.styled';
 import { OptionBonus } from './option-bonus';
@@ -28,6 +30,7 @@ import { OptionMore } from './option-more';
 import { PickerRoot, PickerStatus } from './option-picker.styled';
 import { CardSections } from './option-row.styled';
 import { lockedReasonOf, type OptionOrigin } from './option-view';
+import { withPickNumber } from './pick-number';
 import { RecommendedMark } from './recommended-mark';
 import type { StepOption } from './step-option';
 import { useOptionConfirmation } from './use-option-confirmation';
@@ -47,7 +50,10 @@ type OptionPickerProps = {
   closesOnPick?: boolean;
   extra?: (option: StepOption) => ReactNode;
   isWide?: (option: StepOption) => boolean;
-  onChange: (ids: string[]) => void;
+  // What the player chose for one of several picks of an option.
+  answersOf?: (index: number) => TextPart[];
+  // removed is the place of the pick that goes, an option can stand there more than once.
+  onChange: (ids: string[], removed?: number) => void;
 };
 
 function Source({ owned: { origin, originEntryId } }: { owned: OptionOrigin }) {
@@ -92,6 +98,24 @@ function cardOf(option: StepOption, isPicked: boolean, addedBy: ReactNode, pack:
   };
 }
 
+function furtherCardOf({ label, entryId }: StepOption, pick: number, isPicked: boolean, answers: readonly TextPart[]) {
+  const name = withPickNumber(label, pick);
+  return {
+    title: entryId ? (
+      <EntryName entryId={entryId} as="label">
+        {name}
+      </EntryName>
+    ) : (
+      name
+    ),
+    description: isPicked ? (
+      answers.length > 0 && <TextParts parts={answers} self={entryId} />
+    ) : (
+      <Trans>Choose this once more</Trans>
+    ),
+  };
+}
+
 export function OptionPicker({
   label,
   options,
@@ -103,6 +127,7 @@ export function OptionPicker({
   closesOnPick = false,
   extra,
   isWide,
+  answersOf,
   onChange,
 }: OptionPickerProps) {
   const { t } = useLingui();
@@ -131,10 +156,20 @@ export function OptionPicker({
   const showsClosed = closedCount > 0 && !isCollapsed && (term === '' || hasClosedHits);
   const isClosedShown = isClosedOpen || hasClosedHits || offered.length === 0;
 
-  const toggle = (option: StepOption) =>
-    picked.includes(option.id)
-      ? onChange(picked.filter((id) => id !== option.id))
-      : ask(option.confirm, () => onChange([...picked, option.id]));
+  const places = numberedPicks(picked);
+  const placeOf = (option: StepOption, pick: number) =>
+    places.findIndex((place) => place.id === option.id && place.pick === pick);
+  const toggle = (option: StepOption, pick: number) => {
+    const place = placeOf(option, pick);
+    if (place < 0) {
+      ask(pick > 1 ? option.further?.confirm : option.confirm, () => onChange([...picked, option.id]));
+      return;
+    }
+    onChange(
+      picked.filter((_, index) => index !== place),
+      place,
+    );
+  };
   const toggleMore = (id: string) =>
     setExpanded((current) => {
       const next = new Set(current);
@@ -151,6 +186,24 @@ export function OptionPicker({
       return undefined;
     }
     return addition.isFromGameMaster ? t`the game master` : t`the owner`;
+  };
+  const isFull = count !== null && chosen >= count.max;
+  const furtherCards = (option: StepOption) => {
+    const picks = countOf(picked, option.id);
+    const shown = picks + (option.further && !isFull && !isCollapsed ? 1 : 0);
+    return Array.from({ length: Math.max(0, shown - 1) }, (_, index) => {
+      const pick = index + 2;
+      const isPicked = pick <= picks;
+      const answers = isPicked ? (answersOf?.(placeOf(option, pick)) ?? []) : [];
+      return (
+        <ChoiceCheckCard
+          key={`${option.id}@${pick}`}
+          checked={isPicked}
+          onCheckedChange={() => toggle(option, pick)}
+          {...furtherCardOf(option, pick, isPicked, answers)}
+        />
+      );
+    });
   };
   const card = (option: StepOption) => {
     const isPicked = picked.includes(option.id);
@@ -180,15 +233,18 @@ export function OptionPicker({
         />
       );
     }
-    const isFull = count !== null && chosen >= count.max;
+    const answers = countOf(picked, option.id) > 1 ? (answersOf?.(placeOf(option, 1)) ?? []) : [];
     return (
-      <ChoiceCheckCard
-        key={option.id}
-        checked={isPicked}
-        disabled={!isPicked && option.status.kind === 'open' && isFull}
-        onCheckedChange={() => toggle(option)}
-        {...shared}
-      />
+      <Fragment key={option.id}>
+        <ChoiceCheckCard
+          checked={isPicked}
+          disabled={!isPicked && option.status.kind === 'open' && isFull}
+          onCheckedChange={() => toggle(option, 1)}
+          {...shared}
+          note={answers.length > 0 ? <TextParts parts={answers} self={option.entryId} /> : shared.note}
+        />
+        {furtherCards(option)}
+      </Fragment>
     );
   };
 

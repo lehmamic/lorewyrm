@@ -5,11 +5,13 @@ import {
   type PluginPack,
   type Shop,
   shopOffers,
+  splitPickKey,
   type Workflow,
   type WorkflowStep,
 } from '@lorewyrm/plugin-api';
 
 import { choicesOfOfferedStep } from '../../features/offered-choices';
+import { leftOf } from '../../features/pick-counts';
 import { entryPart, joinParts, type TextPart, textPart } from '../../links/text-part';
 import type { Measures } from '../../measures/use-measures';
 import type { PackFind } from '../../rule-engine/pack-find';
@@ -20,6 +22,7 @@ import { fixedGrants, fixedOwned, type ShownOwnedOption } from '../fixed-owned';
 import { grantedIds } from '../option-contents';
 import { originOfChoice } from '../origin-of-choice';
 import { ownedIdsOfStep } from '../owned-ids-of-step';
+import { withPickNumber } from '../pick-number';
 import { purchasesOf } from '../shop/purchases';
 import { offerName } from '../shop/shop-text';
 import type { StepOptionsState } from '../use-step-options';
@@ -53,7 +56,7 @@ export function shownChoices(step: WorkflowStep, { options, hasFailed }: StepOpt
   return hasFailed && !step.choices ? [] : choicesOfOfferedStep(workflow, step, options, character, find);
 }
 
-const picksOf = ({ options = [], entries = [] }: ChoiceSelection = {}) => [...options, ...entries];
+const allPicksOf = ({ options = [], entries = [] }: ChoiceSelection = {}) => [...options, ...entries];
 
 const listOf = ({ choice }: ShownChoice) => (choice.type === 'pick' ? choice.list : undefined);
 
@@ -70,15 +73,17 @@ export function swapOf(
   // A pick that only moved to another choice of its list is not swapped.
   const sharers = list ? asked.filter((open) => listOf(open) === list) : members;
   const partsBeside = (choices: CharacterDraft['choices'], others: CharacterDraft['choices']) => {
-    const left = new Set(sharers.flatMap(({ key }) => picksOf(others[key])));
+    let left = sharers.flatMap(({ key }) => allPicksOf(others[key]));
+    const beside = (ids: readonly string[] | undefined) => {
+      const only = leftOf(ids ?? [], left);
+      left = leftOf(left, ids ?? []);
+      return only;
+    };
     return joinParts(
       members
         .map(({ key, choice }) => {
           const { options, entries } = choices[key] ?? {};
-          const only = {
-            options: options?.filter((id) => !left.has(id)),
-            entries: entries?.filter((id) => !left.has(id)),
-          };
+          const only = { options: beside(options), entries: beside(entries) };
           return selectionParts(choice, key, { ...context, character: { ...character, choices: { [key]: only } } });
         })
         .filter((parts) => parts.length > 0),
@@ -98,7 +103,7 @@ export function choiceLines(step: WorkflowStep, options: StepOptionsState, conte
     const text = joinParts(
       listed.map((member) => selectionParts(member.choice, member.key, context)).filter((parts) => parts.length > 0),
     );
-    const label = choice.label ? localize(choice.label) : choice.id;
+    const label = withPickNumber(choice.label ? localize(choice.label) : choice.id, splitPickKey(key).pick);
     return text.length > 0 ? [{ id: key, label, text, swapped: swapOf(listed, asked, context) }] : [];
   });
   return lines.map((line) => {

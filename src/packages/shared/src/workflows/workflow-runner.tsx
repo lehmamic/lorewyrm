@@ -3,7 +3,7 @@ import { Save } from 'lucide-react';
 import { type ComponentType, useEffect, useId, useRef, useState } from 'react';
 
 import { AppThemeScope, Button, Heading, Spinner, Stepper, StepState, Text, TextColor } from '@lorewyrm/design-system';
-import type { CharacterDraft, PluginPack, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, PluginPack, StepOptions, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
 import { useCharacterSheet } from '../character-sheet/use-character-sheet';
 import { offeredChoices } from '../features/offered-choices';
@@ -145,6 +145,10 @@ export function WorkflowRunner({
     find,
     new Map(Object.entries(knownOptions ?? {}).map(([id, loaded]) => [id, loaded.options])),
   );
+  const states = Object.assign(
+    {},
+    ...Object.values(knownOptions ?? {}).map((loaded) => loaded.options.states),
+  ) as StepOptions['states'];
   const fallen = useFallenChoices(offered, state.character.choices, optionsByStep !== null, state.fallen, find);
   const isAnswered =
     answers.isCurrent && optionsByStep !== null && askedStepIds.every((id) => !optionsByStep[id]!.hasFailed);
@@ -405,7 +409,7 @@ export function WorkflowRunner({
                   finished={finished}
                   openStep={moveTo}
                   fallenNames={fallen.filter(({ stepId }) => stepId === step.id).map(({ text }) => text)}
-                  dispatch={dispatch}
+                  dispatch={(action) => dispatch(action.type === 'choose' ? { ...action, states } : action)}
                 />
               ) : (
                 <Spinner label={t`Loading the step`} />

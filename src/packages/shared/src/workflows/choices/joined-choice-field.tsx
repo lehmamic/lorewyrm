@@ -15,7 +15,7 @@ import { ChoiceHint } from './choice-field.styled';
 
 type JoinedChoiceFieldProps = Omit<
   ChoiceFieldProps,
-  'open' | 'state' | 'selection' | 'memberKeys' | 'bonuses' | 'origins'
+  'open' | 'state' | 'selection' | 'memberKeys' | 'offered' | 'states' | 'bonuses' | 'origins'
 > & {
   members: readonly PickMember[];
   states: StepOptions['states'];
@@ -78,6 +78,8 @@ export function JoinedChoiceField({ members, states, offered, ...props }: Joined
       selection={picked.length > 0 ? selectionOfPicks(choice, picked) : undefined}
       state={mergedState(members, states, props.character.choices)}
       memberKeys={members.map((member) => member.key)}
+      offered={offered}
+      states={states}
       origins={sources.length > 1 ? <SumOfSources sources={sources} /> : undefined}
     />
   );

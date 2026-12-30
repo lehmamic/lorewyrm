@@ -2,13 +2,14 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { type ReactNode, useId } from 'react';
 
 import { VisuallyHidden } from '@lorewyrm/design-system';
-import type {
-  CharacterDraft,
-  Choice,
-  ChoiceSelection,
-  ChoiceState,
-  OpenChoice,
-  PluginPack,
+import {
+  type CharacterDraft,
+  type Choice,
+  type ChoiceSelection,
+  type ChoiceState,
+  type OpenChoice,
+  type PluginPack,
+  splitPickKey,
 } from '@lorewyrm/plugin-api';
 
 import type { CharacterSheetData } from '../../character-sheet/use-character-sheet';
@@ -22,6 +23,7 @@ import { fixedOwned, isShownBelow } from '../fixed-owned';
 import { useMeasuredState } from '../measured-state';
 import { originOfChoice } from '../origin-of-choice';
 import { OwnedList } from '../owned-list';
+import { withPickNumber } from '../pick-number';
 import { takenBack } from '../score-parts';
 import { AssignChoice } from './assign-choice';
 import { BudgetChoice } from './budget-choice';
@@ -43,6 +45,8 @@ export type ChoiceFieldProps = {
   selection?: ChoiceSelection;
   newPicks?: ChoiceProps<'pick'>['newPicks'];
   memberKeys?: ChoiceProps<'pick'>['memberKeys'];
+  offered?: ChoiceProps<'pick'>['offered'];
+  states?: ChoiceProps<'pick'>['states'];
   startsOpen?: boolean;
   packages?: ChoiceProps<'pick'>['packages'];
   shownBelow?: ChoiceProps<'pick'>['shownBelow'];
@@ -92,7 +96,7 @@ export function ChoiceField({
   const origin = owner && localize(owner.name);
   const errorId = useId();
   const explanationId = useId();
-  const label = choice.label ? localize(choice.label) : choice.id;
+  const label = withPickNumber(choice.label ? localize(choice.label) : choice.id, splitPickKey(key).pick);
   const explanation = state?.description ?? (choice.description && measures.text(localize(choice.description)));
   const owned =
     state?.owned ?? fixedOwned({ key, choice }, character, find, localize, (id) => findAddition(id)?.origin);

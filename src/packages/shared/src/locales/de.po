@@ -2248,6 +2248,10 @@ msgstr "Person wählen oder eingeben"
 msgid "Choose the section"
 msgstr "Ausschnitt wählen"
 
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "Choose this once more"
+msgstr "Noch einmal wählen"
+
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "Choose which news also reaches you by mail, at the address of your account. Several changes within a few minutes come as one mail. Notifications in the app always arrive."
 msgstr "Wähle, welche Neuigkeiten du auch per Mail bekommst, an die Adresse deines Kontos. Mehrere Änderungen innerhalb weniger Minuten kommen in einer Mail. Benachrichtigungen in der App kommen immer an."

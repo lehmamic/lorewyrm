@@ -250,4 +250,39 @@ describe('OptionPicker', () => {
     await user.click(open);
     expect(within(panel).queryByText(/whole/)).not.toBeInTheDocument();
   });
+
+  describe('with an option that can be picked again', () => {
+    const options = [option('Ash', { further: {} }), option('Birch')];
+    const box = (name: string) => screen.getByRole('checkbox', { name });
+
+    it('has a card per pick and one more, and takes back only the one that is unchecked', async () => {
+      const { user, changes, container } = await setUp({ options, initial: ['Ash'], count: { min: 1, max: 3 } });
+      expect(box('Ash (2)')).toHaveAccessibleDescription('Choose this once more');
+      await expectNoAxeViolations(container);
+
+      await user.click(box('Ash (2)'));
+      expect(changes).toHaveBeenLastCalledWith(['Ash', 'Ash']);
+      expect(box('Ash (3)')).not.toBeChecked();
+      await user.click(box('Birch'));
+      expect(screen.queryByRole('checkbox', { name: 'Ash (3)' })).not.toBeInTheDocument();
+
+      await user.click(box('Ash'));
+      expect(changes).toHaveBeenLastCalledWith(['Ash', 'Birch']);
+      expect(box('Ash')).toBeChecked();
+    });
+
+    it('shows picks that a plugin counts itself one by one, without offering another', async () => {
+      const { user, changes } = await setUp({
+        options: [option('Ash'), option('Birch')],
+        initial: ['Ash', 'Ash'],
+        count: { min: 1, max: 3 },
+      });
+      expect(box('Ash (2)')).toBeChecked();
+
+      await user.click(box('Ash (2)'));
+
+      expect(changes).toHaveBeenLastCalledWith(['Ash']);
+      expect(screen.queryByRole('checkbox', { name: 'Ash (2)' })).not.toBeInTheDocument();
+    });
+  });
 });

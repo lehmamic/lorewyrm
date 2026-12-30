@@ -23,6 +23,8 @@ public sealed partial class MigrationRunExecutor(
     EntryReplacementCatalog replacements,
     ILogger<MigrationRunExecutor> logger)
 {
+    internal const string NotMigrated = "It could not be converted. The log of the server says why.";
+
     private const int MaxPasses = 3;
 
     public async Task ExecuteAsync(MigrationRun run, CancellationToken cancellationToken)
@@ -75,7 +77,37 @@ public sealed partial class MigrationRunExecutor(
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             LogSkipped(exception, subject.Kind, subject.Id, run.Key);
+            await RecordSkippedAsync(subject, run, cancellationToken);
             return true;
+        }
+    }
+
+    private async Task RecordSkippedAsync(MigrationSubject subject, MigrationRun run, CancellationToken cancellationToken)
+    {
+        // An item that is already there can hold the only backup
+        if (await runs.FindItemAsync(run.Id, subject, cancellationToken) is not null)
+        {
+            return;
+        }
+
+        await runs.RecordAsync(
+            new MigrationItem(
+                run.Id, subject, MigrationOutcome.Failed, await FindNameAsync(subject, cancellationToken), NotMigrated),
+            cancellationToken);
+    }
+
+    // The document itself can be what cannot be read
+    private async Task<string?> FindNameAsync(MigrationSubject subject, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return subject.Kind == MigrationSubjectKind.Character
+                ? (await characters.FindByIdAsync(CharacterId.From(subject.Id), cancellationToken))?.Name
+                : (await statblocks.FindByIdAsync(StatblockId.From(subject.Id), cancellationToken))?.Name;
+        }
+        catch (Exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            return null;
         }
     }
 

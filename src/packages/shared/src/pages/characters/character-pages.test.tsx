@@ -963,6 +963,15 @@ describe('CharacterWorkflowPage', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Name' })).toBeInTheDocument();
   });
 
+  it('says when the client needs an update and shows no error', async () => {
+    setUp(workflow, [
+      characterFixture({ rulePlugin: null, rulePluginNeedsClientUpdate: true, draft: draftAt('class', fighter) }),
+    ]);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Reload the page to use this rule system');
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+  });
+
   it('explains a changed rule system and a flow that is gone', async () => {
     const changed = setUp(workflow, [
       characterFixture({ ruleSystem: { __typename: 'RuleSystem', id: 'mausritter', name: 'Mausritter' } }),

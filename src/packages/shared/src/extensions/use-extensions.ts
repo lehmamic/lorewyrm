@@ -23,6 +23,8 @@ export function useExtensions(): { plugins: RulePlugin[]; packs: readonly Conten
           license
           installedAt
           isActive
+          superseded
+          keptForStudio
         }
         contentPacks(locale: $locale) {
           id

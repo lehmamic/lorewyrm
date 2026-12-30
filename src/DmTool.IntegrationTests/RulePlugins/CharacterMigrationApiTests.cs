@@ -2,10 +2,13 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using DmTool.Application.RulePlugins.Commands.RemoveSupersededRulePlugins;
 using DmTool.IntegrationTests.Api;
 using DmTool.IntegrationTests.Compendium;
 using DmTool.IntegrationTests.Packages;
 using DmTool.Testing;
+using Mediator;
+using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -114,6 +117,53 @@ public sealed class CharacterMigrationApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheReplacedVersionGoesAfterTheMigrationAndWhenAStudioThatRunsTheNewOneIsPublished()
+    {
+        using var player = _factory.CreateClientFor(Guid.NewGuid().ToString());
+        var sound = await CreateCharacterAsync(player, "Mira");
+        var broken = await CreateCharacterAsync(player, "Broken", unmigratable: true);
+        using var administrator = _factory.CreateAdministratorClient();
+        await _factory.PublishStudioAsync("0.10.0", "1.11");
+
+        await UploadCurrentAsync("1.1.0");
+        await WaitForRunAsync(administrator, "COMPLETED");
+        await RemoveSupersededAsync();
+        Assert.Equal(
+            [("1.1.0", null, null, 0), ("1.0.0", "KEPT_FOR_STUDIO", "0.10.0", 0)], await ListVersionsAsync(administrator));
+
+        await _factory.PublishStudioAsync("0.11.0", "1.14");
+        await RemoveSupersededAsync();
+
+        Assert.Equal([("1.1.0", null, null, 0)], await ListVersionsAsync(administrator));
+        player.DefaultRequestHeaders.Add("X-Plugin-Api", "1.11");
+        foreach (var id in new[] { sound, broken })
+        {
+            var read = (await player.GraphQLAsync(
+                    "query($id: ID!) { character(id: $id) { state rulePlugin { version } rulePluginNeedsClientUpdate } }", new { id }))
+                .GetProperty("data").GetProperty("character");
+            Assert.Equal(JsonValueKind.Null, read.GetProperty("rulePlugin").ValueKind);
+            Assert.True(read.GetProperty("rulePluginNeedsClientUpdate").GetBoolean());
+            Assert.Contains(id == sound ? "\"strength\":9" : "\"might\":9", read.GetProperty("state").GetString(), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task TheReplacedVersionGoesByItselfWhenTheMigrationIsDone()
+    {
+        await _factory.PublishStudioAsync("0.11.0", "1.14");
+        using var administrator = _factory.CreateAdministratorClient();
+
+        await UploadCurrentAsync("1.1.0");
+
+        for (var attempt = 0; attempt < 60 && (await ListVersionsAsync(administrator)).Length > 1; attempt++)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(500), Token);
+        }
+
+        Assert.Equal([("1.1.0", null, null, 0)], await ListVersionsAsync(administrator));
+    }
+
+    [Fact]
     public async Task ADryRunAnswersWhatTheInstallThenDoesAndWritesNothing()
     {
         using var player = _factory.CreateClientFor(Guid.NewGuid().ToString());
@@ -212,6 +262,23 @@ public sealed class CharacterMigrationApiTests : IAsyncLifetime
         Assert.Equal(JsonValueKind.Null, after.GetProperty("pendingRuleSystemUpgrade").ValueKind);
         Assert.Contains("\"strength\":9", after.GetProperty("state").GetString(), StringComparison.Ordinal);
     }
+
+    private async Task RemoveSupersededAsync()
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ISender>().Send(new RemoveSupersededRulePluginsCommand(), Token);
+    }
+
+    private static async Task<(string? Version, string? Superseded, string? KeptForStudio, int Campaigns)[]> ListVersionsAsync(
+        HttpClient administrator) =>
+    [
+        .. (await administrator.GraphQLAsync("{ rulePluginVersions { systemId version superseded keptForStudio campaigns } }"))
+            .GetProperty("data").GetProperty("rulePluginVersions").EnumerateArray()
+            .Where(version => version.GetProperty("systemId").GetString() == "migrating")
+            .Select(version => (
+                version.GetProperty("version").GetString(), version.GetProperty("superseded").GetString(),
+                version.GetProperty("keptForStudio").GetString(), version.GetProperty("campaigns").GetInt32())),
+    ];
 
     private static async Task<JsonElement> ReadAsync(HttpClient client, string id) =>
         (await client.GraphQLAsync($"query($id: ID!) {{ character(id: $id) {{ {CharacterFields} }} }}", new { id }))

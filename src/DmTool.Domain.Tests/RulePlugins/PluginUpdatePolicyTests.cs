@@ -109,38 +109,65 @@ public sealed class PluginUpdatePolicyTests
         Assert.Null(Releases.Resolve([Plugin("1.0.0-beta.1"), Plugin("1.0.0-rc.1")], 1));
 
     [Theory]
-    [InlineData("the same API", "1.0.0/1.2 1.1.0/1.2", "1.1.0", "1.0.0>1.1.0")]
-    [InlineData("an older API", "1.0.0/1.2 1.1.0/1.0", "1.1.0", "1.0.0>1.1.0")]
-    [InlineData("a newer API", "1.0.0/1.1 1.1.0/1.2", "1.1.0", "")]
-    [InlineData("the highest version per older API", "1.9.0/1.1 1.10.0/1.1 1.11.0/1.2 1.12.0/1.3", "1.12.0", "1.9.0>1.10.0")]
-    [InlineData("several APIs at once", "1.0.0/1.1 1.1.0/1.2 1.2.0/1.3 1.3.0/1.1", "1.3.0", "1.0.0>1.3.0 1.1.0>1.3.0 1.2.0>1.3.0")]
-    [InlineData("another major line", "1.0.0/1.0 1.1.0/1.0 2.0.0/1.0", "2.0.0", "")]
-    [InlineData("initial development", "0.1.0/1.0 1.0.0/1.0", "1.0.0", "0.1.0>1.0.0")]
-    [InlineData("another API major", "1.0.0/1.5 1.1.0/2.0", "1.1.0", "")]
-    [InlineData("a prerelease after a release", "1.0.0/1.0 1.1.0-beta.1/1.0", "1.1.0-beta.1", "")]
-    [InlineData("a prerelease after two releases", "1.0.0/1.0 1.1.0/1.0 1.2.0-beta.1/1.0", "1.2.0-beta.1", "")]
-    [InlineData("a release after a prerelease", "1.0.0-rc.1/1.0 1.0.0/1.0", "1.0.0", "1.0.0-rc.1>1.0.0")]
-    [InlineData("a prerelease after a prerelease", "1.0.0-rc.1/1.0 1.0.0-rc.2/1.0", "1.0.0-rc.2", "1.0.0-rc.1>1.0.0-rc.2")]
-    [InlineData("a lower version installed later", "1.2.0/1.0 1.1.0/1.0", "1.1.0", "")]
-    public void SupersedesOlderVersionsOfTheMajorLine(string name, string installed, string by, string expected)
+    [InlineData("the same API", "1.0.0/1.2 1.1.0/1.2", "1.0.0>1.1.0")]
+    [InlineData("a newer API", "1.0.0/1.1 1.1.0/1.2 1.2.0/1.3", "1.0.0>1.2.0 1.1.0>1.2.0")]
+    [InlineData("another API major", "1.0.0/1.5 1.1.0/2.0", "1.0.0>1.1.0")]
+    [InlineData("by number and not by text", "1.9.0/1.0 1.10.0/1.0", "1.9.0>1.10.0")]
+    [InlineData("another major line", "1.0.0/1.0 1.1.0/1.0 2.0.0/1.0", "1.0.0>1.1.0")]
+    [InlineData("initial development", "0.1.0/1.0 1.0.0/1.0", "0.1.0>1.0.0")]
+    [InlineData("prereleases", "1.0.0-rc.1/1.0 1.0.0/1.0 1.1.0-beta.1/1.0", "")]
+    public void OnlyTheNewestReleaseOfAMajorLineIsNotSuperseded(string name, string installed, string expected)
     {
-        RulePlugin[] plugins =
-        [
-            .. installed.Split(' ').Select(plugin => plugin.Split('/')).Select(parts => Plugin(parts[0], parts[1])),
-        ];
+        var superseded = PluginUpdatePolicy.SupersededReleases([.. Plugins(installed), Plugin("0.1.0", system: "chess")]);
 
-        var superseded = PluginUpdatePolicy.Superseded(plugins, plugins.Single(plugin => plugin.Manifest.Version.Value == by));
-
-        var actual = superseded.Select(item => $"{item.Plugin.Manifest.Version.Value}>{item.By.Manifest.Version.Value}");
-        Assert.True(expected == string.Join(' ', actual), $"{name}: {string.Join(' ', actual)}");
+        AssertReplaced(name, expected, superseded);
     }
 
-    [Fact]
-    public void SupersedesNothingOfAnotherSystem()
+    [Theory]
+    [InlineData("the newest runs", "1.0.0/1.1 1.1.0/1.2", "1.2", "1.1.0")]
+    [InlineData("an older one runs", "1.0.0/1.1 1.1.0/1.1 1.2.0/1.2", "1.1", "1.1.0")]
+    [InlineData("a newer prerelease runs", "1.0.0/1.1 1.1.0-beta.1/1.1", "1.1", "1.0.0")]
+    [InlineData("every major line on its own", "1.0.0/1.1 1.1.0/1.2 2.0.0/1.1", "1.1", "1.0.0 2.0.0")]
+    [InlineData("none runs", "1.0.0/1.2", "1.1", "")]
+    public void FindsTheHighestReleaseThatAClientRuns(string name, string installed, string api, string expected)
     {
-        var by = Plugin("1.1.0");
+        var client = new PluginCompatibility([ApiVersion.From(api)]);
+        RulePlugin[] plugins = [.. Plugins(installed), Plugin("3.0.0", system: "chess")];
 
-        Assert.Empty(PluginUpdatePolicy.Superseded([Plugin("1.0.0", system: "chess"), by], by));
+        var highest = plugins
+            .Where(plugin => plugin.Manifest.SystemId != plugins[^1].Manifest.SystemId)
+            .Where(plugin => PluginUpdatePolicy.IsHighestReleaseFor(client, plugin, plugins))
+            .Select(plugin => plugin.Manifest.Version.Value);
+
+        Assert.True(expected == string.Join(' ', highest), name);
+    }
+
+    [Theory]
+    [InlineData("a release after a prerelease", "1.0.0-rc.1/1.0 1.0.0/1.0", "1.0.0", "1.0.0-rc.1>1.0.0")]
+    [InlineData("a prerelease after a prerelease", "1.0.0-rc.1/1.0 1.0.0-rc.2/1.0", "1.0.0-rc.2", "1.0.0-rc.1>1.0.0-rc.2")]
+    [InlineData("a newer API", "1.0.0-rc.1/1.0 1.0.0/1.1", "1.0.0", "")]
+    [InlineData("releases", "1.0.0/1.0 1.1.0/1.0", "1.1.0", "")]
+    [InlineData("another major line", "1.1.0-rc.1/1.0 2.0.0/1.0", "2.0.0", "")]
+    [InlineData("a lower version installed later", "1.2.0-rc.1/1.0 1.1.0/1.0", "1.1.0", "")]
+    public void APrereleaseIsSupersededByAVersionThatNeedsNoNewerApi(
+        string name, string installed, string by, string expected)
+    {
+        var plugins = Plugins(installed);
+
+        var superseded = PluginUpdatePolicy.SupersededPrereleases(
+            [.. plugins, Plugin("0.1.0-rc.1", system: "chess")], plugins.Single(plugin => plugin.Manifest.Version.Value == by));
+
+        AssertReplaced(name, expected, superseded);
+    }
+
+    private static RulePlugin[] Plugins(string installed) =>
+        [.. installed.Split(' ').Select(plugin => plugin.Split('/')).Select(parts => Plugin(parts[0], parts[1]))];
+
+    private static void AssertReplaced(string name, string expected, IEnumerable<RulePluginReplacement> superseded)
+    {
+        var actual = string.Join(
+            ' ', superseded.Select(item => $"{item.Plugin.Manifest.Version.Value}>{item.By.Manifest.Version.Value}"));
+        Assert.True(expected == actual, $"{name}: {actual}");
     }
 
     [Fact]

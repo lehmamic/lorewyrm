@@ -14,6 +14,9 @@ import {
   TableHeader,
   TableRow,
   TableRowAction,
+  Text,
+  TextColor,
+  TextSize,
 } from '@lorewyrm/design-system';
 
 import { ContentPackStatus } from '../../extensions/content-pack-status';
@@ -21,6 +24,7 @@ import { Facts } from '../../extensions/facts';
 import { PluginVersionBadge } from '../../extensions/plugin-status-badge';
 import { type ContentPack, type RulePlugin, useExtensions } from '../../extensions/use-extensions';
 import { useLanguageNames } from '../../extensions/use-language-names';
+import { useSupersededReason } from '../../extensions/use-superseded-reason';
 import { useDateFormat } from '../../i18n/format-date';
 import { useLocale } from '../../i18n/locale-provider';
 import { parseInstant } from '../../relay/scalars';
@@ -32,6 +36,7 @@ function VersionTable({ versions }: { versions: RulePlugin['versions'] }) {
   const { t } = useLingui();
   const languageNames = useLanguageNames();
   const { formatInstant } = useDateFormat();
+  const supersededReason = useSupersededReason();
 
   return (
     <SettingsSection title={t`Installed versions`}>
@@ -47,18 +52,27 @@ function VersionTable({ versions }: { versions: RulePlugin['versions'] }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {versions.map((version) => (
-            <TableRow key={version.pluginId}>
-              <TableCell>{version.version}</TableCell>
-              <TableCell>{version.api}</TableCell>
-              <TableCell>{languageNames(version.languages)}</TableCell>
-              <TableCell>{version.license}</TableCell>
-              <TableCell>{formatInstant(parseInstant(version.installedAt))}</TableCell>
-              <TableCell>
-                <PluginVersionBadge version={version.version} isActive={version.isActive} />
-              </TableCell>
-            </TableRow>
-          ))}
+          {versions.map((version) => {
+            const reason = supersededReason(version);
+
+            return (
+              <TableRow key={version.pluginId}>
+                <TableCell>{version.version}</TableCell>
+                <TableCell>{version.api}</TableCell>
+                <TableCell>{languageNames(version.languages)}</TableCell>
+                <TableCell>{version.license}</TableCell>
+                <TableCell>{formatInstant(parseInstant(version.installedAt))}</TableCell>
+                <TableCell>
+                  <PluginVersionBadge version={version.version} isActive={version.isActive} />
+                  {reason && (
+                    <Text size={TextSize.Small} color={TextColor.Muted}>
+                      {reason}
+                    </Text>
+                  )}
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </SettingsSection>

@@ -5,17 +5,16 @@ using DmTool.Application.Packages;
 using DmTool.Application.RulePlugins.Commands.InstallRulePlugin;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
-using Microsoft.Extensions.Logging;
 using NodaTime;
 
 namespace DmTool.Application.RulePlugins;
 
-public sealed partial class RulePluginInstaller(
+public sealed class RulePluginInstaller(
     IRulePluginRepository plugins,
     MigrationRuns migrationRuns,
     FacetRefresh facets,
-    IClock clock,
-    ILogger<RulePluginInstaller> logger)
+    SupersededRulePlugins superseded,
+    IClock clock)
 {
     internal async Task<RulePluginInstallation> PrepareAsync(
         InstallRulePluginCommand command, CancellationToken cancellationToken)
@@ -101,49 +100,9 @@ public sealed partial class RulePluginInstaller(
 
         await migrationRuns.EnsureForReplacementsAsync(manifest.SystemId, cause, cancellationToken);
         await migrationRuns.EnsureForInstallAsync(plugin, cancellationToken);
-        await RemoveSupersededAsync(plugin, cancellationToken);
+        await superseded.RemovePrereleasesAsync(plugin, cancellationToken);
         await facets.RunAsync(manifest.SystemId, cancellationToken);
 
         return new InstallRulePluginResponse(plugin.Id.Value, plugin.ToResponse(), Installed: !isUnchanged);
     }
-
-    private async Task RemoveSupersededAsync(RulePlugin plugin, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var installed = await plugins.ListBySystemAsync(plugin.Manifest.SystemId, cancellationToken);
-            foreach (var replacement in PluginUpdatePolicy.Superseded(installed, plugin))
-            {
-                await RemoveAsync(replacement, cancellationToken);
-            }
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            LogCleanupFailed(exception, plugin.Id.Value);
-        }
-    }
-
-    private async Task RemoveAsync(RulePluginReplacement replacement, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var claims = PluginPackEntrySource.Of(replacement.Plugin).Claims;
-            await plugins.RemoveAsync(
-                RemovedRulePlugin.From(replacement, claims, clock.GetCurrentInstant()), cancellationToken);
-            LogRemoved(replacement.Plugin.Id.Value, replacement.By.Id.Value);
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            LogRemoveFailed(exception, replacement.Plugin.Id.Value, replacement.By.Id.Value);
-        }
-    }
-
-    [LoggerMessage(Level = LogLevel.Information, Message = "Rule plugin {PluginId} was deleted, {ReplacedBy} replaces it.")]
-    private partial void LogRemoved(string pluginId, string replacedBy);
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "Rule plugin {PluginId}, replaced by {ReplacedBy}, could not be deleted.")]
-    private partial void LogRemoveFailed(Exception exception, string pluginId, string replacedBy);
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "The versions that rule plugin {PluginId} replaces could not be determined.")]
-    private partial void LogCleanupFailed(Exception exception, string pluginId);
 }

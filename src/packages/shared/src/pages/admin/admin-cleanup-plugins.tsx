@@ -21,6 +21,7 @@ import {
 
 import { DeleteAllUnusedFooter, DeleteUnusedCell } from '../../compendium-cleanup/delete-unused';
 import { useDeleteRulePluginVersionsMutation } from '../../compendium-cleanup/use-delete-rule-plugin-versions-mutation';
+import { useSupersededReason } from '../../extensions/use-superseded-reason';
 import { useDateFormat } from '../../i18n/format-date';
 import { useLocale } from '../../i18n/locale-provider';
 import { parseInstant } from '../../relay/scalars';
@@ -39,6 +40,8 @@ export function AdminCleanupPlugins({ versions: versionsKey }: { versions: admin
         installedAt
         campaigns
         use
+        superseded
+        keptForStudio
       }
     `,
     versionsKey,
@@ -48,7 +51,8 @@ export function AdminCleanupPlugins({ versions: versionsKey }: { versions: admin
   const { formatInstant } = useDateFormat();
   const deletion = useDeleteRulePluginVersionsMutation();
   const cleanUp = useCleanup();
-  const unused = versions.filter(({ use }) => use === 'NONE');
+  const supersededReason = useSupersededReason();
+  const unused = versions.filter(({ use, superseded }) => use === 'NONE' && superseded !== 'KEPT_FOR_STUDIO');
   const nameOf = ({ ruleSystemName, version }: PluginVersion) => `${ruleSystemName} ${version}`;
   const reasons: Record<string, string> = {
     CHARACTERS: t`Characters play by it, and no newer version can take over.`,
@@ -72,7 +76,7 @@ export function AdminCleanupPlugins({ versions: versionsKey }: { versions: admin
   return (
     <SettingsSection
       title={t`Versions of rule systems`}
-      description={t`A version can go when no campaign stands on its major version any more. Deleted campaigns count as long as they can be restored. Its number and checksum are kept, so nobody can install other content under the same number.`}
+      description={t`A version can go when no campaign stands on its major version any more, or when a higher version of the same major replaces it. Replaced versions go by themselves as soon as nothing needs them. Deleted campaigns count as long as they can be restored. Its number and checksum are kept, so nobody can install other content under the same number.`}
     >
       {versions.length === 0 ? (
         <SettingsSectionBody>
@@ -102,7 +106,9 @@ export function AdminCleanupPlugins({ versions: versionsKey }: { versions: admin
                   <TableCell>
                     {nameOf(version)}
                     <Text size={TextSize.Small} color={TextColor.Muted}>
-                      {[t`Installed ${date}`, reasons[version.use]].filter(Boolean).join(' · ')}
+                      {[t`Installed ${date}`, reasons[version.use], supersededReason(version)]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </Text>
                   </TableCell>
                   <TableCell numeric>{version.campaigns.toLocaleString(locale)}</TableCell>

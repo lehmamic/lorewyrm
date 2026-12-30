@@ -54,6 +54,23 @@ describe('AdminPlugin', () => {
     await expectNoAxeViolations(container);
   });
 
+  it.each([
+    ['KEPT_FOR_STUDIO', 'Kept for Studio 0.10.0, which cannot run a newer version yet.'],
+    ['WAITS_FOR_MIGRATION', 'Goes by itself when the characters and stat blocks are converted.'],
+    ['STUDIO_UNKNOWN', 'Kept because it is not known which version the newest Studio can run.'],
+    ['REMOVABLE', 'Replaced by a newer version, goes by itself soon.'],
+  ])('says why a replaced version is still there: %s', async (superseded, reason) => {
+    const keptForStudio = superseded === 'KEPT_FOR_STUDIO' ? '0.10.0' : null;
+    renderExtensions({
+      path,
+      plugins: [plugin(), plugin({ version: '1.0.0', isActive: false, superseded, keptForStudio })],
+    });
+
+    const versions = within(await screen.findByRole('table', { name: 'Installed versions' }));
+    expect(versions.getByRole('row', { name: /1\.0\.0/ })).toHaveTextContent(reason);
+    expect(versions.getAllByText(reason)).toHaveLength(1);
+  });
+
   it('says when no pack belongs to it', async () => {
     renderExtensions({ path, packs: [] });
 

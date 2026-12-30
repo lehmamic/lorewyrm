@@ -53,3 +53,15 @@ export function lootItemsOf(loot: readonly SavedLoot[]): LootItem[] {
 export function shownCarriers({ carriers }: LootItem, quantity: number): number | null {
   return carriers === null ? null : Math.min(carriers, quantity);
 }
+
+// The key of an item changes when it is saved, so its content tells the rows of an editor apart.
+export function lootRowsOf(items: readonly LootItem[]): { rowKey: string; item: LootItem }[] {
+  const seen = new Map<string, number>();
+
+  return items.map((item) => {
+    const content = item.entryId ?? item.text ?? '';
+    const count = seen.get(content) ?? 0;
+    seen.set(content, count + 1);
+    return { rowKey: `${content}:${count}`, item };
+  });
+}

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -14,7 +14,7 @@ import { entryFixture } from '../test/compendium-fixtures';
 import { compendiumTarget, translated } from '../test/link-fixtures';
 import { Providers } from '../test/render-app';
 import { LootEditor } from './loot-editor';
-import type { LootItem } from './loot-item';
+import { type LootItem, lootItemsOf } from './loot-item';
 
 const entry = (id: string, name: string, source: string) =>
   entryFixture({
@@ -38,8 +38,8 @@ const targets = [
 ];
 const scope = { campaignId: 'campaign-1', systemId: 'x', types: ['item'] };
 
-function setUp({ campaignId = scope.campaignId, isCompendiumMissing = false } = {}) {
-  const saved: { items: readonly LootItem[] } = { items: [] };
+function setUp({ campaignId = scope.campaignId, isCompendiumMissing = false, quantity = 1 } = {}) {
+  const saved: { items: readonly LootItem[]; answer: () => void } = { items: [], answer: () => {} };
   const index = createLinkIndex({
     campaignId,
     worldId: null,
@@ -52,7 +52,8 @@ function setUp({ campaignId = scope.campaignId, isCompendiumMissing = false } = 
   function Editor() {
     const [items, setItems] = useState<LootItem[]>([]);
     saved.items = items;
-    return <LootEditor scope={scope} items={items} onChange={setItems} />;
+    saved.answer = () => setItems(lootItemsOf);
+    return <LootEditor scope={scope} items={items} onChange={setItems} quantity={quantity} />;
   }
 
   const view = render(
@@ -164,6 +165,18 @@ describe('LootEditor', () => {
     await user.keyboard('{Enter}');
 
     expect(saved.items).toMatchObject([{ entryId: null, text }]);
+  });
+
+  it('takes a click during which the server answers with the saved items', async () => {
+    const { user, search, saved } = setUp({ quantity: 3 });
+    await user.type(search, 'a silver whistle{Enter}');
+    const carriers = within(screen.getByRole('radiogroup', { name: 'Who has a silver whistle' }));
+
+    await user.pointer({ keys: '[MouseLeft>]', target: carriers.getByRole('radio', { name: 'Only some' }) });
+    act(() => saved.answer());
+    await user.pointer({ keys: '[/MouseLeft]', target: carriers.getByRole('radio', { name: 'Only some' }) });
+
+    expect(saved.items).toMatchObject([{ text: 'a silver whistle', carriers: 1 }]);
   });
 
   it('turns a link into its text again', async () => {

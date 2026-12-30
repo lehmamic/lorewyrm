@@ -18,7 +18,7 @@ import { useLocale } from '../i18n/locale-provider';
 import type { EntrySearchScope } from '../statblocks/use-entry-search';
 import { findDice } from './dice-expression';
 import { LootCarriers, LootEditorFrame, LootItems, LootName, LootRow } from './loot.styled';
-import { countedName, type LootItem, shownCarriers, unlinkedLoot } from './loot-item';
+import { countedName, type LootItem, lootRowsOf, shownCarriers, unlinkedLoot } from './loot-item';
 import { LootSearch } from './loot-search';
 import { useDiceDescription } from './use-dice-description';
 
@@ -89,13 +89,13 @@ export function LootEditor({ scope, items, onChange, quantity = 1 }: LootEditorP
     <LootEditorFrame>
       {items.length > 0 && (
         <LootItems aria-label={t`Loot`}>
-          {items.map((item) => {
+          {lootRowsOf(items).map(({ rowKey, item }) => {
             const name = item.text ?? countedName(item.count, item.name ?? item.entryId ?? '');
             const linkedName = item.entryId ? item.name : null;
             const dice = item.text ? describeDice(findDice(item.text)) : null;
 
             return (
-              <LootRow key={item.key} aria-label={name}>
+              <LootRow key={rowKey} aria-label={name}>
                 <LootName>
                   <EntryRarityName rarity={item.rarity}>{name}</EntryRarityName>
                 </LootName>

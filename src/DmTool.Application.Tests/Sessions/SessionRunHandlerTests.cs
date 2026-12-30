@@ -258,6 +258,21 @@ public sealed class SessionRunHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task OnlyAsManyRemovedCopiesOfAHazardComeBackAsTheEncounterStillHas()
+    {
+        var engine = Hazard("snare", quantity: 3);
+        var encounter = Trapped(engine);
+        await StartAsync(encounter.Id);
+        await RemoveAsync(encounter.Id, [], [.. Fight.Fighters.Select(fighter => fighter.Id)]);
+        Retrap(encounter, new EncounterHazard(engine.Id, engine.Name, engine.EntryId, 1, null, null, null));
+
+        await AddHazardsAsync(encounter.Id, engine.Id);
+
+        Assert.Single(Fight.Fighters);
+        Assert.Equal(2, Fight.Removed.Count);
+    }
+
+    [Fact]
     public async Task ThePathKeepsItsStepsEvenWhenASceneIsDeleted()
     {
         var tavern = Scene("Tavern");

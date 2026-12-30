@@ -230,7 +230,8 @@ public sealed record SessionFight(
     private SessionFight WithHazard(Contender contender)
     {
         var standing = Fighters.FirstOrDefault(fighter => IsSame(fighter, contender));
-        Fighter[] returning = [.. Removed.Where(fighter => IsSame(fighter, contender))];
+        var missing = contender.Quantity - Fighters.Count(fighter => IsSame(fighter, contender));
+        Fighter[] returning = [.. Removed.Where(fighter => IsSame(fighter, contender)).Take(Math.Max(0, missing))];
         EnsureRoom(Fighters.Count + returning.Length);
 
         var fight = this with
@@ -247,7 +248,7 @@ public sealed record SessionFight(
             Removed = [.. Removed.Except(returning)],
         };
 
-        return fight.WithNew(contender, contender.Quantity - fight.Fighters.Count(fighter => IsSame(fighter, contender)));
+        return fight.WithNew(contender, missing - returning.Length);
     }
 
     private SessionFight WithNew(Contender contender, int count)

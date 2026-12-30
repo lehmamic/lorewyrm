@@ -4,8 +4,8 @@ Terraform for what belongs to Lorewyrm alone:
 
 - **Keycloak:** the realms `lorewyrm` (production) and `lorewyrm-local` (local development) with their clients, their mail server (Mailtrap)
   and the local test user.
-- **MongoDB Atlas:** the project `lorewyrm` with an M0 cluster (free, without backups), the database user of the server and the IP access list for the
-  k3s node.
+- **MongoDB Atlas:** the project `lorewyrm` with an M0 cluster (free, without backups), the database user of the server and the IP access list for
+  all k3s nodes. Their addresses come from the state of the workspace `infrastructure-as-code`.
 
 The state is in the HCP Terraform workspace `lorewyrm` (organization `lehmamic`, execution mode **local**). The cluster,
 Keycloak itself, DNS and the tunnel route `lorewyrm.lehmamic.ch` live in the repo `infrastructure-as-code`.

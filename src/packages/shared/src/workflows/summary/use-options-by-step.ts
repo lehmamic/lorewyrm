@@ -20,12 +20,12 @@ export function useOptionsByStep(
   workflowId: string,
   stepIds: readonly string[],
   character: CharacterDraft,
-): OptionsByStep | null {
+): { byStep: OptionsByStep | null; isCurrent: boolean } {
   const host = usePluginHost();
   const { locale } = useLocale();
   const entries = useRuleEntries() ?? undefined;
   const inputs = useStepInputs();
-  const [result, setResult] = useState<OptionsByStep | null>(null);
+  const [result, setResult] = useState<{ byStep: OptionsByStep; character: CharacterDraft } | null>(null);
   const key = stepIds.join(' ');
 
   useEffect(() => {
@@ -43,12 +43,12 @@ export function useOptionsByStep(
       }
     };
     void Promise.all(key.split(' ').filter(Boolean).map(load)).then(
-      (loaded) => active && setResult(Object.fromEntries(loaded)),
+      (loaded) => active && setResult({ byStep: Object.fromEntries(loaded), character }),
     );
     return () => {
       active = false;
     };
   }, [character, entries, host, inputs, key, locale, pluginId, workflowId]);
 
-  return result;
+  return { byStep: result?.byStep ?? null, isCurrent: result?.character === character };
 }

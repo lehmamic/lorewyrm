@@ -1,0 +1,86 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using DmTool.Application.Exceptions;
+using DmTool.Application.RulePlugins;
+using DmTool.Domain.Characters;
+
+namespace DmTool.Application.Characters;
+
+// Which earlier choices a level-up may change is what the rule plugin offers for it
+internal static class EarlierChoices
+{
+    private const string Choices = "choices";
+
+    public static async Task EnsureOfferedAsync(
+        Character character, PluginWorkflow workflow, string sent, CharacterStepCheck check, CancellationToken cancellationToken)
+    {
+        var locked = await NotOfferedAsync(character, workflow, sent, check, cancellationToken);
+        if (locked.FirstOrDefault(choice => !choice.IsRemoved) is { } changed)
+        {
+            throw new InvalidInputException(
+                "Earlier choices of a character do not change in this workflow. "
+                + $"This step does not offer the choice '{changed.Key}'.");
+        }
+    }
+
+    // The changed earlier choices that neither the plugin nor an allowed change before them offers
+    public static async Task<IReadOnlyList<LockedChoice>> NotOfferedAsync(
+        Character character, PluginWorkflow workflow, string sent, CharacterStepCheck check, CancellationToken cancellationToken)
+    {
+        if (workflow.Kind != PluginWorkflow.Advance || character.WorkflowBase is not { } finished)
+        {
+            return [];
+        }
+
+        var start = JsonNode.Parse(CharacterState.ForWorkflow(finished, workflow))![Choices]!.AsObject();
+        var draft = JsonNode.Parse(sent)!.AsObject();
+        var made = draft[Choices]!.AsObject();
+        var pending = start
+            .Where(choice => !made.TryGetPropertyValue(choice.Key, out var selection)
+                             || !JsonNode.DeepEquals(choice.Value, selection))
+            .Select(choice => (choice.Key, Selection: made[choice.Key]?.DeepClone(), Before: choice.Value!.DeepClone()))
+            .ToList();
+        if (pending.Count == 0)
+        {
+            return [];
+        }
+
+        foreach (var (key, _, before) in pending)
+        {
+            made[key] = before.DeepClone();
+        }
+
+        Task<IReadOnlyDictionary<string, JsonElement>> OfferedAsync()
+        {
+            var ruled = CharacterAdditions.AddTo(draft.ToJsonString(), character.Additions);
+            return check.OfferedChoicesAsync(
+                ruled, CharacterState.Read(ruled, character.RuleSystemId), cancellationToken);
+        }
+
+        var unchanged = await OfferedAsync();
+        var offered = unchanged;
+        while (pending
+                   .Where(change => offered.TryGetValue(change.Key, out var choice)
+                                    && (ChoiceChanges.Of(choice).Any(at => at.At == workflow.Id)
+                                        || !unchanged.ContainsKey(change.Key)))
+                   .ToList() is { Count: > 0 } due)
+        {
+            foreach (var change in due)
+            {
+                pending.Remove(change);
+                if (change.Selection is null)
+                {
+                    made.Remove(change.Key);
+                }
+                else
+                {
+                    made[change.Key] = change.Selection;
+                }
+            }
+
+            offered = await OfferedAsync();
+        }
+
+        return [.. pending.Select(change => new LockedChoice(change.Key, change.Before, change.Selection is null))];
+    }
+}

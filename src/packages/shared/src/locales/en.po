@@ -240,6 +240,10 @@ msgstr "{failed} failed"
 msgid "{found} items have this name"
 msgstr "{found} items have this name"
 
+#: src/packages/shared/src/workflows/summary/step-summary.tsx
+msgid "{gone} swapped for {added}"
+msgstr "{gone} swapped for {added}"
+
 #: src/packages/shared/src/session-run/fight-group.tsx
 msgid "{groupName} acts earlier"
 msgstr "{groupName} acts earlier"

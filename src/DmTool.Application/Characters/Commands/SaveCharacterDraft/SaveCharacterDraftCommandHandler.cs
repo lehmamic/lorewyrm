@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
 using DmTool.Application.Compendium;
 using DmTool.Application.Migrations;
+using DmTool.Application.RulePlugins;
 using Mediator;
 using NodaTime;
 
@@ -12,6 +13,7 @@ public sealed class SaveCharacterDraftCommandHandler(
     CharacterLoader loader,
     CharacterRules rules,
     CharacterOptions options,
+    CharacterRuleEngine engine,
     EntryReplacementCatalog replacements,
     CharacterResponses responses,
     IAuthorizationPolicy policy,
@@ -24,9 +26,9 @@ public sealed class SaveCharacterDraftCommandHandler(
         character.StateVersion.EnsureIsStill(command.StateVersion);
         character.RequireDraft();
 
-        var plugin = (await rules.ResolveAsync(character, campaign, cancellationToken)).RequirePlugin();
-        await new CharacterDraftSaver(characters, options, replacements, clock).SaveAsync(
-            character, campaign, plugin, command.StepId, command.State, command.Name, cancellationToken);
+        var ruleSet = await rules.ResolveAsync(character, campaign, cancellationToken);
+        await new CharacterDraftSaver(characters, options, engine, replacements, clock).SaveAsync(
+            character, campaign, ruleSet, command.StepId, command.State, command.Name, cancellationToken);
 
         return await responses.CreateAsync(character, cancellationToken);
     }

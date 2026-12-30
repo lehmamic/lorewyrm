@@ -1,4 +1,4 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 
 import {
@@ -30,6 +30,7 @@ import {
   shownChoices,
   type SummaryContext,
   type SummaryLine,
+  type Swap,
   valueLines,
 } from './summary-lines';
 
@@ -44,6 +45,18 @@ type StepSummaryProps = {
   receivedIds: ReadonlySet<string>;
   onChange: () => void;
 };
+
+function Swapped({ swap }: { swap: Swap }) {
+  const gone = <TextParts parts={swap.gone} />;
+  const added = <TextParts parts={swap.added} />;
+  return (
+    <Text color={TextColor.Secondary}>
+      <Trans>
+        {gone} swapped for {added}
+      </Trans>
+    </Text>
+  );
+}
 
 export function StepSummary({ step, options, context, receivedIds, onChange }: StepSummaryProps) {
   const { t } = useLingui();
@@ -103,7 +116,7 @@ export function StepSummary({ step, options, context, receivedIds, onChange }: S
       )}
       {shownLines.length > 0 && (
         <SummaryLines layout={DescriptionListLayout.Inline}>
-          {shownLines.map(({ id, label: term, origin, text }) => {
+          {shownLines.map(({ id, label: term, origin, text, swapped }) => {
             const shown = typeof text === 'string' ? text : <TextParts parts={text} />;
             return (
               <DescriptionItem key={id}>
@@ -119,6 +132,7 @@ export function StepSummary({ step, options, context, receivedIds, onChange }: S
                 </DescriptionTerm>
                 <DescriptionDetails>
                   {step.kind === 'text' ? <Text clamp={shownTextLines}>{shown}</Text> : shown}
+                  {swapped && <Swapped swap={swapped} />}
                 </DescriptionDetails>
               </DescriptionItem>
             );

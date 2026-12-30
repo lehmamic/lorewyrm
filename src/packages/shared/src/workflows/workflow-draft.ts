@@ -40,6 +40,7 @@ export type WorkflowDraftAction =
   | (Choose & { joined?: JoinedList })
   | { type: 'setDetail'; field: string; text: string }
   | { type: 'forgetFallen'; keys: readonly string[] }
+  | { type: 'restoreChoices'; choices: CharacterDraft['choices'] }
   | { type: 'cleanUp' };
 
 // former is where a pick was before, it goes back there.
@@ -190,9 +191,45 @@ export function workflowDraftReducer(state: WorkflowDraftState, action: Workflow
       const fallen = Object.entries(state.fallen ?? {}).filter(([key]) => !action.keys.includes(key));
       return { ...state, fallen: Object.fromEntries(fallen) };
     }
+    case 'restoreChoices':
+      return {
+        ...state,
+        character: Object.entries(action.choices).reduce(
+          (restoring, [key, selection]) => choose({ ...state, character: restoring }, key, selection),
+          character,
+        ),
+      };
     case 'cleanUp':
       return state;
   }
+}
+
+function isSameJson(left: unknown, right: unknown): boolean {
+  if (typeof left !== 'object' || typeof right !== 'object' || !left || !right) {
+    return left === right;
+  }
+  const keys = Object.keys(left);
+  return (
+    keys.length === Object.keys(right).length &&
+    keys.every((key) => isSameJson((left as Record<string, unknown>)[key], (right as Record<string, unknown>)[key]))
+  );
+}
+
+// Changes of earlier choices that nothing offers any more, the server refuses to save them.
+export function lockedChanges(
+  character: CharacterDraft,
+  kept: CharacterDraft['choices'],
+  offeredKeys: ReadonlySet<string>,
+  openKeys: ReadonlySet<string>,
+): CharacterDraft['choices'] {
+  return Object.fromEntries(
+    Object.entries(kept).filter(
+      ([key, selection]) =>
+        !offeredKeys.has(key) &&
+        (key in character.choices || openKeys.has(key)) &&
+        !isSameJson(character.choices[key], selection),
+    ),
+  );
 }
 
 function ownerOf(key: string): string {

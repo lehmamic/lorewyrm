@@ -457,7 +457,7 @@ public sealed class CharacterStateVersionTests
 
     private async Task<CharacterResponse> SaveAsync(Character character, string? stateVersion) =>
         await new SaveCharacterDraftCommandHandler(
-                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.EntryReplacementCatalog, _context.CharacterResponses, _context.Policy, _context.Clock)
+                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterRuleEngine(_engine), _context.EntryReplacementCatalog, _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new SaveCharacterDraftCommand(character.Id, "class", State, "Mira", stateVersion), Token);
 
     private async Task<CharacterResponse> StartWorkflowAsync(Character character) =>

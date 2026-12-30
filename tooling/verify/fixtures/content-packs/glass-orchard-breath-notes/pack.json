@@ -1,0 +1,49 @@
+{
+  "manifest": {
+    "id": "glass-orchard-breath-notes",
+    "system": "glass-orchard",
+    "version": "1.0.0",
+    "schemaVersion": 1,
+    "name": { "en": "Breath notes", "de": "Atemnotizen" },
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "breath-notes",
+        "kind": "book",
+        "name": { "en": "The Breath Notes", "de": "Die Atemnotizen" },
+        "license": "proprietary"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "glass-orchard:rule:breath-part",
+      "type": "rule",
+      "name": { "en": "Breath part" },
+      "description": { "en": "The notes count every breath of a charm." },
+      "untranslated": ["de"],
+      "sources": [{ "source": "breath-notes", "page": 2 }]
+    },
+    {
+      "id": "glass-orchard:spell:dew-glass",
+      "type": "spell",
+      "name": { "en": "Dew Glass" },
+      "description": {
+        "en": "**Parts:** B, H (a drop, a leaf)\n\n**Shelf:** B\n\nThe notes keep the jar of dew on shelf B."
+      },
+      "untranslated": ["de"],
+      "sources": [{ "source": "breath-notes", "page": 3 }]
+    },
+    {
+      "id": "glass-orchard:spell:shelf-song",
+      "type": "spell",
+      "name": { "en": "Shelf Song", "de": "Regallied" },
+      "description": {
+        "en": "**Parts:** B\n\nOnly the notes know this song.",
+        "de": "**Bestandteile:** A\n\nNur die Notizen kennen dieses Lied."
+      },
+      "sources": [{ "source": "breath-notes", "page": 4 }]
+    }
+  ]
+}

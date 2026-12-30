@@ -2373,6 +2373,7 @@ msgid "Compendium entry"
 msgstr "Kompendium-Eintrag"
 
 #: src/packages/shared/src/compendium/use-entry-view.ts
+#: src/packages/shared/src/compendium/use-term-lists.ts
 msgid "Components"
 msgstr "Komponenten"
 

@@ -261,7 +261,8 @@ name, a list of strings per language:
   case, also with the endings `s es e en n`. A form has at least four characters, a stop word never links. A name or an alias
   of the same language always wins over a word form.
 - `listForms`: short names, without a comma, a `·` or parentheses, that only count in a list of terms, such as the `properties` of an action, the `notes` of an
-  attack, the `subtitle` of a described option or a fact with the format `flags`. A list form wins over an entry with this name. The text is split at commas and `·`, an item without its trailing parentheses has to equal the form. Stop words and
+  attack, the `subtitle` of a described option or a fact with the format `flags`.
+  A line such as `**Components:** V, S` at the head of a description counts too when the entry view has a fact with the format `flags` and that label. A list form wins over an entry with this name. The text is split at commas and `·`, an item without its trailing parentheses has to equal the form. Stop words and
   the four characters do not count there. In running text they never link.
 - A form has no white space at its ends and no comma, at most 100 characters and at most 200 forms per language.
 - A language without forms has none. There is no fallback to another language: a German form is no form of an English text.

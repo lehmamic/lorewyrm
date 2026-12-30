@@ -6,7 +6,7 @@ import { readEntryView } from './read-entry-view';
 
 export type EntryWeight = { label: string; amount: number };
 
-export type EntryHint = { id: string; label: string | null; value: string; isVerbatim?: boolean };
+export type EntryHint = { id: string; label: string | null; value: string; isVerbatim?: boolean; isTermList?: boolean };
 
 export type EntryDetails = {
   kind: string | null;
@@ -38,7 +38,7 @@ export function readEntryDetails(
     hints: [
       ...facts
         .filter(({ id }) => id !== 'weight' && id !== 'price')
-        .map(({ id, label, value, isVerbatim }) => ({ id, label, value, isVerbatim })),
+        .map(({ id, label, value, isVerbatim, isTermList }) => ({ id, label, value, isVerbatim, isTermList })),
       ...badges.map(({ id, label }) => ({ id, label: null, value: label })),
     ],
   };

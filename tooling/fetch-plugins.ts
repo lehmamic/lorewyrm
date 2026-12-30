@@ -307,7 +307,7 @@ async function productionReleases(pins: PluginRelease[], { remote, log }: Run): 
     try {
       releases.push({ ...pin, version, sha256: await publishedChecksum(pin, version, remote) });
     } catch (error) {
-      throw new Error(`${systemId}@${version}: ${causeOf(error)}`, { cause: error });
+      throw new Error(`${systemId}@${version}: ${causeOf(error)} This version runs in production.`, { cause: error });
     }
   }
   return releases;

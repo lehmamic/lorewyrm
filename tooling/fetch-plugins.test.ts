@@ -358,7 +358,7 @@ describe('the versions of production', () => {
 
   it.each([
     ['a plugin without a pin', ['mothership@1.0.0'], 'mothership@1.0.0 runs in production but has no entry'],
-    ['a version without a release', ['mausritter@0.1.0'], 'mausritter@0.1.0: it has no release'],
+    ['a version without a release', ['mausritter@0.1.0'], 'so it cannot be checked. This version runs in production.'],
     ['nothing released', ['mausritter@2.0.0-next.1'], 'nothing can be checked'],
   ])('fails for %s and does not fall back', async (_, versions, message) => {
     pin(release('1.0.0'));

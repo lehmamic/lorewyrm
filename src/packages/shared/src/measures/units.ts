@@ -109,9 +109,12 @@ export type UnitWord = { unit: UnitId; language: Locale | null; isSingular: bool
 
 const symbolPattern = String.raw`mph|km/h|(?:ft|lbs?|mi|oz)\.?|in\.|[ck]?m|k?g`;
 const englishPattern =
+  '[Mm]iles? per hour|[Kk]ilomet(?:er|re)s? per hour|' +
   '[Ff]oot|[Ff]eet|[Ii]nch(?:es)?|[Mm]iles?|[Pp]ounds?|[Oo]unces?|' +
   '(?:[Mm]et|[Cc]entimet|[Kk]ilomet)(?:er|re)s?|(?:[Gg]ram|[Kk]ilogram)s?';
-const germanPattern = 'Fuß|Fuss|Zoll|Meilen?|Pfund|Unzen?|(?:Meter|Zentimeter|Kilometer)n?|Gramm|Kilogramm';
+const germanPattern =
+  'Meilen? pro Stunde|Kilometer pro Stunde|' +
+  'Fuß|Fuss|Zoll|Meilen?|Pfund|Unzen?|(?:Meter|Zentimeter|Kilometer)n?|Gramm|Kilogramm';
 
 export const unitPattern = `(?:${germanPattern}|${englishPattern}|${symbolPattern})`;
 

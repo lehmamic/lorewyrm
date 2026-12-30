@@ -5,7 +5,10 @@ export type Labelled = { label: string; value: string };
 
 const labelPattern = new RegExp(String.raw`^(.*\()(${unitPattern})\)$`, 'u');
 const unitInLabel = new RegExp(String.raw`^(.*?)\s*\((${unitPattern})\)$`, 'u');
-const symbolOf = { foot: 'ft.', inch: 'in.', mile: 'mi.', ounce: 'oz.', pound: 'lb.' } as Record<string, string>;
+const symbolOf = { foot: 'ft.', inch: 'in.', mile: 'mi.', milePerHour: 'mph', ounce: 'oz.', pound: 'lb.' } as Record<
+  string,
+  string
+>;
 
 export function convertLabelled({ label, value }: Labelled, options: ConvertOptions): Labelled {
   const [, name, unit] = labelPattern.exec(label) ?? [];

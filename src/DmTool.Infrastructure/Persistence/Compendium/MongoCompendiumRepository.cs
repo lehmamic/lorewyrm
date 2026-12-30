@@ -3,6 +3,7 @@ using DmTool.Application.Compendium;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using DmTool.Domain.RuleSystems;
+using MongoDB.Bson;
 using MongoDB.Driver;
 using MongoDB.Driver.Linq;
 
@@ -283,11 +284,7 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
 
     public async Task<IReadOnlyList<CompendiumEntry>> ListByPackAsync(ContentPackId packId, CancellationToken cancellationToken)
     {
-        var pack = packId.Value;
-        var documents = await _entries.Find(entry =>
-                entry.Layers!.Any(layer => layer.PackId == pack)
-                || (entry.Layers == null && entry.PackId == pack))
-            .ToListAsync(cancellationToken);
+        var documents = await _entries.Find(OfPack(packId)).ToListAsync(cancellationToken);
         return [.. documents.Select(document => document.ToEntry())];
     }
 
@@ -296,6 +293,68 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
         var system = systemId.Value;
         var documents = await _entries.Find(entry => entry.SystemId == system).ToListAsync(cancellationToken);
         return [.. documents.Select(document => document.ToEntry())];
+    }
+
+    public Task<IReadOnlyList<EntryVersion>> ListVersionsAsync(ContentPackId packId, CancellationToken cancellationToken) =>
+        ReadVersionsAsync(OfPack(packId), cancellationToken);
+
+    public async Task<IReadOnlyList<EntryVersion>> FindVersionsAsync(
+        IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken) =>
+        ids.Count == 0 ? [] : await ReadVersionsAsync(WithIds(ids), cancellationToken);
+
+    public async Task<IReadOnlyList<EntryOutline>> FindOutlinesAsync(
+        IReadOnlyCollection<CompendiumEntryId> ids, CancellationToken cancellationToken) =>
+        ids.Count == 0 ? [] : await ReadOutlinesAsync(WithIds(ids), LayerProjection.Outlines(), cancellationToken);
+
+    public Task<IReadOnlyList<EntryOutline>> ListOutlinesAsync(
+        RuleSystemId systemId,
+        IReadOnlyCollection<ContentPackId> packs,
+        IReadOnlyCollection<ContentPackId> except,
+        CancellationToken cancellationToken)
+    {
+        var system = systemId.Value;
+        var wanted = packs.Select(pack => pack.Value).ToArray();
+        var unwanted = except.Select(pack => pack.Value).ToArray();
+        return ReadOutlinesAsync(
+            Builders<CompendiumEntryDocument>.Filter.Where(entry =>
+                entry.SystemId == system
+                && (entry.Layers!.Any(layer =>
+                        (layer.Origin == PackOrigin.Plugin || wanted.Contains(layer.PackId)) && !unwanted.Contains(layer.PackId))
+                    || (entry.Layers == null && wanted.Contains(entry.PackId) && !unwanted.Contains(entry.PackId)))),
+            LayerProjection.Outlines(LayerProjection.IsOfPluginOr(wanted, unwanted)),
+            cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<InstalledEntry>> ListInstalledAsync(
+        RuleSystemId systemId, IReadOnlyCollection<ContentPackId> except, CancellationToken cancellationToken)
+    {
+        var system = systemId.Value;
+        var unwanted = except.Select(pack => pack.Value).ToHashSet(StringComparer.Ordinal);
+        var documents = await ReadLayersAsync<LayerLinksDocument>(
+            Builders<CompendiumEntryDocument>.Filter.Where(entry => entry.SystemId == system), LayerProjection.Links, cancellationToken);
+        return
+        [
+            .. documents.SelectMany(
+                document => document.Layers.Where(layer => !layer.IsRemoved && !unwanted.Contains(layer.PackId)),
+                (document, layer) => new InstalledEntry(
+                    CompendiumEntryId.From(document.Id), ContentPackId.From(layer.PackId), layer.ReplacedIds, layer.RollTable)),
+        ];
+    }
+
+    public async Task<IReadOnlyList<EntryFacetData>> ListFacetDataAsync(
+        RuleSystemId systemId, IReadOnlyCollection<string> types, CancellationToken cancellationToken)
+    {
+        var filter = Builders<CompendiumEntryDocument>.Filter;
+        var documents = await ReadLayersAsync<LayerFacetDataDocument>(
+            filter.Eq(entry => entry.SystemId, systemId.Value)
+            & (filter.In(entry => entry.Type, types) | filter.Exists("layers.facetValues.0") | filter.Exists("facetValues.0")),
+            LayerProjection.FacetData,
+            cancellationToken);
+        return
+        [
+            .. documents.Select(document => new EntryFacetData(
+                CompendiumEntryId.From(document.Id), [.. document.Layers.Select(layer => layer.ToFacetData())])),
+        ];
     }
 
     public async Task<IReadOnlyList<CompendiumEntry>> ListWithRemovedLayersAsync(CancellationToken cancellationToken)
@@ -322,27 +381,30 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
     {
         var system = systemId.Value;
         var filter = Builders<CompendiumEntryDocument>.Filter;
-        var documents = await _entries
-            .Find(filter.Eq(entry => entry.SystemId, system) & filter.Exists("layers.replaces"))
-            .ToListAsync(cancellationToken);
-        CompendiumEntry[] claiming = [.. documents.Select(document => document.ToEntry())];
+        var claiming = await ReadLayersAsync<LayerLinksDocument>(
+            filter.Eq(entry => entry.SystemId, system) & filter.Exists("layers.replaces"), LayerProjection.Links, cancellationToken);
         var stored = await _claims.Find(claim => claim.SystemId == system).ToListAsync(cancellationToken);
         ReplacementClaim[] claims =
         [
-            .. claiming.SelectMany(entry => entry.ReplacementClaims),
+            .. claiming.SelectMany(entry => entry.Layers.SelectMany(layer => layer.ReplacedIds.Select(replaced =>
+                new ReplacementClaim(CompendiumEntryId.From(entry.Id), replaced, !layer.IsRemoved)))),
             .. stored.Select(claim => new ReplacementClaim(
                 CompendiumEntryId.From(claim.By), CompendiumEntryId.From(claim.Replaces), IsActive: false, claim.IsChosen)),
         ];
-        var replaced = await FindByIdsAsync(
-            [
-                .. claims.Select(claim => claim.Replaces)
-                    .Union(stored.Select(claim => CompendiumEntryId.From(claim.By)))
-                    .Union(alsoReplaced),
-            ],
-            cancellationToken);
+        string[] named =
+        [
+            .. claims.SelectMany(claim => new[] { claim.By, claim.Replaces }).Concat(alsoReplaced).Select(id => id.Value).Distinct(),
+        ];
+        var active = named.Length == 0
+            ? []
+            : await _entries.Find(entry =>
+                    named.Contains(entry.Id)
+                    && (entry.Layers!.Any(layer => layer.RemovedAt == null && layer.RetiredAt == null)
+                        || (entry.Layers == null && entry.RemovedAt == null)))
+                .Project(entry => entry.Id)
+                .ToListAsync(cancellationToken);
 
-        return new CompendiumReplacements(
-            claims, claiming.Concat(replaced).Where(entry => !entry.IsRemoved).Select(entry => entry.Id).ToHashSet());
+        return new CompendiumReplacements(claims, active.Select(CompendiumEntryId.From).ToHashSet());
     }
 
     public async Task SaveAsync(IReadOnlyCollection<CompendiumEntry> entries, CancellationToken cancellationToken)
@@ -382,6 +444,42 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
             await SaveAsync([new CompendiumEntry(id, [.. stored?.Layers ?? [], .. missing])], cancellationToken);
         }
     }
+
+    private static FilterDefinition<CompendiumEntryDocument> OfPack(ContentPackId packId)
+    {
+        var pack = packId.Value;
+        return Builders<CompendiumEntryDocument>.Filter.Where(entry =>
+            entry.Layers!.Any(layer => layer.PackId == pack) || (entry.Layers == null && entry.PackId == pack));
+    }
+
+    private static FilterDefinition<CompendiumEntryDocument> WithIds(IEnumerable<CompendiumEntryId> ids) =>
+        Builders<CompendiumEntryDocument>.Filter.In(entry => entry.Id, ids.Select(id => id.Value));
+
+    private async Task<IReadOnlyList<EntryVersion>> ReadVersionsAsync(
+        FilterDefinition<CompendiumEntryDocument> filter, CancellationToken cancellationToken)
+    {
+        var documents = await ReadLayersAsync<LayerVersionDocument>(filter, LayerProjection.Versions, cancellationToken);
+        return
+        [
+            .. documents.Select(document => new EntryVersion(
+                CompendiumEntryId.From(document.Id), [.. document.Layers.Select(layer => layer.ToVersion())])),
+        ];
+    }
+
+    private async Task<IReadOnlyList<EntryOutline>> ReadOutlinesAsync(
+        FilterDefinition<CompendiumEntryDocument> filter, BsonDocument projection, CancellationToken cancellationToken)
+    {
+        var documents = await ReadLayersAsync<EntryLayerDocument>(filter, projection, cancellationToken);
+        return
+        [
+            .. documents.Select(document => new EntryOutline(new CompendiumEntry(
+                CompendiumEntryId.From(document.Id), [.. document.Layers.Select(layer => layer.ToLayer())]))),
+        ];
+    }
+
+    private Task<List<LayersDocument<TLayer>>> ReadLayersAsync<TLayer>(
+        FilterDefinition<CompendiumEntryDocument> filter, BsonDocument projection, CancellationToken cancellationToken) =>
+        _entries.Find(filter).Project<LayersDocument<TLayer>>(projection).ToListAsync(cancellationToken);
 
     private async Task<Dictionary<string, string?>> LoadDataAsync(
         IReadOnlyList<(string Id, string PackId, string Source)> shown, CancellationToken cancellationToken)

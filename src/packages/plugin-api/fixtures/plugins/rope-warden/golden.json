@@ -71,6 +71,32 @@
     "expected": {}
   },
   {
+    "name": "describes the rolls of a war engine",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {
+      "rolls": [
+        {
+          "id": "throw",
+          "type": "attack",
+          "dice": "1d20+4",
+          "label": { "en": "Throw", "de": "Wurf" },
+          "damage": [{ "id": "stone", "type": "damage", "dice": "4d8" }]
+        }
+      ]
+    },
+    "expected": [
+      {
+        "id": "throw",
+        "type": "attack",
+        "label": "Throw",
+        "dice": "1d20+4",
+        "text": "1d20+4",
+        "damage": [{ "id": "stone", "type": "damage", "dice": "4d8", "text": "4d8" }]
+      }
+    ]
+  },
+  {
     "name": "asks for a trade",
     "operation": "validateStep",
     "seed": 0,

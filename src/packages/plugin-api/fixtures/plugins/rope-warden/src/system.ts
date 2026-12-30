@@ -1,4 +1,12 @@
-import { type CharacterDraft, definePlugin, type Entry, type HostApiV1 } from '@lorewyrm/plugin-api';
+import {
+  type CharacterDraft,
+  type DamageRoll,
+  definePlugin,
+  type Entry,
+  type HostApiV1,
+  type Roll,
+  type RollDescription,
+} from '@lorewyrm/plugin-api';
 
 type Step = { min: number; max: number; difficulty: number; harm: string };
 
@@ -8,6 +16,19 @@ function tradeOf(character: CharacterDraft, host: HostApiV1) {
 
 function integerOf(value: unknown, fallback: number) {
   return Number.isInteger(value) ? (value as number) : fallback;
+}
+
+function describedRoll(roll: Roll | DamageRoll, index: number, host: HostApiV1): RollDescription {
+  const dice = 'dice' in roll ? roll.dice : undefined;
+  const damage = 'damage' in roll ? roll.damage : undefined;
+  return {
+    id: roll.id ?? String(index),
+    type: roll.type,
+    ...(roll.label ? { label: host.localize(roll.label) } : {}),
+    ...(dice ? { dice } : {}),
+    text: dice ?? roll.type,
+    ...(damage ? { damage: damage.map((part, at) => describedRoll(part, at, host)) } : {}),
+  };
 }
 
 export default definePlugin({
@@ -22,6 +43,10 @@ export default definePlugin({
   resolveRoll(request, host) {
     const { total, dice } = host.dice.roll('1d20');
     return { type: request.roll.type, total, dice, outcome: null, tags: [] };
+  },
+
+  describeRolls({ rolls = [] }, host) {
+    return rolls.map((roll, index) => describedRoll(roll, index, host));
   },
 
   validateStep({ step, character }, host) {

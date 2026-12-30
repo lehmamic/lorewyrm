@@ -104,6 +104,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 64 | [Look up a short term of a list](link-short-terms.md) | terms in the facts of an entry of two layers, popover, notes of items, plain words, phone, German | after 1 to 63, or alone |
 | 65 | [Run the session from a scene or a plot](run-from-a-scene.md) | new session, only session, choice, plot, no jump, back and reload, command bar, phone | after 1 to 64, or alone |
 | 66 | [Put traps and siege weapons into an encounter](traps-and-siege-weapons.md) | picker, number, note, initiative, level range, fight, hit points, late join, agent, rights, phone, German | after 1 to 65, or alone |
+| 67 | [Shop again with a finished character](shop-with-a-finished-character.md) | buy and give back over change choices, items changed on the sheet, another package, MCP | after 1 to 66, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

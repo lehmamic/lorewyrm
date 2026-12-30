@@ -6,7 +6,7 @@ using DmTool.Testing;
 
 namespace DmTool.Application.Tests.Characters;
 
-public sealed class InventoryEditorTests
+public sealed partial class InventoryEditorTests
 {
     private static readonly JsonElement[] Cases =
     [

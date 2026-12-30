@@ -138,8 +138,9 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
 
     [McpServerTool(Name = "complete_character_workflow")]
     [Description(
-        "Finishes the open workflow: the character takes over the draft. Answers with name, level, resources such as hit points "
-        + "and the main calculated values. If something is missing it answers with an error that lists it and nothing changes. "
+        "Finishes the open workflow: the character takes over the draft, and its inventory what was bought or given back. "
+        + "Answers with name, level, resources such as hit points and the main calculated values. "
+        + "If something is missing it answers with an error that lists it and nothing changes. "
         + "A creation with a higher start level is not finished yet while the answer has nextLevel: that level up is open now, "
         + "continue with get_character_workflow_step.")]
     public async Task<CharacterCompletionResponse> CompleteCharacterWorkflow(

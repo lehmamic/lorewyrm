@@ -433,11 +433,6 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database, Compend
                 new BulkWriteOptions { IsOrdered = false },
                 cancellationToken);
         }
-
-        foreach (var entry in entries)
-        {
-            cache.Remove(entry.Id);
-        }
     }
 
     public Task<bool> ExistsAsync(CompendiumEntryId id, CancellationToken cancellationToken)

@@ -15,7 +15,5 @@ internal sealed class CompendiumEntryCache : IDisposable
     public void Keep(CompendiumEntry entry) =>
         _entries.Set(entry.Id, entry, new MemoryCacheEntryOptions { Size = 1 });
 
-    public void Remove(CompendiumEntryId id) => _entries.Remove(id);
-
     public void Dispose() => _entries.Dispose();
 }

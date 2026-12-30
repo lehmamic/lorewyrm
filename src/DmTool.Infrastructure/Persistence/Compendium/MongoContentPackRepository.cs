@@ -42,10 +42,10 @@ internal sealed class MongoContentPackRepository(IMongoDatabase database, Conten
                 .Concat(loaded.Select(document => KeyValuePair.Create(ContentPackKey.Of(document), document.ToPack())))
                 .ToDictionary();
             cache.Packs = kept;
-            return [.. kept.Values];
         }
 
-        return [.. keys.Select(key => kept[key])];
+        var packs = kept.ToDictionary(pack => pack.Key.Id, pack => pack.Value, StringComparer.Ordinal);
+        return [.. keys.Select(key => packs.GetValueOrDefault(key.Id)).OfType<ContentPack>()];
     }
 
     public async Task<IReadOnlyDictionary<BookId, int>> CountEntriesBySourceAsync(CancellationToken cancellationToken)

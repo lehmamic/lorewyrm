@@ -166,6 +166,20 @@ public sealed class ImageTests
         await _context.Images.DidNotReceive().FindAsync(image.Id, Token);
     }
 
+    [Fact]
+    public async Task AnImageOfABookThatTheReaderHasStillNeedsTheLicense()
+    {
+        var image = Stored(null);
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry(image: new EntryImage(image.Id, null, null)));
+        var query = new GetImageQuery(image.Id, _context.SourceAccess.CampaignWithBooks, ReaderHasIt: true);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await Get().Handle(query, Token));
+        _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
+
+        var content = await Get().Handle(query, Token);
+        Assert.Equal((null, true), (content.Data, content.NeedsLicense));
+    }
+
     private StoredImage Stored(UserId? uploader)
     {
         var image = new StoredImage(ImageId.New(), "image/png", Png, uploader, WorldFactory.CreatedAt);

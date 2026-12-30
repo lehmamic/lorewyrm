@@ -71,18 +71,11 @@ export const DetailsRow = styled(TableRow)`
     border-bottom: 0;
   }
 
-  /* The fine line between two rows of one unit starts after the sort column. */
-  &:is([data-unit-place='middle'], [data-unit-place='last'])::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    border-top: var(--border-width) dashed color-mix(in srgb, var(--muted) 35%, transparent);
-  }
-
-  &:is([data-unit-place='middle'], [data-unit-place='last']):has([data-column='sort'])::before {
-    left: calc(var(--space-12) + var(--space-2));
+  /* The fine line between two rows of one unit starts after the sort column. A pseudo element of a row would add a cell. */
+  @container (min-width: 721px) {
+    &:is([data-unit-place='middle'], [data-unit-place='last']) > :not([data-column='sort']) {
+      border-top: var(--border-width) dashed color-mix(in srgb, var(--muted) 35%, transparent);
+    }
   }
 
   /* The bracket at the handle, from below it in the first row to the hook in the last one. */
@@ -131,6 +124,28 @@ export const DetailsRow = styled(TableRow)`
     &:is([data-unit-place='first'], [data-unit-place='middle']),
     &:last-child {
       border-bottom: 0;
+    }
+
+    &:is([data-unit-place='middle'], [data-unit-place='last'])::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      border-top: var(--border-width) dashed color-mix(in srgb, var(--muted) 35%, transparent);
+    }
+
+    &:is([data-unit-place='middle'], [data-unit-place='last']):has([data-column='sort'])::before {
+      left: calc(var(--space-12) + var(--space-2));
+    }
+
+    /* Every line of the row starts after the sort column, so that the bracket crosses no text. */
+    &:has([data-column='sort']) {
+      padding-left: calc(var(--space-12) + var(--space-2));
+
+      & > [data-column='sort'] {
+        margin-left: calc((var(--space-12) + var(--space-2)) * -1);
+      }
     }
 
     /* Stacked, the handle stands at the top of its row and not in the middle. */
@@ -223,7 +238,7 @@ export const DetailsCell = styled(TableCell)`
     &[data-column='name'] {
       flex: 1 1 0;
       order: 0;
-      min-width: min(8rem, 100%);
+      min-width: min(6rem, 100%);
     }
 
     &[data-column='actions'] {

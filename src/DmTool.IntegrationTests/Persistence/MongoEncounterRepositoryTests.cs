@@ -111,6 +111,29 @@ public sealed class MongoEncounterRepositoryTests(MongoFixture mongo) : IClassFi
     }
 
     [Fact]
+    public async Task StoresHazardsAndReadsAnEncounterStoredWithoutThem()
+    {
+        var database = mongo.NewDatabase();
+        var repository = new MongoEncounterRepository(database);
+        var encounter = Encounter.Create(CampaignId.New(), "Ambush", [], null, Now);
+        var hazard = new EncounterHazard(
+            HazardId.New(), "Pit", CompendiumEntryId.From("dnd-2024:snare:pit"), 2, "Behind the door", 14, 3);
+        encounter.ChangeHazards([hazard], Now);
+        await repository.AddAsync(encounter, Token);
+
+        var loaded = Assert.Single((await repository.FindByIdAsync(encounter.Id, Token))!.Hazards);
+        Assert.Equal(
+            (hazard.Id, hazard.Name, hazard.EntryId, hazard.Quantity, hazard.Note, hazard.Initiative, hazard.Level),
+            (loaded.Id, loaded.Name, loaded.EntryId, loaded.Quantity, loaded.Note, loaded.Initiative, loaded.Level));
+
+        var encounters = database.GetCollection<BsonDocument>(EncounterDocument.CollectionName);
+        await encounters.UpdateOneAsync(
+            Builders<BsonDocument>.Filter.Empty, Builders<BsonDocument>.Update.Unset("hazards"), cancellationToken: Token);
+
+        Assert.Empty((await repository.FindByIdAsync(encounter.Id, Token))!.Hazards);
+    }
+
+    [Fact]
     public async Task KeepsNobodyApartFromTheActiveParty()
     {
         var repository = await CreateAsync();

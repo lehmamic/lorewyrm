@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Articles;
@@ -6,6 +7,7 @@ using DmTool.Application.Compendium.Commands.ImportContentPack;
 using DmTool.Application.Encounters;
 using DmTool.Application.Encounters.Commands.ChangeCombatantLoot;
 using DmTool.Application.Encounters.Commands.ChangeEncounterCombatants;
+using DmTool.Application.Encounters.Commands.ChangeEncounterHazards;
 using DmTool.Application.Encounters.Commands.ChangeEncounterParticipants;
 using DmTool.Application.Encounters.Commands.CreateEncounter;
 using DmTool.Application.Encounters.Commands.DeleteEncounter;
@@ -47,7 +49,7 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
     private const string TwigSpear = "mausritter:item:twig-spear";
 
     private const string StatblockPack =
-        """{ "entries": [], "statblock": { "entryTypes": ["monster"], "fields": [] } }""";
+        """{ "entries": [], "statblock": { "entryTypes": ["monster"], "fields": [] }, "hazards": { "entryTypes": ["snare", "monster"] } }""";
 
     private readonly HandlerContext _context = new();
     private readonly InMemoryEncounterRepository _encounters = new();
@@ -92,7 +94,8 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
             new StatblockRules(_context.RulePluginSelection, _context.CharacterRuleEngine(_engine)),
             _context.UsableEntries,
             _context.LootReferences,
-            _context.EntryReplacementCatalog);
+            _context.EntryReplacementCatalog,
+            _context.RulePluginSelection);
 
     public async ValueTask InitializeAsync()
     {
@@ -105,6 +108,66 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    [Fact]
+    public async Task HazardsStandBesideTheCombatantsAndStayWhenThoseChange()
+    {
+        var snare = Snare();
+        var created = await CreateAsync(new CreateEncounterCommand(_campaign.Id, "Ambush", Hazards: [Trap(snare, 2)]));
+        var id = EncounterId.From(created.Id);
+        var hazard = Assert.Single(created.Hazards);
+        Assert.Equal(("Pit", snare, 2, "Behind the door", 14, 3), (
+            hazard.Name, hazard.EntryId, hazard.Quantity, hazard.Note, hazard.Initiative, hazard.Level));
+
+        var filled = await FillAsync(id, Toads(1));
+
+        Assert.Equal(hazard, Assert.Single(filled.Hazards));
+        var changed = await ChangeHazardsAsync(id, Trap(snare, 1) with { Id = HazardId.From(hazard.Id), Note = null });
+        Assert.Equal((hazard.Id, 1, null), (changed.Hazards[0].Id, changed.Hazards[0].Quantity, changed.Hazards[0].Note));
+        Assert.Single(changed.Combatants);
+        Assert.Empty((await ChangeHazardsAsync(id)).Hazards);
+    }
+
+    [Fact]
+    public async Task HazardsDoNotCountTowardsTheDifficulty()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        await FillAsync(id, Toads(2));
+        var before = Assert.Single(await RateAsync(id));
+        var request = _engine.Requests[^1].GetRawText();
+
+        await ChangeHazardsAsync(id, Trap(Snare(), 3));
+        var after = Assert.Single(await RateAsync(id));
+
+        Assert.Equal(JsonSerializer.Serialize(before), JsonSerializer.Serialize(after));
+        Assert.Equal(request, _engine.Requests[^1].GetRawText());
+    }
+
+    [Fact]
+    public async Task RefusesAHazardOfAnotherTypeOrThatDoesNotExist()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry("dnd-2024:rope:hemp", name: Text("Hemp")));
+
+        var wrong = await Assert.ThrowsAsync<InvalidInputException>(() => ChangeHazardsAsync(id, Trap("dnd-2024:rope:hemp", 1)));
+        Assert.Contains("snare", wrong.Message, StringComparison.Ordinal);
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => ChangeHazardsAsync(id, Trap("dnd-2024:snare:none", 1)));
+        await Assert.ThrowsAsync<DomainException>(() => ChangeHazardsAsync(id, Trap(Snare(), 51)));
+    }
+
+    [Fact]
+    public async Task AHazardWhoseBookIsLockedLaterDoesNotBlockTheOthers()
+    {
+        var id = EncounterId.From((await CreateAsync()).Id);
+        var toad = Trap(CaveToad, 1) with { Id = HazardId.New() };
+        await ChangeHazardsAsync(id, toad);
+        _context.SourceAccess.UnlockedBooks.Clear();
+
+        var changed = await ChangeHazardsAsync(id, toad with { Quantity = 2 });
+
+        Assert.Equal(2, Assert.Single(changed.Hazards).Quantity);
+        await Assert.ThrowsAsync<ReferenceNotFoundException>(() => ChangeHazardsAsync(id, toad, Trap(Snare(), 1)));
+    }
 
     [Fact]
     public async Task CreatesRenamesDeletesAndRestores()
@@ -754,6 +817,22 @@ public sealed class EncounterHandlerTests : IAsyncLifetime
     private async Task<EncounterResponse> FillAsync(EncounterId id, params CombatantData[] combatants) =>
         await new ChangeEncounterCombatantsCommandHandler(Editor, References, _context.Characters, _context.Policy)
             .Handle(new ChangeEncounterCombatantsCommand(id, combatants), Token);
+
+    private string Snare()
+    {
+        _context.Compendium.Seed(CompendiumEntryFactory.Entry("dnd-2024:snare:pit", name: Text("Pit")));
+        return "dnd-2024:snare:pit";
+    }
+
+    private static HazardData Trap(string entryId, int quantity) =>
+        new(null, "Pit", entryId, quantity, "Behind the door", 14, 3);
+
+    private static CombatantData Toads(int quantity) =>
+        new(null, "Cave Toad", CaveToad, null, null, CombatantSide.Enemy, quantity, null);
+
+    private async Task<EncounterResponse> ChangeHazardsAsync(EncounterId id, params HazardData[] hazards) =>
+        await new ChangeEncounterHazardsCommandHandler(Editor, References, _context.Policy)
+            .Handle(new ChangeEncounterHazardsCommand(id, hazards), Token);
 
     private async Task<EncounterResponse> ChooseAsync(EncounterId id, IReadOnlyList<CharacterId>? participants) =>
         await new ChangeEncounterParticipantsCommandHandler(Editor, References, _context.Policy)

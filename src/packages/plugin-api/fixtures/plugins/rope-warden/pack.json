@@ -1,0 +1,123 @@
+{
+  "entries": [
+    {
+      "id": "rope-warden:trade:climber",
+      "type": "trade",
+      "name": { "en": "Climber", "de": "Kletterin" },
+      "description": { "en": "Goes up first and sets the ropes.", "de": "Steigt zuerst auf und legt die Seile." },
+      "data": { "quickness": 3, "stamina": 12 }
+    },
+    {
+      "id": "rope-warden:trade:hauler",
+      "type": "trade",
+      "name": { "en": "Hauler", "de": "Zieher" },
+      "description": { "en": "Holds the line when others slip.", "de": "Hält das Seil, wenn andere abrutschen." },
+      "data": { "quickness": 1, "stamina": 18 }
+    }
+  ],
+  "values": {
+    "quickness": { "label": { "en": "Quickness", "de": "Flinkheit" }, "min": 0, "max": 10, "default": 1 },
+    "stamina": { "label": { "en": "Stamina", "de": "Ausdauer" }, "min": 0, "max": 99, "default": 10 }
+  },
+  "entryTypes": [
+    { "type": "trade", "name": { "en": "Trade", "de": "Beruf" }, "plural": { "en": "Trades", "de": "Berufe" } },
+    { "type": "beast", "name": { "en": "Beast", "de": "Tier" }, "plural": { "en": "Beasts", "de": "Tiere" } },
+    {
+      "type": "snare",
+      "name": { "en": "Snare", "de": "Falle" },
+      "plural": { "en": "Snares", "de": "Fallen" },
+      "icon": { "name": "target" }
+    },
+    {
+      "type": "war-engine",
+      "name": { "en": "War engine", "de": "Kriegsgerät" },
+      "plural": { "en": "War engines", "de": "Kriegsgeräte" },
+      "icon": { "name": "swords" }
+    },
+    {
+      "type": "weather",
+      "name": { "en": "Weather", "de": "Wetterlage" },
+      "plural": { "en": "Weather", "de": "Wetterlagen" },
+      "icon": { "name": "wind" }
+    },
+    { "type": "rope", "name": { "en": "Rope", "de": "Seil" }, "plural": { "en": "Ropes", "de": "Seile" } }
+  ],
+  "entryViews": {
+    "beast": {
+      "facts": [
+        { "id": "quickness", "label": { "en": "Quickness", "de": "Flinkheit" }, "path": "quickness" },
+        { "id": "stamina", "label": { "en": "Stamina", "de": "Ausdauer" }, "path": "stamina" }
+      ]
+    },
+    "snare": {
+      "facts": [
+        { "id": "difficulty", "label": { "en": "Difficulty", "de": "Schwierigkeit" }, "path": "difficulty" },
+        { "id": "harm", "label": { "en": "Harm", "de": "Schaden" }, "path": "harm" }
+      ]
+    },
+    "war-engine": {
+      "facts": [
+        { "id": "armour", "label": { "en": "Armour", "de": "Rüstung" }, "path": "armour" },
+        { "id": "hitPoints", "label": { "en": "Hit points", "de": "Trefferpunkte" }, "path": "frame.hitPoints" },
+        { "id": "threshold", "label": { "en": "Threshold", "de": "Schwelle" }, "path": "threshold" },
+        { "id": "range", "label": { "en": "Range", "de": "Reichweite" }, "path": "range" }
+      ]
+    }
+  },
+  "hazards": { "entryTypes": ["snare", "war-engine", "weather"], "hitPoints": "frame.hitPoints" },
+  "initiative": { "dice": "1d20", "value": "quickness", "hitPoints": "stamina" },
+  "statblock": {
+    "entryTypes": ["beast"],
+    "fields": [
+      {
+        "id": "quickness",
+        "label": { "en": "Quickness", "de": "Flinkheit" },
+        "widget": "number",
+        "min": 0,
+        "max": 10,
+        "default": 1
+      },
+      {
+        "id": "stamina",
+        "label": { "en": "Stamina", "de": "Ausdauer" },
+        "widget": "number",
+        "min": 0,
+        "max": 99,
+        "default": 8
+      },
+      { "id": "bite", "label": { "en": "Bite", "de": "Biss" }, "widget": "text" }
+    ]
+  },
+  "sheet": {
+    "sections": [
+      {
+        "id": "abilities",
+        "label": { "en": "Abilities", "de": "Fähigkeiten" },
+        "layout": "grid",
+        "fields": [{ "id": "quickness", "widget": "stat", "bind": "values.quickness" }]
+      },
+      {
+        "id": "health",
+        "label": { "en": "Stamina", "de": "Ausdauer" },
+        "layout": "grid",
+        "fields": [{ "id": "stamina", "widget": "hit-points", "bind": "resources.stamina" }]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "create",
+      "kind": "create",
+      "label": { "en": "Join the wardens", "de": "Zur Seilwacht" },
+      "steps": [
+        {
+          "id": "trade",
+          "kind": "select-entry",
+          "label": { "en": "Trade", "de": "Beruf" },
+          "entries": { "types": ["trade"] }
+        },
+        { "id": "review", "kind": "review", "label": { "en": "Review", "de": "Übersicht" } }
+      ]
+    }
+  ]
+}

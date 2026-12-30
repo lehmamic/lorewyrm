@@ -1,3 +1,4 @@
+import { hazardAnswerErrors } from '../hazard.ts';
 import { holdingAnswerErrors } from '../holding.ts';
 import { shopErrors } from '../shop.ts';
 import type { PluginBundle } from '../v1/contract.ts';
@@ -5,11 +6,12 @@ import type {
   CraftingRecipes,
   Entry,
   GoldenCase,
+  HazardAnswer,
   HoldingAnswer,
   StatblockChoice,
   StepOptions,
 } from '../v1/schema-types.ts';
-import { createFakeHost } from './fake-host.ts';
+import { createFakeHost, type FakeHost } from './fake-host.ts';
 import { goldenEqual, runGoldenCases } from './golden.ts';
 
 export type ContractRun = (bundle: PluginBundle, testCase: GoldenCase) => unknown;
@@ -39,6 +41,7 @@ export function verifyPluginContract(
       : (() => {
           const host = createFakeHost({ ...runOrOptions, refusesInvalidIds: true });
           host.load(bundle);
+          failures.push(...hazardHookProblems(host, bundle, operations));
           return (_: PluginBundle, testCase: GoldenCase) =>
             host.call(bundle.manifest.id, testCase.operation, testCase.input, {
               seed: testCase.seed,
@@ -67,6 +70,10 @@ export function verifyPluginContract(
       const problems = recipeProblems(bundle, actual as CraftingRecipes);
       failures.push(...problems.map((problem) => `${bundle.manifest.id} / ${testCase.name}: ${problem}`));
     }
+    if (testCase.operation === 'hazard') {
+      const problems = hazardAnswerErrors(bundle.pack.hazards, actual as HazardAnswer);
+      failures.push(...problems.map((problem) => `${bundle.manifest.id} / ${testCase.name}: ${problem}`));
+    }
     if (testCase.operation === 'holding') {
       const problems = holdingAnswerErrors(bundle.pack.holding, actual as HoldingAnswer);
       failures.push(...problems.map((problem) => `${bundle.manifest.id} / ${testCase.name}: ${problem}`));
@@ -85,6 +92,19 @@ export function verifyPluginContract(
     }
   }
   return failures;
+}
+
+function hazardHookProblems(host: FakeHost, bundle: PluginBundle, operations: ReadonlySet<string>): string[] {
+  const { id } = bundle.manifest;
+  if (!host.hasHook(id, 'hazard')) {
+    return [];
+  }
+  if (!bundle.pack.hazards) {
+    return [
+      `${id}: the plugin has the hook hazard, which the app never calls without hazards in the pack. Declare pack.hazards.`,
+    ];
+  }
+  return operations.has('hazard') ? [] : [`${id}: the pack declares hazards, so add a golden case of hazard.`];
 }
 
 function recipeProblems({ pack }: PluginBundle, recipes: CraftingRecipes): string[] {

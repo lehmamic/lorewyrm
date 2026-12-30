@@ -249,10 +249,12 @@ internal static partial class SessionMutations
         [ID("Character")] IReadOnlyList<CharacterId> characterIds,
         IReadOnlyList<CombatantData> combatants,
         [DefaultValue("en")] string locale,
+        [GraphQLDescription("Hazards of the encounter whose missing copies join, and removed ones come back.")]
+        [ID("Hazard")] IReadOnlyList<HazardId>? hazardIds,
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         SessionModel.From(await mediator.Send(
-            new AddSessionFightersCommand(id, encounterId, characterIds, combatants, locale), cancellationToken));
+            new AddSessionFightersCommand(id, encounterId, characterIds, combatants, locale, hazardIds), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<SessionModel> ChangeSessionFightAsync(

@@ -15,6 +15,7 @@ public sealed class StartSessionFightCommandHandler(
     ICharacterRepository characters,
     EncounterReferences references,
     ContenderLoader contenderLoader,
+    HazardContenderLoader hazardLoader,
     IAuthorizationPolicy policy)
     : ICommandHandler<StartSessionFightCommand, SessionResponse>
 {
@@ -35,15 +36,20 @@ public sealed class StartSessionFightCommandHandler(
                 }
 
                 var all = await characters.ListByCampaignAsync(campaign.Id, token);
-                contenders = await contenderLoader.LoadAsync(
-                    campaign,
-                    ChooseCharacters(encounter, all, command.Selection?.Characters ?? []),
-                    [
-                        .. ChooseCombatants(encounter.CombatantsBeside(all), command.Selection?.Combatants ?? []),
-                        .. await references.ResolveNewAsync(campaign, command.Selection?.Added ?? [], token),
-                    ],
-                    command.Locale,
-                    token);
+                var party = ChooseCharacters(encounter, all, command.Selection?.Characters ?? []);
+                contenders =
+                [
+                    .. await contenderLoader.LoadAsync(
+                        campaign,
+                        party,
+                        [
+                            .. ChooseCombatants(encounter.CombatantsBeside(all), command.Selection?.Combatants ?? []),
+                            .. await references.ResolveNewAsync(campaign, command.Selection?.Added ?? [], token),
+                        ],
+                        command.Locale,
+                        token),
+                    .. await hazardLoader.LoadAsync(campaign, encounter.Hazards, party, command.Locale, token),
+                ];
             },
             (session, now) =>
             {

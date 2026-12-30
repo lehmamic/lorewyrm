@@ -165,7 +165,7 @@ internal sealed class HandlerContext
     public RulePluginInstaller RulePluginInstaller =>
         new(RulePlugins, MigrationRuns, FacetRefresh, SupersededRulePlugins, Clock);
 
-    public FacetRefresh FacetRefresh => new(Compendium, ContentPacks, RulePluginSelection, NullLogger<FacetRefresh>.Instance);
+    public FacetRefresh FacetRefresh => new(Compendium, CompendiumEntryLookup, ContentPacks, RulePluginSelection, NullLogger<FacetRefresh>.Instance);
 
     public FacetCatalog FacetCatalog => new(ContentPacks, RulePluginSelection);
 
@@ -271,6 +271,14 @@ internal sealed class HandlerContext
             new PlayedScenes(Articles, sessions),
             CurrentUser,
             Clock);
+
+    public HazardContenderLoader HazardContenderLoader(IRuleEngine engine) =>
+        new(
+            RulePluginSelection,
+            CharacterRuleEngine(engine),
+            OpponentLoader(engine),
+            EntryReplacementCatalog,
+            NullLogger<HazardContenderLoader>.Instance);
 
     public ContenderLoader ContenderLoader(IRuleEngine engine) =>
         new(

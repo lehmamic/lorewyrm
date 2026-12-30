@@ -17,6 +17,7 @@ public static class CompendiumReferencePlaces
                 (MigrationSubjectKind.Article, ["npc", "loot", ..]) => CompendiumReferencePlace.Loot,
                 (MigrationSubjectKind.Encounter, ["combatants", _, "loot", ..]) => CompendiumReferencePlace.Loot,
                 (MigrationSubjectKind.Encounter, ["combatants", _, "source"]) => CompendiumReferencePlace.Encounter,
+                (MigrationSubjectKind.Encounter, ["hazards", _, "entry"]) => CompendiumReferencePlace.Encounter,
                 (MigrationSubjectKind.Session, ["fights", _, "loot", ..]) => CompendiumReferencePlace.Loot,
                 (MigrationSubjectKind.Session, ["fights", ..]) => CompendiumReferencePlace.Encounter,
                 _ => throw new InvalidOperationException(

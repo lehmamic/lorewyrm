@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Articles;
 using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
+using DmTool.Application.RulePlugins;
 using DmTool.Application.Sessions;
 using DmTool.Application.Statblocks;
 using DmTool.Domain.Articles;
@@ -22,7 +23,8 @@ public sealed class EncounterReferences(
     StatblockRules rules,
     UsableEntries usableEntries,
     LootReferences loot,
-    EntryReplacementCatalog replacements)
+    EntryReplacementCatalog replacements,
+    RulePluginSelection plugins)
 {
     internal Task EnsureScenesAsync(
         Campaign campaign, IEnumerable<ArticleId> sceneIds, CancellationToken cancellationToken) =>
@@ -110,6 +112,56 @@ public sealed class EncounterReferences(
         }
 
         return combatants;
+    }
+
+    internal async Task<IReadOnlyList<EncounterHazard>> ResolveHazardsAsync(
+        Campaign campaign,
+        IReadOnlyList<EncounterHazard> current,
+        IReadOnlyList<HazardData> sent,
+        CancellationToken cancellationToken)
+    {
+        if (sent.Count > Encounter.MaxHazards)
+        {
+            throw new InvalidInputException($"An encounter has at most {Encounter.MaxHazards} hazards.");
+        }
+
+        var renamed = await replacements.LoadAsync(campaign.RuleSystemId, plugin: null, cancellationToken);
+        CompendiumEntryId[] entryIds =
+            [.. sent.Select(data => renamed.Resolve(CompendiumEntryIds.Parse([data.EntryId], 1)[0]))];
+        // What is there already stays, so that a book locked later does not block the other changes.
+        await EnsureHazardsAsync(
+            campaign,
+            [.. entryIds.Except(current.Select(hazard => renamed.Resolve(hazard.EntryId)))],
+            cancellationToken);
+
+        return
+        [
+            .. sent.Zip(entryIds, (data, entryId) => new EncounterHazard(
+                data.Id ?? HazardId.New(), data.Name, entryId, data.Quantity, data.Note, data.Initiative, data.Level)),
+        ];
+    }
+
+    private async Task EnsureHazardsAsync(
+        Campaign campaign, CompendiumEntryId[] entryIds, CancellationToken cancellationToken)
+    {
+        if (entryIds.Length == 0)
+        {
+            return;
+        }
+
+        var entries = await usableEntries.RequireAsync(campaign, entryIds, cancellationToken);
+        var (plugin, _) = await plugins.ResolveForAsync(campaign, cancellationToken);
+        var definition = plugin is null ? null : HazardDefinition.Find(plugin.Pack);
+        if (definition is null)
+        {
+            throw new InvalidInputException($"The rule system {campaign.RuleSystemId} has no hazards.");
+        }
+
+        foreach (var entry in entries.Where(entry => !definition.EntryTypes.Contains(entry.Type, StringComparer.Ordinal)))
+        {
+            throw new InvalidInputException(
+                $"The compendium entry {entry.Id} is no hazard, one is of the type {string.Join(", ", definition.EntryTypes)}.");
+        }
     }
 
     internal Task<IReadOnlyList<Combatant>> ResolveNewAsync(

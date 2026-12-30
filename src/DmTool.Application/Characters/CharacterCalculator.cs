@@ -43,6 +43,26 @@ public sealed partial class CharacterCalculator(
         return session.RequestedEntries;
     }
 
+    // What the finished choices give without anything the player changed, null when the rules cannot say it
+    internal async Task<JsonObject?> FindStartingInventoryAsync(
+        Character character, CharacterRuleSession session, CancellationToken cancellationToken)
+    {
+        var play = CharacterPlay.Read(character.Play);
+        play.Remove(CharacterPlay.Inventory);
+        var finished = CharacterAdditions.AddTo(character.RequireFinishedState(), character.Additions);
+        try
+        {
+            var stats = await DeriveStatsAsync(
+                JsonNode.Parse(CharacterPlay.AddTo(finished, play.ToJsonString()))!, session, cancellationToken);
+            return JsonNode.Parse(stats)![CharacterPlay.Inventory] as JsonObject ?? [];
+        }
+        catch (RuleEngineException exception)
+        {
+            LogFailed(logger, exception, character.Id.Value, exception.PluginVersion);
+            return null;
+        }
+    }
+
     internal async Task<CharacterCalculation> ComputeAsync(
         string finishedState,
         string? play,
@@ -54,13 +74,7 @@ public sealed partial class CharacterCalculator(
         var calculatedAt = clock.GetCurrentInstant();
         var installedPacks = await packs.ListVersionsAsync(cancellationToken);
         var state = JsonNode.Parse(CharacterPlay.AddTo(finishedState, play))!;
-        var stats = await session.InvokeAsync(
-            PluginOperation.DeriveStats,
-            (RulePluginSchemas.CharacterDraft, JsonSerializer.SerializeToElement(state)),
-            RulePluginSchemas.DerivedStats,
-            0,
-            LocalizedText.Fallback,
-            cancellationToken);
+        var stats = await DeriveStatsAsync(state, session, cancellationToken);
         var request = JsonSerializer.SerializeToElement(new JsonObject { ["character"] = state });
         var rolls = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var language in plugin.Manifest.Languages)
@@ -78,12 +92,25 @@ public sealed partial class CharacterCalculator(
         return new CharacterCalculation(
             plugin.Manifest.Version.Value,
             calculatedAt,
-            stats.Result.GetRawText(),
+            stats,
             rolls,
             session.UsedPacks.ToDictionary(
                 pack => pack,
                 pack => installedPacks.GetValueOrDefault(pack, CharacterCalculation.MissingPackVersion)),
             session.UsedEntries);
+    }
+
+    private static async Task<string> DeriveStatsAsync(
+        JsonNode state, CharacterRuleSession session, CancellationToken cancellationToken)
+    {
+        var stats = await session.InvokeAsync(
+            PluginOperation.DeriveStats,
+            (RulePluginSchemas.CharacterDraft, JsonSerializer.SerializeToElement(state)),
+            RulePluginSchemas.DerivedStats,
+            0,
+            LocalizedText.Fallback,
+            cancellationToken);
+        return stats.Result.GetRawText();
     }
 
     private static void MarkFormerAsOutdated(Character character)

@@ -41,8 +41,9 @@ public sealed class EncounterResponses(
                 .ToDictionary(session => session.Id);
 
         var names = await opponentNames.LoadAsync(
-            encounters.SelectMany(encounter => encounter.Combatants)
-                .Select(combatant => new StoredOpponent(campaign, combatant.Source.EntryId, combatant.Source.NpcId)),
+            encounters.SelectMany(encounter => encounter.Combatants
+                .Select(combatant => new StoredOpponent(campaign, combatant.Source.EntryId, combatant.Source.NpcId))
+                .Concat(encounter.Hazards.Select(hazard => new StoredOpponent(campaign, hazard.EntryId, null)))),
             cancellationToken);
 
         var reader = await readers.GetAsync(cancellationToken);
@@ -75,6 +76,10 @@ public sealed class EncounterResponses(
             encounter.SessionId is { } sessionId && sessionsById.GetValueOrDefault(sessionId) is { } session
                 ? new EncounterLinkResponse(session.Id.Value, session.Title)
                 : null,
-            scenes);
+            scenes,
+            [
+                .. encounter.Hazards.Select(hazard =>
+                    hazard.ToResponse(names.Of(encounter.CampaignId, hazard.EntryId, null, hazard.Name))),
+            ]);
     }
 }

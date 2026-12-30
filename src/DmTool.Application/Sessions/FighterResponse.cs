@@ -21,4 +21,5 @@ public sealed record FighterResponse(
     string? EntryId,
     Guid? StatblockId,
     Guid? NpcId,
-    int? StatblockMaximumHitPoints);
+    int? StatblockMaximumHitPoints,
+    Guid? HazardId);

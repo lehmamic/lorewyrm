@@ -1,9 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 import { HeadingSize, Text, TextColor, TextElement } from '@lorewyrm/design-system';
-import type { RollResult } from '@lorewyrm/plugin-api';
+import type { RollDescription, RollResult } from '@lorewyrm/plugin-api';
 
 import { isImpossible } from '../character-sheet/roll-circumstance';
 import { RollMark } from '../character-sheet/roll-mark';
@@ -230,6 +230,41 @@ function ResolvedRolls({ entryId, rolls, campaignId, preferredSource = null }: E
   const entryRolls = useMemo(() => resolvedEntryRolls(resolved ?? [], parseRolls(rolls)), [resolved, rolls]);
 
   return <RollsWithHost rolls={entryRolls} campaignId={campaignId} />;
+}
+
+type SettledRollsProps = { pluginId: string; rolls: string | null | undefined; campaignId: string | null };
+
+// Rolls that are not those of the stored entry, so the server cannot describe them.
+export function SettledRolls({ pluginId, rolls, campaignId }: SettledRollsProps) {
+  const { t } = useLingui();
+  const { locale } = useLocale();
+  const host = usePluginHost();
+  const entries = useRuleEntries() ?? undefined;
+  const parsed = useMemo(() => parseRolls(rolls), [rolls]);
+  const [described, setDescribed] = useState<{ of: typeof parsed; texts: RollDescription[] } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    host.describeRolls(pluginId, { rolls: parsed }, { locale, entries }).then(
+      (texts) => active && setDescribed({ of: parsed, texts }),
+      // A plugin without the hook shows them as they are written
+      () => active && setDescribed(null),
+    );
+    return () => {
+      active = false;
+    };
+  }, [entries, host, locale, parsed, pluginId]);
+
+  const shown = described?.of === parsed ? resolvedEntryRolls(described.texts, parsed) : rawEntryRolls(parsed, locale);
+
+  return (
+    <RollSection>
+      <HeaderLineHeading level={3} size={HeadingSize.Small}>
+        {t`Rolls`}
+      </HeaderLineHeading>
+      <RollsWithHost rolls={shown} campaignId={campaignId} />
+    </RollSection>
+  );
 }
 
 export function EntryRolls(props: EntryRollsProps) {

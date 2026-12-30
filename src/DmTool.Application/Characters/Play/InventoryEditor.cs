@@ -56,6 +56,30 @@ internal sealed class InventoryEditor
     public string AddOwn(string name, int quantity, string? note) =>
         Add("own", new JsonObject { ["name"] = name.Trim(), ["quantity"] = quantity }, note);
 
+    // Only the difference counts, so what the player changed since then stays
+    public void ApplyStartingChange(JsonObject before, JsonObject after)
+    {
+        var former = StartingAmounts(before);
+        var current = StartingAmounts(after);
+        foreach (var (item, quantity) in former)
+        {
+            Reduce(item, quantity - current.GetValueOrDefault(item));
+        }
+
+        foreach (var (item, quantity) in current)
+        {
+            var added = Math.Min(MaxQuantity, quantity - former.GetValueOrDefault(item));
+            if (added > 0 && item.Entry is { } entry)
+            {
+                AddEntry(entry, (int)added, note: null);
+            }
+            else if (added > 0)
+            {
+                AddOwn(item.Name!, (int)added, note: null);
+            }
+        }
+    }
+
     public void SetQuantity(string id, int quantity) => Inventory[Require(id).Id]!["quantity"] = quantity;
 
     public void SetNote(string id, string note)
@@ -148,6 +172,34 @@ internal sealed class InventoryEditor
         {
             [CharacterPlay.Inventory] = _stored is null ? Inventory.DeepClone() : Difference(_start, Inventory),
         };
+    }
+
+    private static Dictionary<(string? Entry, string? Name), long> StartingAmounts(JsonObject inventory) =>
+        InventoryEntry.Read(inventory, derived: null, order: null)
+            .GroupBy(item => (item.Entry, item.Name))
+            .ToDictionary(group => group.Key, group => group.Sum(item => (long)item.Quantity));
+
+    private void Reduce((string? Entry, string? Name) item, long quantity)
+    {
+        // Plain copies go first, those with a note, a state or in use last
+        var owned = Items.Where(one => (one.Entry, one.Name) == item)
+            .Reverse()
+            .OrderBy(one => !string.IsNullOrEmpty(one.Note))
+            .ThenBy(one => (bool?)one.Item["equipped"] == true || ItemStates.On(one.Item).Count > 0)
+            .ToList();
+        foreach (var one in owned.TakeWhile(_ => quantity > 0))
+        {
+            if (one.Quantity > quantity)
+            {
+                SetQuantity(one.Id, (int)(one.Quantity - quantity));
+            }
+            else
+            {
+                Remove(one.Id);
+            }
+
+            quantity -= one.Quantity;
+        }
     }
 
     private static void RemoveDerivedFields(JsonObject inventory)

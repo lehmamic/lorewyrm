@@ -11,6 +11,7 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
 {
     public const int TitleMaxLength = 120;
     public const int MaxCombatants = 100;
+    public const int MaxHazards = 50;
     public const int MaxParticipants = 50;
     public const int MaxScenes = 100;
 
@@ -26,7 +27,8 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
         Instant? updatedAt,
         Instant? deletedAt,
         long? version = null,
-        Instant? playedAt = null)
+        Instant? playedAt = null,
+        IReadOnlyList<EncounterHazard>? hazards = null)
     {
         Id = id;
         CampaignId = campaignId;
@@ -40,6 +42,7 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
         DeletedAt = deletedAt;
         Version = version;
         PlayedAt = playedAt;
+        Hazards = hazards ?? [];
     }
 
     public CampaignId CampaignId { get; }
@@ -47,6 +50,8 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
     public string Title { get; private set; }
 
     public IReadOnlyList<Combatant> Combatants { get; private set; }
+
+    public IReadOnlyList<EncounterHazard> Hazards { get; private set; }
 
     public IReadOnlyList<CharacterId>? ParticipantIds { get; private set; }
 
@@ -136,6 +141,24 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
         }
 
         Combatants = [.. combatants];
+        UpdatedAt = now;
+    }
+
+    public void ChangeHazards(IReadOnlyList<EncounterHazard> hazards, Instant now)
+    {
+        EnsureNotDeleted();
+
+        if (hazards.Count > MaxHazards)
+        {
+            throw new DomainException($"An encounter has at most {MaxHazards} hazards.");
+        }
+
+        if (hazards.DistinctBy(hazard => hazard.Id).Count() != hazards.Count)
+        {
+            throw new DomainException("Every hazard is listed only once.");
+        }
+
+        Hazards = [.. hazards];
         UpdatedAt = now;
     }
 
@@ -264,8 +287,11 @@ public sealed class Encounter : Entity<EncounterId>, IReferencesEntries
         UpdatedAt = now;
     }
 
-    public void MapEntryReferences(EntryReferenceMap map) =>
+    public void MapEntryReferences(EntryReferenceMap map)
+    {
         Combatants = [.. Combatants.Select(combatant => combatant.WithEntryReferences(map))];
+        Hazards = [.. Hazards.Select(hazard => hazard.WithEntryReferences(map))];
+    }
 
     public void MarkSaved(long version) => Version = version;
 

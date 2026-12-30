@@ -6,6 +6,7 @@ export * from './entry-id.ts';
 export { type EntryLevels, entryLevelsOf } from './entry-levels.ts';
 export * from './entry-sections.ts';
 export * from './entry-view-groups.ts';
+export * from './hazard.ts';
 export * from './helpers.ts';
 export * from './holding.ts';
 export * from './icon-path.ts';

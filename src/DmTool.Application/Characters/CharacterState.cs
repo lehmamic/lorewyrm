@@ -43,12 +43,12 @@ internal static class CharacterState
         if (workflow.Kind == PluginWorkflow.Advance)
         {
             var level = character[Level]?.GetValue<int>() ?? 0;
-            KeepChoices(character, workflow.Id, level);
+            KeepChoices(character, workflow, level);
             character[Level] = level + 1;
         }
         else
         {
-            ReleaseChoices(character, workflow.Id);
+            ReleaseChoices(character, workflow);
         }
 
         return character.ToJsonString();
@@ -139,33 +139,37 @@ internal static class CharacterState
         .. choices.Select(choice => choice.Key).Where(key => key.StartsWith($"{workflowId}#", StringComparison.Ordinal)),
     ];
 
-    private static void KeepChoices(JsonObject character, string workflowId, int level)
+    private static void KeepChoices(JsonObject character, PluginWorkflow workflow, int level)
     {
         var choices = character[Choices]!.AsObject();
-        foreach (var key in ChoiceKeys(choices, workflowId))
+        foreach (var key in ChoiceKeys(choices, workflow.Id))
         {
-            AddPickedEntries(character, choices[key]!);
+            AddPickedEntries(character, choices[key]!, skipsOwned: key == $"{workflow.Id}#{workflow.LevelChoice}");
             choices.Remove(key, out var selection);
-            choices[$"{workflowId}@{level}{key[workflowId.Length..]}"] = selection;
+            choices[$"{workflow.Id}@{level}{key[workflow.Id.Length..]}"] = selection;
         }
     }
 
-    private static void ReleaseChoices(JsonObject character, string workflowId)
+    private static void ReleaseChoices(JsonObject character, PluginWorkflow workflow)
     {
         var choices = character[Choices]!.AsObject();
-        foreach (var key in ChoiceKeys(choices, workflowId))
+        foreach (var key in ChoiceKeys(choices, workflow.Id))
         {
-            AddPickedEntries(character, choices[key]!);
+            AddPickedEntries(character, choices[key]!, skipsOwned: key == $"{workflow.Id}#{workflow.LevelChoice}");
             choices.Remove(key);
         }
     }
 
-    private static void AddPickedEntries(JsonObject character, JsonNode selection)
+    private static void AddPickedEntries(JsonObject character, JsonNode selection, bool skipsOwned)
     {
         var entries = character[Entries]!.AsArray();
         foreach (var picked in selection["entries"]?.AsArray() ?? [])
         {
-            entries.Add(new JsonObject { ["id"] = picked!.GetValue<string>() });
+            var id = picked!.GetValue<string>();
+            if (!skipsOwned || entries.All(entry => (string?)entry!["id"] != id))
+            {
+                entries.Add(new JsonObject { ["id"] = id });
+            }
         }
     }
 

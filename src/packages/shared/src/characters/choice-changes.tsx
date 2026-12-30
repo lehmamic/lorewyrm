@@ -19,7 +19,7 @@ import { type RuleOptionSettings, useStepInputsOf } from '../workflows/step-inpu
 import { ChangeChoiceDialog } from './change-choice-dialog';
 import { type AddedEntry, characterDraftOf } from './character-draft-of';
 import type { ChoiceSaving } from './choice-saving';
-import { marksChoices, useOfferedChoices } from './use-changeable-choices';
+import { marksChoices, type Offered, useOfferedChoices } from './use-changeable-choices';
 import { useListsName } from './use-lists-name';
 
 type ChoiceChangesProps = Pick<LoadedRules, 'pack' | 'pluginId' | 'api'> & {
@@ -38,6 +38,7 @@ type Asked = ChoiceChangeRequest & { lists: readonly ChosenList[]; openedAt: num
 const choicesOf = (state: string | null | undefined) => (state ? (JSON.parse(state) as CharacterDraft).choices : {});
 
 const none: readonly ChosenList[] = [];
+const noStates: Offered['states'] = {};
 
 function returnFocus({ origin, fallbackFocus }: Asked) {
   const isThere = origin instanceof HTMLElement && origin.isConnected && origin !== document.body;
@@ -94,7 +95,8 @@ export function ChoiceChanges({
     const lists = rest ? edited.map((list) => listAtRest(list, rest)) : edited;
     setAsked({ ...request, lists, openedAt: openings.current, origin: document.activeElement });
   }, []);
-  const changes = useMemo(() => ({ lists, changeable, change }), [change, changeable, lists]);
+  const states = (lists && offered?.states) || noStates;
+  const changes = useMemo(() => ({ lists, changeable, change, states }), [change, changeable, lists, states]);
 
   const commands = useMemo(
     (): AppCommand[] =>

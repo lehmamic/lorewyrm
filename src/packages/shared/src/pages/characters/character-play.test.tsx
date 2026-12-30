@@ -358,7 +358,7 @@ describe('Playing a character', () => {
       },
     },
   };
-  const setUpPartial = (play: CharacterPlay, derived = partial) =>
+  const setUpPartial = (play: CharacterPlay, derived = partial, bundle = dnd) =>
     setUp(
       {
         calculation: {
@@ -370,6 +370,9 @@ describe('Playing a character', () => {
       },
       play,
       { deriveStats: () => Promise.resolve(derived), describeRolls: () => Promise.resolve(rolls) },
+      '',
+      [],
+      bundle,
     );
   const returned = (dialog: HTMLElement, list = 'You get back') =>
     within(within(dialog).getByRole('region', { name: list }))
@@ -459,6 +462,62 @@ describe('Playing a character', () => {
 
     expect(within(dialog).getByRole('spinbutton')).toHaveValue('1');
     expect(within(dialog).queryByRole('region', { name: 'You get back' })).not.toBeInTheDocument();
+  });
+
+  describe('a rest that spends several kinds of dice', () => {
+    const kinds = ['d6', 'd8', 'd10'];
+    const [short, ...others] = dnd.pack.sheet!.rests!;
+    const { spend, ...withoutSpend } = short!;
+    const spends = kinds.map((die) => ({ ...spend!, resource: `hitDice.${die}`, sides: `hitDie.${die}` }));
+    const bundle = {
+      ...dnd,
+      pack: {
+        ...dnd.pack,
+        values: {
+          ...dnd.pack.values,
+          ...Object.fromEntries(kinds.map((die) => [`hitDice.${die}`, { label: { en: `Hit Dice ${die}` } }])),
+        },
+        sheet: { ...dnd.pack.sheet!, rests: [{ ...withoutSpend, spends }, ...others] },
+      },
+    };
+    const mixed: DerivedStats = {
+      ...stats,
+      values: { ...stats.values, 'hitDie.d8': 8, 'hitDie.d10': 10 },
+      resources: { hitPoints: { max: 40 }, 'hitDice.d8': { max: 3 }, 'hitDice.d10': { max: 2 } },
+    };
+
+    it('spends each kind on its own, names the rolls and takes all of it back with undo', async () => {
+      const before = { used: { hitPoints: 38, 'hitDice.d8': 1 } };
+      const { container, user, characters } = setUpPartial(before, mixed, bundle);
+      const stored = () => JSON.parse(characters[0]!.play!) as CharacterPlay;
+
+      await user.click(await screen.findByRole('button', { name: 'Short rest' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Short rest' });
+      expect(within(dialog).getAllByRole('spinbutton')).toHaveLength(2);
+      expect(within(dialog).getByRole('spinbutton', { name: 'Hit Dice d8 to spend' })).toHaveAccessibleDescription(
+        '2 left, d8 each',
+      );
+      expect(within(dialog).getByRole('button', { name: 'Rest' })).toBeInTheDocument();
+      await user.click(within(dialog).getByRole('button', { name: 'More: Hit Dice d8' }));
+      await user.type(within(dialog).getByRole('spinbutton', { name: 'Hit Dice d10 to spend' }), '{End}');
+      await expectNoAxeViolations(container);
+      await user.click(within(dialog).getByRole('button', { name: 'Roll and rest' }));
+
+      expect(await screen.findByText(/^Rolled d8: \d+ · d10: \d+, \d+, restored \d+\.$/)).toBeInTheDocument();
+      await waitFor(() => expect(stored().used).toMatchObject({ 'hitDice.d8': 2, 'hitDice.d10': 2 }));
+      await user.click(screen.getByRole('button', { name: /Undo/ }));
+      await waitFor(() => expect(stored()).toEqual(before));
+    });
+
+    it('takes the rest at once when the character has none of the dice', async () => {
+      const { user } = setUpPartial({}, { ...mixed, resources: { hitPoints: { max: 40 } } }, bundle);
+
+      await user.click(await screen.findByRole('button', { name: 'Short rest' }));
+
+      const undo = await screen.findByRole('button', { name: /Undo/ });
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      await user.click(undo);
+    });
   });
 
   it('focuses the button of the rest after its dialog, also when the command bar started it', async () => {

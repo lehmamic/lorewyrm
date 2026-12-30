@@ -13,6 +13,7 @@ import type {
   HeaderColumn,
   PickChoice,
   PluginPack,
+  RestSpend,
   SheetField,
   SheetHeader,
   SheetSection,
@@ -385,6 +386,57 @@ describe('packReferenceErrors', () => {
       "rest 'short' uses the unknown value 'hitDie'",
       "workflow 'create' uses the unknown value 'fame'",
     ]);
+  });
+
+  it('names unknown values and a repeated resource in the spends of a rest', () => {
+    const kind = (resource: string, sides = 'hitDie') => ({ resource, restores: 'hitPoints', sides, bonus: 'con' });
+    const errorsOf = (...spends: RestSpend[]) =>
+      packReferenceErrors({
+        entries: [],
+        values: Object.fromEntries(['oak', 'ash', 'hitPoints', 'hitDie', 'con'].map((key) => [key, { label }])),
+        sheet: { sections: [section], rests: [{ id: 'short', label, recharge: ['short'], spends }] },
+      });
+
+    expect(errorsOf(kind('oak'), kind('ash'))).toEqual([]);
+    expect(errorsOf(kind('oak'), kind('oak', 'gone'))).toEqual([
+      "rest 'short' uses the unknown value 'gone'",
+      "rest 'short' spends the resource 'oak' twice, name it once in spends",
+    ]);
+  });
+
+  describe('of entryLevels', () => {
+    const entryLevels = { choice: 'class', entries: { types: ['class'] } };
+    const levelUp = (id: string, choices: Choice[] = [], kind: Workflow['kind'] = 'advance'): Workflow => ({
+      id,
+      label,
+      kind,
+      steps: [{ id: 'gear', label, kind: 'choices', choices }],
+      entryLevels,
+    });
+    const rising: PickChoice & { id: string } = { id: 'class', type: 'pick', count: 1, from: { types: ['class'] } };
+    const errorsOf = (...workflows: Workflow[]) => packReferenceErrors({ entries: [], workflows });
+
+    it('accepts one workflow whose steps declare the choice or leave it to the plugin', () => {
+      expect(errorsOf(levelUp('grow', [rising]))).toEqual([]);
+      expect(errorsOf(levelUp('grow'))).toEqual([]);
+    });
+
+    it('names a workflow of another kind and a second one', () => {
+      expect(errorsOf(levelUp('grow'), levelUp('free', [], 'custom'))).toEqual([
+        "workflow 'free' has entryLevels, which needs the kind advance",
+        "workflow 'free' is another workflow with entryLevels, keep it on only one",
+      ]);
+    });
+
+    it.each<[string, Choice]>([
+      ['of another type', { id: 'class', type: 'roll', dice: '1d6', targets: ['might'] }],
+      ['with another count', { ...rising, count: 2 }],
+      ['without from', { id: 'class', type: 'pick', count: 1, options: [{ id: 'oar' }] }],
+    ])('names a choice %s', (_, choice) => {
+      expect(errorsOf(levelUp('grow', [choice]))).toEqual([
+        "choice 'class' of step 'gear' of workflow 'grow' decides which entry rises, so it must be of the type pick with count 1 and from",
+      ]);
+    });
   });
 
   it('names stat block fields that cannot work', () => {

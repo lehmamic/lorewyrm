@@ -490,6 +490,15 @@ function picksOf(selection: ChoiceSelection | undefined): string[] {
   return [...(selection?.options ?? []), ...(selection?.entries ?? [])];
 }
 
+function drillTexts({ character }: StepRequest, key: string, host: HostApiV1): NonNullable<ChoiceState['options']> {
+  return Object.fromEntries(
+    (character.choices[key]?.entries ?? []).flatMap((id) => {
+      const trick = (host.entries.get<Entry>(id)?.data as Partial<ToolData> | undefined)?.trick;
+      return trick ? [[id, { description: host.localize(trick) }]] : [];
+    }),
+  );
+}
+
 function issuesOf({ step, character }: StepRequest, host: HostApiV1): StepIssue[] {
   const issue = (code: string, en: string, de: string, choice?: string): StepIssue => ({
     code,
@@ -634,7 +643,10 @@ export default definePlugin({
     const choices = openChoices(request.character, (id) => host.entries.get<Entry>(id));
     const state = drillState(request, host);
     const drills = choices.filter(({ choice }) => choice.id === 'drills');
-    return { choices, states: Object.fromEntries(drills.map(({ key }) => [key, state])) };
+    return {
+      choices,
+      states: Object.fromEntries(drills.map(({ key }) => [key, { ...state, options: drillTexts(request, key, host) }])),
+    };
   },
 
   validateStep(request, host) {

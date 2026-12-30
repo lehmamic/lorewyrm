@@ -16,6 +16,7 @@ internal sealed class CharacterWorkflowContext
     private readonly CharacterOptions _options;
     private readonly SourceAccess _access;
     private readonly JsonElement _pack;
+    private readonly EntryLevels? _levels;
     private readonly Dictionary<string, IReadOnlyList<JsonElement>> _offered = new(StringComparer.Ordinal);
 
     private CharacterWorkflowContext(
@@ -32,6 +33,7 @@ internal sealed class CharacterWorkflowContext
         _access = access;
         using var document = JsonDocument.Parse(plugin.Pack);
         _pack = document.RootElement.Clone();
+        _levels = EntryLevels.Of(_pack);
 
         var draft = character.RequireDraft();
         Character = character;
@@ -43,7 +45,8 @@ internal sealed class CharacterWorkflowContext
         Check = new CharacterStepCheck(session, character, campaign, plugin, Workflow, locale);
         var finished = character.State is { } state ? JsonNode.Parse(state)!.AsObject() : null;
         var traced = CharacterAdditions.AddTo(draft.State, character.Additions);
-        Editor = new CharacterDraftEditor(JsonNode.Parse(traced)!.AsObject(), StartValues(finished), FindAsync, LoadAllAsync);
+        Editor = new CharacterDraftEditor(
+            JsonNode.Parse(traced)!.AsObject(), StartValues(finished), FindAsync, _levels, LoadAllAsync);
         Kept = character.State is { } former
             ? Parse(CharacterState.KeptOf(former, Workflow))
             : null;
@@ -106,7 +109,8 @@ internal sealed class CharacterWorkflowContext
 
     public Task LoadAllAsync(IReadOnlyCollection<string> ids) => Session.LoadAllAsync(ids, Cancellation);
 
-    public Task<IReadOnlyList<TracedEntry>> TraceAsync() => CharacterTrace.OfAsync(State(), FindAsync, LoadAllAsync);
+    public Task<IReadOnlyList<TracedEntry>> TraceAsync() =>
+        CharacterTrace.OfAsync(State(), FindAsync, _levels, LoadAllAsync);
 
     public async Task<string> NameOfAsync(string id) =>
         await FindAsync(id) is { } entry ? PluginTexts.Of(entry, "name", Locale) ?? id : id;
@@ -139,6 +143,8 @@ internal sealed class CharacterWorkflowContext
 
         return spent;
     }
+
+    public bool IsLevelChoice(string key) => _levels?.RunningKey == key;
 
     public bool IsAddition(string id) => Character.Additions.Any(addition => addition.EntryId.Value == id);
 

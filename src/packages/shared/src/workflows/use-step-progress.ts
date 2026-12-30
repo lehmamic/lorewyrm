@@ -1,8 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
-import { type CharacterDraft, type FindEntry, type StepIssue, type Workflow } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, StepIssue, Workflow } from '@lorewyrm/plugin-api';
 
+import type { PackFind } from '../rule-engine/pack-find';
 import { useLocalize } from '../rule-engine/use-localize';
 import { missingNameCode } from './issues';
 import { onePerList } from './joined-issues';
@@ -19,7 +20,7 @@ type Progress = {
   step: ShownStep;
   name: string;
   character: CharacterDraft;
-  find: FindEntry;
+  find: PackFind;
   listKeys?: ReadonlyMap<string, string>;
   // The finished character the workflow changes, none while it is created.
   finished?: CharacterDraft | null;

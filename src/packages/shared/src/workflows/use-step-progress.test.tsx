@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CharacterDraft, StepIssue, Workflow, WorkflowStep } from '@lorewyrm/plugin-api';
 
+import { packFind } from '../rule-engine/pack-find';
 import { PluginHostProvider } from '../rule-engine/plugin-host-context';
 import { deferred } from '../test/deferred';
 import { Providers } from '../test/render-app';
@@ -46,7 +47,7 @@ function setUp(stepId: string, answers: Record<string, StepIssue[] | Error> = {}
         step: at(stepId),
         name: 'Ada',
         character,
-        find: () => null,
+        find: packFind(() => null, {}),
       }),
     { wrapper },
   ).result;
@@ -115,7 +116,7 @@ describe('useStepProgress', () => {
           step: at('review'),
           name: 'Ada',
           character: made,
-          find: () => null,
+          find: packFind(() => null, {}),
         }),
       { wrapper, initialProps: character },
     );

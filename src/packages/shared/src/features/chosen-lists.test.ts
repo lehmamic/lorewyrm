@@ -179,6 +179,19 @@ describe('The chosen lists of a character', () => {
     expect(chosenPicks(list('list:calls'), character.choices).options.map(({ id }) => id)).toEqual(['a', 'b']);
   });
 
+  it('keeps with every chosen entry the choice that holds it', () => {
+    const choices = {
+      'x:calling:one#calls': { entries: ['x:tool:rope'] },
+      'x:calling:one#spare': { entries: ['x:tool:rope'] },
+    };
+    const members = offered.slice(0, 2);
+
+    expect(chosenPicks({ members }, choices).entries).toEqual([
+      { id: 'x:tool:rope', key: 'x:calling:one#calls' },
+      { id: 'x:tool:rope', key: 'x:calling:one#spare' },
+    ]);
+  });
+
   it('keeps a list without a feature alone', () => {
     expect(listsOfFeature(lists, list('create#word'))).toEqual([list('create#word')]);
     expect(listsOfFeature(lists, list('list:calls'))).toEqual([list('list:calls')]);

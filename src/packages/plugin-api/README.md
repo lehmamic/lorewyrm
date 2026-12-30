@@ -427,6 +427,29 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 - No more comes back than was used. The sheet names the amounts beside the uses, and a rest with a fixed amount shows what comes back
   before the player confirms it.
 
+## Dice that a rest spends
+
+`spend` of a rest in `sheet.rests` lets the player roll dice of one resource to restore another. `spends` (API `1.50`) lists several kinds,
+each with a resource of its own, such as d8 and d10. `spend` is its short form for one kind, so a rest has one of the two.
+
+```json
+{
+  "id": "breather",
+  "label": { "en": "Breather" },
+  "recharge": ["breather"],
+  "spends": [
+    { "resource": "tradeDice.d8", "restores": "vitality", "sides": "dieSides.d8", "bonus": "vigour" },
+    { "resource": "tradeDice.d10", "restores": "vitality", "sides": "dieSides.d10", "bonus": "vigour" }
+  ]
+}
+```
+
+- Each die restores its roll plus the value `bonus`, at least 1.
+- `sides` is the key of a value, so `deriveStats` returns the number of sides.
+- The dialog asks for each kind on its own. It leaves out a kind in `spends` whose resource is missing or has the maximum 0, so list all kinds that
+  a character can have.
+- `plugin test` and the upload refuse the same resource twice in one rest.
+
 ## Rolls from the sheet
 
 A value of the sheet has a button that rolls it when its field names one of the character's own rolls of `describeRolls`:
@@ -723,6 +746,81 @@ without `count` and `feature`, so a choice has one of the two.
 `plugin test`, `plugin release` and the upload also refuse an action group that is declared twice, an unknown `at`, the same `at` twice, a
 `feature` that the pack does not have, `changes` together with `changeAt`, and choices of one `list` with different options.
 
+## Entries with a level of their own
+
+Since API `1.50` a level-up can decide which entry rises, for rules in which a character has levels in several classes. Declare it on the
+workflow of the kind `advance`, and name `1.50` in `manifest.json`. An older server refuses the package otherwise.
+
+```json
+{
+  "id": "level-up",
+  "kind": "advance",
+  "label": { "en": "Level up" },
+  "entryLevels": {
+    "choice": "trade",
+    "entries": { "types": ["trade"] },
+    "later": { "withoutRoles": ["proficiency"], "withoutChoices": ["kit"], "data": "secondTrade" }
+  },
+  "steps": [
+    {
+      "id": "trade",
+      "kind": "choices",
+      "label": { "en": "Trade" },
+      "choices": [{ "id": "trade", "type": "pick", "count": 1, "from": { "types": ["trade"] } }]
+    }
+  ]
+}
+```
+
+- `choice` is the id of a `pick` of exactly one entry. The step declares it, or the hook `options` returns it.
+- `entries` says which entries have a level of their own. It counts how often the entry was picked. The first one also has every level without
+  a pick, such as level 1 and the level-ups of a character from before the declaration. An entry that the game master added is the first one
+  only while the character has no other.
+- `level` of the character stays the level of all of them together. No level of an entry is stored.
+- What comes through such an entry follows its level: grants, choices, `progression` on the track `level`, and entries of entries, such as a
+  subclass. Everything else follows the level of the character, such as the species or a feat of the background. An entry that comes both ways
+  has the higher level.
+- An entry without a level gives nothing, such as a class whose only level was given to another one.
+- Picking an entry that the character already has raises it. The character still has it once.
+
+`later` is for each of these entries but the first one, when it gives less or something else:
+
+- `withoutRoles` drops the grants with one of these roles in `as`, and the choices with one in `grantAs`.
+- `withoutChoices` drops the choices with these ids.
+- `data` names a field in the `data` of the entry, such as `secondTrade` or `levels.later`. Its `grants` and `choices` come in addition, in the
+  same form as in an entry. No import checks them, so test them with a golden case. An element without a field that its type requires is left out.
+
+Both lists reach the entry and the steps of its `progression`, not what a chosen option opens. Give a choice in `data` an id of its own: the key of its
+answer is `<entry>#<choice>` as well.
+
+In the code, give `traceEntries`, `openChoices` and `characterEntryIds` the declaration as the third argument. Without it, every entry has the level of the character.
+
+```ts
+import { type Entry, type EntryLevels, type PluginV1, traceEntries } from '@lorewyrm/plugin-api';
+
+const levels: EntryLevels = {
+  workflow: 'level-up',
+  choice: 'trade',
+  entries: { types: ['trade'] },
+  later: { withoutRoles: ['proficiency'], withoutChoices: ['kit'], data: 'secondTrade' },
+};
+
+export const deriveStats: PluginV1['deriveStats'] = (character, host) => {
+  const traced = traceEntries(character, (id) => host.entries.get<Entry>(id), levels);
+  const smith = traced.find(({ id }) => id === 'demo:trade:smith');
+  return { values: { ...character.values, 'level.smith': smith?.level ?? 0 } };
+};
+```
+
+- `level` of a traced entry is the level it counts with. `entryLevelsOf(pack)` reads the declaration from a pack.
+- Before the player has picked an entry, the new level counts for the first one. So let `options` return no choices of the level until
+  `level-up#trade` is answered.
+- In a running level-up `openChoices` also returns the choices of the picked entry. Another pick closes them again and gives back what they wrote.
+- The server checks what it checks for any workflow. Whether a character may take another entry is up to `options` and `validateStep`.
+
+`plugin test`, `plugin release` and the upload refuse `entryLevels` on a workflow of another kind, on two workflows, and with a choice that is no `pick` of one
+entry with `from`.
+
 ## Groups of entries
 
 `deriveStats` can sort the entries of the character into groups, such as class and species features (API `1.28`). A field of the widget
@@ -912,7 +1010,7 @@ The test kit reports a shop that cannot give change, as `shopErrors` does.
 
 ## Random tables
 
-Since API `1.50` an entry can carry a `rollTable`, which the game master rolls in the compendium. Only the game master rolls, and the app
+Since API `1.51` an entry can carry a `rollTable`, which the game master rolls in the compendium. Only the game master rolls, and the app
 puts the result into the loot of a fight or an NPC.
 
 ```json
@@ -939,7 +1037,7 @@ puts the result into the loot of a fight or an NPC.
   100 dice or 1000 sides, a `table` of the same pack that has no `rollTable`, and tables that form a circle. An entry that another pack
   brings only warns.
 
-Name `1.50` in `manifest.json` when you use it, an older server refuses the package otherwise.
+Name `1.51` in `manifest.json` when you use it, an older server refuses the package otherwise.
 
 ## Notes in groups
 
@@ -1258,6 +1356,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.50.x` describes API `1.50`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.51.x` describes API `1.51`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

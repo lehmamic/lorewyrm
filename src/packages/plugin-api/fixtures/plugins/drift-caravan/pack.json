@@ -961,61 +961,6 @@
   },
   "entryTypes": [
     {
-      "type": "role",
-      "name": {
-        "en": "Role",
-        "de": "Aufgabe"
-      },
-      "plural": {
-        "en": "Roles",
-        "de": "Aufgaben"
-      }
-    },
-    {
-      "type": "home",
-      "name": {
-        "en": "Home",
-        "de": "Heimat"
-      },
-      "plural": {
-        "en": "Homes",
-        "de": "Heimaten"
-      }
-    },
-    {
-      "type": "knack",
-      "name": {
-        "en": "Knack",
-        "de": "Kniff"
-      },
-      "plural": {
-        "en": "Knacks",
-        "de": "Kniffe"
-      }
-    },
-    {
-      "type": "tool",
-      "name": {
-        "en": "Tool",
-        "de": "Werkzeug"
-      },
-      "plural": {
-        "en": "Tools",
-        "de": "Werkzeuge"
-      }
-    },
-    {
-      "type": "gear",
-      "name": {
-        "en": "Gear",
-        "de": "Ausrüstung"
-      },
-      "plural": {
-        "en": "Gear",
-        "de": "Ausrüstung"
-      }
-    },
-    {
       "type": "creature",
       "name": {
         "en": "Creature",

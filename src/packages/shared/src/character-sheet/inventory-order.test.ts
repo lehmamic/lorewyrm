@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CharacterPlay, DerivedStats, Inventory, InventoryItem } from '@lorewyrm/plugin-api';
 
+import { packFind } from '../rule-engine/pack-find';
 import {
   addEntry,
   addOwnItem,
@@ -42,7 +43,7 @@ function contentOf(play: CharacterPlay, starting: Inventory = {}): SheetContent 
   return {
     character: { systemId: 'demo', level: 1, values: {}, choices: {}, entries: [], play },
     data: { stats: statsFor(play.inventory ?? starting), rolls: [], hasFailed: false },
-    find: () => null,
+    find: packFind(() => null, {}),
   };
 }
 

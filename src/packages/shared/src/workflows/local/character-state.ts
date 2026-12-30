@@ -1,7 +1,7 @@
-import type { CharacterDraft, ChoiceSelection, KeptChoices, PluginPack, Workflow } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, choiceKey, type KeptChoices, type PluginPack, type Workflow } from '@lorewyrm/plugin-api';
 
 // Why: mirrors CharacterState of the server, checked with the same cases.
-type StartedWorkflow = Pick<Workflow, 'id' | 'kind'>;
+type StartedWorkflow = Pick<Workflow, 'id' | 'kind' | 'entryLevels'>;
 
 export function newCharacter(pack: Pick<PluginPack, 'values'>, systemId: string, level = 1): CharacterDraft {
   const values = Object.fromEntries(
@@ -12,9 +12,8 @@ export function newCharacter(pack: Pick<PluginPack, 'values'>, systemId: string,
   return { systemId, level, values, choices: {}, entries: [] };
 }
 
-const picked = (selection: ChoiceSelection | undefined) => (selection?.entries ?? []).map((id) => ({ id }));
-
-export function characterForWorkflow(finished: CharacterDraft, { id, kind }: StartedWorkflow): CharacterDraft {
+export function characterForWorkflow(finished: CharacterDraft, workflow: StartedWorkflow): CharacterDraft {
+  const { id, kind, entryLevels } = workflow;
   const level = finished.level ?? 0;
   const choices: CharacterDraft['choices'] = {};
   const moved: CharacterDraft['choices'] = {};
@@ -24,7 +23,12 @@ export function characterForWorkflow(finished: CharacterDraft, { id, kind }: Sta
       choices[key] = selection;
       continue;
     }
-    entries.push(...picked(selection));
+    const isRise = entryLevels !== undefined && key === choiceKey(id, entryLevels.choice);
+    for (const picked of selection.entries ?? []) {
+      if (!isRise || entries.every((entry) => entry.id !== picked)) {
+        entries.push({ id: picked });
+      }
+    }
     if (kind === 'advance') {
       moved[`${id}@${level}${key.slice(id.length)}`] = selection;
     }

@@ -226,6 +226,28 @@ function changeErrors(pack: PluginPack): string[] {
   });
 }
 
+function entryLevelErrors({ workflows = [] }: PluginPack): string[] {
+  const leveled = workflows.flatMap(({ entryLevels, ...workflow }) =>
+    entryLevels ? [{ ...workflow, choice: entryLevels.choice }] : [],
+  );
+  return leveled.flatMap(({ id, kind, steps, choice: rising }, index) => [
+    ...(kind === 'advance' ? [] : [`workflow '${id}' has entryLevels, which needs the kind advance`]),
+    ...(index > 0 ? [`workflow '${id}' is another workflow with entryLevels, keep it on only one`] : []),
+    ...steps.flatMap((step) =>
+      (step.choices ?? [])
+        .filter((choice) => choice.id === rising && !picksOneEntry(choice))
+        .map(
+          () =>
+            `choice '${rising}' of step '${step.id}' of workflow '${id}' decides which entry rises, so it must be of the type pick with count 1 and from`,
+        ),
+    ),
+  ]);
+}
+
+function picksOneEntry(choice: Choice): boolean {
+  return choice.type === 'pick' && choice.count === 1 && choice.from !== undefined;
+}
+
 function featureErrors(pack: PluginPack): string[] {
   const entries = new Set(pack.entries.map((entry) => entry.id));
   return declaredChoices(pack).flatMap((declared) => {
@@ -564,8 +586,14 @@ export function packReferenceErrors(pack: PluginPack): string[] {
 
   const rests = pack.sheet?.rests ?? [];
   requireUnique('rest', rests);
-  for (const { id, clears = [], spend } of rests) {
-    requireValues(`rest '${id}'`, [...clears, ...Object.values(spend ?? {})]);
+  for (const { id, clears = [], spend, spends = [] } of rests) {
+    const spent = [...(spend ? [spend] : []), ...spends];
+    requireValues(`rest '${id}'`, [...clears, ...spent.flatMap((kind) => Object.values(kind))]);
+    errors.push(
+      ...duplicates(spent.map(({ resource }) => resource)).map(
+        (resource) => `rest '${id}' spends the resource '${resource}' twice, name it once in spends`,
+      ),
+    );
   }
 
   const workflows = pack.workflows ?? [];
@@ -635,6 +663,7 @@ export function packReferenceErrors(pack: PluginPack): string[] {
     ...errors,
     ...declarationErrors(pack),
     ...changeErrors(pack),
+    ...entryLevelErrors(pack),
     ...featureErrors(pack),
     ...listErrors(pack),
     ...detailErrors(pack),

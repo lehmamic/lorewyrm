@@ -560,6 +560,24 @@ function parseAligned(tokens: string[]): Run {
   };
 }
 
+function parseBeside(tokens: string[]): Run {
+  const first = takeTarget(tokens);
+  const second = takeTarget(tokens);
+  const most = takePixels(tokens);
+  return async ({ page }) => {
+    await expect(async () => {
+      const [one, other] = [await first(page).boundingBox(), await second(page).boundingBox()];
+      expect(one, 'the first element is not on the page').not.toBeNull();
+      expect(other, 'the second element is not on the page').not.toBeNull();
+      const distance = other!.x - (one!.x + one!.width);
+      expect(distance, 'how many pixels the second starts right of the first').toBeGreaterThanOrEqual(-1);
+      expect(distance, 'how many pixels the second starts right of the first').toBeLessThanOrEqual(most);
+      expect(other!.y, 'the second starts below the first').toBeLessThan(one!.y + one!.height);
+      expect(one!.y, 'the second ends above the first').toBeLessThan(other!.y + other!.height);
+    }).toPass({ timeout });
+  };
+}
+
 function parseFlush(tokens: string[]): Run {
   const first = takeTarget(tokens);
   const second = takeTarget(tokens);
@@ -1224,6 +1242,12 @@ export const verbs: Record<string, Verb> = {
     usage: 'aligned <element> <element>',
     summary: 'waits until both have their middle at the same height, as in one line',
     parse: parseAligned,
+  },
+  beside: {
+    group: 'Check',
+    usage: 'beside <element> <element> <pixels>',
+    summary: 'waits until the second starts directly right of the first, at most so many pixels away',
+    parse: parseBeside,
   },
   flush: {
     group: 'Check',

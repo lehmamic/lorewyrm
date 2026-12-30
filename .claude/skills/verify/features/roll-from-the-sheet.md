@@ -11,6 +11,7 @@ says the rule system. A value without one stays text.
 - `value-roll-circumstance` marks advantage and disadvantage with their reason and strikes the die that does not count.
 - `value-roll-impossible` offers no roll and keeps the value of an ability readable.
 - `value-roll-by-hand` rolls with a value changed by hand, also after a reload.
+- `value-roll-size` writes the bonus as large as the value of a card beside it, a two-digit one on one line.
 - `value-roll-two-targets` rolls from the button of a card and changes it from the rest of the card.
 - `value-roll-operation` works by keyboard and finger, in every width, in German and dark, and on a retired character.
 
@@ -66,6 +67,9 @@ gone button /^Roll Passive/
 gone button /^Roll (Nerve|Wit|Voice)/
 gone in region "Senses" button /^Roll /
 max-height in region "Drill" listitem 28
+style button ="Roll Lamp check: 1d20+3" font-size "26px"
+style button ="Roll Signal horn: 1d20+3" font-size "26px"
+style button ="Roll Wick reading: 1d20+3" font-size "12px"
 settle
 shot wide
 axe main
@@ -219,6 +223,9 @@ page /characters/<brina>
 unscrolled main
 aligned in region "Gifts" text ="11" in region "Gifts" button ="Roll Readiness: 2d20kh1+12"
 uncut button ="Roll Readiness: 2d20kh1+12"
+unbroken button ="Roll Readiness: 2d20kh1+12"
+style button ="Roll Readiness: 2d20kh1+12" font-size "26px"
+style in region "Gifts" text ="11" font-size "26px"
 uncut button ="Roll Calling the hours: 2d20kl1+10"
 framed button ="Roll Readiness: 2d20kh1+12"
 shot medium
@@ -242,6 +249,7 @@ tappable button ="Roll Wick reading: 1d20+3"
 tappable button ="Roll Watch song saving throw: 1d20+12"
 tappable button ="Roll Calling the hours: 2d20kl1+10"
 framed button ="Roll Readiness: 2d20kh1+12"
+unbroken button ="Roll Readiness: 2d20kh1+12"
 uncut button ="Roll Calling the hours: 2d20kl1+10"
 aligned in region "Gifts" text ="11" in region "Gifts" button ="Roll Readiness: 2d20kh1+12"
 scroll region "Gifts"
@@ -275,6 +283,7 @@ tappable button ="Roll Readiness: 2d20kh1+12"
 tappable button ="Roll Lamp check: 1d20+3"
 tappable button ="Roll Calling the hours: 2d20kl1+10"
 framed button ="Roll Readiness: 2d20kh1+12"
+unbroken button ="Roll Readiness: 2d20kh1+12"
 uncut button ="Roll Calling the hours: 2d20kl1+10"
 scroll region "Gifts"
 shot phone-320-cards

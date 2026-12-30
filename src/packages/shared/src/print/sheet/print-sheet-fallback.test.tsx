@@ -99,3 +99,15 @@ it('prints the plain notes once and no note group', async () => {
   expect(within(sheet).getAllByText('Owes Vex')).toHaveLength(1);
   expect(within(sheet).queryByText('Mira')).not.toBeInTheDocument();
 });
+
+it('prints the sign of a number that asks for it', async () => {
+  const bind = 'values.nerve';
+  const fields = [
+    { id: 'signed', widget: 'number' as const, bind, label: { en: 'Bonus' }, signed: true },
+    { id: 'plain', widget: 'number' as const, bind, label: { en: 'Score' } },
+  ];
+
+  const sheet = await printSections([{ id: 'gifts', label: { en: 'Gifts' }, fields }], { nerve: 2 }, []);
+
+  expect(sheet).toHaveTextContent(/Bonus\+2Score2/);
+});

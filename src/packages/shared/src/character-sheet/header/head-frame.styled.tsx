@@ -9,5 +9,13 @@ export const headFrame = css`
 `;
 
 export const HeadFrame = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   ${headFrame};
+
+  & > * + * {
+    padding-top: var(--space-3);
+    border-top: var(--border-width) solid var(--divider);
+  }
 `;

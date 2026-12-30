@@ -1,4 +1,4 @@
-import { styled } from 'next-yak';
+import { css, styled } from 'next-yak';
 
 import { RollButton } from '../../rolls/roll-button';
 
@@ -8,6 +8,15 @@ export const ValueRollButton = styled(RollButton)`
   padding-inline: var(--space-1-5);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
+
+  /* As large as the value of a card. A longer text, such as whole dice, would not fit. */
+  ${({ text }) =>
+    text.length <= 3 &&
+    css`
+      font-size: var(--font-size-2xl);
+      line-height: var(--line-height-tight);
+      white-space: nowrap;
+    `}
 `;
 
 export const RowRollButton = styled(RollButton)`

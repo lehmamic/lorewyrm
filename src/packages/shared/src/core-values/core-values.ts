@@ -3,6 +3,7 @@ import type { LocalizedText, PluginPack, SheetField } from '@lorewyrm/plugin-api
 import { type BindSource, bindValue, boundKey, boundNumber } from '../character-sheet/bind-value';
 import { type HitPoints, hitPointsOf } from '../character-sheet/hit-points';
 import { coreSections } from '../character-sheet/preview-sections';
+import { numberText } from '../character-sheet/signed';
 import type { Localize } from '../rule-engine/use-localize';
 
 export type CoreValue = { key: string; label: string; value: string };
@@ -53,7 +54,7 @@ export function characterCoreValues(pack: PluginPack, source: BindSource, locali
     const bound = bindValue(field.bind, source);
     const value = bound?.kind === 'text' ? localize(bound.text) : bound?.kind === 'value' ? bound.value : null;
     if (value !== null && !(field.hideEmpty && (value === 0 || value === ''))) {
-      values.push({ key, label: localize(label), value: String(value) });
+      values.push({ key, label: localize(label), value: numberText(field, value) });
     }
   }
 
@@ -83,7 +84,8 @@ export function statblockCoreValues(
   localize: Localize,
 ): CoreValue[] {
   return coreFields(pack).flatMap((core) => {
-    const value = values?.[core.key]?.toString() ?? factValue(facts, core);
+    const own = values?.[core.key];
+    const value = own === undefined ? factValue(facts, core) : numberText(core.field, own);
     return value === null ? [] : [{ key: core.key, label: localize(core.label), value }];
   });
 }

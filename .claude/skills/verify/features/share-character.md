@@ -50,7 +50,7 @@ see button "Edit name, avatar and cover"
 text region "Campaign history" "The Dimming Lamps"
 fill spinbutton "Amount" "5"
 click button "Set temporary"
-text region "Hit Points" "+5 temporary"
+text region "Hit Points" ", 5 temporary"
 settle
 shot gm-sheet
 click in navigation "Campaign modes" link "Characters"
@@ -68,7 +68,7 @@ reload
 see link ="Bruna Wick"
 gone link ="Unnamed character"
 click link ="Bruna Wick"
-text region "Hit Points" "+5 temporary"
+text region "Hit Points" ", 5 temporary"
 ```
 
 - **Hand it over.**

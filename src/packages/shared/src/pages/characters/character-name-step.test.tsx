@@ -95,7 +95,9 @@ describe('The first step of a creation', () => {
   });
 
   it('shows the name and what is chosen in every step, and leads back with the pen', async () => {
-    const { user } = setUp({ name: 'Aria', draft: draftAt('class') });
+    const sheet = { ...dnd.pack.sheet!, header: undefined };
+    const bundle = { ...dnd, pack: { ...dnd.pack, sheet } };
+    const { user } = setUp({ name: 'Aria', draft: draftAt('class') }, { bundle });
 
     const chosen = await screen.findByRole('region', { name: 'Chosen so far' });
     expect(screen.getByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();

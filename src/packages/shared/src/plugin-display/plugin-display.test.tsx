@@ -11,7 +11,11 @@ import { parseTheme } from './parse-theme';
 import { PluginDisplay } from './plugin-display';
 import { PluginDisplaySurface } from './plugin-display-surface';
 
-const accentOnly: Theme = testBundle('dnd-2024').pack.theme!;
+const dndTheme: Theme = testBundle('dnd-2024').pack.theme!;
+const accentOnly: Theme = {
+  tokens: { accent: dndTheme.tokens!.accent, 'accent-text': dndTheme.tokens!['accent-text'] },
+  headingFont: 'serif',
+};
 const unreadable: Theme = {
   ...testTheme,
   tokens: { ...testTheme.tokens, surface: { dark: '#8a8a8a', light: '#8a8a8a' } },
@@ -36,6 +40,17 @@ describe('PluginDisplay', () => {
     await show(testTheme, { mode });
 
     expect(surfaceOf(screen.getByText('Sheet'))).toBe(testSurface[mode]);
+    expect(frame().display).toBe('block');
+  });
+
+  it.each<ThemeMode>(['dark', 'light'])('shows D&D with surface, frame, lines and accent in %s mode', async (mode) => {
+    await show(dndTheme, { mode });
+
+    const style = getComputedStyle(scopeOf(screen.getByText('Sheet'))!);
+    const { surface, border, divider, accent } = dndTheme.tokens!;
+    expect(
+      ['--surface', '--border', '--divider', '--accent'].map((name) => style.getPropertyValue(name).trim()),
+    ).toEqual([surface, border, divider, accent].map((color) => color?.[mode]));
     expect(frame().display).toBe('block');
   });
 

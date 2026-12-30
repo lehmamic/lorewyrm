@@ -30,6 +30,8 @@ describe('imperial to metric', () => {
     ['1,000 feet', '300 meters'],
     ['5,280 feet', '1,584 meters'],
     ['1 mile', '1.6 kilometers'],
+    ['a speed of 1½ mph', 'a speed of 2.4 km/h'],
+    ['5 miles per hour', '8 kilometers per hour'],
     ['half a mile', '0.8 kilometers'],
     ['a half-mile', 'a 0.8-kilometer'],
     ['one or two miles', '1.6 or 3.2 kilometers'],
@@ -105,6 +107,9 @@ describe('metric to imperial', () => {
     ['als Drei-Meter-Stange', 'als 10-Fuß-Stange'],
     ['2W12 mal 1,6 Kilometern', '2W12 mal 1 Meile'],
     ['0,8 Kilometer', '0,5 Meilen'],
+    ['12,8 km/h', '8 Meilen pro Stunde'],
+    ['1,6 km/h', '1 Meile pro Stunde'],
+    ['4,8 Kilometer pro Stunde', '3 Meilen pro Stunde'],
     ['acht Kilometern', '5 Meilen'],
     ['2,5 Zentimeter', '1 Zoll'],
     ['einen halben Zentimeter', '0,2 Zoll'],
@@ -132,6 +137,7 @@ describe('metric to imperial', () => {
     ['a 1.5-meter square', 'a 5-foot square'],
     ['reach 1.5 m. Hit', 'reach 5 ft. Hit'],
     ['1.6 km', '1 mi.'],
+    ['6.4 km/h', '4 mph'],
     ['30 kg', '60 lb.'],
   ])('%s in English', (source, expected) => {
     expect(toImperial(source, Locale.English)).toBe(expected);

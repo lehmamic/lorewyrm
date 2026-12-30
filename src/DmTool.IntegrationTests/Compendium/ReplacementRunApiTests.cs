@@ -184,7 +184,8 @@ public sealed class ReplacementRunApiTests(ApiFactory factory) : IClassFixture<A
             var runs = (await administrator.GraphQLAsync(Runs)).GetProperty("data").GetProperty("migrationRuns");
             var run = runs.EnumerateArray()
                 .FirstOrDefault(candidate => candidate.GetProperty("trigger").GetString() == "REPLACED_ENTRIES"
-                    && candidate.GetProperty("status").GetString() == status);
+                    && candidate.GetProperty("status").GetString() == status
+                    && candidate.GetProperty("replacements").EnumerateArray().Any(pair => pair.GetProperty("from").GetString() == Former));
             if (run.ValueKind != JsonValueKind.Undefined)
             {
                 return run;

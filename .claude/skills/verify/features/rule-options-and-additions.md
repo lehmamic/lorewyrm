@@ -31,11 +31,14 @@ and a campaign of its own.
 ```steps admin
 http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/reed-ferry
 answer /"status": "(imported|unchanged)"/
+http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/mausritter
+answer /"status": "(imported|unchanged)"/
 ```
 
 ```steps gm
 mcp create_world {"kind":"Own","name":"Sedgemere"}
 keep sedgemere id
+mcp create_campaign {"worldId":"<sedgemere>","name":"The Acorn Road","ruleSystemId":"mausritter"}
 mcp create_campaign {"worldId":"<sedgemere>","name":"The Reed Delta","ruleSystemId":"reed-ferry"}
 keep created id
 mcp invite_to_campaign {"campaignId":"<created>","email":"player@verify.example","locale":"en"}
@@ -81,10 +84,10 @@ page /campaigns/<delta>/settings
 
 ```steps gm
 goto /campaigns
-click link /^The Dimming Lamps/
+click link /^The Acorn Road/
 click link "Campaign settings"
-see h1 "Settings of The Dimming Lamps"
-see region "Books"
+see h1 "Settings of The Acorn Road"
+see region "Basics"
 gone region "Rule options"
 ```
 

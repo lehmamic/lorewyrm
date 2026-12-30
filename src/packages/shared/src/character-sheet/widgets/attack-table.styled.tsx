@@ -192,6 +192,10 @@ export const AttackRow = styled(TableRow)`
       content: '';
       order: 1;
       flex-basis: 100%;
+
+      @media (pointer: coarse) {
+        height: var(--space-1);
+      }
     }
 
     &:not([data-action], [data-details]) > [data-column='name'] {

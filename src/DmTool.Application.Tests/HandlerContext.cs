@@ -147,7 +147,7 @@ internal sealed class HandlerContext
     public ContentPackRetirements ContentPackRetirements =>
         new(Compendium, BookContent, ContentPacks, RuleSystems, RulePluginSelection, WriteLock, ContentPackImporter, MigrationRuns, Clock);
 
-    public PluginCompendium PluginCompendium => new(ContentPackImporter);
+    public PluginCompendium PluginCompendium => new(ContentPackImporter, ContentPacks, Clock);
 
     public RecordingLogger<RulePluginInstaller> InstallerLog { get; } = new();
 

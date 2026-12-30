@@ -53,6 +53,32 @@ public sealed class PluginCompendiumTests : IDisposable
         await AssertEveryoneReadsTheFreeRules(factory);
     }
 
+    [Fact]
+    public async Task ThePackOfAPluginCannotBeUploadedOnItsOwn()
+    {
+        await using var factory = new ApiFactory { PackPath = string.Empty, BundlePath = _bundles.FullName };
+        await factory.InitializeAsync();
+        using var administrator = factory.CreateAdministratorClient();
+        await administrator.UploadPackageAsync(Archive(Fixture, Files()));
+        var compendium = Path.Combine(Path.GetDirectoryName(Fixture)!, "compendium", PackId);
+
+        var (status, body) = await administrator.UploadPackageAsync(
+            Archive(compendium, Directory.GetFiles(compendium, "*", SearchOption.AllDirectories)), path: "/admin/content-packs");
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, status);
+        Assert.Contains(
+            $"the content pack {PackId} comes with the rule plugin mausritter",
+            Assert.Single(body.GetProperty("problems").EnumerateArray()).GetString(),
+            StringComparison.Ordinal);
+        var packs = (await administrator.GraphQLAsync("{ contentPacks { packId isFromPlugin } }"))
+            .GetProperty("data").GetProperty("contentPacks");
+        Assert.True(Assert.Single(packs.EnumerateArray()).GetProperty("isFromPlugin").GetBoolean());
+    }
+
+    private static byte[] Archive(string folder, string[] files) =>
+        ContentPackArchive.Of(
+            [.. files.Select(file => (Path.GetRelativePath(folder, file).Replace('\\', '/'), File.ReadAllBytes(file)))]);
+
     private static string[] Files() => Directory.GetFiles(Fixture, "*", SearchOption.AllDirectories);
 
     private static async Task AssertEveryoneReadsTheFreeRules(ApiFactory factory)

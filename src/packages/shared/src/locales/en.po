@@ -3935,6 +3935,10 @@ msgstr "How many"
 msgid "How many have {name}"
 msgstr "How many have {name}"
 
+#: src/packages/shared/src/encounters/encounter-difficulty.tsx
+msgid "How the difficulty is rated"
+msgstr "How the difficulty is rated"
+
 #: src/packages/shared/src/pages/worlds/world-settings-page.tsx
 msgid "How you play this setting: changes, house rules, focus."
 msgstr "How you play this setting: changes, house rules, focus."
@@ -4470,6 +4474,7 @@ msgid "Log entries"
 msgstr "Log entries"
 
 #: src/packages/shared/src/compendium-cleanup/use-reference-labels.ts
+#: src/packages/shared/src/encounters/combatant-loot.tsx
 #: src/packages/shared/src/encounters/loot-popover.tsx
 #: src/packages/shared/src/loot/loot-editor.tsx
 #: src/packages/shared/src/loot/loot-list.tsx
@@ -4491,6 +4496,10 @@ msgstr "Loot of {owner}"
 #: src/packages/shared/src/session-run/loot-section.tsx
 msgid "Loot of this fight"
 msgstr "Loot of this fight"
+
+#: src/packages/shared/src/encounters/combatant-loot.tsx
+msgid "Loot: {summary}"
+msgstr "Loot: {summary}"
 
 #: src/packages/shared/src/pages/offline/offline-page.tsx
 msgid "Lorewyrm cannot be reached"
@@ -5571,7 +5580,6 @@ msgstr "not proficient"
 msgid "Not provided"
 msgstr "Not provided"
 
-#: src/packages/shared/src/encounters/encounter-difficulty.tsx
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "Not rated"
 msgstr "Not rated"
@@ -7570,6 +7578,10 @@ msgstr "Scene: {name}"
 #: src/packages/shared/src/sessions/session-scenes.tsx
 msgid "Scenes"
 msgstr "Scenes"
+
+#: src/packages/shared/src/encounters/encounter-builder.tsx
+msgid "Scenes and session"
+msgstr "Scenes and session"
 
 #: src/packages/shared/src/session-run/where-from.tsx
 msgid "Scenes that lead here"

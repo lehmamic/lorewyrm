@@ -4,6 +4,7 @@ using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Application.Characters;
 using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
+using DmTool.Application.Logging;
 using DmTool.Application.RulePlugins;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
@@ -122,5 +123,5 @@ public sealed partial class HazardContenderLoader(
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The rule system could not settle the hazard '{Name}', its entry counts.")]
-    private static partial void LogNotSettled(ILogger logger, Exception exception, string name);
+    private static partial void LogNotSettled(ILogger logger, Exception exception, [PrivateContent] string name);
 }

@@ -10,6 +10,8 @@ internal static class DeploymentSettings
 
     public const string RegistryPullSecret = "registry-ghcr";
 
+    public const string TelemetryCollector = "http://alloy.telemetry.svc.cluster.local:4317";
+
     private const string LocalWebUrl = "http://localhost:5173";
 
     private const string KeycloakUrl = "https://auth.lehmamic.ch";

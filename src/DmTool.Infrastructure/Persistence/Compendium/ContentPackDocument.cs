@@ -19,7 +19,8 @@ internal sealed record ContentPackDocument(
     PackOrigin? Origin = null,
     Instant? FirstImportedAt = null,
     PackRetirementDocument? Retirement = null,
-    List<ValueLabelDocument>? Values = null)
+    List<ValueLabelDocument>? Values = null,
+    Instant? ReleasedByPluginAt = null)
 {
     public const string CollectionName = "contentPacks";
 
@@ -41,7 +42,8 @@ internal sealed record ContentPackDocument(
             pack.Origin,
             pack.FirstImportedAt,
             pack.Retirement is null ? null : PackRetirementDocument.From(pack.Retirement),
-            [.. pack.Values.Select(ValueLabelDocument.From)]);
+            [.. pack.Values.Select(ValueLabelDocument.From)],
+            pack.ReleasedByPluginAt);
 
     public ContentPack ToPack() =>
         new(
@@ -58,5 +60,6 @@ internal sealed record ContentPackDocument(
             Origin ?? PackOrigin.ContentPack,
             FirstImportedAt,
             Retirement?.ToRetirement(),
-            [.. (Values ?? []).Select(value => value.ToLabel())]);
+            [.. (Values ?? []).Select(value => value.ToLabel())],
+            ReleasedByPluginAt);
 }

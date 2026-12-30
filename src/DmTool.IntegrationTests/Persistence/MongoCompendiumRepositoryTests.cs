@@ -47,6 +47,14 @@ public sealed class MongoCompendiumRepositoryTests(MongoFixture mongo) : IClassF
         await database.GetCollection<BsonDocument>(ContentPackDocument.CollectionName).UpdateManyAsync(
             new BsonDocument(), new BsonDocument("$unset", new BsonDocument("retirement", string.Empty)), cancellationToken: Token);
         Assert.Null((await packs.FindByIdAsync(pack, Token))!.Retirement);
+
+        var released = ContentPackFactory.Pack("1.0.0", origin: PackOrigin.Plugin).ReleaseFromPlugin(WorldFactory.CreatedAt);
+        await packs.SaveAsync(released, Token);
+        Assert.Equal(WorldFactory.CreatedAt, (await packs.FindByIdAsync(pack, Token))!.ReleasedByPluginAt);
+        await database.GetCollection<BsonDocument>(ContentPackDocument.CollectionName).UpdateManyAsync(
+            new BsonDocument(), new BsonDocument("$unset", new BsonDocument("releasedByPluginAt", string.Empty)),
+            cancellationToken: Token);
+        Assert.True((await packs.FindByIdAsync(pack, Token))!.ComesWithPlugin);
     }
 
     [Fact]

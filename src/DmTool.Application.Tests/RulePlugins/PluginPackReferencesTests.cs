@@ -307,15 +307,14 @@ public sealed class PluginPackReferencesTests
                 ""));
 
     [Fact]
-    public void AcceptsChoicesOfOneListWithTheSameOptionsAndNamesDifferentOnes()
+    public void AcceptsChoicesOfOneListWithTheSameAndWithDifferentOptions()
     {
         var first = Listed("first", """["oar","pole"]""");
         var second = Listed("second", """["pole","oar"]""");
 
-        Assert.Empty(ChangeErrors(Entry(Choices($"{first},{second}")), ""));
-        Assert.Equal(
-            ["choices of the list 'calls' offer different options: choice 'first' of entry 'x:crew:a' and choice 'third' of entry 'x:crew:a'"],
-            ChangeErrors(Entry(Choices($"{first},{second},{Listed("third", """["oar"]""")}")), ""));
+        var third = Listed("third", """["oar"]""");
+
+        Assert.Empty(ChangeErrors(Entry(Choices($"{first},{second},{third}")), ""));
     }
 
     [Fact]

@@ -8,7 +8,7 @@ import type { CharacterDraft } from '@lorewyrm/plugin-api';
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
 import { type ChoiceChangeRequest, ChoiceChangesProvider } from '../character-sheet/choice-changes-context';
-import { type ChosenList, chosenLists, listAtRest } from '../features/chosen-lists';
+import { type ChosenList, chosenLists, listAtRest, withSharers } from '../features/chosen-lists';
 import { reversedChanges, type SelectionChange } from '../features/list-selection';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { useUndoToast } from '../feedback/use-undo-toast';
@@ -88,13 +88,19 @@ export function ChoiceChanges({
     latestState.current = state;
   }, [state]);
 
-  const change = useCallback((edited: readonly ChosenList[], request: ChoiceChangeRequest = {}) => {
-    openings.current += 1;
-    openedDialog.current = openings.current;
-    const { rest } = request;
-    const lists = rest ? edited.map((list) => listAtRest(list, rest)) : edited;
-    setAsked({ ...request, lists, openedAt: openings.current, origin: document.activeElement });
-  }, []);
+  const change = useCallback(
+    (edited: readonly ChosenList[], request: ChoiceChangeRequest = {}) => {
+      openings.current += 1;
+      openedDialog.current = openings.current;
+      const { rest } = request;
+      const all = withSharers(edited, changeable);
+      const lists = rest
+        ? all.map((list) => listAtRest(list, rest)).filter(({ changing }) => changing.length > 0)
+        : all;
+      setAsked({ ...request, lists, openedAt: openings.current, origin: document.activeElement });
+    },
+    [changeable],
+  );
   const states = (lists && offered?.states) || noStates;
   const changes = useMemo(() => ({ lists, changeable, change, states }), [change, changeable, lists, states]);
 

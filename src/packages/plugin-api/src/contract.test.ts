@@ -26,6 +26,7 @@ describe('plugin contract on the script host', () => {
         'ember-choir',
         'glass-orchard',
         'kite-yard',
+        'knot-loft',
         'mausritter',
         'migrating',
         'reed-ferry',

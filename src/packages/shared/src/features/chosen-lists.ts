@@ -21,6 +21,8 @@ export type Occasion = { rest: SheetRest; count: number | null; feature: string 
 
 export type ChosenList = {
   id: string;
+  // The name the plugin gives. Lists with other offers can have the same one.
+  list: string | null;
   featureId: string | null;
   members: readonly OfferedChoice[];
   changing: readonly PickMember[];
@@ -163,13 +165,17 @@ export function chosenLists(
     grouped.set(id, [...(grouped.get(id) ?? []), open]);
   }
   return [...grouped].flatMap(([id, members]) => {
-    const featureId = featureOf(members[0]!, offered, character.choices, find);
+    const { choice } = members[0]!;
+    const shared = {
+      list: (choice.type === 'pick' && choice.list) || null,
+      featureId: featureOf(members[0]!, offered, character.choices, find),
+    };
     const gaps = members.filter((open) => isMissing(open, character));
     const made = members.filter((open) => !isMissing(open, character));
     const atRest = made.filter((open) => isAtRest(open, character, rests));
     const list: ChosenList = {
       id,
-      featureId,
+      ...shared,
       members: made,
       changing: atRest,
       isGap: false,
@@ -177,7 +183,7 @@ export function chosenLists(
     };
     const gap: ChosenList = {
       id: made.length > 0 ? `${id}:gap` : id,
-      featureId,
+      ...shared,
       members: gaps,
       changing: gaps,
       isGap: true,
@@ -199,6 +205,46 @@ export function listsOfFeature(lists: readonly ChosenList[], list: ChosenList): 
     : [list];
 }
 
+function sharesWith(one: ChosenList, other: ChosenList): boolean {
+  return one.list !== null && one.list === other.list && !one.isGap && !other.isGap;
+}
+
+// The lists that share the amount of a rest with this one, itself included.
+export function sharersOf(lists: readonly ChosenList[], list: ChosenList): ChosenList[] {
+  return lists.filter((other) => other.id === list.id || sharesWith(other, list));
+}
+
+export function withSharers(lists: readonly ChosenList[], changeable: readonly ChosenList[]): readonly ChosenList[] {
+  const added = changeable.filter(
+    (candidate) => !lists.some(({ id }) => id === candidate.id) && lists.some((list) => sharesWith(list, candidate)),
+  );
+  return added.length > 0 ? [...lists, ...added] : lists;
+}
+
+export function sharedOccasions(sharers: readonly ChosenList[]): Occasion[] {
+  const rests = new Map(sharers.flatMap(({ occasions }) => occasions.map(({ rest }) => [rest.id, rest])));
+  return occasionsOf(
+    sharers.flatMap(({ changing }) => changing),
+    [...rests.values()],
+  );
+}
+
+export type OfferedRow = { id: string; lists: ChosenList[] };
+
+export function offeredRows(lists: readonly ChosenList[]): OfferedRow[] {
+  const rows: OfferedRow[] = [];
+  for (const list of lists) {
+    const id = list.featureId ?? list.id;
+    const row = rows.find((one) => sharersOf(one.lists, list).length > 0) ?? rows.find((one) => one.id === id);
+    if (row) {
+      row.lists.push(list);
+    } else {
+      rows.push({ id, lists: [list] });
+    }
+  }
+  return rows;
+}
+
 export function changesAt({ occasions }: ChosenList, restId: string): boolean {
   return occasions.some(({ rest }) => rest.id === restId);
 }
@@ -208,7 +254,7 @@ export function listAtRest(list: ChosenList, rest: SheetRest): ChosenList {
   return { ...list, changing, occasions: occasionsOf(changing, [rest]) };
 }
 
-export function amountOf({ occasions }: ChosenList, rest: SheetRest | null): number | null {
+export function amountOf({ occasions }: Pick<ChosenList, 'occasions'>, rest: SheetRest | null): number | null {
   const counts = occasions.filter((occasion) => !rest || occasion.rest.id === rest.id).map(({ count }) => count);
   return counts.length === 0 || counts.includes(null) ? null : Math.max(...(counts as number[]));
 }

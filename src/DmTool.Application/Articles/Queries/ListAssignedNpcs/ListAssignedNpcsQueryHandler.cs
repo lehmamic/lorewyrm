@@ -23,17 +23,21 @@ public sealed class ListAssignedNpcsQueryHandler(
         }
 
         var live = (await articles.ListByScopeAsync(article.Scope, cancellationToken)).ToDictionary(other => other.Id);
+        var reader = await readers.GetAsync(cancellationToken);
+        var plotsAbove = ArticleSiblings.AncestorsOf(article, live)
+            .Select(id => live[id])
+            .Where(above => above.Category == ArticleCategory.Plot);
+        var below = article.Category == ArticleCategory.Plot ? ArticleSiblings.DescendantsOf(article, live, reader) : [];
         var sources = new Dictionary<ArticleId, Article>();
 
-        foreach (var holder in PlotsAbove(article, live).Prepend(article))
+        // The first source of an NPC counts
+        foreach (var holder in (IEnumerable<Article>)[article, .. plotsAbove, .. below])
         {
             foreach (var npcId in policy.Reveal(holder.AssignedNpcs, campaign.Members) ?? [])
             {
                 sources.TryAdd(npcId, holder);
             }
         }
-
-        var reader = await readers.GetAsync(cancellationToken);
 
         return
         [
@@ -50,20 +54,5 @@ public sealed class ListAssignedNpcsQueryHandler(
                     found.Source.Id.Value,
                     found.Source.TextFor(reader).Name)),
         ];
-    }
-
-    private static IEnumerable<Article> PlotsAbove(Article article, Dictionary<ArticleId, Article> live)
-    {
-        var seen = new HashSet<ArticleId> { article.Id };
-
-        for (var current = article;
-             current.ParentId is { } parentId && seen.Add(parentId) && live.TryGetValue(parentId, out var parent);
-             current = parent)
-        {
-            if (parent.Category == ArticleCategory.Plot)
-            {
-                yield return parent;
-            }
-        }
     }
 }

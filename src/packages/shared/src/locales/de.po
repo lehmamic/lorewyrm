@@ -3537,10 +3537,13 @@ msgstr "von {names}"
 msgid "From {origin}"
 msgstr "Von {origin}"
 
-#: src/packages/shared/src/npcs/article-npcs.tsx
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "From {plotName}"
 msgstr "Aus {plotName}"
+
+#: src/packages/shared/src/npcs/article-npcs.tsx
+msgid "From {sourceName}"
+msgstr "Aus {sourceName}"
 
 #: src/packages/shared/src/workflows/choices/choice-field.tsx
 #: src/packages/shared/src/workflows/choices/score-bonuses.tsx

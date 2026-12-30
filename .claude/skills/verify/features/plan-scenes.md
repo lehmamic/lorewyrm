@@ -7,7 +7,8 @@ A game master builds a plot from scenes, says what leads where, sees it as a gra
 - `plot-create` and `scene-create` create a plot with scenes.
 - `scene-transition` says which scene comes next, and when.
 - `graph-edit` changes and removes an arrow in the graph, with undo.
-- `plot-npcs` assigns NPCs to a plot and to a scene. A scene shows those of the plots above it.
+- `plot-npcs` assigns NPCs to a plot and to a scene. A scene shows those of the plots above it, a plot those of
+  the plots and scenes below it, each with where it comes from. The other scenes of the plot do not get them.
 - `scene-ready` marks a scene as fully prepared. `Scenes` of its plot show it.
 - `scene-played` marks a scene or a plot as played, counts the scenes of a plot and hides what was played.
 - `plot-suggestion` offers to mark a plot once all of its scenes are played, and never does so by itself.
@@ -132,6 +133,57 @@ reload
 see in region "NPCs" button "Remove Ilse Marrow from here"
 see in region "NPCs" text "From The night ferry"
 shot scene-npcs-plan
+```
+
+- **The plot above** shows `Ilse Marrow` with the scene, without a button to remove her there. The other scene does not get her. Assigned to the
+  plot she counts for every scene, and once removed there she comes from the scene again.
+
+```steps gm
+click in tree "Plan" text ="The night ferry"
+see h2 "The night ferry"
+see in region "NPCs" link "Ilse Marrow"
+see in region "NPCs" text "From Boarding in fog"
+gone in region "NPCs" button "Remove Ilse Marrow from here"
+shot plot-npcs-from-scene
+click in tree "Plan" text ="The open sea"
+see h2 "The open sea"
+see in region "NPCs" link "Tallow"
+gone in region "NPCs" link "Ilse Marrow"
+click in tree "Plan" text ="The night ferry"
+see h2 "The night ferry"
+click in region "NPCs" button "Add an NPC"
+click option /^Ilse Marrow/
+see in region "NPCs" button "Remove Ilse Marrow from here"
+click in tree "Plan" text ="The open sea"
+see h2 "The open sea"
+see in region "NPCs" link "Ilse Marrow"
+click in tree "Plan" text ="The night ferry"
+see h2 "The night ferry"
+click in region "NPCs" button "Remove Ilse Marrow from here"
+see in region "NPCs" text "From Boarding in fog"
+settle
+reload
+see in region "NPCs" text "From Boarding in fog"
+```
+
+- **The page of the NPC** names the plot too, and removes only from the scene.
+
+```steps gm
+click in region "NPCs" link "Ilse Marrow"
+see h2 "Ilse Marrow"
+see in list "Appears in" link "Boarding in fog"
+see in list "Appears in" link "The night ferry"
+see button "Remove from Boarding in fog"
+gone button "Remove from The night ferry"
+shot npc-appears-in-plot
+click button "Remove from Boarding in fog"
+gone in list "Appears in" link "The night ferry"
+click button ="Undo"
+see in list "Appears in" link "The night ferry"
+settle
+click in list "Appears in" link "The night ferry"
+see h2 "The night ferry"
+see in region "NPCs" text "From Boarding in fog"
 ```
 
 - **Stored.**

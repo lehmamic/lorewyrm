@@ -97,7 +97,7 @@ export function ArticleView({
         )}
         {holdsNpcs && article.isCampaignArticle && article.viewerCanEdit && (
           <ArticleAsideSection>
-            <ArticleNpcs campaignId={scope.id} articleId={article.id} />
+            <ArticleNpcs campaignId={scope.id} articleId={article.id} articles={articles} />
           </ArticleAsideSection>
         )}
         {article.category === ArticleCategory.Scene && article.isCampaignArticle && article.viewerCanEdit && (

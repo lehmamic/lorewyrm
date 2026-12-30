@@ -953,6 +953,26 @@ export const verbs: Record<string, Verb> = {
         await page.reload();
       },
   },
+  back: {
+    group: 'Go',
+    usage: 'back',
+    summary: 'goes one page back like the button of the browser',
+    parse:
+      () =>
+      async ({ page }) => {
+        await page.goBack();
+      },
+  },
+  forward: {
+    group: 'Go',
+    usage: 'forward',
+    summary: 'goes one page forward again, after "back"',
+    parse:
+      () =>
+      async ({ page }) => {
+        await page.goForward();
+      },
+  },
   mail: {
     group: 'Go',
     only: 'web',

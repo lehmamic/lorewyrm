@@ -25,6 +25,7 @@ A game master builds a plot from scenes, says what leads where, sees it as a gra
 - Page of a plot or a scene: the switch `Played`. Above the tree in `Plan` and `Articles`: `Hide played` and
   `Filter by status`. `Expand all` and `Collapse all` stand right above it.
 - Command bar on such a page: `Mark as played`, `Mark as not played`.
+- `Run from here` on such a page leads the session from there, see `run-from-a-scene.md`.
 - MCP: `set_article_played`, `set_scene_transitions`, `set_article_npc`, `list_scene_transitions`, `list_assigned_npcs`, and
   `isPlayed` of `list_articles` and `get_article`.
 
@@ -267,6 +268,7 @@ see h2 "Boarding in fog"
 gone region "What happens next?"
 gone region "NPCs"
 gone switch ="Played"
+gone button /^Run from here/
 gone switch "Hide played"
 gone treeitem "The open sea"
 graphql { myCampaigns { id name } }

@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { Dices, RotateCw } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { Alert, Button, ButtonVariant, Spinner, Tone, VisuallyHidden } from '@lorewyrm/design-system';
+import { Alert, ButtonVariant, Spinner, Tone, VisuallyHidden } from '@lorewyrm/design-system';
 import type { RollTable as Table } from '@lorewyrm/plugin-api';
 
 import { QueryBoundary } from '../relay/query-boundary';
@@ -10,6 +10,7 @@ import { AddToLootMenu, DirectAddToLoot } from './add-to-loot';
 import { CampaignLootTargets } from './campaign-loot-targets';
 import { ChooseRow } from './choose-row';
 import { handedItemsOf } from './handed-items';
+import { namedIn } from './load-table-entries';
 import type { LootTargets } from './loot-target';
 import { RollPermission } from './roll-permission';
 import { type RollActions, RollResult } from './roll-result';
@@ -76,7 +77,20 @@ function RollTableView({ tableId, table, entries, campaignId, targets, canRoll, 
   const [announced, setAnnounced] = useState({ number: 0, sentence: '' });
   const name = texts.tableName(tableId);
 
+  const rollAgainRef = useRef<HTMLButtonElement>(null);
+  const takesFocus = useRef(false);
+  const isRolled = rolled !== null;
+
+  // The first roll replaces the button that was pressed.
+  useEffect(() => {
+    if (isRolled && takesFocus.current) {
+      rollAgainRef.current?.focus();
+    }
+    takesFocus.current = false;
+  }, [isRolled]);
+
   const show = (next: RolledTable, key: string) => {
+    takesFocus.current = !isRolled;
     setRolled(next);
     const node = findNode(next, key)!;
     const at = texts.tableName(node.tableId);
@@ -114,7 +128,14 @@ function RollTableView({ tableId, table, entries, campaignId, targets, canRoll, 
       )}
       {canRoll && rolled && (
         <ResultBlock>
-          <RollResult node={rolled} name={name} entries={entries} texts={texts} actions={actions} />
+          <RollResult
+            node={rolled}
+            name={name}
+            entries={entries}
+            texts={texts}
+            actions={actions}
+            rollAgainRef={rollAgainRef}
+          />
           {campaignId && (
             <RollControls>
               <HandOver
@@ -163,7 +184,7 @@ export function RollTable({
   onHandedOver,
 }: RollTableProps) {
   const { t } = useLingui();
-  const { entries: loaded, hasFailed, retry } = useTableEntries([tableId], campaignId);
+  const { entries: loaded, hasFailed, retry } = useTableEntries([tableId, ...namedIn(shownTable)], campaignId);
 
   if (hasFailed) {
     return (
@@ -171,9 +192,9 @@ export function RollTable({
         tone={Tone.Danger}
         title={t`The table could not be loaded`}
         action={
-          <Button iconStart={<RotateCw aria-hidden />} onClick={retry}>
+          <RollControl iconStart={<RotateCw aria-hidden />} onClick={retry}>
             {t`Try again`}
-          </Button>
+          </RollControl>
         }
       />
     );

@@ -16,9 +16,9 @@ export function lootItemsOfHanded(items: readonly HandedItem[], carriers: number
 // Takes out the last equal item of each, as the server does.
 export function withoutLoot(loot: readonly LootItem[], removed: readonly LootItem[]): LootItem[] {
   return removed.reduce(
-    (rest, { entryId, text, carriers }) => {
+    (rest, { entryId, text, count, carriers }) => {
       const index = rest.findLastIndex(
-        (item) => item.entryId === entryId && item.text === text && item.carriers === carriers,
+        (item) => item.entryId === entryId && item.text === text && item.count === count && item.carriers === carriers,
       );
       return index < 0 ? rest : rest.toSpliced(index, 1);
     },

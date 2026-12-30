@@ -184,6 +184,7 @@ describe('a random table in the compendium', () => {
     const { user, container } = await rollChest();
 
     expect(await screen.findByRole('button', { name: 'Roll again: Old Chest' })).toHaveTextContent('Roll again');
+    expect(screen.getByRole('button', { name: 'Roll again: Old Chest' })).toHaveFocus();
     expect(screen.getByRole('button', { name: 'Roll again: Pockets' })).toBeInTheDocument();
     expect(screen.getAllByText('d1: 1')).toHaveLength(2);
     expect(rows().getByRole('row', { current: true })).toHaveTextContent('1 (drawn)');
@@ -193,8 +194,19 @@ describe('a random table in the compendium', () => {
     await user.click(screen.getByRole('button', { name: 'Choose a row of Pockets' }));
     await user.click(within(screen.getByRole('group', { name: 'Rows' })).getByRole('button'));
 
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Choose a row of Pockets' })).toHaveFocus());
     expect(screen.getByText('Chosen')).toBeInTheDocument();
     expect(announced()).toContain('Chose a row of Pockets: 2 × Silk Rope');
+  });
+
+  it('keeps the focus when the first row is chosen by hand', async () => {
+    const { user } = open({ path: entryPath });
+
+    await user.click(await screen.findByRole('button', { name: 'Choose a row of Old Chest' }));
+    await user.click(within(screen.getByRole('group', { name: 'Rows' })).getByRole('button'));
+
+    await waitFor(() => expect(screen.queryByRole('group', { name: 'Rows' })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Roll again: Old Chest' })).toHaveFocus());
   });
 
   it('shows only the name of a locked entry', async () => {
@@ -279,6 +291,28 @@ describe('a random table in the encounter builder', () => {
     await undo(user, `Harbour Guard received ${received}`);
     await waitFor(() => expect(savedLoot(encounters.calls).at(-1)).toEqual([]));
   });
+
+  it('gives the focus back when the dialog closes', async () => {
+    const { user } = open({ path: `${campaignPath}/encounters/encounter-1` });
+
+    await pickInDialog(user);
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Roll a table' })).toHaveFocus());
+  });
+
+  it('keeps what the compendium beside it has just added when a combatant changes', async () => {
+    const { user, calls, encounters } = open({
+      path: `${campaignPath}/encounters/encounter-1?tool=details&entry=${encodeURIComponent(`compendium:${chest.id}`)}`,
+    });
+    await user.click(await screen.findByRole('button', { name: 'Roll' }));
+
+    await addTo(user, 'Harbour Guard · Ambush at the docks');
+    await user.click(screen.getByRole('radio', { name: 'Ally' }));
+
+    await waitFor(() => expect(savedLoot(encounters.calls)).toEqual([fromChest(1)]));
+    expect(calls).toHaveLength(1);
+  });
 });
 
 describe('a random table while running a session', () => {
@@ -312,6 +346,18 @@ describe('a random table in the form of an NPC', () => {
     expect(added.getByText('2 × Silk Rope')).toBeInTheDocument();
     await undo(user, `This NPC received ${received}`);
     await waitFor(() => expect(screen.queryByRole('list', { name: 'Loot' })).not.toBeInTheDocument());
+  });
+
+  it('takes the undo away with the form', async () => {
+    const { user } = open({ path: `${campaignPath}/npcs/new` });
+
+    await pickInDialog(user);
+    await user.click(await screen.findByRole('button', { name: 'Add to loot' }));
+    await screen.findAllByText(`This NPC received ${received}`);
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Encounters' }));
+
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument());
   });
 });
 

@@ -43,6 +43,17 @@ const shown = ({ results }: RolledTable): unknown[] =>
   });
 
 describe('rollTable', () => {
+  it('rolls the number of nested tables once', () => {
+    const entries: TableEntries = new Map([
+      entry('hoard', oneRow({ table: 'coins', count: '1d6' })),
+      entry('coins', coins),
+    ]);
+
+    const rolled = rollTable('hoard', entries, dice(1, 4, 1, 2, 2, 1));
+
+    expect(rolled.results.map((result) => result.kind === 'table' && result.total)).toEqual([1, 2, 2, 1]);
+  });
+
   it('rolls money, counts and nested tables, each of them', () => {
     const entries: TableEntries = new Map([
       entry(

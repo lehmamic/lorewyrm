@@ -5,6 +5,8 @@ export type UndoHandOver = () => Promise<unknown>;
 export type LootTarget = {
   id: string;
   name: string;
+  // The id of the toast with the undo, for a target that goes away before it
+  onUndoShown?: (toastId: string) => void;
   add: (items: readonly HandedItem[]) => Promise<UndoHandOver>;
 };
 

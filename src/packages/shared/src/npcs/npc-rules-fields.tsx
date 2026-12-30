@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { graphql } from 'react-relay';
 
-import { Alert, Heading, HeadingSize, Spinner, Text, TextColor, Tone } from '@lorewyrm/design-system';
+import { Alert, dismissToast, Heading, HeadingSize, Spinner, Text, TextColor, Tone } from '@lorewyrm/design-system';
 
 import { useEntryNames } from '../compendium/use-entry-names';
 import { LootEditor } from '../loot/loot-editor';
@@ -78,8 +78,21 @@ function LoadedFields({ campaignId, draft, chosenEntryId, isCompanion, onChange 
     latestLoot.current = to(latestLoot.current);
     onChange({ loot: latestLoot.current });
   };
+  // Why: once the form is closed, an undo would only change a draft that is gone.
+  const undoToastId = useRef<string | null>(null);
+  useEffect(
+    () => () => {
+      if (undoToastId.current) {
+        dismissToast(undoToastId.current);
+      }
+    },
+    [],
+  );
   const rollTarget: LootTarget = {
     id: 'npc-draft',
+    onUndoShown: (toastId) => {
+      undoToastId.current = toastId;
+    },
     name: t`This NPC`,
     add: (items) => {
       const added = lootItemsOfHanded(items, null);

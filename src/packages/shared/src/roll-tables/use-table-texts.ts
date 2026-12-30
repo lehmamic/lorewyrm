@@ -61,7 +61,7 @@ export function useTableTexts(entries: TableEntries) {
           })
           .join(', '),
       summary: ({ results }: RolledTable) =>
-        handedItemsOf(results, entries, handOver)
+        handedItemsOf(results, entries, { ...handOver, localize: display })
           .map((item) => countedName(item.count, item.name))
           .join(', '),
     };

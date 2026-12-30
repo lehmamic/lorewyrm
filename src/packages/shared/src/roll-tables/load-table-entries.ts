@@ -1,9 +1,11 @@
+import type { RollTable } from '@lorewyrm/plugin-api';
+
 import { byEntryId } from '../compendium/by-entry-id';
 import type { TableEntries, TableEntry } from './table-entry';
 
 export const entryChunk = 200;
 
-function namedIn({ table }: TableEntry): string[] {
+export function namedIn(table: RollTable | null | undefined): string[] {
   return (table?.rows ?? []).flatMap(({ results }) =>
     results.flatMap((result) => ('entry' in result ? [result.entry] : 'table' in result ? [result.table] : [])),
   );
@@ -24,7 +26,7 @@ export async function loadTableEntries(
     );
     const found = (await Promise.all(chunks.map((chunk) => load(chunk)))).flat();
     loaded.push(...found);
-    wanted = [...new Set(found.flatMap(namedIn))].filter((id) => !seen.has(id));
+    wanted = [...new Set(found.flatMap(({ table }) => namedIn(table)))].filter((id) => !seen.has(id));
     wanted.forEach((id) => seen.add(id));
   }
 

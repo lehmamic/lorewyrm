@@ -22,6 +22,7 @@ import { CombatantItem } from './combatant-item';
 import { CombatantItems } from './combatant-item.styled';
 import { combatantInputOf, type CombatantRow, combatantRowsOf, newCombatantRow, withStableKeys } from './combatant-row';
 import { EncounterHint, EncounterSection } from './encounter-builder.styled';
+import { useEncounterQueue } from './encounter-queue';
 import { useChangeEncounterCombatantsMutation } from './use-change-encounter-combatants-mutation';
 
 const everyType: readonly string[] = [];
@@ -90,7 +91,10 @@ export function EncounterCombatants({ encounter: encounterRef, campaign, npcs }:
     const data = await fetchQuery<encounterCombatantsQuery>(environment, query, { id }).toPromise();
     return combatantRowsOf(data?.encounter?.combatants ?? []);
   }, [environment, id]);
-  const { value: rows, change } = useQueuedValue<readonly CombatantRow[]>(saved, save, load);
+  const { value: rows, change } = useQueuedValue<readonly CombatantRow[]>(saved, save, load, {
+    loadsBeforeChange: true,
+    queue: useEncounterQueue(),
+  });
 
   return <EncounterCombatantsFields campaign={campaign} npcs={npcs} rows={rows} change={change} />;
 }

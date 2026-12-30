@@ -1,9 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import {
-  Button,
   ButtonVariant,
   Dialog,
   DialogBody,
@@ -17,6 +16,7 @@ import {
 import { DialogDetails } from '../characters/dialog-details';
 import type { LootTargets } from './loot-target';
 import { RollTable } from './roll-table';
+import { RollControl } from './roll-table.styled';
 import { TableSearch } from './table-search';
 
 // One table, or a search among those of the rule system.
@@ -46,9 +46,13 @@ function DialogTable({ campaignId, source, targets, onHandedOver }: DialogTableP
   return (
     <>
       {'systemId' in source && (
-        <Button variant={ButtonVariant.Ghost} iconStart={<ArrowLeft aria-hidden />} onClick={() => setPicked(null)}>
+        <RollControl
+          variant={ButtonVariant.Ghost}
+          iconStart={<ArrowLeft aria-hidden />}
+          onClick={() => setPicked(null)}
+        >
           {t`Choose another table`}
-        </Button>
+        </RollControl>
       )}
       <DialogDetails>
         <RollTable
@@ -65,10 +69,23 @@ function DialogTable({ campaignId, source, targets, onHandedOver }: DialogTableP
 
 export function RollTableDialog({ isOpen, onOpenChange, ...content }: RollTableDialogProps) {
   const { t } = useLingui();
+  const opener = useRef<Element | null>(null);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent size={DialogSize.Large} closeLabel={t`Close`}>
+      <DialogContent
+        size={DialogSize.Large}
+        closeLabel={t`Close`}
+        onOpenAutoFocus={() => {
+          opener.current = document.activeElement;
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (opener.current instanceof HTMLElement) {
+            opener.current.focus({ preventScroll: true });
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{t`Roll a table`}</DialogTitle>
           <DialogDescription>{t`Only you see the result.`}</DialogDescription>

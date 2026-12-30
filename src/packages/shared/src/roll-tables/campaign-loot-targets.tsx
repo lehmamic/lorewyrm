@@ -5,6 +5,7 @@ import { graphql } from 'react-relay';
 import { CharacterStatus } from '../characters/character-status';
 import { useAddToInventory } from '../characters/use-add-to-inventory';
 import { useCharacterLabels } from '../characters/use-character-labels';
+import { useEncounterQueue } from '../encounters/encounter-queue';
 import { useLocale } from '../i18n/locale-provider';
 import { useMutationQueue } from '../relay/use-mutation-queue';
 import { useRevisitedQuery } from '../relay/use-revisited-query';
@@ -33,6 +34,7 @@ export function CampaignLootTargets({ campaignId, preferredEncounterIds = [], ch
   const combatantLoot = useChangeCombatantLootMutation();
   const npcLoot = useChangeNpcLootMutation();
   const addToInventory = useAddToInventory();
+  const encounterQueue = useEncounterQueue();
   const ownQueue = useMutationQueue();
   const { enqueue } = useCharacterQueue() ?? ownQueue;
   const { campaign } = useRevisitedQuery<campaignLootTargetsQuery>(
@@ -74,8 +76,8 @@ export function CampaignLootTargets({ campaignId, preferredEncounterIds = [], ch
     add: async (items) => {
       const loot = lootInputOf(lootItemsOfHanded(items, 1));
       const input = { id: encounterId, combatantId };
-      await combatantLoot.execute({ input: { ...input, add: loot }, locale });
-      return () => combatantLoot.execute({ input: { ...input, remove: loot }, locale });
+      await encounterQueue.enqueue(() => combatantLoot.execute({ input: { ...input, add: loot }, locale }));
+      return () => encounterQueue.enqueue(() => combatantLoot.execute({ input: { ...input, remove: loot }, locale }));
     },
   });
   const npcTarget = (articleId: string, name: string): LootTarget => ({

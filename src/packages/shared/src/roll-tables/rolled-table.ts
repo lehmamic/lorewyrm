@@ -72,8 +72,9 @@ function resultsOf(
   }
 
   const tableId = currentId(rolling, result.table);
+  const count = countOf(result.count, rolling);
   const nested: RolledTable[] = [];
-  for (let repeat = 0; repeat < countOf(result.count, rolling); repeat += 1) {
+  for (let repeat = 0; repeat < count; repeat += 1) {
     const childKey = `${key}-${repeat}`;
     if (ancestors.has(tableId) || rolling.rollsLeft <= 0) {
       // One node stands for all that are left, it has its own button.

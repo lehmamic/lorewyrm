@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Dices } from 'lucide-react';
+import type { Ref } from 'react';
 
 import { ButtonVariant, Text, TextColor } from '@lorewyrm/design-system';
 
@@ -62,9 +63,14 @@ function ResultLine({ result, entries, texts }: { result: Exclude<RolledResult, 
   }
 }
 
-type RollResultProps = Surroundings & { node: RolledTable; name: string; depth?: number };
+type RollResultProps = Surroundings & {
+  node: RolledTable;
+  name: string;
+  depth?: number;
+  rollAgainRef?: Ref<HTMLButtonElement>;
+};
 
-export function RollResult({ node, name, depth = 0, ...surroundings }: RollResultProps) {
+export function RollResult({ node, name, depth = 0, rollAgainRef, ...surroundings }: RollResultProps) {
   const { t } = useLingui();
   const { entries, texts, actions } = surroundings;
   const { key, total, rowIndex, results } = node;
@@ -90,6 +96,7 @@ export function RollResult({ node, name, depth = 0, ...surroundings }: RollResul
         {table && actions && (
           <RollControls>
             <RollControl
+              ref={rollAgainRef}
               variant={key === rootKey ? ButtonVariant.Primary : ButtonVariant.Ghost}
               iconStart={<Dices aria-hidden />}
               aria-label={isRolled ? t`Roll again: ${name}` : t`Roll ${name}`}

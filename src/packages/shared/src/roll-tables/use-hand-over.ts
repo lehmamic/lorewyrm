@@ -24,7 +24,8 @@ export function useHandOver(onHandedOver?: () => void) {
 
       try {
         const undo = await target.add(items);
-        showUndo({ title: t`${name} received ${what}`, onUndo: () => void undo().catch(showError) });
+        const toastId = showUndo({ title: t`${name} received ${what}`, onUndo: () => void undo().catch(showError) });
+        target.onUndoShown?.(toastId);
         onHandedOver?.();
       } catch (error) {
         showError(error);

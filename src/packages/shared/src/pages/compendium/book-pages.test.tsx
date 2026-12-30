@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
@@ -208,6 +208,147 @@ describe('BookReaderPage', () => {
     renderBooks(`${reader}/magic/nothing`);
 
     expect(await screen.findByText('This section is not available')).toBeInTheDocument();
+  });
+});
+
+describe('a link to a heading', () => {
+  const caves = [
+    '[the mist](section:magic/schools#mist)',
+    '[down here](section:deep/caves#%C3%BCber-die-h%C3%B6hle)',
+    '[the lift](section:deep/caves#30-feet-down)',
+    '[nothing](section:magic/schools#nowhere)',
+    '## Über die Höhle',
+    'Wet.',
+    '## 30 feet down',
+    'Dark.',
+  ].join('\n\n');
+  const scrolls = () => vi.spyOn(Element.prototype, 'scrollIntoView');
+  const jumpsOf = (spy: ReturnType<typeof scrolls>) =>
+    spy.mock.contexts.map((element, index) => [
+      (element as Element).textContent,
+      (spy.mock.calls[index]![0] as ScrollIntoViewOptions).behavior,
+    ]);
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('opens the section at the heading when it comes from another one', async () => {
+    const user = userEvent.setup();
+    const spy = scrolls();
+    const { router } = renderBooks(`${reader}/deep/caves`, true, caves);
+
+    await user.click(await screen.findByRole('link', { name: 'the mist' }));
+
+    expect(await screen.findByRole('heading', { name: 'Mist' })).toHaveFocus();
+    expect(jumpsOf(spy)).toEqual([['Mist', 'auto']]);
+    expect(router.state.location).toMatchObject({ pathname: `${reader}/magic/schools`, hash: '#mist' });
+  });
+
+  it('jumps within the section, and again on a second click on the same link', async () => {
+    const user = userEvent.setup();
+    const spy = scrolls();
+    renderBooks(`${reader}/deep/caves`, true, caves);
+
+    await user.click(await screen.findByRole('link', { name: 'down here' }));
+    expect(screen.getByRole('heading', { name: 'Über die Höhle' })).toHaveFocus();
+    await user.click(screen.getByRole('link', { name: 'down here' }));
+
+    expect(screen.getByRole('heading', { name: 'Über die Höhle' })).toHaveFocus();
+    expect(jumpsOf(spy)).toEqual([
+      ['Über die Höhle', 'smooth'],
+      ['Über die Höhle', 'smooth'],
+    ]);
+  });
+
+  it('opens at the heading from its address and stays put while the reader searches', async () => {
+    const user = userEvent.setup();
+    const spy = scrolls();
+    const { router } = renderBooks(`${reader}/magic/schools#mist`);
+    expect(await screen.findByRole('heading', { name: 'Mist' })).toHaveFocus();
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search in this book' }), 'glimmer');
+    await screen.findByRole('list', { name: 'Search results' });
+
+    expect(router.state.location).toMatchObject({ search: '?q=glimmer', hash: '#mist' });
+    expect(jumpsOf(spy)).toEqual([['Mist', 'auto']]);
+  });
+
+  it('finds a heading whose measure is shown converted', async () => {
+    window.localStorage.setItem('dm-tool-measurement-system', 'metric');
+    const user = userEvent.setup();
+    renderBooks(`${reader}/deep/caves`, true, caves);
+
+    await user.click(await screen.findByRole('link', { name: 'the lift' }));
+
+    expect(screen.getByRole('heading', { name: '9 meters down' })).toHaveFocus();
+  });
+
+  it('opens the section at its start when the heading does not exist', async () => {
+    const user = userEvent.setup();
+    const spy = scrolls();
+    renderBooks(`${reader}/deep/caves`, true, caves);
+
+    await user.click(await screen.findByRole('link', { name: 'nothing' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Schools' })).toHaveFocus();
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('leaves the place to the browser on the way back within the section', async () => {
+    const user = userEvent.setup();
+    const { router } = renderBooks(`${reader}/deep/caves`, true, caves);
+    await user.click(await screen.findByRole('link', { name: 'Previous: Schools' }));
+    await user.click(await screen.findByRole('link', { name: 'Next: Caves' }));
+    await user.click(await screen.findByRole('link', { name: 'the lift' }));
+    document.documentElement.scrollTop = 400;
+    const spy = scrolls();
+
+    await act(() => router.navigate(-1));
+
+    expect(router.state.location.hash).toBe('');
+    expect(document.documentElement.scrollTop).toBe(400);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('leaves the place to the browser on the way back from one heading to another', async () => {
+    const user = userEvent.setup();
+    const { router } = renderBooks(`${reader}/deep/caves`, true, caves);
+    await user.click(await screen.findByRole('link', { name: 'down here' }));
+    await user.click(screen.getByRole('link', { name: 'the lift' }));
+    const spy = scrolls();
+
+    await act(() => router.navigate(-1));
+
+    expect(decodeURIComponent(router.state.location.hash)).toBe('#über-die-höhle');
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it.each(['', '#30-feet-down'])('keeps the place at "%s" when the language changes', async (hash) => {
+    const user = userEvent.setup();
+    const german = bookQueries(true, 'campaign-1', 'Im Dunkeln.');
+    const english = bookQueries(true, 'campaign-1', caves);
+    const { router } = renderApp({
+      path: `${reader}/magic/schools`,
+      fetchGraphQL: createFixtureApi({
+        campaigns: [campaignFixture()],
+        onQuery: (name, variables) => (variables.locale === 'de' ? german : english)(name, variables),
+      }),
+    });
+    await screen.findByRole('heading', { level: 1, name: 'Schools' });
+    await act(() => router.navigate(`${reader}/deep/caves${hash}`));
+    await screen.findByText('Wet.');
+    document.documentElement.scrollTop = 400;
+    const spy = scrolls();
+
+    await user.click(screen.getByRole('button', { name: 'Profile and settings' }));
+    (await screen.findByRole('menuitem', { name: 'Language: English' })).focus();
+    await user.keyboard('{ArrowRight}');
+    await waitFor(() => expect(screen.getByRole('menuitemradio', { name: 'Deutsch' })).toHaveFocus());
+    await user.keyboard('{Enter}');
+    await screen.findByText('Im Dunkeln.');
+
+    expect(document.documentElement.scrollTop).toBe(400);
+    expect(spy).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { level: 1, name: 'Caves' })).not.toHaveFocus();
   });
 });
 

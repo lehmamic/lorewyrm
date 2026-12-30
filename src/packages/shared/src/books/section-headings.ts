@@ -22,10 +22,10 @@ export function readHeadings(text: HTMLElement): SectionHeading[] {
     }));
 }
 
-export function jumpToHeading(element: HTMLElement) {
+export function jumpToHeading(element: HTMLElement, { isInstant = false } = {}) {
   const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   element.tabIndex = -1;
   element.focus({ preventScroll: true });
-  element.scrollIntoView({ block: 'start', behavior: isReduced ? 'auto' : 'smooth' });
+  element.scrollIntoView({ block: 'start', behavior: isInstant || isReduced ? 'auto' : 'smooth' });
 }

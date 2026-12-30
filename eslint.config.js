@@ -145,6 +145,7 @@ export default defineConfig(
           'src/packages/cli/tsconfig.json',
           'src/packages/design-system/tsconfig.json',
           'src/packages/design-system/scripts/tsconfig.json',
+          'src/packages/markdown-headings/tsconfig.json',
           'src/packages/plugin-host-worker/tsconfig.json',
           'src/packages/plugin-preview/tsconfig.json',
           'src/packages/shared/tsconfig.json',
@@ -328,7 +329,7 @@ export default defineConfig(
     files: [
       'src/studio/src/main/**',
       'src/studio/src/preload/**',
-      'src/packages/{browser-sign-in,cli}/src/**',
+      'src/packages/{browser-sign-in,cli,markdown-headings}/src/**',
       '**/scripts/**',
       'tooling/**',
       '*.config.{js,ts}',

@@ -123,6 +123,11 @@ describe('package @lorewyrm/cli', () => {
       'ajv',
       'esbuild',
       'fflate',
+      'github-slugger',
+      'mdast-util-to-string',
+      'remark-gfm',
+      'remark-parse',
+      'unified',
       'yaml',
     ]);
     expect(packageJson).not.toHaveProperty('private');

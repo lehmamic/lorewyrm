@@ -10,6 +10,12 @@ export function isKeepingEscape(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest('[data-keeps-escape]') !== null;
 }
 
+// The panel focuses itself after it opens a place, so the element that has the focus there says so.
+export function holdToolFocus(element: HTMLElement): void {
+  element.setAttribute('data-takes-focus', '');
+  element.addEventListener('blur', () => element.removeAttribute('data-takes-focus'), { once: true });
+}
+
 export function focusShownTool(content: HTMLElement | null): void {
   const target = content?.querySelector<HTMLElement>(':scope > [data-side-tool]:not([hidden]) [data-takes-focus]');
 

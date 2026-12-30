@@ -1,0 +1,97 @@
+[
+  {
+    "name": "umlauts, sharp s and a capital umlaut",
+    "markdown": "## Über die Höhlen\n\n## Größe und Maß\n\n## ÄRGER IM ÖL",
+    "slugs": ["über-die-höhlen", "größe-und-maß", "ärger-im-öl"]
+  },
+  {
+    "name": "punctuation",
+    "markdown": "## What's next? (Part 2): the end.\n\n## A - B",
+    "slugs": ["whats-next-part-2-the-end", "a---b"]
+  },
+  {
+    "name": "underscores as emphasis and inside a word",
+    "markdown": "## _Quiet_ steps\n\n## The snake_case door",
+    "slugs": ["quiet-steps", "the-snake_case-door"]
+  },
+  {
+    "name": "a link, code, emphasis, an entity, an image and html",
+    "markdown": "## [Ember Dart](entry:dnd-2024:spell:ember-dart) and `fire` **now**\n\n## Salt &amp; ash\n\n## A ![toad](images/toad.png) pond\n\n## The <b>old</b> gate",
+    "slugs": ["ember-dart-and-fire-now", "salt--ash", "a--pond", "the-old-gate"]
+  },
+  {
+    "name": "several spaces",
+    "markdown": "## Far   away",
+    "slugs": ["far---away"]
+  },
+  {
+    "name": "duplicates",
+    "markdown": "## Mist\n\n### Mist\n\n## Mist",
+    "slugs": ["mist", "mist-1", "mist-2"]
+  },
+  {
+    "name": "a real heading that collides with a numbered duplicate",
+    "markdown": "## Fire\n\n## Fire 1\n\n## Fire\n\n## Fire",
+    "slugs": ["fire", "fire-1", "fire-2", "fire-3"]
+  },
+  {
+    "name": "setext headings",
+    "markdown": "The hall\n===\n\nThe *lower*\nvault\n---",
+    "slugs": ["the-hall", "the-lowervault"]
+  },
+  {
+    "name": "headings in a quote and in a list",
+    "markdown": "> ## Quoted\n\n- ## Listed\n\n## Plain",
+    "slugs": ["quoted", "listed", "plain"]
+  },
+  {
+    "name": "a hash in a fenced block",
+    "markdown": "```\n# not a heading\n```\n\n## Real",
+    "slugs": ["real"]
+  },
+  {
+    "name": "a table directly followed by a rule",
+    "markdown": "| Die | Result |\n| --- | --- |\n| 1 | Mist |\n---\n\n## After",
+    "slugs": ["after"]
+  },
+  {
+    "name": "an emoji",
+    "markdown": "## Rocket 🚀 ship",
+    "slugs": ["rocket--ship"]
+  },
+  {
+    "name": "a measure",
+    "markdown": "## 30 feet down",
+    "slugs": ["30-feet-down"]
+  },
+  {
+    "name": "no headings",
+    "markdown": "Only text.\n\n- and a list",
+    "slugs": []
+  },
+  {
+    "name": "a footnote in a heading",
+    "markdown": "## Mist[^1]\n\n[^1]: A note.",
+    "slugs": ["mist"]
+  },
+  {
+    "name": "closing hashes, escapes, brackets and strikethrough",
+    "markdown": "## Gate ##\n\n## \\# of [doors] ~~old~~",
+    "slugs": ["gate", "-of-doors-old"]
+  },
+  {
+    "name": "an autolink",
+    "markdown": "## See <https://example.com/map>",
+    "slugs": ["see-httpsexamplecommap"]
+  },
+  {
+    "name": "a table with alignment in a quote, followed by a rule",
+    "markdown": "> | Die |\n> | :-: |\n> | 1 |\n---",
+    "slugs": []
+  },
+  {
+    "name": "a setext heading with a pipe",
+    "markdown": "North | South\n---",
+    "slugs": ["north--south"]
+  }
+]

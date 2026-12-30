@@ -98,6 +98,7 @@ jobs:
           --workspace=@lorewyrm/browser-sign-in
           --workspace=@lorewyrm/cli
           --workspace=@lorewyrm/design-system
+          --workspace=@lorewyrm/markdown-headings
           --workspace=@lorewyrm/plugin-api
           --workspace=@lorewyrm/plugin-host-worker
           --workspace=@lorewyrm/plugin-preview

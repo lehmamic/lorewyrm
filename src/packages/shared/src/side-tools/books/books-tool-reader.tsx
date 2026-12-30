@@ -96,7 +96,7 @@ export function BooksToolReader({ campaignId, place, onOpen, onShowShelf }: Book
         actions={
           <Button asChild size={ControlSize.Small}>
             <Link
-              to={bookSectionPath(campaignId, bookId, position.chapterId, position.sectionId)}
+              to={bookSectionPath(campaignId, bookId, position)}
               aria-label={t`Open in the large reader`}
               onClick={(event) => isPlainClick(event) && onLeave?.()}
             >
@@ -151,7 +151,7 @@ export function BooksToolReader({ campaignId, place, onOpen, onShowShelf }: Book
           </BooksToolContent>
         </ToolPanelBody>
       )}
-      <ToolPanelBody key={placeKey} hidden={showsContents}>
+      <ToolPanelBody key={`${bookId}/${position.chapterId}/${position.sectionId}`} hidden={showsContents}>
         <ToolQueryBoundary>
           <BooksToolContent>
             <BookSectionView

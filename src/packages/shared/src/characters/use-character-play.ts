@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
+import type { Environment } from 'relay-runtime';
 
 import type { CharacterPlay } from '@lorewyrm/plugin-api';
 
@@ -21,6 +22,11 @@ const query = graphql`
     }
   }
 `;
+
+export async function fetchPlay(environment: Environment, characterId: string): Promise<CharacterPlay> {
+  const data = await fetchQuery<useCharacterPlayQuery>(environment, query, { characterId }).toPromise();
+  return parsePlay(data?.character?.play);
+}
 
 export const parsePlay = (saved: string | null | undefined) => (saved ? (JSON.parse(saved) as CharacterPlay) : {});
 
@@ -78,9 +84,8 @@ export function useCharacterPlay(
 
   const changeCurrent = useCallback(
     (patchOf: PatchOf) =>
-      void saveWhilePending(patchOf, async (number) => {
-        const data = await fetchQuery<useCharacterPlayQuery>(environment, query, { characterId: id }).toPromise();
-        const patch = patchOf(parsePlay(data?.character?.play));
+      saveWhilePending(patchOf, async (number) => {
+        const patch = patchOf(await fetchPlay(environment, id));
         setPending((current) =>
           current.map((candidate) => (candidate.number === number ? { number, patchOf: () => patch } : candidate)),
         );

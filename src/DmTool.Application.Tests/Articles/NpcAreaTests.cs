@@ -227,11 +227,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
         var plot = Seed("The heist", ArticleCategory.Plot);
         var scene = Seed("The ambush", ArticleCategory.Scene);
         _npc.ChangeParent(plot, [], WorldFactory.CreatedAt);
-        var fight = Encounter.Create(_campaign.Id, "Deck fight", [scene.Id], null, WorldFactory.CreatedAt);
-        fight.ChangeCombatants(
-            [new Combatant(CombatantId.New(), "Vex", CombatantSource.OfNpc(_npc.Id), CombatantSide.Enemy, 1, [])],
-            WorldFactory.CreatedAt);
-        await _encounters.AddAsync(fight, Token);
+        await FightAsync(scene);
         await _encounters.AddAsync(
             Encounter.Create(_campaign.Id, "Rats", [], null, WorldFactory.CreatedAt), Token);
 
@@ -265,7 +261,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
             [("Abel", "A chapter"), ("Bo", "The pier"), ("Captain Vex", "The saga"), ("Cleo", "The pier")],
             (await AssignedAsync(scene)).Select(npc => (npc.Name, npc.SourceName)));
         Assert.Equal(
-            [("Abel", "A chapter"), ("Bo", "A chapter"), ("Captain Vex", "The saga")],
+            [("Abel", "A chapter"), ("Bo", "A chapter"), ("Captain Vex", "The saga"), ("Cleo", "The pier")],
             (await AssignedAsync(chapter)).Select(npc => (npc.Name, npc.SourceName)));
         Assert.Equal("Captain", (await AssignedAsync(scene))[2].Role);
 
@@ -273,6 +269,127 @@ public sealed class NpcAreaTests : IAsyncLifetime
         bo.Update(ContentLanguage.English, "Bo", ArticleCategory.Organisation, null, null, null, WorldFactory.CreatedAt);
 
         Assert.Equal(["Abel", "Captain Vex"], (await AssignedAsync(scene)).Select(npc => npc.Name));
+    }
+
+    [Fact]
+    public async Task AnNpcOfASceneShowsInEveryPlotAboveButInNoOtherScene()
+    {
+        var saga = Seed("The saga", ArticleCategory.Plot);
+        var chapter = Below(saga, "A chapter", ArticleCategory.Plot);
+        var folder = Below(chapter, "Notes", ArticleCategory.General);
+        var pier = Below(folder, "The pier", ArticleCategory.Scene);
+        var ship = Below(pier, "The ship", ArticleCategory.Scene);
+        var market = Below(chapter, "The market", ArticleCategory.Scene);
+        var sequel = Below(saga, "The sequel", ArticleCategory.Plot);
+        var harbour = Below(sequel, "The harbour", ArticleCategory.Scene);
+
+        await AssignAsync(ship, _npc);
+
+        Assert.Equal([("Captain Vex", "The ship")], await SourcesAsync(chapter));
+        Assert.Equal([("Captain Vex", "The ship")], await SourcesAsync(saga));
+        foreach (var other in new[] { pier, market, sequel, harbour })
+        {
+            Assert.Empty(await AssignedAsync(other));
+        }
+
+        Assert.Empty(saga.AssignedNpcs.Value);
+        await AssignAsync(saga, _npc, isAssigned: false);
+        Assert.Equal([("Captain Vex", "The ship")], await SourcesAsync(saga));
+
+        await AssignAsync(ship, _npc, isAssigned: false);
+        Assert.Empty(await AssignedAsync(chapter));
+        Assert.Empty(await AssignedAsync(saga));
+    }
+
+    [Fact]
+    public async Task AnNpcFromBelowCanStillBeAssignedToThePlotForAllItsScenes()
+    {
+        var plot = Seed("The heist", ArticleCategory.Plot);
+        var pier = Below(plot, "The pier", ArticleCategory.Scene);
+        var market = Below(plot, "The market", ArticleCategory.Scene);
+        await AssignAsync(pier, _npc);
+
+        await AssignAsync(plot, _npc);
+
+        Assert.Equal([("Captain Vex", "The heist")], await SourcesAsync(plot));
+        Assert.Equal([("Captain Vex", "The heist")], await SourcesAsync(market));
+        Assert.Equal([("Captain Vex", "The pier")], await SourcesAsync(pier));
+
+        await AssignAsync(plot, _npc, isAssigned: false);
+
+        Assert.Equal([("Captain Vex", "The pier")], await SourcesAsync(plot));
+        Assert.Empty(await AssignedAsync(market));
+    }
+
+    [Fact]
+    public async Task AnNpcComesFromAPlotAboveBeforeTheFirstHolderBelowInTheOrderOfTheTree()
+    {
+        var saga = Seed("The saga", ArticleCategory.Plot);
+        var chapter = Below(saga, "A chapter", ArticleCategory.Plot);
+        var tenth = Below(chapter, "Scene 10", ArticleCategory.Scene);
+        var second = Below(chapter, "Scene 2", ArticleCategory.Scene);
+        var place = Below(chapter, "A place", ArticleCategory.Building);
+        var inPlace = Below(place, "Scene 1", ArticleCategory.Scene);
+        var last = Below(chapter, "Last", ArticleCategory.Scene);
+        var first = Below(chapter, "Zenith", ArticleCategory.Plot);
+        var inFirst = Below(first, "Scene 99", ArticleCategory.Scene);
+        first.MoveTo(0, WorldFactory.CreatedAt);
+        last.MoveTo(1, WorldFactory.CreatedAt);
+
+        Article[] weakestFirst = [inPlace, tenth, second, last, inFirst, first, saga, chapter];
+        foreach (var holder in weakestFirst)
+        {
+            await AssignAsync(holder, _npc);
+
+            Assert.Equal(holder.Text().Name, Assert.Single(await AssignedAsync(chapter)).SourceName);
+        }
+    }
+
+    [Fact]
+    public async Task OnlyAssignmentsCountForThePlotAbove()
+    {
+        var plot = Seed("The heist", ArticleCategory.Plot);
+        var scene = Below(plot, "The pier", ArticleCategory.Scene);
+        Write(scene, "They meet Captain Vex at the pier.");
+        await FightAsync(scene);
+
+        Assert.Empty(await AssignedAsync(plot));
+        Assert.Equal(["The pier"], (await AppearancesAsync()).Articles.Select(article => article.Name));
+    }
+
+    [Fact]
+    public async Task AnNpcAppearsInEveryPlotAboveItsSceneWithoutBeingAssignedThere()
+    {
+        var saga = Seed("The saga", ArticleCategory.Plot);
+        var chapter = Below(saga, "A chapter", ArticleCategory.Plot);
+        var folder = Below(chapter, "Notes", ArticleCategory.General);
+        var pier = Below(folder, "The pier", ArticleCategory.Scene);
+        Below(chapter, "The market", ArticleCategory.Scene);
+        await AssignAsync(pier, _npc);
+
+        var appearances = await AppearancesAsync();
+
+        Assert.Equal(["A chapter", "The pier", "The saga"], appearances.Articles.Select(article => article.Name));
+        Assert.Equal([pier.Id.Value], appearances.AssignedArticleIds);
+
+        await AssignAsync(pier, _npc, isAssigned: false);
+        Assert.Empty((await AppearancesAsync()).Articles);
+    }
+
+    [Fact]
+    public async Task PlayersSeeNoNpcsOfAPublishedPlotFromItsScenes()
+    {
+        var plot = Seed("The heist", ArticleCategory.Plot);
+        var scene = Below(plot, "The pier", ArticleCategory.Scene);
+        await AssignAsync(scene, _npc);
+        foreach (var article in new[] { plot, scene, _npc })
+        {
+            article.ChangeStatus(ArticleStatus.Published, WorldFactory.CreatedAt);
+        }
+
+        Assert.Single(await AssignedAsync(plot));
+        _context.SignedIn = _player;
+        Assert.Empty(await AssignedAsync(plot));
     }
 
     [Fact]
@@ -285,6 +402,7 @@ public sealed class NpcAreaTests : IAsyncLifetime
         await AssignAsync(saga, _npc);
 
         Assert.Equal("The saga", Assert.Single(await AssignedAsync(chapter)).SourceName);
+        Assert.Equal(["A chapter", "The saga"], (await AppearancesAsync()).Articles.Select(article => article.Name));
     }
 
     [Fact]
@@ -334,16 +452,32 @@ public sealed class NpcAreaTests : IAsyncLifetime
         var plot = Seed("The heist", ArticleCategory.Plot);
         var (bridge, cellar) = (Seed("The bridge", ArticleCategory.Scene), Seed("The cellar", ArticleCategory.Scene));
         await AssignAsync(plot, _npc);
-        var fight = Encounter.Create(_campaign.Id, "Deck fight", [bridge.Id, cellar.Id], null, WorldFactory.CreatedAt);
-        fight.ChangeCombatants(
-            [new Combatant(CombatantId.New(), "Vex", CombatantSource.OfNpc(_npc.Id), CombatantSide.Enemy, 1, [])],
-            WorldFactory.CreatedAt);
-        await _encounters.AddAsync(fight, Token);
+        await FightAsync(bridge, cellar);
 
         var appearances = await AppearancesAsync();
 
         Assert.Equal(["The bridge", "The cellar", "The heist"], appearances.Articles.Select(article => article.Name));
         Assert.Equal([plot.Id.Value], appearances.AssignedArticleIds);
+    }
+
+    private async Task<IEnumerable<(string Name, string Source)>> SourcesAsync(Article holder) =>
+        (await AssignedAsync(holder)).Select(npc => (npc.Name, npc.SourceName));
+
+    private Article Below(Article parent, string name, ArticleCategory category)
+    {
+        var article = Seed(name, category);
+        article.ChangeParent(parent, [], WorldFactory.CreatedAt);
+        return article;
+    }
+
+    private async Task FightAsync(params Article[] scenes)
+    {
+        var fight = Encounter.Create(
+            _campaign.Id, "Deck fight", [.. scenes.Select(scene => scene.Id)], null, WorldFactory.CreatedAt);
+        fight.ChangeCombatants(
+            [new Combatant(CombatantId.New(), "Vex", CombatantSource.OfNpc(_npc.Id), CombatantSide.Enemy, 1, [])],
+            WorldFactory.CreatedAt);
+        await _encounters.AddAsync(fight, Token);
     }
 
     private Article Person(string name) => Seed(name, ArticleCategory.Person);

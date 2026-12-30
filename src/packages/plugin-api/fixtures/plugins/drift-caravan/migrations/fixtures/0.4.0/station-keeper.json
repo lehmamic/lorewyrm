@@ -1,0 +1,162 @@
+{
+  "systemId": "drift-caravan",
+  "level": 2,
+  "values": {
+    "stamina": 3
+  },
+  "choices": {
+    "drift-caravan:role:drover#craft": {
+      "entries": ["drift-caravan:tool:chisel"]
+    },
+    "drift-caravan:role:drover#kit": {
+      "options": ["coins"]
+    },
+    "drift-caravan:home:dune#kit": {
+      "options": ["coins"]
+    }
+  },
+  "entries": [
+    {
+      "id": "drift-caravan:role:drover"
+    },
+    {
+      "id": "drift-caravan:home:dune"
+    },
+    {
+      "id": "drift-caravan:gear:rope",
+      "as": "purchased",
+      "quantity": 2
+    },
+    {
+      "id": "drift-caravan:gear:sling-pellets",
+      "as": "purchased",
+      "quantity": 40,
+      "bundle": 20
+    },
+    {
+      "id": "drift-caravan:gear:sling-pellets",
+      "as": "purchased",
+      "quantity": 10,
+      "bundle": 10
+    },
+    {
+      "id": "drift-caravan:tool:hand-drum",
+      "as": "purchased",
+      "quantity": 1
+    }
+  ],
+  "play": {
+    "holding": {
+      "called": 3,
+      "facilities": {
+        "water-trough-1": {
+          "entry": "drift-caravan:station-room:water-trough",
+          "size": {
+            "id": "small",
+            "name": {
+              "en": "Small",
+              "de": "Klein"
+            }
+          },
+          "build": {
+            "size": {
+              "id": "large",
+              "name": {
+                "en": "Large",
+                "de": "Gross"
+              }
+            },
+            "days": 7,
+            "done": 0
+          }
+        },
+        "spice-mill-1": {
+          "entry": "drift-caravan:station-room:spice-mill",
+          "size": {
+            "id": "small",
+            "name": {
+              "en": "Small",
+              "de": "Klein"
+            }
+          },
+          "order": {
+            "id": "market",
+            "name": {
+              "en": "Sell at the market",
+              "de": "Am Markt verkaufen"
+            },
+            "days": 14,
+            "done": 7,
+            "yields": [
+              {
+                "money": "2d6",
+                "currency": "coins"
+              }
+            ]
+          }
+        }
+      },
+      "turns": {
+        "1": {
+          "days": 7,
+          "built": [
+            {
+              "entry": "drift-caravan:station-room:spice-mill",
+              "size": {
+                "id": "small",
+                "name": {
+                  "en": "Small",
+                  "de": "Klein"
+                }
+              }
+            }
+          ],
+          "event": {
+            "table": "drift-caravan:chance-table:roadside-event",
+            "results": [
+              {
+                "text": {
+                  "en": "The day passes without trouble.",
+                  "de": "Der Tag vergeht ohne Ärger."
+                }
+              }
+            ]
+          }
+        },
+        "2": {
+          "days": 7,
+          "orders": [
+            {
+              "facility": "spice-mill-1",
+              "entry": "drift-caravan:station-room:spice-mill",
+              "name": {
+                "en": "Grind spices",
+                "de": "Gewürze mahlen"
+              },
+              "left": 0,
+              "cost": {
+                "amount": 1,
+                "currency": "coins"
+              },
+              "results": [
+                {
+                  "entry": "drift-caravan:goods:spice-pouch",
+                  "count": 3
+                },
+                {
+                  "money": {
+                    "amount": 4,
+                    "currency": "coins"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "partners": {
+        "Q2hhcmFjdGVyOjE=": true
+      }
+    }
+  }
+}

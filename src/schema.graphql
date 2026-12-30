@@ -601,7 +601,7 @@ type Article implements Node {
   id: ID!
   "The texts of the article in every language, for those who may edit it. Empty for everyone else."
   texts: [ArticleText!]! @cost(weight: "10")
-  "The NPCs of a plot or a scene, with those of the plots above it. Empty for players and for every other article."
+  "The NPCs of a plot or a scene, with those of the plots above it, for a plot also those of the plots and scenes below it. Empty for players and for every other article."
   assignedNpcs: [AssignedNpc!]! @cost(weight: "10")
   "The character of an NPC while it accompanies the group, when the viewer may open it."
   companion: Character @cost(weight: "10")
@@ -711,7 +711,7 @@ type AssignedNpc {
   name: String!
   role: String
   summary: String
-  "The article that holds the NPC: this one or a plot above it."
+  "The article that holds the NPC: this one, a plot above it, or a plot or scene below it."
   sourceId: ID!
   sourceName: String!
 }

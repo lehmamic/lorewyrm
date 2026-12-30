@@ -251,6 +251,7 @@ public sealed partial class CharacterMigrator(
             CharacterPlay.KeepDroppedNoteGroups(CharacterPlay.Read(play), migratedValues);
             CharacterPlay.KeepDroppedInventoryOrder(CharacterPlay.Read(play), migratedValues);
             CharacterPlay.KeepDroppedCrafting(CharacterPlay.Read(play), migratedValues);
+            CharacterPlay.KeepDroppedHolding(CharacterPlay.Read(play), migratedValues);
         }
 
         return (

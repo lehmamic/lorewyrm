@@ -1,6 +1,7 @@
 import { fixedOptions } from './character-entries.ts';
 import { craftingErrors } from './crafting.ts';
 import { changesOf } from './helpers.ts';
+import { holdingErrors } from './holding.ts';
 import { isIconPath } from './icon-path.ts';
 import { rollTableErrors } from './roll-table.ts';
 import type {
@@ -42,13 +43,14 @@ function duplicates(ids: readonly string[]): string[] {
   return [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
 }
 
-function declarationErrors({ ruleOptions = [], additionKinds = [], crafting }: PluginPack): string[] {
+function declarationErrors({ ruleOptions = [], additionKinds = [], crafting, holding }: PluginPack): string[] {
   const declaredTwice = (what: string, items: readonly { id: string }[]) =>
     duplicates(items.map((item) => item.id)).map((id) => `${what} '${id}' is declared twice`);
   return [
     ...declaredTwice('rule option', ruleOptions),
     ...declaredTwice('addition kind', additionKinds),
     ...(crafting ? craftingErrors(crafting) : []),
+    ...(holding ? holdingErrors(holding) : []),
   ];
 }
 

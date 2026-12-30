@@ -45,3 +45,21 @@ export function mergePatch(play: CharacterPlay, patch: PlayPatch): CharacterPlay
 export function inversePatch(play: CharacterPlay, patch: PlayPatch): PlayPatch {
   return inverse(play as JsonObject, patch as JsonObject);
 }
+
+// Why: a merge patch keeps every key it does not name, so replacing a value has to remove the former keys.
+export function patchTo(current: object, target: object): JsonObject {
+  const [from, to] = [current as JsonObject, target as JsonObject];
+  return Object.fromEntries(
+    [...new Set([...Object.keys(from), ...Object.keys(to)])].flatMap((key): [string, unknown][] => {
+      const [before, after] = [from[key], to[key]];
+      if (after === undefined) {
+        return before === undefined ? [] : [[key, null]];
+      }
+      if (isObject(before) && isObject(after)) {
+        const inner = patchTo(before, after);
+        return Object.keys(inner).length > 0 ? [[key, inner]] : [];
+      }
+      return JSON.stringify(before) === JSON.stringify(after) ? [] : [[key, after]];
+    }),
+  );
+}

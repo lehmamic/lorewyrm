@@ -8,6 +8,8 @@ import type {
   DifficultyResult,
   Entry,
   EntryFilter,
+  HoldingAnswer,
+  HoldingRequest,
   MigrateRequest,
   OptionDescriptionRequest,
   OptionDescriptions,
@@ -35,6 +37,8 @@ export type {
   DifficultyRequest,
   DifficultyResult,
   Entry,
+  HoldingAnswer,
+  HoldingRequest,
   MigrateRequest,
   OptionDescriptionRequest,
   OptionDescriptions,
@@ -105,6 +109,7 @@ export type PluginHost = {
     options?: PluginCallOptions,
   ) => Promise<OptionDescriptions>;
   crafting: (pluginId: string, request: CraftingRequest, options?: PluginCallOptions) => Promise<CraftingRecipes>;
+  holding: (pluginId: string, request: HoldingRequest, options?: PluginCallOptions) => Promise<HoldingAnswer>;
   migrate: (pluginId: string, request: MigrateRequest, options?: PluginCallOptions) => Promise<CharacterDraft>;
   dispose: () => void;
 };

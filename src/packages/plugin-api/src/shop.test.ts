@@ -93,7 +93,7 @@ describe('the test kit', () => {
         resolveRoll() { return { type: 'check', total: 1, dice: [], outcome: null }; },
         options() { return { shop: ${JSON.stringify(broken)} }; },
       });`,
-      '1.56',
+      '1.57',
     );
     const stocking: GoldenCase = {
       name: 'the stall',

@@ -15,9 +15,10 @@ import {
 } from '@lorewyrm/design-system';
 import type { Crafting, CraftingWork } from '@lorewyrm/plugin-api';
 
+import { priceOfWorth } from '../purse-patches';
 import { useSheetPlay } from '../sheet-play';
 import { CraftingDialogContent, RecipeResult } from './crafting.styled';
-import { changeTerms, type CraftingContent, priceOfWorth } from './crafting-patches';
+import { changeTerms, type CraftingContent } from './crafting-patches';
 import { TermsFields } from './terms-fields';
 import { useCraftingTexts } from './use-crafting-texts';
 

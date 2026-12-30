@@ -24,6 +24,7 @@ export function sheetLayout(sheet: Sheet, content: SheetContent, keptTab: string
 
 // Why: a tab id of a plugin cannot start with an underscore.
 export const startTabId = '_start';
+export const holdingTabId = '_holding';
 
 export type ArrangedTab = {
   id: string;
@@ -62,6 +63,13 @@ export function arrangeSections(
   }
   const startTab = { id: startTabId, label: null, sections: [...start, ...side] };
   return { header, start: [], main, side: [], panels: [startTab, ...panels], defaultPanel };
+}
+
+// Without tabs the sheet has no place for another one, so it stays as it is.
+export function withTab(arrangement: SheetArrangement, id: string, label: LocalizedText): SheetArrangement {
+  return arrangement.panels.length === 0
+    ? arrangement
+    : { ...arrangement, panels: [...arrangement.panels, { id, label, sections: [] }] };
 }
 
 export function openPanel({ panels, defaultPanel }: SheetArrangement, requested: string | null | undefined) {

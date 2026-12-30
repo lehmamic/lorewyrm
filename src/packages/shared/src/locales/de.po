@@ -40,6 +40,11 @@ msgstr "{0} (gelöscht)"
 msgid "{0} (planned)"
 msgstr "{0} (geplant)"
 
+#. placeholder {0}: texts.facility(one)
+#: src/packages/shared/src/character-sheet/holding/turn-history.tsx
+msgid "{0} is finished"
+msgstr "{0} ist fertig"
+
 #. placeholder {0}: dayOf(assignedAt)
 #. placeholder {1}: dayOf(endedAt)
 #: src/packages/shared/src/characters/character-history.tsx
@@ -51,6 +56,11 @@ msgstr "{0} bis {1}"
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "{0}: “{1}”"
 msgstr "{0}: «{1}»"
+
+#. placeholder {0}: measures.text(label)
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "{0}: {used} of {max}"
+msgstr "{0}: {used} von {max}"
 
 #: src/packages/shared/src/notifications/use-notification-text.ts
 msgid "{actor} proposed {date} for {title}"
@@ -95,6 +105,10 @@ msgstr "{chosen} gewählt, {min} bis {max} möglich"
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "{chosen} of {max} chosen"
 msgstr "{chosen} von {max} gewählt"
+
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "{copy} removed"
+msgstr "{copy} entfernt"
 
 #: src/packages/shared/src/character-sheet/crafting/use-crafting-texts.ts
 msgid "{count, plural, one {{done} of # day} other {{done} of # days}}"
@@ -202,6 +216,10 @@ msgstr "{diceLabel} einsetzen"
 msgid "{done} of {total} handed out"
 msgstr "{done} von {total} verteilt"
 
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "{due} turns are waiting."
+msgstr "{due} Züge warten."
+
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 msgid "{entryCount, plural, =0 {No entry disappears from the compendium.} one {# entry disappears from the compendium, because no other pack has it.} other {# entries disappear from the compendium, because no other pack has them.}}"
 msgstr "{entryCount, plural, =0 {Kein Eintrag verschwindet aus dem Kompendium.} one {# Eintrag verschwindet aus dem Kompendium, weil ihn kein anderes Paket hat.} other {# Einträge verschwinden aus dem Kompendium, weil sie kein anderes Paket hat.}}"
@@ -290,6 +308,10 @@ msgstr "{label}, aber nicht ausgerüstet"
 msgid "{label}: {copy}"
 msgstr "{label}: {copy}"
 
+#: src/packages/shared/src/character-sheet/holding/use-holding-texts.ts
+msgid "{label}: {used} of {max} taken"
+msgstr "{label}: {used} von {max} belegt"
+
 #: src/packages/shared/src/loot/loot-roll.tsx
 msgid "{label}: rolled"
 msgstr "{label}: gewürfelt"
@@ -369,6 +391,10 @@ msgstr "{name} (höchstens {amount})"
 #: src/packages/shared/src/character-sheet/condition-marks.tsx
 msgid "{name} {level}"
 msgstr "{name} {level}"
+
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+msgid "{name} added"
+msgstr "{name} hinzugefügt"
 
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 msgid "{name} bonus"
@@ -489,14 +515,34 @@ msgstr "Text auf {name} entfernt"
 msgid "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
 msgstr "{name} verwaltet danach die Mitglieder und kann die Welt löschen. Du wirkst weiter mit, kannst das aber nicht selbst rückgängig machen."
 
+#: src/packages/shared/src/characters/use-call-turns.ts
+msgid "{name} was not changed"
+msgstr "{name} wurde nicht geändert"
+
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "{name}, {copyNumber} of {alike}"
+msgstr "{name}, {copyNumber} von {alike}"
+
 #: src/packages/shared/src/character-sheet/crafting/crafting-group.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "{name}, {index} of {total}"
 msgstr "{name}, {index} von {total}"
 
+#: src/packages/shared/src/character-sheet/holding/use-holding-texts.ts
+msgid "{name}, {sizeName}"
+msgstr "{name}, {sizeName}"
+
 #: src/packages/shared/src/compendium/entry-completion-notice.tsx
 msgid "{name}, page {page}"
 msgstr "{name}, Seite {page}"
+
+#: src/packages/shared/src/character-sheet/holding/holding-commands.tsx
+msgid "{name}: add a facility"
+msgstr "{name}: Einrichtung hinzufügen"
+
+#: src/packages/shared/src/character-sheet/holding/holding-commands.tsx
+msgid "{name}: call a turn"
+msgstr "{name}: Zug ansetzen"
 
 #: src/packages/shared/src/workflows/steps/equipment-step.tsx
 msgid "{name}: equipped"
@@ -521,6 +567,10 @@ msgstr "{name}: Anzahl"
 #: src/packages/shared/src/print/print-character-spells.tsx
 msgid "{name}: spells"
 msgstr "{name}: Zauber"
+
+#: src/packages/shared/src/character-sheet/holding/holding-commands.tsx
+msgid "{name}: take the turn"
+msgstr "{name}: Zug ausführen"
 
 #: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "{name}: use {position}"
@@ -549,6 +599,10 @@ msgstr "{played} von {total} gespielt"
 #: src/packages/shared/src/articles/plot-scenes.tsx
 msgid "{playedCount} of {sceneCount} played"
 msgstr "{playedCount} von {sceneCount} gespielt"
+
+#: src/packages/shared/src/characters/campaign-holdings.tsx
+msgid "{plural}: call a turn for all"
+msgstr "{plural}: Zug für alle ansetzen"
 
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
 msgid "{quantity} pieces"
@@ -787,6 +841,11 @@ msgstr "Eine Session findet nicht mehr statt."
 msgid "A session without a date gets one."
 msgstr "Eine Session ohne Termin bekommt einen."
 
+#. placeholder {0}: texts.days(terms.turnDays)
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "A turn lasts {0}."
+msgstr "Ein Zug dauert {0}."
+
 #: src/packages/shared/src/pages/admin/admin-cleanup-plugins.tsx
 msgid "A version appears here when a rule plugin is uploaded to the server."
 msgstr "Eine Version erscheint hier, sobald ein Regel-Plugin auf den Server geladen wird."
@@ -877,6 +936,7 @@ msgid "Active characters that belong to a player or accompany the group are show
 msgstr "Hier stehen aktive Charaktere, die einem Spieler gehören oder die Gruppe begleiten."
 
 #: src/packages/shared/src/campaigns/party-editor.tsx
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
 #: src/packages/shared/src/character-sheet/widgets/add-experience.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-adding.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
@@ -924,6 +984,11 @@ msgstr "Tag eintragen"
 #: src/packages/shared/src/character-sheet/crafting/work-row.tsx
 msgid "Add a day to {copy}"
 msgstr "Tag eintragen für {copy}"
+
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "Add a facility"
+msgstr "Einrichtung hinzufügen"
 
 #: src/packages/shared/src/encounters/encounter-scenes-field.tsx
 msgid "Add a scene"
@@ -1217,6 +1282,14 @@ msgstr "Verbündet"
 msgid "Already played in this session"
 msgstr "In dieser Session schon gespielt"
 
+#: src/packages/shared/src/character-sheet/holding/use-holding-texts.ts
+msgid "Already there"
+msgstr "Schon vorhanden"
+
+#: src/packages/shared/src/character-sheet/holding/use-holding-texts.ts
+msgid "Already there as often as allowed"
+msgstr "Schon so oft vorhanden wie erlaubt"
+
 #: src/packages/shared/src/workflows/owned-list.tsx
 #: src/packages/shared/src/workflows/summary/step-summary.tsx
 msgid "Already yours"
@@ -1343,6 +1416,10 @@ msgstr "In Artikeln stehen Orte, Personen, Plots und alles andere, was du festh�
 #: src/packages/shared/src/story/story-toolbar.tsx
 msgid "As the players see it"
 msgstr "Wie die Spieler es sehen"
+
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "Asked {name} to connect"
+msgstr "{name} um Verbindung gebeten"
 
 #: src/packages/shared/src/characters/character-card.tsx
 msgid "Asked back as an NPC"
@@ -1641,6 +1718,19 @@ msgstr "Die Werte werden berechnet"
 msgid "Calendar"
 msgstr "Kalender"
 
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+#: src/packages/shared/src/characters/campaign-holdings.tsx
+msgid "Call a turn"
+msgstr "Zug ansetzen"
+
+#: src/packages/shared/src/characters/campaign-holdings.tsx
+msgid "Call a turn for {name}"
+msgstr "Zug für {name} ansetzen"
+
+#: src/packages/shared/src/characters/campaign-holdings.tsx
+msgid "Call a turn for all"
+msgstr "Zug für alle ansetzen"
+
 #: src/packages/shared/src/session-run/where-from.tsx
 msgid "Came from here"
 msgstr "Von hier gekommen"
@@ -1691,6 +1781,7 @@ msgstr "Kampagnen"
 #: src/packages/shared/src/character-secrets/secret-editor.tsx
 #: src/packages/shared/src/character-sheet/crafting/change-terms-dialog.tsx
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
+#: src/packages/shared/src/character-sheet/holding/holding-dialog.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/characters/change-choice-dialog.tsx
@@ -1879,6 +1970,10 @@ msgstr "Spieler von {name} geändert"
 msgid "Changed, base: {baseText}"
 msgstr "Geändert, Basis: {baseText}"
 
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "Changes are locked until the character is up to date again."
+msgstr "Änderungen sind gesperrt, bis der Charakter wieder auf dem neusten Stand ist."
+
 #: src/packages/shared/src/session-run/fight-line-up.tsx
 msgid "Changes here stay in this fight. The encounter keeps its choice."
 msgstr "Änderungen hier gelten nur für diesen Kampf. Die Begegnung behält ihre Auswahl."
@@ -1968,6 +2063,7 @@ msgid "Check your connection and reload the page."
 msgstr "Prüfe deine Verbindung und lade die Seite neu."
 
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
 #: src/packages/shared/src/characters/choice-dialog.tsx
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/workflows/offer-state.tsx
@@ -2002,6 +2098,10 @@ msgstr "Wähle {total}:"
 #: src/packages/shared/src/shell/campaign-switcher.tsx
 msgid "Choose a campaign"
 msgstr "Kampagne wählen"
+
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+msgid "Choose a facility"
+msgstr "Einrichtung wählen"
 
 #: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
 msgid "Choose a replacement"
@@ -2068,6 +2168,10 @@ msgstr "Gegenstand wählen"
 #: src/packages/shared/src/pages/npcs/npcs-workspace.tsx
 msgid "Choose an NPC in the list to read about them."
 msgstr "Wähle links einen NSC, um mehr zu lesen."
+
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "Choose an order"
+msgstr "Befehl wählen"
 
 #: src/packages/shared/src/npcs/npc-missing-statblock.tsx
 msgid "Choose another one when you edit the article."
@@ -2172,6 +2276,7 @@ msgstr "Klicke in einem Text auf einen verlinkten Namen, um ihn hier zu sehen."
 
 #: src/packages/shared/src/character-sheet/crafting/change-terms-dialog.tsx
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
+#: src/packages/shared/src/character-sheet/holding/holding-dialog.tsx
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/characters/character-images-dialog.tsx
@@ -2302,6 +2407,36 @@ msgstr "In einer Kampagne bestätigt"
 msgid "Conflict"
 msgstr "Konflikt"
 
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "Connect"
+msgstr "Verbinden"
+
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "Connect with {name}"
+msgstr "Mit {name} verbinden"
+
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "Connect with a character"
+msgstr "Mit einem Charakter verbinden"
+
+#: src/packages/shared/src/characters/campaign-holdings.tsx
+msgid "Connected with {connected}"
+msgstr "Verbunden mit {connected}"
+
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "Connected with {name}"
+msgstr "Verbunden mit {name}"
+
+#. placeholder {0}: texts.text(holding.plural)
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "Connected: {0}"
+msgstr "Verbunden: {0}"
+
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+#: src/packages/shared/src/character-sheet/holding/facility-row.tsx
+msgid "Construction"
+msgstr "Bau"
+
 #: src/packages/shared/src/articles/article-editor.tsx
 #: src/packages/shared/src/articles/use-article-edit-command.tsx
 msgid "Content"
@@ -2390,6 +2525,11 @@ msgstr "Kopiere den Link der Einladung und verschicke ihn."
 #: src/packages/shared/src/characters/character-menu.tsx
 msgid "Copy to another campaign…"
 msgstr "In andere Kampagne kopieren …"
+
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "Cost"
+msgstr "Kosten"
 
 #: src/packages/shared/src/workflows/runner-footer.tsx
 msgid "Could not save."
@@ -2783,6 +2923,14 @@ msgstr "Eingaben verwerfen?"
 msgid "Discarded the changes"
 msgstr "Änderungen verworfen"
 
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "Disconnect"
+msgstr "Trennen"
+
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "Disconnect from {name}"
+msgstr "Von {name} trennen"
+
 #: src/packages/shared/src/app/app-root.tsx
 msgid "Dismiss"
 msgstr "Schliessen"
@@ -2969,6 +3117,28 @@ msgstr "Beendet deine Sitzung auf diesem Gerät."
 msgid "Enemy"
 msgstr "Gegner"
 
+#: src/packages/shared/src/character-sheet/holding/enlarge-dialog.tsx
+#: src/packages/shared/src/character-sheet/holding/facility-row.tsx
+msgid "Enlarge"
+msgstr "Vergrössern"
+
+#: src/packages/shared/src/character-sheet/holding/facility-row.tsx
+msgid "Enlarge {copy}"
+msgstr "{copy} vergrössern"
+
+#: src/packages/shared/src/character-sheet/holding/enlarge-dialog.tsx
+msgid "Enlarge {name}"
+msgstr "{name} vergrössern"
+
+#: src/packages/shared/src/character-sheet/holding/enlarge-dialog.tsx
+msgid "Enlarging {name}"
+msgstr "{name} wird vergrössert"
+
+#. placeholder {0}: texts.text(build.size.name)
+#: src/packages/shared/src/character-sheet/holding/facility-row.tsx
+msgid "Enlarging to {0}"
+msgstr "Ausbau auf {0}"
+
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 msgid "Enough for the next level."
@@ -3066,6 +3236,14 @@ msgstr "Ausrüsten und Gegenstände aus dem Kompendium sind gesperrt, bis die fe
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "Equipping, {stateTitle} and items from the compendium are locked until the missing option is available again."
 msgstr "Ausrüsten, {stateTitle} und Gegenstände aus dem Kompendium sind gesperrt, bis die fehlende Option wieder verfügbar ist."
+
+#: src/packages/shared/src/character-sheet/holding/turn-history.tsx
+msgid "Event"
+msgstr "Ereignis"
+
+#: src/packages/shared/src/character-sheet/holding/event-roll.tsx
+msgid "Event of turn {number} rolled"
+msgstr "Ereignis für Zug {number} gewürfelt"
 
 #: src/packages/shared/src/campaigns/use-rhythm-summary.ts
 msgid "every {day} at {time}"
@@ -3167,6 +3345,19 @@ msgstr "Expertise"
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 msgid "Extensions"
 msgstr "Erweiterungen"
+
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "Facilities"
+msgstr "Einrichtungen"
+
+#: src/packages/shared/src/characters/campaign-holdings.tsx
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "Facilities of {name}"
+msgstr "Einrichtungen von {name}"
+
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+msgid "Facility"
+msgstr "Einrichtung"
 
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Faction"
@@ -3346,10 +3537,13 @@ msgstr "von {names}"
 msgid "From {origin}"
 msgstr "Von {origin}"
 
-#: src/packages/shared/src/npcs/article-npcs.tsx
 #: src/packages/shared/src/session-run/scene-npc-block.tsx
 msgid "From {plotName}"
 msgstr "Aus {plotName}"
+
+#: src/packages/shared/src/npcs/article-npcs.tsx
+msgid "From {sourceName}"
+msgstr "Aus {sourceName}"
 
 #: src/packages/shared/src/workflows/choices/choice-field.tsx
 #: src/packages/shared/src/workflows/choices/score-bonuses.tsx
@@ -3447,6 +3641,11 @@ msgstr "{name} zurückgeben"
 msgid "Give back {step} of {name}"
 msgstr "{step} von {name} zurückgeben"
 
+#. placeholder {0}: texts.days(terms.turnDays)
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "Give every facility an order. A turn lasts {0}."
+msgstr "Gib jeder Einrichtung einen Befehl. Ein Zug dauert {0}."
+
 #: src/packages/shared/src/character-sheet/widgets/resource-uses.tsx
 msgid "Give one back"
 msgstr "Eine zurückgeben"
@@ -3475,6 +3674,11 @@ msgstr "SL"
 #: src/packages/shared/src/pages/print/print-compendium-page.tsx
 msgid "Go back and try another search or fewer filters."
 msgstr "Geh zurück und versuche eine andere Suche oder weniger Filter."
+
+#. placeholder {0}: texts.text(running.name)
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "Go on: {0}"
+msgstr "Weiter: {0}"
 
 #: src/packages/shared/src/command-bar/use-command-bar-labels.ts
 msgid "Go to"
@@ -3633,6 +3837,10 @@ msgstr "halb geübt"
 #: src/packages/shared/src/session-run/loot-line.tsx
 msgid "Handed out: {amount}"
 msgstr "Verteilt: {amount}"
+
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "has not answered yet"
+msgstr "hat noch nicht geantwortet"
 
 #: src/packages/shared/src/pages/admin/admin-book.tsx
 msgid "Has this book"
@@ -3807,6 +4015,8 @@ msgid "In use"
 msgstr "In Verwendung"
 
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
 msgid "In your purse"
 msgstr "In deinem Beutel"
 
@@ -4125,6 +4335,10 @@ msgstr "Hell"
 msgid "Limited use"
 msgstr "Begrenzt nutzbar"
 
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "Limits"
+msgstr "Grenzen"
+
 #: src/packages/shared/src/routing/use-copy-page-link.ts
 msgid "Link copied"
 msgstr "Link kopiert"
@@ -4252,6 +4466,11 @@ msgstr "Gesperrt"
 #: src/packages/shared/src/characters/flow-buttons.tsx
 msgid "Locked until what is missing is open again, replaced or removed"
 msgstr "Gesperrt, bis das Fehlende wieder frei, ersetzt oder entfernt ist"
+
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "Locked: {reason}"
+msgstr "Gesperrt: {reason}"
 
 #: src/packages/shared/src/session-logs/session-logs.tsx
 msgid "Log entries"
@@ -4433,7 +4652,7 @@ msgstr "Meldung"
 msgid "Message of the agent"
 msgstr "Meldung des Agenten"
 
-#: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
+#: src/packages/shared/src/character-sheet/requirement-lines.tsx
 msgid "Met:"
 msgstr "Erfüllt:"
 
@@ -4466,9 +4685,13 @@ msgstr "Plugin fehlt: {ruleSystemName}"
 msgid "Missing translations fall back to English."
 msgstr "Fehlt eine Übersetzung, erscheint der englische Text."
 
-#: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
+#: src/packages/shared/src/character-sheet/requirement-lines.tsx
 msgid "Missing:"
 msgstr "Fehlt:"
+
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "Missing: {reason}"
+msgstr "Fehlt: {reason}"
 
 #: src/packages/shared/src/encounters/use-encounter-rating-labels.ts
 msgid "Moderate"
@@ -4973,6 +5196,14 @@ msgstr "Noch kein Eintrag."
 msgid "No extensions"
 msgstr "Keine Erweiterungen"
 
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "No facility can take an order yet."
+msgstr "Noch keine Einrichtung kann einen Befehl annehmen."
+
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+msgid "No facility found"
+msgstr "Keine Einrichtung gefunden"
+
 #: src/packages/shared/src/encounters/encounter-party.tsx
 #: src/packages/shared/src/session-run/add-combatants-dialog.tsx
 #: src/packages/shared/src/session-run/fight-line-up.tsx
@@ -5001,6 +5232,10 @@ msgstr "Kein Gegenstand passt zur Suche."
 #: src/packages/shared/src/session-logs/session-logs.tsx
 msgid "No log entry here yet."
 msgstr "Noch kein Log-Eintrag."
+
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "No longer connected with {name}"
+msgstr "Nicht mehr mit {name} verbunden"
 
 #: src/packages/shared/src/compendium/compendium-entry-view.tsx
 msgid "No longer in the compendium"
@@ -5061,6 +5296,19 @@ msgstr "Noch keine NSCs."
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "No open invitations"
 msgstr "Keine offenen Einladungen"
+
+#: src/packages/shared/src/character-sheet/holding/facility-row.tsx
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "No order"
+msgstr "Kein Befehl"
+
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "No order found"
+msgstr "Kein Befehl gefunden"
+
+#: src/packages/shared/src/character-sheet/holding/turn-history.tsx
+msgid "No order was given."
+msgstr "Es wurde kein Befehl gegeben."
 
 #: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
 msgid "No other entry of this type was found."
@@ -5178,6 +5426,15 @@ msgstr "Noch keine Statblöcke."
 #: src/packages/shared/src/pages/admin/admin-books.tsx
 msgid "No text"
 msgstr "Kein Text"
+
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+#: src/packages/shared/src/characters/campaign-holdings.tsx
+msgid "No turn is due"
+msgstr "Kein Zug ist fällig"
+
+#: src/packages/shared/src/character-sheet/holding/turn-history.tsx
+msgid "No turn was taken yet."
+msgstr "Noch kein Zug wurde ausgeführt."
 
 #: src/packages/shared/src/pages/admin/admin-cleanup-images.tsx
 msgid "No unused image"
@@ -5399,6 +5656,10 @@ msgstr "Notizen unterwegs"
 #: src/packages/shared/src/roll-tables/roll-table.tsx
 msgid "nothing"
 msgstr "nichts"
+
+#: src/packages/shared/src/character-sheet/holding/turn-history.tsx
+msgid "Nothing"
+msgstr "Nichts"
 
 #: src/packages/shared/src/characters/character-additions.tsx
 msgid "Nothing added yet."
@@ -5665,6 +5926,10 @@ msgstr "Nur Spielleitung"
 #: src/packages/shared/src/articles/article-played-control.tsx
 msgid "Only game masters see this. It changes nothing for the players."
 msgstr "Das sieht nur die Spielleitung. Für Spieler ändert sich nichts."
+
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "Only in the size {names}"
+msgstr "Nur in der Grösse {names}"
 
 #: src/packages/shared/src/worlds/world-form.tsx
 msgid "Only settings of the chosen rule system are listed."
@@ -6029,6 +6294,7 @@ msgid "Page not found"
 msgstr "Seite nicht gefunden"
 
 #: src/packages/shared/src/character-sheet/crafting/work-row.tsx
+#: src/packages/shared/src/character-sheet/holding/turn-history.tsx
 msgid "Paid {paid}"
 msgstr "Bezahlt: {paid}"
 
@@ -6497,6 +6763,10 @@ msgstr "Leser"
 msgid "Ready"
 msgstr "Bereit"
 
+#: src/packages/shared/src/character-sheet/holding/use-holding-texts.ts
+msgid "Ready at once"
+msgstr "Sofort bereit"
+
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 #: src/packages/shared/src/pages/admin/admin-migrations.tsx
 msgid "Reason"
@@ -6561,6 +6831,7 @@ msgstr "{0} von hier entfernen"
 msgid "Remove {alias}"
 msgstr "{alias} entfernen"
 
+#: src/packages/shared/src/character-sheet/holding/facility-row.tsx
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "Remove {copy}"
 msgstr "{copy} entfernen"
@@ -6775,6 +7046,18 @@ msgstr "Wieder öffnen"
 msgid "Reopen the last poll"
 msgstr "Letzte Umfrage wieder öffnen"
 
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+msgid "Replace"
+msgstr "Ersetzen"
+
+#: src/packages/shared/src/character-sheet/holding/facility-row.tsx
+msgid "Replace {copy}"
+msgstr "{copy} ersetzen"
+
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+msgid "Replace {formerName}"
+msgstr "{formerName} ersetzen"
+
 #: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
 msgid "Replace {name}"
 msgstr "{name} ersetzen"
@@ -6819,7 +7102,7 @@ msgstr "Werte ersetzt"
 msgid "Replacement chosen in the clean up"
 msgstr "Ersatz beim Aufräumen gewählt"
 
-#: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
+#: src/packages/shared/src/character-sheet/requirement-lines.tsx
 msgid "Requirements"
 msgstr "Voraussetzungen"
 
@@ -7007,6 +7290,10 @@ msgstr "Neu würfeln: {label}"
 msgid "Roll again: {name}"
 msgstr "Neu würfeln: {name}"
 
+#: src/packages/shared/src/character-sheet/holding/event-roll.tsx
+msgid "Roll an event"
+msgstr "Ereignis würfeln"
+
 #: src/packages/shared/src/character-sheet/rest-dialog.tsx
 msgid "Roll and rest"
 msgstr "Würfeln und rasten"
@@ -7026,6 +7313,10 @@ msgstr "Initiative würfeln"
 #: src/packages/shared/src/roll-tables/linked-roll-tables.tsx
 msgid "Roll on {name}"
 msgstr "Würfeln auf {name}"
+
+#: src/packages/shared/src/character-sheet/holding/event-roll.tsx
+msgid "Roll the event again"
+msgstr "Ereignis neu würfeln"
 
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Roll under"
@@ -7364,6 +7655,10 @@ msgstr "Begegnungen suchen"
 msgid "Search entries"
 msgstr "Einträge durchsuchen"
 
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+msgid "Search facilities"
+msgstr "Einrichtungen suchen"
+
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "Search in {label}"
 msgstr "In {label} suchen"
@@ -7395,6 +7690,10 @@ msgstr "NSCs suchen"
 #: src/packages/shared/src/command-bar/command-bar.tsx
 msgid "Search or type a command…"
 msgstr "Suchen oder Befehl eingeben…"
+
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "Search orders"
+msgstr "Befehle suchen"
 
 #: src/packages/shared/src/encounters/add-combatant.tsx
 msgid "Search own stat blocks and NPCs"
@@ -7648,6 +7947,10 @@ msgstr "{hiddenLabel} anzeigen"
 msgid "Show all {count}"
 msgstr "Alle {count} anzeigen"
 
+#: src/packages/shared/src/character-sheet/holding/turn-history.tsx
+msgid "Show all {count} turns"
+msgstr "Alle {count} Züge zeigen"
+
 #: src/packages/shared/src/compendium/entry-relations.tsx
 msgid "Show all {count}: {label}"
 msgstr "Alle {count} anzeigen: {label}"
@@ -7744,6 +8047,10 @@ msgstr "Anmeldung"
 msgid "Since {0}"
 msgstr "Seit {0}"
 
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+msgid "Size"
+msgstr "Grösse"
+
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Skill"
 msgstr "Fertigkeit"
@@ -7766,6 +8073,7 @@ msgid "Slot {0}"
 msgstr "Termin {0}"
 
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "Some entries could not be loaded"
 msgstr "Einige Einträge konnten nicht geladen werden"
@@ -7787,6 +8095,7 @@ msgid "Someone"
 msgstr "Jemand"
 
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
 msgid "Something is missing."
 msgstr "Etwas fehlt."
 
@@ -7980,6 +8289,10 @@ msgstr "Noch zu verteilen: {open}"
 msgid "Stop sharing"
 msgstr "Freigabe zurücknehmen"
 
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "Stop the running order"
+msgstr "Laufenden Befehl abbrechen"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Story"
 msgstr "Geschichte"
@@ -8078,10 +8391,23 @@ msgstr "Aus der Kampagne nehmen"
 msgid "Take over everything, then change it freely."
 msgstr "Übernimm alles und ändere es dann frei."
 
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "Take the turn"
+msgstr "Zug ausführen"
+
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "Take turn {number}"
+msgstr "Zug {number} ausführen"
+
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "Taken back"
 msgstr "Zurückgenommen"
+
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "Taken turns"
+msgstr "Ausgeführte Züge"
 
 #: src/packages/shared/src/appearance/use-color-options.ts
 msgid "Teal"
@@ -8203,6 +8529,10 @@ msgstr "Das Kompendium ist leer"
 msgid "The conditions could not be loaded"
 msgstr "Die Zustände konnten nicht geladen werden"
 
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+msgid "The cost is paid from your money."
+msgstr "Die Kosten werden von deinem Geld bezahlt."
+
 #: src/packages/shared/src/character-sheet/crafting/crafting-group.tsx
 msgid "The cost was returned."
 msgstr "Die Kosten sind zurück."
@@ -8234,6 +8564,10 @@ msgstr "Die freien Regeln aller Regelsysteme. Inhalte aus Büchern findest du in
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "the game master"
 msgstr "die Spielleitung"
+
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "The game master calls the next turn."
+msgstr "Die Spielleitung setzt den nächsten Zug an."
 
 #: src/packages/shared/src/characters/npc-return-alert.tsx
 msgid "The game master wants to play {name} as an NPC again"
@@ -8288,6 +8622,14 @@ msgstr "Das übrige Geld ist nicht bekannt"
 #: src/packages/shared/src/loot/loot-search.tsx
 msgid "The names of the items are not loaded, so this stays a text. Pick an item from the list to link it."
 msgstr "Die Namen der Gegenstände sind nicht geladen, deshalb bleibt das ein Text. Wähle einen Gegenstand aus der Liste, um ihn zu verknüpfen."
+
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+msgid "The new facility takes its place. The cost is paid from your money."
+msgstr "Die neue Einrichtung nimmt ihren Platz ein. Die Kosten werden von deinem Geld bezahlt."
+
+#: src/packages/shared/src/character-sheet/holding/enlarge-dialog.tsx
+msgid "The new size is {sizeName}. The facility can be used while it is enlarged."
+msgstr "Die neue Grösse ist {sizeName}. Die Einrichtung bleibt während des Ausbaus nutzbar."
 
 #: src/packages/shared/src/books/campaign-books-section.tsx
 msgid "The newest book applies first again"
@@ -8361,6 +8703,7 @@ msgid "The rule plugin {name} {version} could not finish the check. This is not 
 msgstr "Das Regel-Plugin {name} {version} konnte die Prüfung nicht abschliessen. Es liegt nicht an deinen Eingaben."
 
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
 msgid "The rule system could not answer"
 msgstr "Das Regelsystem konnte nicht antworten"
 
@@ -8422,6 +8765,14 @@ msgstr "Das Regelsystem dieser Kampagne bewertet keine Begegnungen."
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "The rule system of this campaign has no stat blocks yet"
 msgstr "Das Regelsystem dieser Kampagne hat noch keine Statblöcke"
+
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "The rules of this facility are not available."
+msgstr "Die Regeln dieser Einrichtung sind nicht verfügbar."
+
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "The rules offer this character nothing here at the moment"
+msgstr "Die Regeln bieten diesem Charakter hier im Moment nichts an"
 
 #: src/packages/shared/src/pages/admin/admin-migration.tsx
 msgid "The run writes the new id wherever a reference still names the old one."
@@ -8535,6 +8886,10 @@ msgstr "Für diesen Lauf gibt es kein Backup, er lässt sich nicht zurücknehmen
 #: src/packages/shared/src/side-tools/compendium/compendium-tool-search.tsx
 msgid "There is no content for this rule system yet."
 msgstr "Für dieses Regelsystem gibt es noch keine Inhalte."
+
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "There is no facility yet."
+msgstr "Es gibt noch keine Einrichtung."
 
 #: src/packages/shared/src/characters/transfer-character-dialog.tsx
 msgid "There is no other campaign with this rule system."
@@ -8970,6 +9325,8 @@ msgstr "Übergang entfernt"
 
 #: src/packages/shared/src/character-sheet/condition-overview.tsx
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 #: src/packages/shared/src/pages/offline/offline-page.tsx
 #: src/packages/shared/src/pages/print/print-story-page.tsx
@@ -9015,6 +9372,32 @@ msgstr "Versuche ein anderes Wort. Ohne Kampagne werden nur die freien Regeln du
 msgid "Tuesday"
 msgstr "Dienstag"
 
+#: src/packages/shared/src/character-sheet/holding/turn-history.tsx
+msgid "Turn {number}"
+msgstr "Zug {number}"
+
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+#: src/packages/shared/src/characters/campaign-holdings.tsx
+msgid "Turn {number} is due"
+msgstr "Zug {number} ist fällig"
+
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "Turn {number} taken"
+msgstr "Zug {number} ausgeführt"
+
+#: src/packages/shared/src/character-sheet/holding/use-call-turn.ts
+#: src/packages/shared/src/characters/use-call-turns.ts
+msgid "Turn called"
+msgstr "Zug angesetzt"
+
+#: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
+msgid "Turns"
+msgstr "Züge"
+
+#: src/packages/shared/src/characters/campaign-holdings.tsx
+msgid "Turns of {name}"
+msgstr "Züge von {name}"
+
 #: src/packages/shared/src/compendium/compendium-entry-table.tsx
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
 #: src/packages/shared/src/pages/admin/admin-extensions.tsx
@@ -9042,6 +9425,20 @@ msgstr "Gib einen Namen ein, oder > für Befehle."
 msgid "Type at least {minQueryLength} letters to search."
 msgstr "Gib mindestens {minQueryLength} Buchstaben ein."
 
+#: src/packages/shared/src/character-sheet/holding/facility-row.tsx
+msgid "Under construction"
+msgstr "Im Bau"
+
+#. placeholder {0}: texts.progress(build.done, build.days)
+#: src/packages/shared/src/character-sheet/holding/facility-lines.tsx
+msgid "Under construction, {0}"
+msgstr "Im Bau, {0}"
+
+#. placeholder {0}: texts.progress(done + terms.turnDays, days)
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "Under construction, then {0}"
+msgstr "Im Bau, danach {0}"
+
 #: src/packages/shared/src/feedback/use-undo-toast.ts
 msgid "Undo"
 msgstr "Rückgängig"
@@ -9063,6 +9460,7 @@ msgstr "Einheiten: {label}"
 msgid "Unknown"
 msgstr "Unbekannt"
 
+#: src/packages/shared/src/character-sheet/holding/use-holding-texts.ts
 #: src/packages/shared/src/roll-tables/table-entry-name.tsx
 #: src/packages/shared/src/roll-tables/use-table-texts.ts
 msgid "Unknown entry ({id})"
@@ -9222,6 +9620,7 @@ msgstr "Versionen der Regelsysteme"
 msgid "Vertical position"
 msgstr "Vertikale Position"
 
+#: src/packages/shared/src/pages/characters/campaign-characters-page.tsx
 #: src/packages/shared/src/sessions/sessions-view-switch.tsx
 msgid "View"
 msgstr "Ansicht"
@@ -9257,6 +9656,10 @@ msgstr "Warten auf die Zustimmung von {player}"
 #: src/packages/shared/src/migrations/use-migration-labels.ts
 msgid "Waiting for a locked book"
 msgstr "Wartet auf ein gesperrtes Buch"
+
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "wants to connect"
+msgstr "möchte sich verbinden"
 
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Weapon"
@@ -9320,6 +9723,10 @@ msgstr "Was die Person ist oder tut, zum Beispiel Hafenmeisterin."
 #: src/packages/shared/src/migrations/revert-migration-run-dialog.tsx
 msgid "What was changed since stays as it is and is listed in the run. They are converted again only when another version is installed. This cannot be undone."
 msgstr "Was seither geändert wurde, bleibt unverändert und wird im Lauf aufgelistet. Umgestellt wird erst wieder, wenn eine andere Version installiert ist. Das lässt sich nicht rückgängig machen."
+
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "What was paid is lost."
+msgstr "Was bezahlt wurde, ist verloren."
 
 #: src/packages/shared/src/workflows/workflow-preview.tsx
 msgid "What you already have"
@@ -9421,9 +9828,17 @@ msgstr "Breite der Werkzeugleiste"
 msgid "Wiki"
 msgstr "Wiki"
 
+#: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+msgid "Will be finished"
+msgstr "Wird fertig"
+
 #: src/packages/shared/src/compendium/use-ability-names.ts
 msgid "Wis"
 msgstr "Wei"
+
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "Withdraw"
+msgstr "Zurückziehen"
 
 #: src/packages/shared/src/members/open-invitations.tsx
 msgid "Withdraw the invitation for {name}"
@@ -9434,6 +9849,10 @@ msgstr "Einladung für {name} zurückziehen"
 #: src/packages/shared/src/npcs/npc-group.tsx
 msgid "Withdraw the request"
 msgstr "Anfrage zurückziehen"
+
+#: src/packages/shared/src/characters/holding-partners.tsx
+msgid "Withdraw the request to {name}"
+msgstr "Anfrage an {name} zurückziehen"
 
 #: src/packages/shared/src/members/campaign-members.tsx
 #: src/packages/shared/src/members/world-members.tsx
@@ -9594,6 +10013,10 @@ msgstr "Du bist bereits Mitglied. Die Einladung bleibt offen."
 msgid "You are not crafting anything."
 msgstr "Du stellst gerade nichts her."
 
+#: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
+msgid "You can add this."
+msgstr "Du kannst das hinzufügen."
+
 #: src/packages/shared/src/sessions/new-session.tsx
 msgid "You can also set it later or let the players vote."
 msgstr "Du kannst es auch später festlegen oder die Spieler abstimmen lassen."
@@ -9629,6 +10052,10 @@ msgstr "Du kannst es direkt danach rückgängig machen."
 #: src/packages/shared/src/pages/settings/notification-settings.tsx
 msgid "You can vote on the date of a session."
 msgstr "Du kannst über den Termin einer Session abstimmen."
+
+#: src/packages/shared/src/characters/campaign-holdings.tsx
+msgid "You decide when a turn is due. The players take it on their sheet."
+msgstr "Du entscheidest, wann ein Zug fällig ist. Die Spielenden führen ihn auf ihrem Bogen aus."
 
 #: src/packages/shared/src/character-sheet/crafting/change-terms-dialog.tsx
 msgid "You get {price} back."

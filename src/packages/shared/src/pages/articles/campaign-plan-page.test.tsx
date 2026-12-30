@@ -482,7 +482,7 @@ describe('CampaignPlanPage, NPCs of a plot and a scene', () => {
       }),
     });
 
-    return { ...app, ...api, user: userEvent.setup() };
+    return { ...app, ...api, articles: stored, user: userEvent.setup() };
   }
 
   const block = () => screen.findByRole('region', { name: 'NPCs' });
@@ -526,6 +526,28 @@ describe('CampaignPlanPage, NPCs of a plot and a scene', () => {
       ['bram', false],
       ['bram', true],
     ]);
+  });
+
+  it('names the scene an NPC comes from in the plot above and still assigns it to the plot', async () => {
+    const { user, calls, articles } = openCast('plan/act-one');
+    const actOne = articles.find(({ id }) => id === 'act-one')!;
+    actOne.assignedNpcs = [...actOne.assignedNpcs, assignedNpcFixture('bram', 'Bram', 'road', 'Road')];
+    await waitFor(async () => expect(await rows()).toEqual(['Mira', 'BramFrom Road']));
+    expect(screen.queryByRole('button', { name: 'Remove Bram from here' })).not.toBeInTheDocument();
+
+    await pick(user, /Bram.*Cook/);
+
+    expect(await screen.findByRole('button', { name: 'Remove Bram from here' })).toBeInTheDocument();
+    expect(await rows()).toEqual(['Mira', 'BramCook']);
+    expect(calls).toEqual([{ id: 'act-one', npcId: 'bram', isAssigned: true }]);
+  });
+
+  it('offers a scene no NPC that a plot above gives it already', async () => {
+    const { user } = openCast('plan/road');
+
+    await user.click(await within(await block()).findByRole('button', { name: 'Add an NPC' }));
+
+    expect((await screen.findAllByRole('option')).map(({ textContent }) => textContent)).toEqual(['Oda Scribe']);
   });
 
   it('says when an NPC could not be assigned', async () => {

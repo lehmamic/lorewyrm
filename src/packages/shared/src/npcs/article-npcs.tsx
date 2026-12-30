@@ -4,6 +4,8 @@ import { Link } from 'react-router';
 
 import { Heading, HeadingSize, Spinner, Text, TextColor } from '@lorewyrm/design-system';
 
+import type { ArticleListItem } from '../articles/article-list-item';
+import { ancestorIds } from '../articles/article-tree';
 import { useChangeWithUndo } from '../feedback/use-change-with-undo';
 import { useErrorToast } from '../feedback/use-error-toast';
 import { LinkedRow, LinkedSection } from '../lists/linked-list';
@@ -20,9 +22,10 @@ import { useSetArticleNpcMutation } from './use-set-article-npc-mutation';
 export type ArticleNpcsProps = {
   campaignId: string;
   articleId: string;
+  articles: readonly ArticleListItem[];
 };
 
-function LoadedNpcs({ campaignId, articleId }: ArticleNpcsProps) {
+function LoadedNpcs({ campaignId, articleId, articles }: ArticleNpcsProps) {
   const { t } = useLingui();
   const showError = useErrorToast();
   const changeWithUndo = useChangeWithUndo();
@@ -45,13 +48,16 @@ function LoadedNpcs({ campaignId, articleId }: ArticleNpcsProps) {
   );
   const assigned = useAssignedNpcs(node?.cast);
   const choices = useNpcChoices(campaign);
+  // An NPC from below can still be assigned here, and then counts for every scene below
+  const holderIds = [articleId, ...ancestorIds(articles, articleId)];
+  const heldIds = assigned.filter(({ sourceId }) => holderIds.includes(sourceId)).map(({ npcId }) => npcId);
   const set = (npcId: string, isAssigned: boolean) => execute({ input: { id: articleId, npcId, isAssigned } });
 
   return (
     <>
       {assigned.length > 0 ? (
         <LinkedItems aria-labelledby="article-npcs-heading">
-          {assigned.map(({ npcId, name, role, sourceId, sourceName: plotName }) => (
+          {assigned.map(({ npcId, name, role, sourceId, sourceName }) => (
             <LinkedRow
               key={npcId}
               title={<Link to={campaignNpcsPath(campaignId, npcId)}>{name}</Link>}
@@ -70,7 +76,7 @@ function LoadedNpcs({ campaignId, articleId }: ArticleNpcsProps) {
               }
             >
               {role && <LinkedDetail>{role}</LinkedDetail>}
-              {sourceId !== articleId && <LinkedDetail>{t`From ${plotName}`}</LinkedDetail>}
+              {sourceId !== articleId && <LinkedDetail>{t`From ${sourceName}`}</LinkedDetail>}
             </LinkedRow>
           ))}
         </LinkedItems>
@@ -78,7 +84,7 @@ function LoadedNpcs({ campaignId, articleId }: ArticleNpcsProps) {
         <Text color={TextColor.Muted}>{t`No NPC here yet.`}</Text>
       )}
       <NpcPicker
-        npcs={choices.filter(({ id }) => !assigned.some(({ npcId }) => npcId === id))}
+        npcs={choices.filter(({ id }) => !heldIds.includes(id))}
         onPick={(npcId) => void set(npcId, true).catch(showError)}
       />
     </>

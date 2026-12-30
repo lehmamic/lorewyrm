@@ -9,7 +9,8 @@ A game master describes an NPC and gives it a stat block. Once it is published, 
 - `npc-choices` makes the open choices of a compendium stat block on the NPC, shows the values with them, and asks before another stat block or
   none drops them, with undo.
 - `npc-sheet` keeps hit points, temporary hit points and conditions of an NPC on its page, the same ones as in a fight, and resets them with undo.
-- `npc-appears` adds the NPC to a plot or a scene from its own page and removes it there, with undo.
+- `npc-appears` adds the NPC to a plot or a scene from its own page and removes it there, with undo. The plots above such a
+  scene are named too, see [Plan plots and scenes](plan-scenes.md).
 - `npc-link` turns names in a text into links that show a preview on hover and open beside the page.
 - `npc-ready` marks it as fully prepared, still hidden from players, and filters the list by status.
 - `npc-list` searches the list, filters it by `Belongs to` and groups it, kept in the address.

@@ -4,6 +4,8 @@ export { PluginErrorKind } from './plugin-error-kind';
 export type {
   CharacterDraft,
   ChoiceIssue,
+  CraftingRecipes,
+  CraftingRequest,
   CreatePluginHost,
   DerivedStats,
   DifficultyRequest,

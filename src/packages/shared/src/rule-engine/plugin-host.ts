@@ -1,6 +1,8 @@
 import type {
   CharacterDraft,
   ChoiceIssue,
+  CraftingRecipes,
+  CraftingRequest,
   DerivedStats,
   DifficultyRequest,
   DifficultyResult,
@@ -26,6 +28,8 @@ import type {
 export type {
   CharacterDraft,
   ChoiceIssue,
+  CraftingRecipes,
+  CraftingRequest,
   DerivedStats,
   DifficultyRequest,
   DifficultyResult,
@@ -97,6 +101,7 @@ export type PluginHost = {
     request: OptionDescriptionRequest,
     options?: PluginCallOptions,
   ) => Promise<OptionDescriptions>;
+  crafting: (pluginId: string, request: CraftingRequest, options?: PluginCallOptions) => Promise<CraftingRecipes>;
   migrate: (pluginId: string, request: MigrateRequest, options?: PluginCallOptions) => Promise<CharacterDraft>;
   dispose: () => void;
 };

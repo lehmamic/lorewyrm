@@ -532,7 +532,8 @@ export type PluginOperation =
   | 'describeStatblock'
   | 'describeOptions'
   | 'migrateStatblock'
-  | 'statblockChoices';
+  | 'statblockChoices'
+  | 'crafting';
 export type GoldenCase1 = unknown;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -668,6 +669,7 @@ export interface PluginPack {
   theme?: Theme;
   statblock?: Statblock;
   loot?: Loot;
+  crafting?: Crafting;
   attribution?: LocalizedText2;
   initiative?: Initiative;
   rarity?: Rarity;
@@ -1908,6 +1910,36 @@ export interface Loot {
   entryTypes: Slug[];
 }
 /**
+ * Lets characters make items of the compendium while playing. Without it the app shows nothing about crafting. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "Crafting".
+ */
+export interface Crafting {
+  entries: EntryFilter;
+  /**
+   * The coins that pay for material. The smallest has the value 1 and every value divides the next larger one.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  currencies: CraftingCurrency[];
+}
+/**
+ * A coin that pays for material. Its key is the value of the character that counts these coins, tracked while playing. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingCurrency".
+ */
+export interface CraftingCurrency {
+  key: ValueKey;
+  label: LocalizedText;
+  /**
+   * Worth in the smallest unit.
+   */
+  value: number;
+}
+/**
  * Text per locale. English is required, it is the fallback.
  */
 export interface LocalizedText2 {
@@ -2275,6 +2307,12 @@ export interface CharacterPlay {
    */
   notes?: string;
   /**
+   * Work on items that is running, by an id that is unique within the character. Since API 1.52.
+   */
+  crafting?: {
+    [k: string]: CraftingWork;
+  };
+  /**
    * Further notes, one Markdown text per group, bound on the sheet as notes.<id>. Since API 1.34.
    */
   noteGroups?: {
@@ -2289,6 +2327,38 @@ export interface CharacterPlay {
  */
 export interface Inventory {
   [k: string]: InventoryItem;
+}
+/**
+ * Work on one item, a snapshot of its recipe: it goes on by its own terms when the rules answer differently later. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingWork".
+ */
+export interface CraftingWork {
+  entry: EntryId;
+  quantity?: number;
+  cost: CraftingPrice;
+  days: number;
+  /**
+   * Days of one person that are done.
+   */
+  done: number;
+  helpers?: number;
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  pace?: number[];
+}
+/**
+ * Coins of one currency of the crafting. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingPrice".
+ */
+export interface CraftingPrice {
+  amount: number;
+  currency: ValueKey;
 }
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -3191,4 +3261,84 @@ export interface OptionGroup1 {
  */
 export interface OptionDescriptions {
   [k: string]: OptionDescription;
+}
+/**
+ * The entries the app wants to know about for one character. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingRequest".
+ */
+export interface CraftingRequest {
+  character: CharacterDraft;
+  /**
+   * @minItems 1
+   * @maxItems 100
+   */
+  entries: EntryId[];
+}
+/**
+ * How the character makes the asked entries. An entry that is missing cannot be crafted. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingRecipes".
+ */
+export interface CraftingRecipes {
+  [k: string]: CraftingRecipe;
+}
+/**
+ * What it takes to make one entry. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingRecipe".
+ */
+export interface CraftingRecipe {
+  /**
+   * What the character needs, each met or not. The plugin localizes every text.
+   *
+   * @maxItems 50
+   */
+  requirements?: CraftingRequirement[];
+  cost: CraftingPrice;
+  /**
+   * How long one person alone takes.
+   */
+  days: number;
+  helpers?: CraftingHelpers;
+  /**
+   * Pieces the work gives, 1 without it.
+   */
+  quantity?: number;
+  /**
+   * The plugin localizes it.
+   */
+  note?: string;
+}
+/**
+ * One thing a recipe asks for. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingRequirement".
+ */
+export interface CraftingRequirement {
+  text: string;
+  met: boolean;
+}
+/**
+ * How others shorten the work. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingHelpers".
+ */
+export interface CraftingHelpers {
+  /**
+   * pace[n-1] is what one entered day counts with n helpers, in days of one person. Its length is the most helpers.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  pace: number[];
+  /**
+   * Who can help. The plugin localizes it.
+   */
+  note?: string;
 }

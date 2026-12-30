@@ -52,8 +52,8 @@ describe('host scripts', () => {
     expect(() => host.load(scriptBundle('current', passThrough, '1.0'))).not.toThrow();
     expect(() => host.load(scriptBundle('previous', passThrough, '1.6'))).not.toThrow();
     expect(() => host.load(scriptBundle('before latest', passThrough, '1.50'))).not.toThrow();
-    expect(() => host.load(scriptBundle('latest', passThrough, '1.51'))).not.toThrow();
-    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.52')))).toMatch(/^UNSUPPORTED_API/);
+    expect(() => host.load(scriptBundle('latest', passThrough, '1.52'))).not.toThrow();
+    expect(failureOf(() => host.load(scriptBundle('newer', passThrough, '1.53')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('future', passThrough, '9.0')))).toMatch(/^UNSUPPORTED_API/);
     expect(failureOf(() => host.load(scriptBundle('beta', passThrough, 'beta')))).toMatch(/^UNSUPPORTED_API/);
   });
@@ -96,6 +96,7 @@ describe('host scripts', () => {
     expect(host.call('plain', 'validateChoices', {})).toEqual([]);
     expect(host.call('plain', 'options', {})).toEqual({});
     expect(host.call('plain', 'describeOptions', { entries: ['plain:item:a'] })).toEqual({});
+    expect(host.call('plain', 'crafting', { entries: ['plain:item:a'] })).toEqual({});
     expect(host.call('plain', 'validateStep', {})).toEqual([]);
     expect(host.call('plain', 'migrate', { character: { values: { a: 1 } }, fromVersion: '0.1.0' })).toEqual({
       values: { a: 1 },

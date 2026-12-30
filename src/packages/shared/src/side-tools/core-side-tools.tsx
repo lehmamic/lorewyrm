@@ -1,6 +1,9 @@
 import { msg } from '@lingui/core/macro';
-import { BookMarked, Library, ScanSearch } from 'lucide-react';
+import { BookMarked, Library, NotebookPen, ScanSearch } from 'lucide-react';
+import { matchPath } from 'react-router';
 
+import { sessionRunPattern } from '../routing/app-path';
+import { LiveNotesTool } from '../session-run/live-notes';
 import { BooksTool } from './books/books-tool';
 import { CompendiumTool } from './compendium/compendium-tool';
 import { DetailsTool } from './details/details-tool';
@@ -25,5 +28,14 @@ export const coreSideTools: readonly SideTool[] = [
     icon: <ScanSearch aria-hidden />,
     title: msg`Details`,
     Content: DetailsTool,
+  },
+  {
+    id: SideToolId.Notes,
+    icon: <NotebookPen aria-hidden />,
+    title: msg`Live notes`,
+    Content: LiveNotesTool,
+    isAvailable: ({ path }) => matchPath(sessionRunPattern, path) !== null,
+    needsOffer: true,
+    shortcut: 'j',
   },
 ];

@@ -2,7 +2,7 @@ import { css, styled } from 'next-yak';
 
 import { mainArea } from '@lorewyrm/design-system';
 
-export const SceneColumns = styled.div<{ $hasNotes: boolean }>`
+export const SceneColumns = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
@@ -17,14 +17,6 @@ export const SceneColumns = styled.div<{ $hasNotes: boolean }>`
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 2.2fr) minmax(0, 1.2fr);
     grid-template-rows: auto 1fr;
   }
-
-  ${({ $hasNotes }) =>
-    $hasNotes &&
-    css`
-      @container ${mainArea.large} {
-        grid-template-columns: minmax(0, 1.2fr) minmax(0, 2.2fr) minmax(0, 1.2fr) minmax(0, 1.4fr);
-      }
-    `}
 `;
 
 const area = css`
@@ -89,36 +81,11 @@ export const AheadArea = styled.div`
   }
 `;
 
-export const NotesArea = styled.div`
-  ${area};
-  grid-column: 1 / -1;
-
-  @container ${mainArea.large} {
-    grid-column: 4;
-    grid-row: 1 / span 2;
-  }
-`;
-
 export const SceneColumn = styled.section`
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
-`;
-
-export const NotesColumn = styled.section`
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-`;
-
-export const ColumnHeader = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
 `;
 
 export const SceneBlock = styled.section`

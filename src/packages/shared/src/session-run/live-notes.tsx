@@ -1,37 +1,81 @@
 import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
 
-import { Field, Heading, HeadingSize, Text, TextColor, TextElement, TextSize } from '@lorewyrm/design-system';
+import {
+  Field,
+  MarkdownFieldMode,
+  Text,
+  TextColor,
+  TextElement,
+  TextSize,
+  ToolPanelBody,
+} from '@lorewyrm/design-system';
 
 import { MarkdownInput } from '../markdown/markdown-input';
-import { ColumnHeader, NotesColumn } from './scene-tab.styled';
-import { NotesStatus, type SessionNotes } from './use-session-notes';
+import { takesFocus } from '../side-tools/side-tool-elements';
+import { SideToolHeader } from '../side-tools/side-tool-header';
+import { SideToolId } from '../side-tools/side-tool-id';
+import { useSideTools } from '../side-tools/side-tools-context';
+import { useSessionNotesActions, useSessionNotesState } from './session-notes-context';
 
-export function LiveNotes({ notes: { text, status, write, flush } }: { notes: SessionNotes }) {
+function useWriteModeOnFocusRequest() {
+  const { state, shown } = useSideTools();
+  const [mode, setMode] = useState(MarkdownFieldMode.Write);
+  const [seenRequests, setSeenRequests] = useState(state.focusRequests);
+
+  // During render, so that the field is visible when the panel focuses it in the same commit
+  if (state.focusRequests !== seenRequests) {
+    setSeenRequests(state.focusRequests);
+    if (shown?.toolId === SideToolId.Notes) {
+      setMode(MarkdownFieldMode.Write);
+    }
+  }
+  return [mode, setMode] as const;
+}
+
+function SessionNotes({ id, notes }: { id: string; notes: string }) {
   const { t } = useLingui();
-  const statusLabels: Record<string, string> = {
-    [NotesStatus.Saved]: t`Saved`,
-    [NotesStatus.Saving]: t`Saving…`,
-    [NotesStatus.Failed]: t`Not saved`,
-  };
+  const draft = useSessionNotesState().drafts[id];
+  const { write, flush } = useSessionNotesActions();
+  const [mode, setMode] = useWriteModeOnFocusRequest();
+  const hasFailed = draft?.state === 'failed';
+  const status = !draft ? t`Saved` : hasFailed ? t`Not saved` : t`Saving…`;
 
   return (
-    <NotesColumn aria-labelledby="run-notes-heading">
-      <ColumnHeader>
-        <Heading level={2} size={HeadingSize.Small} id="run-notes-heading">
-          {t`Live notes`}
-        </Heading>
-        <Text
-          as={TextElement.Span}
-          size={TextSize.Small}
-          color={status === NotesStatus.Failed ? TextColor.Danger : TextColor.Muted}
-          role="status"
-        >
-          {statusLabels[status]}
-        </Text>
-      </ColumnHeader>
-      <Field label={t`Notes of this session`}>
-        <MarkdownInput value={text} onChange={write} onBlur={flush} minRows={10} />
-      </Field>
-    </NotesColumn>
+    <>
+      <SideToolHeader
+        title={t`Live notes`}
+        actions={
+          <Text
+            as={TextElement.Span}
+            size={TextSize.Small}
+            color={hasFailed ? TextColor.Danger : TextColor.Muted}
+            role="status"
+          >
+            {status}
+          </Text>
+        }
+      />
+      <ToolPanelBody>
+        <div {...takesFocus}>
+          <Field label={t`Notes of this session`}>
+            <MarkdownInput
+              value={draft?.text ?? notes}
+              onChange={(text) => write(id, text)}
+              onBlur={flush}
+              minRows={16}
+              mode={mode}
+              onModeChange={setMode}
+            />
+          </Field>
+        </div>
+      </ToolPanelBody>
+    </>
   );
+}
+
+export function LiveNotesTool() {
+  const { led } = useSessionNotesState();
+
+  return led && <SessionNotes key={led.id} {...led} />;
 }

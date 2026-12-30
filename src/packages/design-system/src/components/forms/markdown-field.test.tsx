@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ReactNode, useState } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
 import { Field } from './field';
@@ -27,6 +27,27 @@ function Example({ initial = '', renderPreview }: { initial?: string; renderPrev
 }
 
 describe('MarkdownField', () => {
+  it('shows the mode it is given and reports a change', async () => {
+    const onModeChange = vi.fn();
+    render(
+      <MarkdownField
+        value="Text"
+        onChange={() => {}}
+        writeLabel="Write"
+        previewLabel="Preview"
+        modeLabel="Editor mode"
+        emptyPreviewText="Nothing"
+        mode="preview"
+        onModeChange={onModeChange}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Write' }));
+
+    expect(onModeChange).toHaveBeenCalledWith('write');
+    expect(screen.getByRole('radio', { name: 'Preview' })).toBeChecked();
+  });
+
   it('switches between writing and preview', async () => {
     const user = userEvent.setup();
     render(<Example initial={'## Chapter one\n\nThe **heroes** meet.'} />);

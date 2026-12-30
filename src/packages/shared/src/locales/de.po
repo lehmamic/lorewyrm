@@ -4382,7 +4382,7 @@ msgstr "Liste"
 
 #: src/packages/shared/src/session-logs/new-session-log.tsx
 #: src/packages/shared/src/session-run/live-notes.tsx
-#: src/packages/shared/src/session-run/session-runner.tsx
+#: src/packages/shared/src/side-tools/core-side-tools.tsx
 msgid "Live notes"
 msgstr "Live-Notizen"
 

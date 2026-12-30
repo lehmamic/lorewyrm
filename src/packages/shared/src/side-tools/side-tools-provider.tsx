@@ -18,9 +18,10 @@ import type { SideTool } from './side-tool';
 import { isInSideTools, sideToolButtonId } from './side-tool-elements';
 import { SideToolId } from './side-tool-id';
 import { hasSideTool, sideToolNavigation, writeSideTool } from './side-tool-url';
-import { SideToolsContext } from './side-tools-context';
+import { OfferSideToolContext, SideToolsContext } from './side-tools-context';
 import { hideView, moveTo, openView, rememberScope, type SideToolView, startState } from './side-tools-state';
 import { currentEntry } from './tool-history';
+import { useSideToolShortcuts } from './use-side-tool-shortcuts';
 
 function openEntryOf(view: SideToolView | null): EntryRef | null {
   if (!view?.entry) {
@@ -47,7 +48,11 @@ export function SideToolsProvider({ tools, children }: { tools: readonly SideToo
   const isSheet = useMediaQuery(viewport.phone);
   const opener = useRef<HTMLElement | null>(null);
   const place = { location, contextKey: campaignId ?? worldId };
-  const surroundings = { toolIds: tools.map(({ id }) => id), isDocked };
+  const available = useMemo(
+    () => tools.filter(({ isAvailable }) => isAvailable?.({ ...currentView, path: location.pathname }) ?? true),
+    [currentView, location.pathname, tools],
+  );
+  const surroundings = { toolIds: available.map(({ id }) => id), isDocked };
   const [state, setState] = useState(() => startState(place, surroundings, storage.get(sideToolStorageKey)));
 
   if (state.location !== location) {
@@ -73,11 +78,16 @@ export function SideToolsProvider({ tools, children }: { tools: readonly SideToo
     }
   }, [changeSearchParams, isDocked, location, wanted]);
 
-  const available = useMemo(
-    () => tools.filter(({ isAvailable }) => isAvailable?.(currentView) ?? true),
-    [currentView, tools],
+  const [offers, setOffers] = useState<readonly string[]>([]);
+  const offer = useCallback((toolId: string) => {
+    setOffers((current) => [...current, toolId]);
+    return () => setOffers((current) => current.toSpliced(current.indexOf(toolId), 1));
+  }, []);
+  const offered = useMemo(
+    () => available.filter(({ id, needsOffer }) => !needsOffer || offers.includes(id)),
+    [available, offers],
   );
-  const shown = wanted && available.some(({ id }) => id === wanted.toolId) ? wanted : null;
+  const shown = wanted && offered.some(({ id }) => id === wanted.toolId) ? wanted : null;
 
   const open = useCallback(
     (view: SideToolView, options?: PeekOptions) => {
@@ -107,9 +117,11 @@ export function SideToolsProvider({ tools, children }: { tools: readonly SideToo
     changeSearchParams((current) => writeSideTool(current, null), UrlHistory.Push, sideToolNavigation);
   }, [changeSearchParams, isSheet, returnFocus]);
 
+  useSideToolShortcuts(offered, openTool);
+
   const sideTools = useMemo(
-    () => ({ tools: available, state, shown, isSheet, open, openTool, close, leave, returnFocus }),
-    [available, close, isSheet, leave, open, openTool, returnFocus, shown, state],
+    () => ({ tools: offered, state, shown, isSheet, open, openTool, close, leave, returnFocus }),
+    [close, isSheet, leave, offered, open, openTool, returnFocus, shown, state],
   );
   const entryPeek = useMemo(
     () => ({
@@ -132,13 +144,15 @@ export function SideToolsProvider({ tools, children }: { tools: readonly SideToo
 
   return (
     <SideToolsContext value={sideTools}>
-      <EntryPeekContext value={entryPeek}>
-        <CompendiumPeekContext value={compendiumPeek}>
-          <OpenEntryContext value={openEntry}>
-            <DetailsScopeProvider>{children}</DetailsScopeProvider>
-          </OpenEntryContext>
-        </CompendiumPeekContext>
-      </EntryPeekContext>
+      <OfferSideToolContext value={offer}>
+        <EntryPeekContext value={entryPeek}>
+          <CompendiumPeekContext value={compendiumPeek}>
+            <OpenEntryContext value={openEntry}>
+              <DetailsScopeProvider>{children}</DetailsScopeProvider>
+            </OpenEntryContext>
+          </CompendiumPeekContext>
+        </EntryPeekContext>
+      </OfferSideToolContext>
     </SideToolsContext>
   );
 }

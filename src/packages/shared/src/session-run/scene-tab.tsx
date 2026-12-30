@@ -15,7 +15,6 @@ import { PlayedMark } from '../played/played-mark';
 import type { sceneTab_campaign$key } from './__generated__/sceneTab_campaign.graphql';
 import type { sceneTab_session$key } from './__generated__/sceneTab_session.graphql';
 import { earlierSessions } from './earlier-sessions';
-import { LiveNotes } from './live-notes';
 import { PlayedIn } from './played-in';
 import { SceneCharacters } from './scene-characters';
 import { SceneEncounters } from './scene-encounters';
@@ -27,7 +26,6 @@ import {
   CastArea,
   ColumnHint,
   FromArea,
-  NotesArea,
   NowArea,
   SceneColumn,
   SceneColumns,
@@ -46,23 +44,21 @@ import {
   visitedSceneIds,
 } from './session-path';
 import { useSceneKeys } from './use-scene-keys';
-import type { SessionNotes } from './use-session-notes';
 import { useSessionNpcs } from './use-session-npcs';
 import type { SessionPath } from './use-session-path';
 import { WhereFrom } from './where-from';
 import { WhereTo } from './where-to';
 
-type Area = 'cast' | 'from' | 'now' | 'ahead' | 'notes';
+type Area = 'cast' | 'from' | 'now' | 'ahead';
 
 // The DOM order is the visible order: beside the scene from laptop width, below it otherwise.
-const wideOrder: readonly Area[] = ['cast', 'from', 'now', 'ahead', 'notes'];
-const narrowOrder: readonly Area[] = ['now', 'cast', 'ahead', 'from', 'notes'];
+const wideOrder: readonly Area[] = ['cast', 'from', 'now', 'ahead'];
+const narrowOrder: readonly Area[] = ['now', 'cast', 'ahead', 'from'];
 
 type SceneTabProps = {
   campaign: sceneTab_campaign$key;
   session: sceneTab_session$key;
   path: SessionPath;
-  notes: SessionNotes | null;
   onRunEncounter: (encounterId: string) => void;
 };
 
@@ -70,7 +66,6 @@ export function SceneTab({
   campaign: campaignRef,
   session: sessionRef,
   path: { start, path, change },
-  notes,
   onRunEncounter,
 }: SceneTabProps) {
   const { t } = useLingui();
@@ -319,12 +314,9 @@ export function SceneTab({
         />
       </AheadArea>
     ),
-    notes: <NotesArea key="notes">{notes && <LiveNotes notes={notes} />}</NotesArea>,
   };
 
   return (
-    <SceneColumns ref={columnsRef} $hasNotes={notes !== null}>
-      {(isNarrow ? narrowOrder : wideOrder).map((name) => areas[name])}
-    </SceneColumns>
+    <SceneColumns ref={columnsRef}>{(isNarrow ? narrowOrder : wideOrder).map((name) => areas[name])}</SceneColumns>
   );
 }

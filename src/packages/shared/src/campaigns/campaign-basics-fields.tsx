@@ -6,6 +6,7 @@ import { useLocale } from '../i18n/locale-provider';
 import { MarkdownInput } from '../markdown/markdown-input';
 import type { RuleSystemOption } from '../rule-systems/rule-system-option';
 import { RuleSystemSelect } from '../rule-systems/rule-system-select';
+import { useStartLevelHint } from '../rule-systems/use-start-level-hint';
 import { type CampaignBasicsDraft, campaignPitchMaxLength, isCampaignPitchValid } from './campaign-basics-draft';
 import { CampaignKind, useCampaignLabels } from './use-campaign-labels';
 
@@ -26,6 +27,10 @@ export function CampaignBasicsFields({
   const { locale } = useLocale();
   const { kindLabel } = useCampaignLabels();
   const pitchMaxLength = campaignPitchMaxLength;
+  const startLevelHint = useStartLevelHint(
+    ruleSystems.find(({ id }) => id === value.ruleSystemId),
+    value.startLevel,
+  );
 
   return (
     <>
@@ -64,7 +69,7 @@ export function CampaignBasicsFields({
           onValueChange={(ruleSystemId) => onChange({ ...value, ruleSystemId })}
         />
       </Field>
-      <Field label={t`Start level`} required>
+      <Field label={t`Start level`} required description={startLevelHint}>
         <NumberInput
           value={value.startLevel}
           min={1}

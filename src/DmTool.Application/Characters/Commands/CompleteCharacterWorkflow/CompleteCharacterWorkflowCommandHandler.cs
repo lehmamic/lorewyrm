@@ -22,7 +22,7 @@ public sealed class CompleteCharacterWorkflowCommandHandler(
     {
         var completer = new CharacterWorkflowCompleter(
             characters, loader, rules, options, engine, calculator, policy, clock);
-        var completed = await completer.CompleteAsync(command.CharacterId, command.Locale, cancellationToken);
+        var completed = await completer.CompleteAsync(command.CharacterId, command.Locale, command.Level, cancellationToken);
 
         return await responses.CreateAsync(completed.Character, cancellationToken);
     }

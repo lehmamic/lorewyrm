@@ -27,7 +27,7 @@ internal sealed class CharacterDraftSaver(
         var state = CharacterState.Read(renamed, character.RuleSystemId);
         var workflow = PluginWorkflow.Find(plugin.Pack, draft.WorkflowId);
         workflow.EnsureHasStep(stepId);
-        CharacterState.EnsureFitsWorkflow(state, draft.State, character.State, workflow);
+        CharacterState.EnsureFitsWorkflow(state, draft.State, character.WorkflowBase, workflow);
         await options.EnsureOpenAsync(
             character, state, plugin, await options.AccessAsync(character, campaign, cancellationToken), cancellationToken);
 

@@ -9,7 +9,8 @@ public sealed record PluginManifest(
     ApiVersion Api,
     IReadOnlyDictionary<string, string> Name,
     IReadOnlyList<string> Languages,
-    string License)
+    string License,
+    int MaxStartLevel = 1)
 {
     public static readonly IReadOnlyList<string> RequiredLanguages = ["en", "de"];
 
@@ -19,7 +20,8 @@ public sealed record PluginManifest(
         ApiVersion api,
         IReadOnlyDictionary<string, string> name,
         IReadOnlyList<string> languages,
-        string license)
+        string license,
+        int maxStartLevel = 1)
     {
         if (!name.TryGetValue("en", out var english) || string.IsNullOrWhiteSpace(english))
         {
@@ -37,7 +39,7 @@ public sealed record PluginManifest(
             throw new DomainException("A plugin needs a license (an SPDX id or 'proprietary').");
         }
 
-        return new PluginManifest(systemId, version, api, name, languages, license.Trim());
+        return new PluginManifest(systemId, version, api, name, languages, license.Trim(), maxStartLevel);
     }
 
     public string NameIn(string locale) => new LocalizedText(Name).Resolve(locale, LocalizedText.Fallback).Text;

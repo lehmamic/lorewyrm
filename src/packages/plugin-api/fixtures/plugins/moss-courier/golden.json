@@ -1,0 +1,264 @@
+[
+  {
+    "name": "the start level raises the starting tokens",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "moss-courier",
+      "level": 1,
+      "startLevel": 4,
+      "values": {},
+      "choices": {},
+      "entries": [
+        {
+          "id": "moss-courier:guild:peat-runners"
+        },
+        {
+          "id": "moss-courier:gear:peat-sled",
+          "as": "purchased",
+          "quantity": 1
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "level": 1,
+        "startLevel": 4,
+        "tokens": 15
+      },
+      "resources": {
+        "stamina": {
+          "max": 7,
+          "recharge": "night"
+        }
+      },
+      "entries": [
+        {
+          "id": "moss-courier:guild:peat-runners"
+        },
+        {
+          "id": "moss-courier:gear:peat-sled"
+        },
+        {
+          "id": "moss-courier:feature:light-step"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a character without a start level has the tokens of the first level",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "moss-courier",
+      "level": 1,
+      "values": {},
+      "choices": {},
+      "entries": [
+        {
+          "id": "moss-courier:guild:peat-runners"
+        }
+      ]
+    },
+    "expected": {
+      "values": {
+        "level": 1,
+        "startLevel": 1,
+        "tokens": 10
+      },
+      "resources": {
+        "stamina": {
+          "max": 7,
+          "recharge": "night"
+        }
+      },
+      "entries": [
+        {
+          "id": "moss-courier:guild:peat-runners"
+        },
+        {
+          "id": "moss-courier:feature:light-step"
+        }
+      ]
+    }
+  },
+  {
+    "name": "an heirloom is offered from start level 3",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "gear",
+      "character": {
+        "systemId": "moss-courier",
+        "level": 1,
+        "startLevel": 3,
+        "values": {},
+        "choices": {},
+        "entries": [
+          {
+            "id": "moss-courier:guild:peat-runners"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "create#heirloom",
+          "choice": {
+            "id": "heirloom",
+            "type": "pick",
+            "count": 1,
+            "label": {
+              "en": "Heirloom",
+              "de": "Erbstück"
+            },
+            "from": {
+              "types": ["heirloom"]
+            }
+          }
+        }
+      ],
+      "shop": {
+        "entries": {
+          "types": ["gear"]
+        },
+        "price": "cost",
+        "currencies": [
+          {
+            "key": "tk",
+            "label": {
+              "en": "tk",
+              "de": "Tk"
+            },
+            "value": 1
+          }
+        ],
+        "budget": [
+          {
+            "currency": "tk",
+            "amount": 40
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "nothing more is offered on start level 2",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "gear",
+      "character": {
+        "systemId": "moss-courier",
+        "level": 1,
+        "startLevel": 2,
+        "values": {},
+        "choices": {},
+        "entries": [
+          {
+            "id": "moss-courier:guild:peat-runners"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "choices": [],
+      "shop": {
+        "entries": {
+          "types": ["gear"]
+        },
+        "price": "cost",
+        "currencies": [
+          {
+            "key": "tk",
+            "label": {
+              "en": "tk",
+              "de": "Tk"
+            },
+            "value": 1
+          }
+        ],
+        "budget": [
+          {
+            "currency": "tk",
+            "amount": 25
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "the heirloom must be chosen",
+    "operation": "validateStep",
+    "seed": 0,
+    "input": {
+      "workflow": "create",
+      "step": "gear",
+      "character": {
+        "systemId": "moss-courier",
+        "level": 1,
+        "startLevel": 3,
+        "values": {},
+        "choices": {},
+        "entries": [
+          {
+            "id": "moss-courier:guild:peat-runners"
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "code": "missing-choice",
+        "choice": "create#heirloom",
+        "message": "Something is still open here."
+      }
+    ]
+  },
+  {
+    "name": "a check adds the level",
+    "operation": "resolveRoll",
+    "seed": 1,
+    "input": {
+      "roll": {
+        "id": "run",
+        "type": "check",
+        "stat": "level"
+      },
+      "character": {
+        "systemId": "moss-courier",
+        "level": 3,
+        "startLevel": 3,
+        "values": {},
+        "choices": {},
+        "entries": [
+          {
+            "id": "moss-courier:guild:peat-runners"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "type": "check",
+      "total": 11,
+      "dice": [
+        {
+          "sides": 12,
+          "value": 8,
+          "kept": true
+        }
+      ],
+      "outcome": "success"
+    }
+  },
+  {
+    "name": "has no rolls of its own",
+    "operation": "describeRolls",
+    "seed": 0,
+    "input": {},
+    "expected": []
+  }
+]

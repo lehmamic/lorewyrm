@@ -294,7 +294,7 @@ A rule option is a switch that a game master sets per campaign. When the pack de
 `validateStep` has `ruleOptions`: every declared id with the value of the campaign, or its default. A character without a campaign gets the
 defaults. `deriveStats` never sees the options, so switching one never changes the sheet of a finished character.
 
-The request of a character that was finished before also has `kept`, with or without `ruleOptions`: the `choices` it had when the open workflow began, and `entries`, the ids
+The request of a character that was finished before, or that is on level 2 or above of its creation, also has `kept`, with or without `ruleOptions`: the `choices` it had when the open workflow began, and `entries`, the ids
 of the top-level entries it has when the workflow starts, including its earlier picks of the workflow's own choices. In a workflow of the kind
 `advance`, `kept.choices` leaves out the choices of that workflow's own steps, because they belong to the former level.
 
@@ -1009,6 +1009,46 @@ export const deriveStats: PluginV1['deriveStats'] = (character, host) => {
 `plugin test`, `plugin release` and the upload refuse `entryLevels` on a workflow of another kind, on two workflows, and with a choice that is no `pick` of one
 entry with `from`.
 
+## Start at a higher level
+
+A game master sets the start level of a campaign, and a player without a campaign chooses one. Say up to which level your plugin can create a
+character (API `1.57`): name `1.57` in `manifest.json` and set `"maxStartLevel": 10` there. An older server refuses the package otherwise.
+
+The creation then goes through the workflow of the kind `create` and through one of the kind `advance` per level, without a stop. These are
+the same level-ups that a finished character makes: same steps, same `level`, same keys such as `level-up@2#trick`, and `kept` in the request.
+
+`character.startLevel` tells `options`, `validateStep` and `deriveStats` the level that the creation goes up to. Use it for what a higher start
+gives, such as more starting money or another choice in the equipment step:
+
+```ts
+import type { CharacterDraft, PluginV1 } from '@lorewyrm/plugin-api';
+
+const moneyOf = ({ startLevel = 1 }: CharacterDraft) => 10 + 15 * (startLevel - 1);
+
+export const options: NonNullable<PluginV1['options']> = ({ step, character }) =>
+  step !== 'gear'
+    ? {}
+    : {
+        shop: {
+          entries: { types: ['gear'] },
+          price: 'cost',
+          currencies: [{ key: 'tk', label: { en: 'tk' }, value: 1 }],
+          budget: [{ currency: 'tk', amount: moneyOf(character) }],
+        },
+      };
+```
+
+- **When it is there.** From the first step on, and only above 1. It stays in the finished character and does not change when the character
+  rises later, so what depends on it stays the same. The app also keeps it when `migrate` leaves it out.
+- **`level` is not `startLevel`.** `level` is the level of the open step, 1 in the workflow `create`.
+- **Which level-up.** The app takes the first workflow of the kind `advance` whose `when` fits. When none fits, the creation ends there.
+- **Going back.** The player can go back to a lower level and change it. What was chosen above stays, as far as it still fits, and each level is
+  checked again.
+- **Campaigns above your limit.** The creation goes up to `maxStartLevel`, the rest are level-ups of the finished character.
+
+Without `maxStartLevel` nothing changes: a character of a campaign gets the start level as its `level` in the first draft, and there is no
+`startLevel`. `plugin test`, `plugin release` and the upload refuse `maxStartLevel` above 1 without a workflow of the kind `advance`.
+
 ## Groups of entries
 
 `deriveStats` can sort the entries of the character into groups, such as class and species features (API `1.28`). A field of the widget
@@ -1546,6 +1586,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.56.x` describes API `1.56`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.57.x` describes API `1.57`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

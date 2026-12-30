@@ -53,6 +53,7 @@ const unfinished = {
   stepId: 'name',
   state: JSON.stringify({ systemId: 'salt-ledger', level: 1, values: {}, choices: {}, entries: [] }),
   kept: null,
+  previousLevel: null,
 };
 const gameMaster = { viewerIsOwner: false, viewerCanEdit: true };
 const fellowPlayer = { viewerIsOwner: false, viewerCanEdit: false };

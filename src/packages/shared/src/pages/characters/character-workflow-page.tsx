@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { graphql } from 'react-relay';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 
@@ -36,6 +36,10 @@ type DraftData = NonNullable<CharacterData['draft']>;
 
 type DraftProps = { campaignId: string | null; character: CharacterData; draft: DraftData };
 
+function isLevelOfCreation({ state }: CharacterData, { previousLevel }: DraftData): boolean {
+  return !state && Boolean(previousLevel);
+}
+
 function useCreationHost(campaignId: string | null, character: CharacterData): CreationHost {
   const { t } = useLingui();
   const navigate = useNavigate();
@@ -71,13 +75,16 @@ function DraftRunner({ campaignId, character, draft, pack, pluginId }: DraftProp
   const creation = useCreationHost(campaignId, character);
   const { additions } = character;
   const values = useMemo(() => characterDraftOf(draft.state, undefined, additions), [additions, draft.state]);
-  const finished = useMemo(
-    () => (character.state ? characterDraftOf(character.state, undefined, additions) : null),
-    [additions, character.state],
-  );
+  const base = character.state ?? draft.previousLevel;
+  const levelKey = `${draft.workflowId} ${values.level}`;
+  const [shown, setShown] = useState({ levelKey, hasChanged: false });
+  if (shown.levelKey !== levelKey) {
+    setShown({ levelKey, hasChanged: true });
+  }
+  const finished = useMemo(() => (base ? characterDraftOf(base, undefined, additions) : null), [additions, base]);
   const inputs = useStepInputsOf(pack, character.ruleOptions, draft.kept);
   const { locale } = useLocale();
-  const saving = useServerWorkflowSaving(character.id, character.stateVersion, locale);
+  const saving = useServerWorkflowSaving(character.id, character.stateVersion, locale, values.level);
   const workflow = pack.workflows?.find((candidate) => candidate.id === draft.workflowId);
 
   if (!workflow) {
@@ -93,6 +100,7 @@ function DraftRunner({ campaignId, character, draft, pack, pluginId }: DraftProp
     <StepInputsProvider value={inputs}>
       <AdditionsProvider value={additions}>
         <WorkflowRunner
+          key={levelKey}
           saving={saving}
           workflow={workflow}
           pack={pack}
@@ -102,6 +110,8 @@ function DraftRunner({ campaignId, character, draft, pack, pluginId }: DraftProp
           character={values}
           finished={finished}
           creation={creation}
+          isLevelOfCreation={isLevelOfCreation(character, draft)}
+          hasChangedLevel={shown.hasChanged}
         />
       </AdditionsProvider>
     </StepInputsProvider>
@@ -116,7 +126,9 @@ function CharacterWorkflow({ campaignId, isSameSystem, character, draft }: Chara
   const pack = useRulePack(character.rulePlugin);
   const workflow = isSameSystem ? pack?.workflows?.find((candidate) => candidate.id === draft.workflowId) : undefined;
 
-  const isTitledByHead = workflow?.kind === 'create' && !character.rulePluginNeedsClientUpdate;
+  const isTitledByHead =
+    (workflow?.kind === 'create' || (workflow !== undefined && isLevelOfCreation(character, draft))) &&
+    !character.rulePluginNeedsClientUpdate;
   const name = character.name ?? t`Unnamed character`;
   const link = <Link to={characterPath(campaignId, character.id)}>{isTitledByHead ? t`Character page` : name}</Link>;
   const head = isTitledByHead
@@ -195,6 +207,7 @@ function CharacterWorkflowContent({ campaignId, characterId }: { campaignId: str
             stepId
             state
             kept
+            previousLevel
           }
           ruleOptions {
             optionId

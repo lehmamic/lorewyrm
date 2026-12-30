@@ -21,6 +21,7 @@ using DmTool.Application.Characters.Commands.RemoveCharacterFromCampaign;
 using DmTool.Application.Characters.Commands.RestoreCharacter;
 using DmTool.Application.Characters.Commands.RestoreCharacterAddition;
 using DmTool.Application.Characters.Commands.ReturnCharacterToNpc;
+using DmTool.Application.Characters.Commands.ReturnToPreviousLevel;
 using DmTool.Application.Characters.Commands.SaveCharacterDraft;
 using DmTool.Application.Characters.Commands.StartCampaignCharacter;
 using DmTool.Application.Characters.Commands.StartCharacter;
@@ -74,9 +75,10 @@ internal static partial class CharacterMutations
         [ID("Character")] CharacterId id,
         [Service] IMediator mediator,
         CancellationToken cancellationToken,
-        string locale = "en") =>
+        string locale = "en",
+        [GraphQLDescription("The level that is open. Refused when the character is on another one by now.")] int? level = null) =>
         CharacterModel.From(await mediator.Send(
-            new CompleteCharacterWorkflowCommand(id, locale), cancellationToken));
+            new CompleteCharacterWorkflowCommand(id, locale, level), cancellationToken));
 
     [Error<ValidationError>]
     [ID("Character")]
@@ -93,8 +95,9 @@ internal static partial class CharacterMutations
     public static async Task<CharacterModel> StartOwnCharacterAsync(
         string ruleSystemId,
         [Service] IMediator mediator,
-        CancellationToken cancellationToken) =>
-        CharacterModel.From(await mediator.Send(new StartOwnCharacterCommand(ruleSystemId), cancellationToken));
+        CancellationToken cancellationToken,
+        [GraphQLDescription("At most the maxStartLevel of the rule system.")] int startLevel = 1) =>
+        CharacterModel.From(await mediator.Send(new StartOwnCharacterCommand(ruleSystemId, startLevel), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CharacterModel> StartCampaignCharacterAsync(
@@ -257,6 +260,14 @@ internal static partial class CharacterMutations
         [Service] IMediator mediator,
         CancellationToken cancellationToken) =>
         CharacterModel.From(await mediator.Send(new ConfirmCharacterRuleSystemUpgradeCommand(id), cancellationToken));
+
+    [Error<ValidationError>]
+    public static async Task<CharacterModel> ReturnToPreviousLevelAsync(
+        [ID("Character")] CharacterId id,
+        [Service] IMediator mediator,
+        CancellationToken cancellationToken,
+        [GraphQLDescription("The level that is open. Refused when the character is on another one by now.")] int? level = null) =>
+        CharacterModel.From(await mediator.Send(new ReturnToPreviousLevelCommand(id, level), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CharacterModel> DiscardCharacterWorkflowAsync(

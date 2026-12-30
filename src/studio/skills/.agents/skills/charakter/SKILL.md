@@ -55,9 +55,10 @@ This is for requests about the community, guides, tier lists or what is popular.
 ## Create
 
 1. **Idea**: find the direction first, see "Builds". Create nothing while the person is still comparing.
-2. **Create**: `create_campaign_character` for a campaign, otherwise `create_character`. Once for each character.
+2. **Create**: `create_campaign_character` for a campaign, otherwise `create_character`. Once for each character. A campaign brings its start level. Without one ask at which level the character starts when that is open, and pass it as `startLevel`, up to `maxStartLevel` in `list_rule_systems`.
 3. **Fill in** one step after the other, in the order of `get_character_workflow_step`: choices, equipment, then name and background. The step shows what can really be taken, `isAvailable` and `reason` included, so recommend from it. Enter the choice with `change_character_workflow_step` and look at its answer: `problems` says what the step still lacks, and a choice can open another one. When `fallen` names something, tell the person what was lost and choose it again.
-4. **Finish**, see below.
+4. **Higher start level**: `startLevel` in the answer names the level that the creation goes up to. `complete_character_workflow` then opens the next level, `nextLevel` names it. Go on with it as under "Level up", without `start_character_workflow`. `return_to_previous_level` goes back to change a lower level, what was chosen above comes back.
+5. **Finish**, see below.
 
 ## Level up
 
@@ -76,6 +77,7 @@ A creation or a level up ends with a yes to the whole, because afterwards the ch
 
 1. Fill in everything until no step is open.
 2. Show all choices at a glance, in a table with the choice, what was taken and why, also what you chose yourself. Each choice has a row with its reason, for a creation from the class, the species and the background to the equipment. Below it the text for the background, if there is one. Ask whether you may finish. Your turn ends here, also when the person said "mach du" or "mach alles fertig" at the beginning: they have not seen the result yet.
+   With a higher start level ask once, when only the last level is left to complete, and show the choices of all levels.
 3. After the yes enter the accepted texts and call `complete_character_workflow`. If they want something else, change it and show the table again.
 4. Say in a few sentences what the character can do now, with the values from the answer, and open it in the app.
 

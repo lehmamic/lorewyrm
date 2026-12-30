@@ -73,7 +73,7 @@ public sealed class CharacterResponses(
     private async Task<string?> KeptAsync(
         Character character, Dictionary<CampaignId, Campaign> campaignsById, CancellationToken cancellationToken)
     {
-        if (character is not { State: { } finished, Draft: { } draft })
+        if (character is not { WorkflowBase: { } finished, Draft: { } draft })
         {
             return null;
         }

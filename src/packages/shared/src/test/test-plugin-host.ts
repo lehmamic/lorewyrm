@@ -30,6 +30,7 @@ const directories = {
   'ember-choir': 'src/packages/plugin-api/fixtures/plugins/ember-choir',
   'kite-yard': 'src/packages/plugin-api/fixtures/plugins/kite-yard',
   'knot-loft': 'src/packages/plugin-api/fixtures/plugins/knot-loft',
+  'moss-courier': 'src/packages/plugin-api/fixtures/plugins/moss-courier',
   'twin-trades': 'src/packages/plugin-api/fixtures/plugins/twin-trades',
 };
 

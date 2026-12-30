@@ -8,7 +8,7 @@ A game master changes everything about a campaign later, and can delete it and t
 - `settings-party` changes the name of the party and the planned players.
 - `settings-rhythm` changes how often the group plays.
 - `settings-appearance` changes color and cover.
-- `overview-layout` shows the pitch with "At a glance" beside it, on a phone below it.
+- `overview-layout` shows the pitch with "At a glance" beside it, on a phone above it.
 - `overview-next-steps` shows "Next steps" on the overview only while one of them is open.
 - `campaign-delete-undo` deletes and restores the campaign.
 

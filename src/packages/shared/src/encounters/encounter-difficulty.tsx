@@ -88,7 +88,7 @@ export function EncounterDifficulty({ encounter }: { encounter: encounterDifficu
           ))}
         </DifficultyScale>
       ) : (
-        <EncounterHint>{description(rating)}</EncounterHint>
+        <EncounterHint role="status">{description(rating)}</EncounterHint>
       )}
     </DifficultyStrip>
   );

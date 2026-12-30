@@ -294,7 +294,7 @@ describe('CampaignEncountersPage', () => {
     );
     await user.keyboard('{Escape}');
     expect(await screen.findByRole('button', { name: 'Loot (2): Harbour Guard' })).toHaveFocus();
-    await user.click(screen.getByRole('button', { name: 'Loot: Toad Idol, 2d6 gold' }));
+    await user.click(screen.getByRole('button', { name: 'Loot: Toad Idol, 2d6 gold: Harbour Guard' }));
     const loot = screen.getByRole('list', { name: 'Loot' });
     expect(within(loot).getByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
     expect(within(loot).getByRole('button', { name: 'Roll 2d6 gold: 2d6' })).toBeInTheDocument();
@@ -326,7 +326,7 @@ describe('CampaignEncountersPage', () => {
       }),
     );
     await user.keyboard('{Escape}');
-    await user.click(screen.getByRole('button', { name: 'Loot: 3 × Toad Idol' }));
+    await user.click(screen.getByRole('button', { name: 'Loot: 3 × Toad Idol: Harbour Guard' }));
     const loot = screen.getByRole('list', { name: 'Loot' });
     expect(within(loot).getByRole('listitem')).toHaveTextContent('3 × Toad Idol');
     expect(within(loot).getByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
@@ -365,7 +365,7 @@ describe('CampaignEncountersPage', () => {
     await expectNoAxeViolations(screen.getByRole('dialog', { name: 'Loot of Harbour Guard' }));
 
     await user.keyboard('{Escape}');
-    await user.click(screen.getByRole('button', { name: 'Loot: Silver key, Worn boots' }));
+    await user.click(screen.getByRole('button', { name: 'Loot: Silver key, Worn boots: Harbour Guard' }));
     expect(listed().map((item) => item.textContent)).toEqual(['Silver key2 of 4', 'Worn boots4 of 4']);
 
     await user.click(screen.getByRole('button', { name: 'Loot (2): Harbour Guard' }));
@@ -397,7 +397,7 @@ describe('CampaignEncountersPage', () => {
       }),
     ]);
 
-    await user.click(await screen.findByRole('button', { name: 'Loot: Toad Idol' }));
+    await user.click(await screen.findByRole('button', { name: 'Loot: Toad Idol: Harbour Guard' }));
     expect(screen.getByRole('link', { name: 'Toad Idol' })).toBeInTheDocument();
     expect(screen.getByText('Legendary')).toBeInTheDocument();
   });
@@ -406,7 +406,7 @@ describe('CampaignEncountersPage', () => {
     const loot = [{ __typename: 'LootItem', entryId: null, text: '2d6 gold', carriers: null }];
     const { user, container } = openEncounters([encounterFixture({ combatants: [combatantFixture({ loot })] })]);
 
-    const line = await screen.findByRole('button', { name: 'Loot: 2d6 gold' });
+    const line = await screen.findByRole('button', { name: 'Loot: 2d6 gold: Harbour Guard' });
     expect(line).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('list', { name: 'Loot' })).not.toBeInTheDocument();
 
@@ -426,7 +426,7 @@ describe('CampaignEncountersPage', () => {
     });
   });
 
-  it('stands in one column from the difficulty to the links and explains the rating behind a hint', async () => {
+  it('orders the sections from the difficulty to the links and explains the rating behind a hint', async () => {
     const { user } = openEncounters([encounterFixture()]);
 
     const encounter = within(await screen.findByRole('article', { name: 'Ambush at the docks' }));

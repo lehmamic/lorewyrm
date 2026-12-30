@@ -700,7 +700,7 @@ size 375 800
 touch on
 unscrolled article "Encounter 2"
 shot encounter-page-phone
-click button ="Loot"
+click button ="Loot: Wax Guard"
 tappable button "Loot: 2d6 gold pieces"
 touch off
 size 1440 900

@@ -72,7 +72,7 @@ export function CombatantItem({ campaignId, row, lootScope, onChange, onRemove }
         </CombatantRemove>
         {loot.length > 0 && (
           <CombatantLootArea>
-            <CombatantLoot items={loot} quantity={quantity} />
+            <CombatantLoot owner={name} items={loot} quantity={quantity} />
           </CombatantLootArea>
         )}
       </li>

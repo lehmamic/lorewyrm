@@ -45,36 +45,58 @@ describe('the preview page', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
-  it('shows the character sheet of the plugin and plays it without storing anything', async () => {
-    const stored = vi.spyOn(Storage.prototype, 'setItem');
-    const user = userEvent.setup();
-    const loaded = fixturePackage('dnd-2024');
-    const lantern = { id: 'dnd-2024:item:fen-lantern', type: 'item', name: { en: 'Fen Lantern' } };
-    const compendium = [...loaded.compendium, { originalLanguage: 'en', entries: [lantern] }];
-    await renderPreview({ state: buildOf({ ...loaded, compendium }) });
-    const full = value(await hitPoints());
-    expect(screen.queryByRole('combobox', { name: 'Character' })).not.toBeInTheDocument();
-    await ready();
+  describe('stores nothing', () => {
+    async function renderDnd(compendium: ReturnType<typeof fixturePackage>['compendium'] = []) {
+      const stored = vi.spyOn(Storage.prototype, 'setItem');
+      const user = userEvent.setup();
+      const loaded = fixturePackage('dnd-2024');
+      await renderPreview({ state: buildOf({ ...loaded, compendium: [...loaded.compendium, ...compendium] }) });
+      await ready();
+      const expectNothingStored = () => {
+        expect(stored).not.toHaveBeenCalled();
+        expect(document.cookie).toBe('');
+      };
+      return { user, expectNothingStored };
+    }
 
-    await takeDamage(user);
-    await waitFor(async () => expect(value(await hitPoints())).toBe(full - 1));
-    await user.click(screen.getByRole('button', { name: 'Reset the character' }));
-    await waitFor(async () => expect(value(await hitPoints())).toBe(full));
+    it('when it shows the character sheet, takes damage and resets the character', async () => {
+      const { user, expectNothingStored } = await renderDnd();
+      const full = value(await hitPoints());
+      expect(screen.queryByRole('combobox', { name: 'Character' })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: 'Inventory' }));
-    await user.click(screen.getByRole('button', { name: 'Add an item' }));
-    await user.keyboard('Fen Lantern');
-    await user.click(await screen.findByRole('option', { name: /Fen Lantern/ }));
-    expect(screen.queryByRole('button', { name: 'Fen Lantern' })).not.toBeInTheDocument();
-    await user.click(await screen.findByRole('button', { name: 'Remove Fen Lantern' }));
-    // Why: Radix lets clicks through to its toasts only one effect after the first one shows.
-    await waitFor(() => user.click(screen.getByRole('button', { name: 'Undo' })));
-    expect(await screen.findByRole('button', { name: 'Remove Fen Lantern' })).toBeInTheDocument();
-    await user.click(screen.getByRole('radio', { name: 'Deutsch' }));
-    await user.click(await screen.findByRole('button', { name: 'Heller Modus' }));
+      await takeDamage(user);
+      await waitFor(async () => expect(value(await hitPoints())).toBe(full - 1));
+      await user.click(screen.getByRole('button', { name: 'Reset the character' }));
+      await waitFor(async () => expect(value(await hitPoints())).toBe(full));
 
-    expect(stored).not.toHaveBeenCalled();
-    expect(document.cookie).toBe('');
+      expectNothingStored();
+    });
+
+    it('when an item is added, removed and brought back', async () => {
+      const lantern = { id: 'dnd-2024:item:fen-lantern', type: 'item', name: { en: 'Fen Lantern' } };
+      const { user, expectNothingStored } = await renderDnd([{ originalLanguage: 'en', entries: [lantern] }]);
+
+      await user.click(screen.getByRole('tab', { name: 'Inventory' }));
+      await user.click(screen.getByRole('button', { name: 'Add an item' }));
+      await user.keyboard('Fen Lantern');
+      await user.click(await screen.findByRole('option', { name: /Fen Lantern/ }));
+      expect(screen.queryByRole('button', { name: 'Fen Lantern' })).not.toBeInTheDocument();
+      await user.click(await screen.findByRole('button', { name: 'Remove Fen Lantern' }));
+      // Why: Radix lets clicks through to its toasts only one effect after the first one shows.
+      await waitFor(() => user.click(screen.getByRole('button', { name: 'Undo' })));
+      expect(await screen.findByRole('button', { name: 'Remove Fen Lantern' })).toBeInTheDocument();
+
+      expectNothingStored();
+    });
+
+    it('when the language and the mode change', async () => {
+      const { user, expectNothingStored } = await renderDnd();
+
+      await user.click(screen.getByRole('radio', { name: 'Deutsch' }));
+      await user.click(await screen.findByRole('button', { name: 'Heller Modus' }));
+
+      expectNothingStored();
+    });
   });
 
   it('names a use as the first content pack names it, and a name of the plugin wins', async () => {

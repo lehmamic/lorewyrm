@@ -137,7 +137,7 @@ async function openMenu(user: User, name: string) {
   await user.click(await screen.findByRole('button', { name: `Actions for ${name}` }));
 }
 
-// The head of the page stands in the sheet of D&D, so it is built anew once the sheet is calculated.
+// The head of the page moves into the sheet, so its buttons are built anew once the sheet is calculated.
 const sheetIsShown = () => screen.findByRole('region', { name: 'Overview' });
 
 async function choose(user: User, label: string, option: string | RegExp) {
@@ -421,7 +421,8 @@ describe('CharacterPage', () => {
       bundle: mausritter,
     });
 
-    await user.click(await screen.findByRole('button', { name: 'Rest' }));
+    await screen.findByRole('region', { name: 'Hit protection' });
+    await user.click(screen.getByRole('button', { name: 'Rest' }));
 
     expect(await screen.findByRole('radio', { name: 'Short rest' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(workflow);

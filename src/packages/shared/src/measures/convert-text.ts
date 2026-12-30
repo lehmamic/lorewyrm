@@ -65,11 +65,13 @@ const targetUnits: Record<UnitId, (values: readonly number[]) => UnitId> = {
   inch: () => UnitId.Centimeter,
   foot: (values) => (isBelow(values, 1 / units.foot.metricSize) ? UnitId.Centimeter : UnitId.Meter),
   mile: () => UnitId.Kilometer,
+  milePerHour: () => UnitId.KilometerPerHour,
   ounce: () => UnitId.Gram,
   pound: (values) => (isBelow(values, 1) ? UnitId.Gram : UnitId.Kilogram),
   centimeter: (values) => (isWhole(values, 30) ? UnitId.Foot : UnitId.Inch),
   meter: () => UnitId.Foot,
   kilometer: () => UnitId.Mile,
+  kilometerPerHour: () => UnitId.MilePerHour,
   gram: (values) => (isWhole(values, 250) ? UnitId.Pound : UnitId.Ounce),
   kilogram: () => UnitId.Pound,
 };

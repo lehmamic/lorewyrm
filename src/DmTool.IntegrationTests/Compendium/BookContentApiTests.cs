@@ -124,7 +124,7 @@ public sealed class BookContentApiTests(LicensedBooksFixture fixture) : IClassFi
 
     private static void AssertLocked(JsonElement data)
     {
-        Assert.Equal(["rule", "spell"], data.GetProperty("compendiumFilters").GetProperty("types").EnumerateArray()
+        Assert.Equal(["spell", "rule"], data.GetProperty("compendiumFilters").GetProperty("types").EnumerateArray()
             .Select(type => type.GetProperty("type").GetString()));
         Assert.Equal(0, data.GetProperty("compendiumFilters").GetProperty("facets").GetArrayLength());
         Assert.Equal(0, data.GetProperty("compendiumEntries").GetProperty("totalCount").GetInt32());

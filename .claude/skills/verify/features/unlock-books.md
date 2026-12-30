@@ -52,7 +52,7 @@ click in tablist "Entry types" tab "Books"
 see tabpanel "Books"
 see h1 "Compendium"
 see link /Sample Reference Document/
-see link "CC BY 4.0"
+see first link "CC BY 4.0"
 see text "Invented test content."
 gone link /Sample Handbook/
 shot player-before
@@ -297,7 +297,7 @@ shot admin-print-locked
 goto /campaigns/<vault>/compendium/books
 see link /Sample Reference Document/
 gone link /Sample Handbook/
-fill searchbox "Search in all books" "Evocation"
+fill searchbox "Search in all books" "glimmerpond"
 see text "Only the free rules and the books that are unlocked in this campaign are searched."
 shot admin-books-before
 goto /campaigns/<vault>/compendium/books/dnd-2024%3Asample-srd/creatures/deep-caves

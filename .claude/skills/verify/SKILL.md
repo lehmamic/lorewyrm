@@ -69,6 +69,8 @@ node tooling/verify/verify.ts cleanup
 
 Then run the whole block a second time, with `--on studio` behind each `journey`.
 
+After a visible change to the character sheet or the workflows also run `plugin-displays`: it proves the theme of D&D there, see [Evidence](#evidence).
+
 `open-every-page` needs `create-character`. A new route needs its `page` line there: `create-app-routes.test.tsx`, part of `npm test`,
 fails without it. A new feature needs its journey in the map.
 
@@ -229,6 +231,10 @@ A proof
 - checks the side effect: the API answer, the mail, or what another person sees now.
 - covers the entry points that the map lists. Name those you left out.
 - looks at the screenshots when the change is visible. A passed step says nothing about the layout.
+- shows the D&D plugin with its theme when the change is visible on the character sheet or in a workflow (creation, level up, a changed
+  choice): at least one picture in the pull request, where a color matters one in dark and one in light. A fixture plugin or the neutral
+  look does not replace it. The journey `plugin-displays` takes such pictures. The repository is public, so they show only content of the SRD
+  and invented names, never a text of a book.
 
 ## Cleanup
 

@@ -1,8 +1,11 @@
+import '@lorewyrm/design-system/tokens.css';
+
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { CharacterDraft } from '@lorewyrm/plugin-api';
+import type { ThemeMode } from '@lorewyrm/plugin-api/theme';
 import { PluginError, PluginErrorKind } from '@lorewyrm/shared/rule-engine';
 
 import type { PreviewCharacter, PreviewDraftFile, PreviewWindow } from './protocol';
@@ -51,6 +54,24 @@ const wardenCharacter: CharacterDraft = {
 
 function guild(characters: PreviewCharacter[] = [character('first', wardenCharacter)]) {
   return fixturePackage('lantern-guild', { characters });
+}
+
+function guildWithChangingTalents() {
+  const talented = {
+    ...wardenCharacter,
+    choices: { ...wardenCharacter.choices, [`${warden}#talents`]: { options: ['climbing'] } },
+  };
+  const loaded = guild([character('first', talented)]);
+  const { pack } = loaded.bundle;
+  const rests = [{ id: 'dawn', label: { en: 'Dawn' }, recharge: [] }];
+  const changeAt = ['dawn'];
+  const entries = pack.entries.map((entry) =>
+    entry.id === warden
+      ? { ...entry, choices: entry.choices!.map((one) => (one.id === 'talents' ? { ...one, changeAt } : one)) }
+      : entry,
+  );
+  const changed = { ...pack, entries, sheet: { ...pack.sheet!, rests } };
+  return { ...loaded, bundle: { ...loaded.bundle, pack: changed } };
 }
 
 async function assign(user: User, within_: string, target: string, value: string) {
@@ -246,27 +267,7 @@ describe('a workflow in the preview', () => {
 
   it('changes a choice through the pencil of the sheet', async () => {
     const user = userEvent.setup();
-    const loaded = guild();
-    const { pack } = loaded.bundle;
-    const rests = [{ id: 'dawn', label: { en: 'Dawn' }, recharge: [] }];
-    const changeAt = ['dawn'];
-    const entries = pack.entries.map((entry) =>
-      entry.id === warden
-        ? { ...entry, choices: entry.choices!.map((one) => (one.id === 'talents' ? { ...one, changeAt } : one)) }
-        : entry,
-    );
-    const changed = { ...pack, entries, sheet: { ...pack.sheet!, rests } };
-    const talented = {
-      ...wardenCharacter,
-      choices: { ...wardenCharacter.choices, [`${warden}#talents`]: { options: ['climbing'] } },
-    };
-    await renderPreview({
-      state: buildOf({
-        ...loaded,
-        bundle: { ...loaded.bundle, pack: changed },
-        characters: [character('first', talented)],
-      }),
-    });
+    await renderPreview({ state: buildOf(guildWithChangingTalents()) });
     await onSheet();
 
     await user.click(await screen.findByRole('button', { name: /Change Talents/ }));
@@ -480,5 +481,77 @@ describe('a workflow in the preview', () => {
     answer();
 
     await atStep('path');
+  });
+});
+
+describe('the theme of the rule system', () => {
+  const theme = fixturePackage('mausritter').bundle.pack.theme!;
+  const colorsOf = (mode: ThemeMode) => ({
+    accent: theme.tokens!.accent![mode],
+    surface: theme.tokens!.surface![mode],
+    border: theme.tokens!.border![mode],
+    header: theme.tokens!.header![mode],
+  });
+
+  const shownColors = (element: Element) => {
+    const scope = element.closest('[data-theme-scope], [data-app-theme]');
+    if (!scope) {
+      return null;
+    }
+    const style = getComputedStyle(scope);
+    const read = (name: string) => style.getPropertyValue(name).trim();
+    return {
+      accent: read('--accent'),
+      surface: read('--surface'),
+      border: read('--border'),
+      header: read('--header-bg'),
+    };
+  };
+
+  async function openPreview(mode: ThemeMode, search?: string) {
+    const user = userEvent.setup();
+    const loaded = guildWithChangingTalents();
+    const pack = { ...loaded.bundle.pack, theme };
+    await renderPreview({ state: buildOf({ ...loaded, bundle: { ...loaded.bundle, pack } }), search });
+    if (mode === 'light') {
+      await user.click(await screen.findByRole('button', { name: 'Light mode' }));
+    }
+    return user;
+  }
+
+  const expectTheme = (heading: HTMLElement, content: HTMLElement, mode: ThemeMode) => {
+    expect(getComputedStyle(heading).fontFamily).toContain('Source Serif');
+    expect(shownColors(content)).toEqual(colorsOf(mode));
+  };
+
+  describe.each<ThemeMode>(['dark', 'light'])('in %s mode', (mode) => {
+    it('colors the creation of a character, with its head', async () => {
+      await openPreview(mode, creation);
+      await atStep('path');
+
+      const heading = screen.getByRole('heading', { level: 2, name: 'Path' });
+      expectTheme(heading, screen.getByRole('radio', { name: 'Warden' }), mode);
+      const name = screen.getByRole('heading', { level: 1 });
+      expectTheme(name, name, mode);
+    });
+
+    it('colors the level up', async () => {
+      const user = await openPreview(mode);
+      await onSheet();
+      await user.click(button('Level up'));
+      await atStep('calling');
+
+      const heading = screen.getByRole('heading', { level: 2, name: 'Calling' });
+      expectTheme(heading, screen.getByRole('radio', { name: 'Flamekeeper' }), mode);
+    });
+
+    it('colors the change of a choice', async () => {
+      const user = await openPreview(mode);
+      await onSheet();
+      await user.click(await screen.findByRole('button', { name: /Change Talents/ }));
+      const dialog = within(await screen.findByRole('dialog', { name: 'Change Talents' }));
+
+      expect(shownColors(await dialog.findByRole('checkbox', { name: /^Whistling/ }))).toEqual(colorsOf(mode));
+    });
   });
 });

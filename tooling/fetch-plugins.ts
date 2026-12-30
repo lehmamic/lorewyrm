@@ -116,12 +116,17 @@ export async function readProduction(remote: Remote = defaultRemote): Promise<Pr
     : unavailable('did not answer with a list of plugins');
 }
 
+const byNumber = new Intl.Collator('en', { numeric: true });
+
+function isNewer(version: string, than: string): boolean {
+  return byNumber.compare(version, than) > 0;
+}
+
 export function versionsToCheck(plugins: readonly InstalledPlugin[]): Map<string, string> {
-  const collator = new Intl.Collator('en', { numeric: true });
   const highest = new Map<string, string>();
   for (const { systemId, version } of plugins) {
     const known = highest.get(systemId);
-    if (stableVersionPattern.test(version) && (known === undefined || collator.compare(version, known) > 0)) {
+    if (stableVersionPattern.test(version) && (known === undefined || isNewer(version, known))) {
       highest.set(systemId, version);
     }
   }
@@ -251,17 +256,18 @@ export async function fetchPlugin(
   return 'fetched';
 }
 
+function askGithub(address: string, { token, timeoutMs }: Remote): Promise<Response> {
+  return fetch(address, {
+    headers: { accept: 'application/vnd.github+json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+}
+
 async function publishedChecksum({ id, repository }: PluginSource, version: string, remote: Remote): Promise<string> {
   const address = `${remote.githubApi}/repos/${repository}/releases/tags/${id}%40${version}`;
-  const response = await fetch(address, {
-    headers: {
-      accept: 'application/vnd.github+json',
-      ...(remote.token ? { authorization: `Bearer ${remote.token}` } : {}),
-    },
-    signal: AbortSignal.timeout(remote.timeoutMs),
-  });
+  const response = await askGithub(address, remote);
   if (response.status === 404) {
-    throw new Error(`it runs in production but has no release in ${repository}, so it cannot be checked.`);
+    throw new Error(`it has no release in ${repository}, so it cannot be checked.`);
   }
   if (!response.ok) {
     throw new Error(`${address} answered ${response.status}.`);
@@ -301,17 +307,59 @@ async function productionReleases(pins: PluginRelease[], { remote, log }: Run): 
     try {
       releases.push({ ...pin, version, sha256: await publishedChecksum(pin, version, remote) });
     } catch (error) {
-      throw new Error(`${systemId}@${version}: ${causeOf(error)}`, { cause: error });
+      throw new Error(`${systemId}@${version}: ${causeOf(error)} This version runs in production.`, { cause: error });
     }
   }
   return releases;
 }
 
+async function newestRelease({ id, repository }: PluginSource, remote: Remote): Promise<string | undefined> {
+  const address = `${remote.githubApi}/repos/${repository}/releases?per_page=100`;
+  const response = await askGithub(address, remote);
+  if (!response.ok) {
+    throw new Error(`${address} answered ${response.status}.`);
+  }
+  const releases: unknown = await response.json();
+  if (!Array.isArray(releases)) {
+    throw new Error(`${address} did not answer with a list of releases.`);
+  }
+  const published = releases.flatMap((release: unknown): InstalledPlugin[] => {
+    const tag: unknown = isRecord(release) && release['draft'] !== true ? release['tag_name'] : undefined;
+    return typeof tag === 'string' && tag.startsWith(`${id}@`)
+      ? [{ systemId: id, version: tag.slice(id.length + 1) }]
+      : [];
+  });
+  return versionsToCheck(published).get(id);
+}
+
+async function warnAboutOldPin(pin: PluginRelease, { remote, log }: Run): Promise<void> {
+  const name = `${pin.id}@${pin.version}`;
+  const warn = (message: string) => log(`::warning file=rule-plugins.json,title=Rule plugin::${message}`);
+  try {
+    const newest = await newestRelease(pin, remote);
+    if (newest === undefined) {
+      warn(`${name}: ${pin.repository} lists no release of it, so nobody knows whether the pin is current.`);
+    } else if (!isNewer(newest, pin.version)) {
+      log(`${name}: the newest release`);
+    } else {
+      const checksum = await publishedChecksum(pin, newest, remote).then(
+        (sha256) => `Set version ${newest} and sha256 ${sha256} in rule-plugins.json, then run ${fetchCommand}.`,
+        (error: unknown) => `Its checksum is unknown: ${causeOf(error)}`,
+      );
+      warn(
+        `${name} is behind ${newest}. Tests, the local app and the pictures in pull requests show the old plugin. ${checksum}`,
+      );
+    }
+  } catch (error) {
+    warn(`${name}: cannot tell whether it is the newest release. ${causeOf(error)}`);
+  }
+}
+
 export async function run(args: readonly string[], context: Run): Promise<number> {
   const { root, remote, log, error } = context;
   const [mode, ...rest] = args;
-  if (rest.length > 0 || (mode !== undefined && mode !== '--check' && mode !== '--production')) {
-    error('Usage: node tooling/fetch-plugins.ts [--check | --production]');
+  if (rest.length > 0 || (mode !== undefined && !['--check', '--production', '--newest'].includes(mode))) {
+    error('Usage: node tooling/fetch-plugins.ts [--check | --production | --newest]');
     return 1;
   }
   try {
@@ -325,6 +373,12 @@ export async function run(args: readonly string[], context: Run): Promise<number
       const names = outdated.map(({ id, version }) => `${id}@${version}`).join(', ');
       error(`Missing or another version: ${names}. Run \`${fetchCommand}\`.`);
       return 1;
+    }
+    if (mode === '--newest') {
+      for (const pin of pins) {
+        await warnAboutOldPin(pin, context);
+      }
+      return 0;
     }
     for (const release of mode === '--production' ? await productionReleases(pins, context) : pins) {
       const result = await fetchPlugin(release, folderOf(release), remote);

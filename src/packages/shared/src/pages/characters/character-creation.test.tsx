@@ -189,7 +189,7 @@ describe('Creating a character with compendium entries', () => {
     const { user, lastState } = setUp('background', guard);
 
     await user.click(await screen.findByRole('radio', { name: 'Lamp Keeper' }));
-    expect(await screen.findByRole('group', { name: 'Ability bonus' })).toBeInTheDocument();
+    expect(await screen.findByText('Step “Ability Scores”: Ability bonus')).toBeInTheDocument();
     const charm = await screen.findByRole('group', { name: 'Lucky charm' });
     await user.click(within(charm).getByRole('radio', { name: 'Coin' }));
     await waitFor(
@@ -209,11 +209,15 @@ describe('Creating a character with compendium entries', () => {
     const packageA = await screen.findByRole('radio', { name: /Package A/ });
     await waitFor(() => expect(packageA.parentElement).toHaveTextContent('Chain Mail, Reed Spear ×3, 4 GP'));
     expect(screen.getByRole('radio', { name: /Package B/ })).toHaveAccessibleDescription('90 GP');
-    expect(await screen.findByRole('region', { name: 'More equipment' })).toHaveTextContent('Leather');
     await expectNoAxeViolations(container);
 
     await user.click(packageA);
     await waitFor(() => expect(preview()).toHaveTextContent(/Armor Class\D*16/));
+
+    const shop = await screen.findByRole('region', { name: 'Shopping' });
+    expect(shop).toHaveTextContent('4 GP of 4 GP left');
+    await user.click(within(shop).getByRole('button', { name: 'Shopping' }));
+    expect(await within(shop).findByRole('row', { name: /Dagger.*2 GP/ })).toBeInTheDocument();
   });
 
   it('starts over when the method for the ability scores changes', async () => {
@@ -244,17 +248,19 @@ describe('Creating a character with compendium entries', () => {
     await user.type(await screen.findByRole('textbox', { name: 'What is your character called?' }), 'Aria');
     await user.click(within(screen.getByRole('list', { name: 'Steps' })).getByRole('button', { name: /Details/ }));
     await user.type(await screen.findByRole('textbox', { name: 'Appearance' }), 'Tall');
-    await user.click(screen.getByRole('combobox', { name: 'Alignment' }));
-    await user.click(await screen.findByRole('option', { name: 'Neutral Good' }));
+    await user.click(screen.getByRole('radio', { name: 'Neutral Good' }));
     await waitFor(
-      () => expect(lastState()?.data).toEqual({ details: { appearance: 'Tall', alignment: 'neutral-good' } }),
+      () =>
+        expect(lastState()).toMatchObject({
+          choices: { 'create#alignment': { options: ['neutral-good'] } },
+          data: { details: { appearance: 'Tall' } },
+        }),
       slow,
     );
     await expectNoAxeViolations(container);
 
-    await user.click(screen.getByRole('combobox', { name: 'Alignment' }));
-    await user.click(await screen.findByRole('option', { name: 'Not chosen' }));
-    await waitFor(() => expect(lastState()?.data).toEqual({ details: { appearance: 'Tall' } }), slow);
+    await user.clear(screen.getByRole('textbox', { name: 'Appearance' }));
+    await waitFor(() => expect(lastState()?.data).toEqual({ details: {} }), slow);
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Review' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Aria' })).toBeInTheDocument();
@@ -300,7 +306,9 @@ describe('Creating a character with compendium entries', () => {
     const { container, user } = setUp('class', empty);
 
     const cleric = await screen.findByRole('radio', { name: 'Cleric' });
-    await waitFor(() => expect(cleric).toHaveAccessibleDescription(/^D8 · Wisdom · Spells Primary Ability/));
+    await waitFor(() =>
+      expect(cleric).toHaveAccessibleDescription(/^D8 · Wisdom · Spells Class with spell slots built on Wisdom/),
+    );
     expect(cleric.querySelector('img')).toBeNull();
     await user.click(cleric);
 
@@ -358,7 +366,7 @@ describe('Creating a character with compendium entries', () => {
   });
 
   it('shows the skills with ability and bonus, and those of the background as fixed', async () => {
-    const { container, user } = setUp('skills', {
+    const { container, user } = setUp('class', {
       ...empty,
       values: { ...empty.values, wis: 16 },
       entries: [{ id: 'dnd-2024:class:cleric' }, { id: 'dnd-2024:background:acolyte' }],
@@ -367,7 +375,9 @@ describe('Creating a character with compendium entries', () => {
     const fixed = within((await screen.findAllByRole('list', { name: 'Already yours' }))[0]!);
     expect(fixed.getByText('Insight')).toBeInTheDocument();
     expect(fixed.queryByRole('checkbox')).not.toBeInTheDocument();
-    const origins = fixed.getAllByRole('listitem').filter(({ textContent }) => textContent.includes('Origin: Acolyte'));
+    const origins = fixed
+      .getAllByRole('listitem')
+      .filter(({ textContent }) => textContent.includes('Origin: Background Acolyte'));
     expect(origins).toHaveLength(2);
 
     const medicine = await screen.findByRole('checkbox', { name: /Medicine/ });

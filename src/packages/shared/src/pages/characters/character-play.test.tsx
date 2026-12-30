@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations, typeInMarkdownEditor } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft, CharacterPlay, DerivedStats, RollDescription } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, CharacterPlay, DerivedStats, PluginBundle, RollDescription } from '@lorewyrm/plugin-api';
 
 import type { PlayPatch } from '../../character-sheet/merge-patch';
 import { Locale } from '../../i18n/locale';
@@ -276,7 +276,19 @@ describe('Playing a character', () => {
   });
 
   it('ticks off spell slots, toggles inspiration and adds experience', async () => {
-    const { container, user, patches } = setUp({}, { values: { experience: 2600 } });
+    const groups = [
+      { id: 'level-1', label: { en: 'Level 1' }, resources: ['spellSlots.level1'] },
+    ] as DerivedStats['groups'];
+    const entries = [...stats.entries!, { id: 'dnd-2024:spell:bless', roles: ['prepared'], group: 'level-1' }];
+    const caster = { ...stats, groups, entries } as DerivedStats;
+    const { container, user, patches } = setUp(
+      {},
+      { values: { experience: 2600 } },
+      {
+        deriveStats: () => Promise.resolve(caster),
+        describeRolls: () => Promise.resolve(rolls),
+      },
+    );
 
     await user.click(await screen.findByRole('button', { name: 'Heroic Inspiration' }));
     await user.click(screen.getByRole('button', { name: 'Add experience' }));
@@ -416,7 +428,7 @@ describe('Playing a character', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Short rest' }));
     const dialog = await screen.findByRole('dialog', { name: 'Short rest' });
-    expect(returned(dialog)).toEqual([['Level 1', '1']]);
+    expect(returned(dialog)).toEqual([['Level 1 Slots', '1']]);
     await user.click(within(dialog).getByRole('button', { name: 'More' }));
     await expectNoAxeViolations(container);
     await user.click(within(dialog).getByRole('button', { name: 'Roll and rest' }));
@@ -597,7 +609,7 @@ describe('Playing a character', () => {
 
     await user.click(await screen.findByRole('tab', { name: 'Notes' }));
     await user.click(screen.getByRole('button', { name: 'Add notes' }));
-    typeInMarkdownEditor(screen.getByRole('textbox', { name: 'Notes' }), 'Owes the smith');
+    typeInMarkdownEditor(screen.getByRole('textbox', { name: 'General' }), 'Owes the smith');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText('Owes the smith')).toBeInTheDocument();
@@ -699,6 +711,24 @@ describe('The character of a fellow player', () => {
 });
 
 describe('Uses that only a content pack names', () => {
+  const sheet = dnd.pack.sheet!;
+  const withAllUses: PluginBundle = {
+    ...dnd,
+    pack: {
+      ...dnd.pack,
+      sheet: {
+        ...sheet,
+        sections: [
+          ...sheet.sections,
+          {
+            id: 'all-uses',
+            label: { en: 'All uses' },
+            fields: [{ id: 'all-uses', widget: 'resource-list', bind: 'resources', except: ['hitPoints', 'hitDice'] }],
+          },
+        ],
+      },
+    },
+  };
   const packValues: PackValues = {
     'class.surge': { label: { en: 'Harbor Surge', de: 'Hafenwelle' } },
     hitDice: { label: { en: 'Tide Dice', de: 'Gezeitenwürfel' } },
@@ -721,7 +751,7 @@ describe('Uses that only a content pack names', () => {
         rolls: JSON.stringify(rolls),
       };
       const host = { deriveStats: () => Promise.resolve(derived), describeRolls: () => Promise.resolve(rolls) };
-      const { user } = setUp({ calculation }, { used: { 'class.surge': 2 } }, host, '', [], dnd, {
+      const { user } = setUp({ calculation }, { used: { 'class.surge': 2 } }, host, '', [], withAllUses, {
         packValues,
         locale,
       });
@@ -870,13 +900,16 @@ describe('A character whose rules the client cannot run', () => {
   });
 });
 
+// The head of the page moves into the sheet, so its buttons are built anew once the sheet is calculated.
+const sheetIsShown = () => screen.findByRole('region', { name: 'Overview' });
+
 describe('A character with a locked option', () => {
   it('shows the stored values, keeps hit points editable and locks the level-up', async () => {
     const { container, user, host, patches, calls } = setUp({ lockedOptions: [locked] });
 
     expect(await screen.findByText('Fighter from Sample Handbook')).toBeInTheDocument();
-    expect(await screen.findByRole('region', { name: 'Overview' })).toHaveTextContent(/Armor Class\D*16/);
-    expect(await screen.findByRole('button', { name: 'Level up' })).toBeDisabled();
+    expect(await sheetIsShown()).toHaveTextContent(/Armor Class\D*16/);
+    expect(screen.getByRole('button', { name: 'Level up' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Change Armor Class' })).not.toBeInTheDocument();
     expect(host.deriveStats).not.toHaveBeenCalled();
     expect(calls).toEqual([]);
@@ -913,7 +946,8 @@ describe('A character with a locked option', () => {
     expect(await screen.findByText('Reed Mail from Sample Handbook')).toBeInTheDocument();
     expect(screen.getByText(/or the item is removed from the inventory/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Replace option' })).not.toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Level up' })).toBeDisabled();
+    await sheetIsShown();
+    expect(screen.getByRole('button', { name: 'Level up' })).toBeDisabled();
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('tab', { name: 'Inventory' }));
@@ -941,6 +975,7 @@ describe('A character with a locked option', () => {
     setUp({ lockedOptions: [{ ...locked, isChosen: false }] });
 
     expect(await screen.findByText('Fighter from Sample Handbook')).toBeInTheDocument();
+    await sheetIsShown();
     expect(await screen.findByRole('button', { name: 'Level up' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: 'Replace option' })).not.toBeInTheDocument();
   });
@@ -952,6 +987,7 @@ describe('Level-up', () => {
     const draft = workflowDraftFixture({ workflowId: 'level-up', stepId: 'features', state });
     const { user, calls } = setUp({ draft });
 
+    await sheetIsShown();
     await user.click(await screen.findByRole('button', { name: 'Discard' }));
     expect(await screen.findByRole('button', { name: 'Level up' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: 'Discard' })).not.toBeInTheDocument();
@@ -971,12 +1007,14 @@ describe('Level-up', () => {
   it('is not offered at the highest level', async () => {
     setUp({ state: JSON.stringify({ ...hero, level: 20 }) });
 
+    await sheetIsShown();
     expect(await screen.findByRole('button', { name: 'Change choices' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Level up' })).not.toBeInTheDocument();
   });
 
   it('can be started from the command bar', async () => {
     const { user, calls } = setUp();
+    await sheetIsShown();
     await screen.findByRole('button', { name: 'Level up' });
 
     await user.keyboard('{Control>}p{/Control}');

@@ -16,7 +16,7 @@ import {
   usePluginHost,
   useShownSheet,
 } from '@lorewyrm/shared/character-sheet';
-import type { PluginHost } from '@lorewyrm/shared/rule-engine';
+import { type PluginHost, withPackValues } from '@lorewyrm/shared/rule-engine';
 import {
   AdditionsProvider,
   type Dice,
@@ -191,6 +191,11 @@ function LoadedSheet({ loaded, ...sheet }: LoadedSheetProps) {
     () => createLocalRuleEntries({ pack: bundle.pack, compendium, locale }),
     [bundle.pack, compendium, locale],
   );
+  // Why: the first pack that names a value wins, as on the server.
+  const pack = useMemo(
+    () => withPackValues(bundle.pack, Object.assign({}, ...compendium.map((part) => part.values).reverse())),
+    [bundle.pack, compendium],
+  );
 
   useEffect(() => {
     let isActive = true;
@@ -215,7 +220,7 @@ function LoadedSheet({ loaded, ...sheet }: LoadedSheetProps) {
   }
   return (
     <RuleEntriesContext value={entries}>
-      <ShownCharacter pack={bundle.pack} pluginId={pluginKey(bundle.manifest)} api={bundle.manifest.api} {...sheet} />
+      <ShownCharacter pack={pack} pluginId={pluginKey(bundle.manifest)} api={bundle.manifest.api} {...sheet} />
     </RuleEntriesContext>
   );
 }

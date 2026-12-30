@@ -215,6 +215,7 @@ function readContentPack(
       sources: manifest.sources,
       entries,
       books,
+      values: manifest.values,
     },
   };
 }

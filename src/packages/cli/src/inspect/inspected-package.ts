@@ -1,5 +1,6 @@
 import type {
   BookContent,
+  ContentPackManifest,
   ContentSource,
   Entry,
   GoldenCase,
@@ -23,6 +24,7 @@ export type PackagePart = {
   sources: ContentSource[];
   entries: Entry[];
   books: BookContent[];
+  values?: ContentPackManifest['values'];
 };
 
 export type InspectedPackage = {

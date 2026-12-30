@@ -82,7 +82,13 @@ describe('previewPlugin', () => {
   it('offers the examples and the entries of the plugin and of every --with', async () => {
     const plugin = copyOfMausritter();
     cpSync(mausritterPack, join(plugin, 'compendium/mausritter-sample'), { recursive: true });
-    const preview = await start(plugin, { additions: [zipOf(mausritterPack)] });
+    const addition = temporaryFolder();
+    cpSync(mausritterPack, addition, { recursive: true });
+    const values = { lanternOil: { label: { en: 'Lantern oil', de: 'Laternenöl' } } };
+    editJson(join(addition, 'pack.json'), (pack: { manifest: { values?: unknown } }) => {
+      pack.manifest.values = values;
+    });
+    const preview = await start(plugin, { additions: [zipOf(addition)] });
     const { loaded } = await preview.until(built);
     await preview.end();
 
@@ -90,7 +96,7 @@ describe('previewPlugin', () => {
     expect(loaded!.bundle.manifest.id).toBe('mausritter');
     expect(loaded!.characters.map(({ label }) => label)).toContain('mouse with room left');
     expect(loaded!.compendium).toHaveLength(2);
-    expect(loaded!.compendium[1]).toMatchObject({ originalLanguage: 'en' });
+    expect(loaded!.compendium[1]).toMatchObject({ originalLanguage: 'en', values });
     expect(loaded!.compendium[1]!.entries.map(({ id }) => id)).toContain('mausritter:item:twig-spear');
   }, 20_000);
 

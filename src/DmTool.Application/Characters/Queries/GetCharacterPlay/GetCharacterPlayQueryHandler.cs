@@ -28,7 +28,7 @@ public sealed class GetCharacterPlayQueryHandler(
         var (character, campaign) = await loader.LoadForReadAsync(query.CharacterId, policy, cancellationToken);
         var context = await changer.OpenAsync(character, campaign, cancellationToken);
         var canReadNotes = characterAccess.CanEdit(character, campaign, policy);
-        var reader = engine.Reader(context, query.Locale, cancellationToken);
+        var reader = await engine.ReaderAsync(context, query.Locale, cancellationToken);
         var calculation = character.Calculation;
 
         return new CharacterPlayResponse(

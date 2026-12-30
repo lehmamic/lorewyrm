@@ -4,7 +4,7 @@ namespace DmTool.Application.RulePlugins;
 
 public static class HostApiVersions
 {
-    public static IReadOnlyList<ApiVersion> Supported { get; } = [ApiVersion.From("1.57")];
+    public static IReadOnlyList<ApiVersion> Supported { get; } = [ApiVersion.From("1.58")];
 
     public static PluginCompatibility Compatibility { get; } = new(Supported);
 }

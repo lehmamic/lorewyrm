@@ -33,7 +33,7 @@ public sealed class ChangeCharacterPlayValuesCommandHandler(
                 changes = [];
                 var patch = new PlayValuesPatch(
                     context,
-                    engine.Reader(context, command.Locale, cancellationToken),
+                    await engine.ReaderAsync(context, command.Locale, cancellationToken),
                     options,
                     changes,
                     cancellationToken);

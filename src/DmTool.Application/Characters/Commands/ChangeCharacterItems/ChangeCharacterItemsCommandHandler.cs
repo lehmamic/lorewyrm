@@ -43,14 +43,14 @@ public sealed class ChangeCharacterItemsCommandHandler(
             {
                 latest = context;
                 calculation = context.Character.Calculation;
-                var reader = engine.Reader(context, command.Locale, cancellationToken);
+                var reader = await engine.ReaderAsync(context, command.Locale, cancellationToken);
                 items = await reader.ItemsAsync();
                 attacks = reader.Attacks(calculation);
                 return await PatchAsync(command, context, reader.Sheet, cancellationToken);
             },
             cancellationToken);
 
-        var after = engine.Reader(latest! with { Character = character }, command.Locale, cancellationToken);
+        var after = await engine.ReaderAsync(latest! with { Character = character }, command.Locale, cancellationToken);
         var current = await after.ItemsAsync();
         var currentAttacks = after.Attacks(character.Calculation);
 

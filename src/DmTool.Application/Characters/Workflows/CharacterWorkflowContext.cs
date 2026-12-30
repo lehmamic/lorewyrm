@@ -16,6 +16,7 @@ internal sealed class CharacterWorkflowContext
     private readonly CharacterOptions _options;
     private readonly SourceAccess _access;
     private readonly JsonElement _pack;
+    private readonly PackValueNames _names;
     private readonly EntryLevels? _levels;
     private readonly OfferedEntries _offers;
 
@@ -26,11 +27,13 @@ internal sealed class CharacterWorkflowContext
         CharacterOptions options,
         SourceAccess access,
         CharacterRuleSession session,
+        PackValueNames names,
         string locale,
         CancellationToken cancellationToken)
     {
         _options = options;
         _access = access;
+        _names = names;
         _offers = new OfferedEntries(options, character.RuleSystemId, plugin, access, session);
         using var document = JsonDocument.Parse(plugin.Pack);
         _pack = document.RootElement.Clone();
@@ -89,6 +92,7 @@ internal sealed class CharacterWorkflowContext
             options,
             access,
             engine.Open((ruleSet.SystemId, ruleSet.Major), plugin, access),
+            await engine.ValueNames.LoadAsync(ruleSet.SystemId, cancellationToken),
             locale,
             cancellationToken);
     }
@@ -131,7 +135,8 @@ internal sealed class CharacterWorkflowContext
 
     public JsonElement? ValueDefinition(string key) => PluginTexts.Field(PluginTexts.Field(_pack, "values"), key);
 
-    public string ValueLabel(string key) => PluginTexts.In(PluginTexts.Field(ValueDefinition(key), "label"), Locale) ?? key;
+    public string ValueLabel(string key) =>
+        PluginTexts.ValueLabel(_pack, key, Locale) ?? _names.Find(key, Locale) ?? key;
 
     public async Task<BigInteger> SpentAsync(CharacterShop shop)
     {

@@ -42,6 +42,7 @@ export async function readAdditions(
       ...inspected.parts.map((part) => ({
         originalLanguage: part.originalLanguage,
         entries: completeEntries(part, srd),
+        values: part.values,
       })),
     );
   }
@@ -80,6 +81,6 @@ function builtCompendium(output: string): PreviewEntries[] {
     .sort()
     .map((name) => {
       const { manifest, entries } = readJson<ContentPack>(join(root, name, 'pack.json'));
-      return { originalLanguage: manifest.originalLanguage, entries };
+      return { originalLanguage: manifest.originalLanguage, entries, values: manifest.values };
     });
 }

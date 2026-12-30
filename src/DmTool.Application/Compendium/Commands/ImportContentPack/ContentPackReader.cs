@@ -73,6 +73,7 @@ internal sealed class ContentPackReader
             .Where(group => group.Count() > 1)
             .Select(group => $"the facet {group.Key.Type}.{group.Key.Key} is declared twice"));
         PluginPackReferences.CheckEntryFacets(manifest, _problems);
+        var values = ReadValueLabels(manifest, languages);
         var entries = ReadEntries(
             root.Value.GetProperty("entries"), packId, systemId, originalLanguage, languages, sources, facets);
         PluginPackReferences.CheckContents(root.Value, _problems);
@@ -96,7 +97,8 @@ internal sealed class ContentPackReader
             entries.Count,
             _now,
             facets,
-            Origin);
+            Origin,
+            values: values);
 
         return new ParsedContentPack(pack, entries, sections, _images.Stored, [.. DerivationVersions.Select(PackHash)]);
     }
@@ -113,6 +115,30 @@ internal sealed class ContentPackReader
             _problems.Add($"pack.json is no valid JSON ({exception.Message})");
             return null;
         }
+    }
+
+    private List<ValueLabel> ReadValueLabels(JsonElement manifest, IReadOnlyList<string> languages)
+    {
+        var result = new List<ValueLabel>();
+        if (Optional(manifest, "values") is not { } values)
+        {
+            return result;
+        }
+
+        foreach (var value in values.EnumerateObject())
+        {
+            var label = value.Value.GetProperty("label");
+            var missing = languages
+                .Where(language => string.IsNullOrWhiteSpace(Optional(label, language)?.GetString()))
+                .ToList();
+            _problems.AddRange(missing.Select(language => $"the value {value.Name}: the name has no '{language}' text"));
+            if (missing.Count == 0)
+            {
+                result.Add(new ValueLabel(value.Name, Text(label)));
+            }
+        }
+
+        return result;
     }
 
     private Dictionary<string, ContentSource> ReadSources(JsonElement manifest)

@@ -151,6 +151,7 @@ export const rulePluginFixture = {
   manifest: '{"id":"dnd-2024","version":"1.0.0"}',
   script: 'definePlugin({});',
   pack: '{"entries":[]}',
+  packValues: '{}',
   theme: null,
   replacedEntries: [] as { __typename: 'EntryReplacement'; from: string; to: string }[],
 };

@@ -164,12 +164,12 @@ export {
 } from './components/forms/crop-area';
 export { Field, type FieldProps } from './components/forms/field';
 export { type FieldControlProps, useFieldControl, useFieldLabelId } from './components/forms/field-context';
+export { focusMarkdownEditor } from './components/forms/focus-markdown-editor';
 export { ImageCropper, type ImageCropperProps } from './components/forms/image-cropper';
 export { ImagePicker, type ImagePickerProps } from './components/forms/image-picker';
 export { Input, type InputProps } from './components/forms/input';
 export { Label, type LabelProps } from './components/forms/label';
 export { LevelStepper, type LevelStepperProps } from './components/forms/level-stepper';
-export { focusMarkdownEditor } from './components/forms/focus-markdown-editor';
 export { MarkdownEditor, type MarkdownEditorProps } from './components/forms/markdown-editor';
 export { MarkdownField, type MarkdownFieldProps } from './components/forms/markdown-field';
 export { MarkdownFieldMode } from './components/forms/markdown-field-mode';

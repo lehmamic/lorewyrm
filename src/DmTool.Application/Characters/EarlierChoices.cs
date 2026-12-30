@@ -19,7 +19,7 @@ internal static class EarlierChoices
         {
             throw new InvalidInputException(
                 "Earlier choices of a character do not change in this workflow. "
-                + $"This step does not offer the choice '{changed.Key}'.");
+                + $"No step offers the choice '{changed.Key}' for a swap, and no swap opens it.");
         }
     }
 
@@ -62,7 +62,8 @@ internal static class EarlierChoices
         while (pending
                    .Where(change => offered.TryGetValue(change.Key, out var choice)
                                     && (ChoiceChanges.Of(choice).Any(at => at.At == workflow.Id)
-                                        || !unchanged.ContainsKey(change.Key)))
+                                        || !unchanged.TryGetValue(change.Key, out var before)
+                                        || !JsonElement.DeepEquals(before, choice)))
                    .ToList() is { Count: > 0 } due)
         {
             foreach (var change in due)

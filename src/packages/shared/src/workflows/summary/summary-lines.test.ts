@@ -121,20 +121,18 @@ describe('swapOf', () => {
     options: ['alder', 'birch', 'cedar'].map((id) => ({ id, label: { en: id } })),
   };
   const members = ['early', 'late'].map((id) => ({ key: `demo:class:keeper#${id}`, choice: tunes }));
+  const contextOf = (choices: SummaryContext['character']['choices']): SummaryContext => ({
+    workflow,
+    character: { systemId: 'demo', values: {}, choices, entries: [] },
+    pack,
+    find: packFind(() => null, {}),
+    localize: (text) => text.en,
+    measures: { system: 'metric', text: (text) => text, labelled: (labelled) => labelled },
+    additionOriginOf: () => undefined,
+  });
   const swapped = (now: string[], before: string[]) => {
     const context: SummaryContext = {
-      workflow,
-      character: {
-        systemId: 'demo',
-        values: {},
-        choices: { [members[0]!.key]: { options: now.slice(0, 1) }, [members[1]!.key]: { options: now.slice(1) } },
-        entries: [],
-      },
-      pack,
-      find: packFind(() => null, {}),
-      localize: (text) => text.en,
-      measures: { system: 'metric', text: (text) => text, labelled: (labelled) => labelled },
-      additionOriginOf: () => undefined,
+      ...contextOf({ [members[0]!.key]: { options: now.slice(0, 1) }, [members[1]!.key]: { options: now.slice(1) } }),
       kept: { [members[0]!.key]: { options: before.slice(0, 1) }, [members[1]!.key]: { options: before.slice(1) } },
     };
     const swap = swapOf(members, context);
@@ -148,5 +146,15 @@ describe('swapOf', () => {
   it('says nothing for a moved or a further pick', () => {
     expect(swapped(['birch', 'alder'], ['alder', 'birch'])).toBeUndefined();
     expect(swapped(['alder', 'birch'], ['alder'])).toBeUndefined();
+  });
+
+  it('says nothing when the entry only moved to another choice', () => {
+    const [early, late] = members.map(({ key }) => ({ key, choice: { ...tunes, options: undefined } }));
+    const context: SummaryContext = {
+      ...contextOf({ [early!.key]: { entries: ['birch'] }, [late!.key]: { entries: ['alder'] } }),
+      kept: { [early!.key]: { entries: ['alder'] } },
+    };
+
+    expect(swapOf([early!], context)).toBeUndefined();
   });
 });

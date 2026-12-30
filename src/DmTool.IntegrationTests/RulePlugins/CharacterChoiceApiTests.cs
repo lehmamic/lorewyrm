@@ -148,7 +148,7 @@ public sealed class CharacterChoiceApiTests(SharedApi factory) : IAsyncLifetime
         {
             Assert.Equal(
                 "Earlier choices of a character do not change in this workflow. "
-                + $"This step does not offer the choice '{locked.Item1}'.",
+                + $"No step offers the choice '{locked.Item1}' for a swap, and no swap opens it.",
                 await SaveAsync(swap, locked));
         }
 

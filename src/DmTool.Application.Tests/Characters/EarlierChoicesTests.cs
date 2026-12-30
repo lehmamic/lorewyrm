@@ -17,6 +17,7 @@ public sealed class EarlierChoicesTests
     private const string Elsewhere = "create#elsewhere";
     private const string FollowUp = "create#follow-up";
     private const string Unlocked = "create#unlocked";
+    private const string Repeated = "create#repeated";
     private const string Rise = "grow#rise";
 
     private readonly CharacterWorkflowFixture _fixture = new();
@@ -68,6 +69,16 @@ public sealed class EarlierChoicesTests
         await SaveAsync(character, (Swap, "b"), (FollowUp, "b"));
 
         await RefusedAsync(FollowUp, () => SaveAsync(character, (FollowUp, "b")));
+    }
+
+    [Fact]
+    public async Task AChoiceWhoseOfferTheSwapChangesIsAFollowUp()
+    {
+        var character = LevelingUp();
+
+        await SaveAsync(character, (Swap, "b"), (Repeated, "b"));
+
+        await RefusedAsync(Repeated, () => SaveAsync(character, (Repeated, "b")));
     }
 
     [Fact]
@@ -154,13 +165,13 @@ public sealed class EarlierChoicesTests
         var refused = await Assert.ThrowsAsync<InvalidInputException>(change);
         Assert.Equal(
             "Earlier choices of a character do not change in this workflow. "
-            + $"This step does not offer the choice '{key}'.",
+            + $"No step offers the choice '{key}' for a swap, and no swap opens it.",
             refused.Message);
     }
 
     private Character LevelingUp(string? choices = null)
     {
-        choices ??= "{" + string.Join(',', new[] { Swap, Locked, Elsewhere, FollowUp, Unlocked }
+        choices ??= "{" + string.Join(',', new[] { Swap, Locked, Elsewhere, FollowUp, Unlocked, Repeated }
             .Select(key => $$$"""
                 "{{{key}}}":{"options":["a"]}
                 """)) + "}";
@@ -209,6 +220,7 @@ public sealed class EarlierChoicesTests
             offered.Add(Choice(Swap, "grow"));
         }
 
+        offered.Add(Choice(Repeated, count: Has(Swap, "options", "b") ? 1 : 2));
         if (Has(Swap, "options", "b"))
         {
             offered.Add(Choice(FollowUp));
@@ -225,10 +237,10 @@ public sealed class EarlierChoicesTests
     private static string Rising() =>
         """{"key":"grow#rise","choice":{"id":"rise","type":"pick","count":1,"from":{"types":["kind"]}}}""";
 
-    private static string Choice(string key, string? changesAt = null)
+    private static string Choice(string key, string? changesAt = null, int count = 1)
     {
         var changes = changesAt is null ? "" : $$""","changes":[{"at":"{{changesAt}}"}]""";
         var id = key.Split('#')[1];
-        return $$$"""{"key":"{{{key}}}","choice":{"id":"{{{id}}}","type":"pick","count":1{{{changes}}},"options":[{"id":"a"},{"id":"b"}]} }""";
+        return $$$"""{"key":"{{{key}}}","choice":{"id":"{{{id}}}","type":"pick","count":{{{count}}}{{{changes}}},"options":[{"id":"a"},{"id":"b"}]} }""";
     }
 }

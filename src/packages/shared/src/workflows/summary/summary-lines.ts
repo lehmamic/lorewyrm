@@ -61,7 +61,11 @@ export function swapOf(members: readonly ShownChoice[], context: SummaryContext)
     return undefined;
   }
   const partsBeside = (choices: CharacterDraft['choices'], others: CharacterDraft['choices']) => {
-    const left = new Set(members.flatMap(({ key }) => picksOf(others[key])));
+    // An entry that only moved to another choice is not swapped.
+    const left = new Set([
+      ...members.flatMap(({ key }) => picksOf(others[key])),
+      ...Object.values(others).flatMap(({ entries = [] }) => entries),
+    ]);
     return joinParts(
       members
         .map(({ key, choice }) => {

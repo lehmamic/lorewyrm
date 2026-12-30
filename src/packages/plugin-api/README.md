@@ -966,9 +966,10 @@ without `count` and `feature`, so a choice has one of the two.
 - `at` is the id of a rest of the sheet, or of a workflow of the kind `advance` for a change that happens at a level-up. The same id must not
   be both. Only rests are offered on the sheet, so a choice that changes only at a level-up cannot be changed there.
 - At a level-up the server accepts another selection of a choice made before only when (a) a step of that workflow offers it and `at` of one of
-  its changes is the workflow, or (b) it is a follow-up: offered after an accepted change, but not while every earlier choice is as before.
+  its changes is the workflow, or (b) it is a follow-up: after an accepted change it is offered, and before that change it was not or with another definition.
   Return such choices from `options` of a step, or leave `choices` out of the answer of a step of the kind `choices` to offer every open one.
-  Every other earlier choice stays. The amount of new picks is checked only by your `limits` and `validateStep`.
+  Every other earlier choice keeps its selection, also one that is offered because of a new pick alone. The server counts no new picks: show
+  the amount with `limits` and refuse too many in `validateStep`.
 - A choice that only a level-up offers, stored as `level-up@2#…`, cannot be swapped later.
 - `count` is the most new picks on that occasion, shared by all choices of the `list`. When they name different amounts, the most generous one
   counts, and without `count` all picks may change. After a rest the server checks neither the rest nor the amount.

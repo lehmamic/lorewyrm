@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations, typeInMarkdownEditor } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft, CharacterPlay, DerivedStats, RollDescription } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, CharacterPlay, DerivedStats, PluginBundle, RollDescription } from '@lorewyrm/plugin-api';
 
 import type { PlayPatch } from '../../character-sheet/merge-patch';
 import { Locale } from '../../i18n/locale';
@@ -711,6 +711,24 @@ describe('The character of a fellow player', () => {
 });
 
 describe('Uses that only a content pack names', () => {
+  const sheet = dnd.pack.sheet!;
+  const withAllUses: PluginBundle = {
+    ...dnd,
+    pack: {
+      ...dnd.pack,
+      sheet: {
+        ...sheet,
+        sections: [
+          ...sheet.sections,
+          {
+            id: 'all-uses',
+            label: { en: 'All uses' },
+            fields: [{ id: 'all-uses', widget: 'resource-list', bind: 'resources', except: ['hitPoints', 'hitDice'] }],
+          },
+        ],
+      },
+    },
+  };
   const packValues: PackValues = {
     'class.surge': { label: { en: 'Harbor Surge', de: 'Hafenwelle' } },
     hitDice: { label: { en: 'Tide Dice', de: 'Gezeitenwürfel' } },
@@ -733,7 +751,7 @@ describe('Uses that only a content pack names', () => {
         rolls: JSON.stringify(rolls),
       };
       const host = { deriveStats: () => Promise.resolve(derived), describeRolls: () => Promise.resolve(rolls) };
-      const { user } = setUp({ calculation }, { used: { 'class.surge': 2 } }, host, '', [], dnd, {
+      const { user } = setUp({ calculation }, { used: { 'class.surge': 2 } }, host, '', [], withAllUses, {
         packValues,
         locale,
       });

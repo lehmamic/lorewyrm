@@ -244,7 +244,7 @@ at the end and after every failed attempt. Never stop anything by name or port: 
 ## Not covered
 
 - **Keycloak:** its login page, registration, realm roles, redirect URIs and client secrets. The local issuer accepts everybody.
-- **Production:** HTTPS cookies, the reverse proxy, the container image, real mail delivery, MongoDB Atlas with existing data.
+- **Production:** HTTPS cookies, the reverse proxy, the container image, real mail delivery, the MongoDB in the cluster with existing data.
 - **Studio:** the packed and signed app, its real update, Windows, real agents and their models. `npm run pack:check --workspace=@lorewyrm/studio`
   covers a part of the packed app.
 - **Development server:** the launch serves the build. `npm run dev:web` also runs React in strict mode.

@@ -4,9 +4,9 @@ Terraform for what belongs to Lorewyrm alone:
 
 - **Keycloak:** the realms `lorewyrm` (production) and `lorewyrm-local` (local development) with their clients, their mail server (Mailtrap)
   and the local test user.
-- **MongoDB Atlas:** the former database of the server, a free M0 cluster. Nothing uses it any more, it is kept for a while as the way back.
-  The server uses the MongoDB in the cluster. Its connection string comes from the state of the workspace `platform`
-  (repo `infrastructure-as-code`).
+
+The server uses the MongoDB in the cluster. Its connection string comes from the state of the workspace `platform`
+(repo `infrastructure-as-code`).
 
 The state is in the HCP Terraform workspace `lorewyrm` (organization `lehmamic`, execution mode **local**). The cluster,
 Keycloak itself, DNS and the tunnel route `lorewyrm.lehmamic.ch` live in the repo `infrastructure-as-code`.
@@ -20,7 +20,6 @@ because the public `/admin` path is behind Cloudflare Access.
 cloudflared access tcp --hostname k3s-api.lehmamic.ch --url 127.0.0.1:16443 &
 kubectl --context hetzner -n keycloak port-forward svc/keycloak-keycloakx-http 18080:80 &
 export TF_VAR_keycloak_terraform_client_secret="..."
-export TF_VAR_atlas_org_id="..."
 export TF_VAR_mailtrap_api_token="..." TF_VAR_mail_from="..."
 export MONGODB_ATLAS_CLIENT_ID="..." MONGODB_ATLAS_CLIENT_SECRET="..."
 terraform init && terraform plan
@@ -35,8 +34,7 @@ terraform init && terraform plan
 2. MongoDB Atlas: a service account of the organization with the role *Organization Project Creator*.
 3. HCP Terraform: create the workspace `lorewyrm` with execution mode *local*.
 4. Mailtrap Sending: verify the sending domain and create an API token with access to it.
-5. GitHub secrets of this repo, and the variables `ATLAS_ORG_ID` (Atlas organization id) and `MAIL_FROM` (sender
-   address on the domain verified in Mailtrap):
+5. GitHub secrets of this repo, and the variable `MAIL_FROM` (sender address on the domain verified in Mailtrap):
 
 | Secret | Value |
 |---|---|

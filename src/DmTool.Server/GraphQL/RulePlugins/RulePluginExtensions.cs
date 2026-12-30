@@ -14,4 +14,11 @@ internal static partial class RulePluginExtensions
             .. (await mediator.Send(new ListReplacedEntriesQuery(plugin.SystemId, plugin.Version), cancellationToken))
                 .Select(pair => new EntryReplacementModel(pair.From, pair.To)),
         ];
+
+    [GraphQLDescription(
+        "Names of values from the content packs of the system, as JSON in the shape of `values` of the plugin's pack.json; "
+        + "the plugin's own names win.")]
+    public static Task<string> GetPackValuesAsync(
+        [Parent] RulePluginModel plugin, IPackValuesBySystemDataLoader loader, CancellationToken cancellationToken) =>
+        loader.LoadRequiredAsync(plugin.SystemId, cancellationToken);
 }

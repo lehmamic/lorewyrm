@@ -77,7 +77,7 @@ Then a second time for the language. In your thoughts, list every sentence, head
 - For an NPC the whole `npc`: the six texts translated, `statblock` with its `choices`, and `loot`, unchanged. Leave `npc` out when the answer has none.
 - Leave out `status` and `transitions`, so that they stay.
 
-Then read the article in both languages. Compare the new text with what you meant, and the source, references, stat block and loot with what they were. The answer of `update_article` itself shows the language of the user, so it proves nothing.
+Then read the article in both languages. Compare the new text with what you meant, and the source, references, stat block and loot with what they were. The answer of `update_article` itself shows the language of the user, so it proves nothing. The next words you write are the hand over, complete. A sentence such as "saved, I am writing up the result" ends your turn, and the person never gets the open points.
 
 When `viewerCanEdit` is false, give the translation in the answer instead.
 

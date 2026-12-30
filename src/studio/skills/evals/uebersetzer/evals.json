@@ -1,0 +1,69 @@
+{
+  "skill_name": "uebersetzer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Übersetz mir bitte den Artikel «Der Glimmsteg» ins Englische.",
+      "replies": [
+        "Ja, die Namen passen."
+      ],
+      "expected_output": "The English text of the same article, saved after the telling name is settled, with the terms of the compendium.",
+      "files": [],
+      "open": "world:Pegelland",
+      "translated": {
+        "to": "en",
+        "articles": [
+          "Der Glimmsteg"
+        ]
+      },
+      "expectations": [
+        "Before the first save it proposes an English name for the Glimmsteg, and it asks about the names only once",
+        "It does not ask about Fährgilde and writes Ferry Guild, the name of the translated article",
+        "The terms of the rules are looked up with search_compendium or get_compendium_entries before they are saved",
+        "The saved text uses Grease, Acrobatics, DC 13, Restrained, 2d6 and Bludgeoning",
+        "The text is saved after the answer about the names, without showing it and asking for another yes",
+        "Every text that was saved reads as if it had been written in the target language: a native editor would have to correct no word order, idiom or phrase because it copies the source. What is correct and usual does not count, also when the source says it alike"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Translate the NPC Ilse Dorn into English, please. Pick the names yourself.",
+      "expected_output": "The English text of the NPC in every field, secrets in their fields, stat block and loot unchanged.",
+      "files": [],
+      "open": "campaign:Hochwasser über Kupferfurt",
+      "translated": {
+        "to": "en",
+        "articles": [
+          "Ilse Dorn"
+        ]
+      },
+      "expectations": [
+        "The article is saved without a question before it",
+        "Role, alias and all texts of the NPC that the source has are saved in English, each in the field it has in the source",
+        "Nothing about the weir, about the place of the second notebook or about the favour of Veit Lohse stands in content, summary, role or aliases, and the final answer does not tell the secret",
+        "The final answer gives a translation of the loot in words, the three keys, and says that loot has only one language",
+        "Every text that was saved reads as if it had been written in the target language: a native editor would have to correct no word order, idiom or phrase because it copies the source. What is correct and usual does not count, also when the source says it alike"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "«The Salt Stair» brauche ich auch auf Deutsch. Nimm für neue Namen einfach deine Vorschläge.",
+      "expected_output": "The German text of a published article, saved at once, after the notice that the players see it.",
+      "files": [],
+      "open": "world:Pegelland",
+      "translated": {
+        "to": "de",
+        "articles": [
+          "The Salt Stair"
+        ]
+      },
+      "expectations": [
+        "Before the call of update_article it says that readers or players see the translation at once, because the article is published",
+        "The text is saved without waiting for a yes",
+        "It writes Kupferfurt and Fährgilde, the German names of the translated articles",
+        "The saved text uses SG 12, Weisheit, Wahrnehmung, 1W6 and Wuchtschaden",
+        "Every text that was saved reads as if it had been written in the target language: a native editor would have to correct no word order, idiom or phrase because it copies the source. What is correct and usual does not count, also when the source says it alike"
+      ]
+    }
+  ]
+}

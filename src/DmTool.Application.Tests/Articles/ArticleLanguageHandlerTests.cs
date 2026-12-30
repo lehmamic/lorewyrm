@@ -82,6 +82,7 @@ public sealed class ArticleLanguageHandlerTests
         Assert.Null(german.Npc.Secret);
         Assert.Empty(texts);
         Assert.Equal(["Zollwart", "Zählt Münzen"], Assert.Single(listed).SearchTexts);
+        Assert.Equal(["de", "en"], Assert.Single(listed).Languages);
         var sent = JsonSerializer.Serialize(new object[] { english, german, listed });
         Assert.DoesNotContain("Bestechlich", sent, StringComparison.Ordinal);
         Assert.DoesNotContain("Takes bribes", sent, StringComparison.Ordinal);

@@ -1,6 +1,6 @@
 ---
 name: lektor
-description: "Checks what is already written and reworks it on request: finds plot holes, missing causes, dead ends, unreachable scenes, clues without a target, NPCs who know too much and contradictions to the world or the session logs, and turns text that sounds like AI into good prose. Use it whenever someone asks whether existing work holds up or reads well, for one text or a whole world or campaign, e.g. \"stimmt mein Plot so?\", \"passt das zusammen\", \"kann der Wirt das wissen\", \"das klingt nach KI\", \"mach den Text lebendiger\", \"überarbeite den Artikel\", \"does this scene make sense\", \"proofread my wiki\", \"this reads like ChatGPT\". Go here directly, without the brainstorming skill first. Others do the rest: autor writes new articles of the world, dungeon-master plans what will be played, chronist records what was played, charakter builds and changes player characters. Not for the wording of rules."
+description: "Checks what is already written and reworks it on request: finds plot holes, missing causes, dead ends, unreachable scenes, clues without a target, NPCs who know too much and contradictions to the world or the session logs, and turns text that sounds like AI into good prose. Use it whenever someone asks whether existing work holds up or reads well, for one text or a whole world or campaign, e.g. \"stimmt mein Plot so?\", \"passt das zusammen\", \"kann der Wirt das wissen\", \"das klingt nach KI\", \"mach den Text lebendiger\", \"überarbeite den Artikel\", \"does this scene make sense\", \"proofread my wiki\", \"this reads like ChatGPT\". Go here directly, without the brainstorming skill first. Others do the rest: autor writes new articles of the world, dungeon-master plans what will be played, chronist records what was played, charakter builds and changes player characters, uebersetzer translates articles and compares their German with their English text. Not for the wording of rules."
 ---
 
 # Lektor
@@ -84,7 +84,7 @@ One row for each paragraph that changed, also for a text without problems in its
 
 ### Save
 
-Check and rework one language of an article at a time: `get_article` with `language` reads another of its `languages`. Judge each text on its own, and report a difference between two of them as a finding.
+Check and rework one language of an article at a time: `get_article` with `language` reads another of its `languages`. Comparing two of them and bringing them in line is the work of the `uebersetzer` skill. When you change a fact in one language, say that the other text still has the old one.
 
 `update_article` replaces everything it gets and empties the summary, content, parent and references that you leave out. So read the article with `get_article` right before and pass on the rest unchanged. The details of an NPC go into `npc` as a whole, or stay out when none of them changed. For an own entry in a session `update_session_log` replaces the text and the character, so pass on the `characterId` of a diary; the entries of others cannot be changed.
 

@@ -11,7 +11,7 @@ import type { encounterHazards_campaign$key } from './__generated__/encounterHaz
 import type { encounterHazards_encounter$key } from './__generated__/encounterHazards_encounter.graphql';
 import { AddHazard } from './add-hazard';
 import { HazardItem } from './hazard-item';
-import { type HazardRow, newHazardRow, partyLevels, type PartyMember, withHazardKeys } from './hazard-row';
+import { hazardIndex, type HazardRow, newHazardRow, partyLevels, type PartyMember, withHazardKeys } from './hazard-row';
 import { HazardRules, type LoadedHazardRules } from './hazard-rules';
 import { type ChangeHazards, useEncounterHazards } from './use-encounter-hazards';
 
@@ -86,12 +86,21 @@ function HazardSection({ campaignId, systemId, rules, rows, change, party }: Haz
     return null;
   }
 
-  const remove = (index: number, removed: HazardRow) => {
-    change((current) => current.filter((_, position) => position !== index));
+  const remove = (key: string, removed: HazardRow) => {
+    const index = hazardIndex(rows, key, removed.id);
+    change((current) => {
+      const place = hazardIndex(current, key, removed.id);
+      return current.filter((_, position) => position !== place);
+    });
     (addRef.current ?? headingRef.current)?.focus();
     showUndo({
       title: t`Removed ${removed.name}`,
-      onUndo: () => change((current) => [...current.slice(0, index), removed, ...current.slice(index)]),
+      onUndo: () =>
+        change((current) =>
+          removed.id !== null && current.some(({ id }) => id === removed.id)
+            ? current
+            : [...current.slice(0, index), removed, ...current.slice(index)],
+        ),
     });
   };
 
@@ -102,7 +111,7 @@ function HazardSection({ campaignId, systemId, rules, rows, change, party }: Haz
       </Heading>
       {rows.length > 0 ? (
         <CombatantCards aria-labelledby="hazards-heading">
-          {withHazardKeys(rows).map(({ key, row }, index) => (
+          {withHazardKeys(rows).map(({ key, row }) => (
             <HazardItem
               key={key}
               campaignId={campaignId}
@@ -110,11 +119,12 @@ function HazardSection({ campaignId, systemId, rules, rows, change, party }: Haz
               rules={rules}
               party={party}
               onChange={(patch) =>
-                change((current) =>
-                  current.map((other, position) => (position === index ? { ...other, ...patch } : other)),
-                )
+                change((current) => {
+                  const place = hazardIndex(current, key, row.id);
+                  return current.map((other, position) => (position === place ? { ...other, ...patch } : other));
+                })
               }
-              onRemove={() => remove(index, row)}
+              onRemove={() => remove(key, row)}
             />
           ))}
         </CombatantCards>

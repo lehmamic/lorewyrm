@@ -213,7 +213,7 @@ export function CompendiumEntryView({
                   {typeLabel(entry.type, typeDefinition)}
                 </Badge>
                 <EntryRarityBadge rarity={entry.rarity} />
-                {entry.language !== locale && <Badge>{t`Not translated`}</Badge>}
+                {shown.language !== locale && <Badge>{t`Not translated`}</Badge>}
                 {entry.removed && <Badge>{t`No longer in the compendium`}</Badge>}
               </EntryBadges>
               <EntryRelations entry={entry} language={entry.language} campaignId={campaignId} isShort={isShort} />
@@ -235,7 +235,7 @@ export function CompendiumEntryView({
           )}
           <EntryViewPart $area={EntryViewArea.Body}>
             {body ?? (
-              <EntryBody content={hasFactsBeside ? { ...content, facts: [] } : content} language={entry.language} />
+              <EntryBody content={hasFactsBeside ? { ...content, facts: [] } : content} language={shown.language} />
             )}
             {rollTable && (
               <RollTable

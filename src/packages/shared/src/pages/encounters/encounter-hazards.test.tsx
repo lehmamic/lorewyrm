@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 
+import type { PluginHost } from '../../rule-engine/plugin-host';
 import {
   campaignFixture,
   createFixtureApi,
@@ -26,7 +27,12 @@ const party = () => [
 
 function openEncounter(
   hazards: ReturnType<typeof hazardFixture>[] = [],
-  { path = page, system = 'rope-warden' as 'rope-warden' | 'dnd-2024' } = {},
+  {
+    path = page,
+    system = 'rope-warden' as 'rope-warden' | 'dnd-2024',
+    compendium = ropeEntries,
+    host = {} as Partial<PluginHost>,
+  } = {},
 ) {
   const rulePlugin = rulePluginFixture(testBundle(system));
   const campaign = campaignFixture({
@@ -37,10 +43,10 @@ function openEncounter(
   const api = createEncounterMutations(campaign);
   const app = renderApp({
     path,
-    createPluginHost: () => createTestPluginHost([]),
+    createPluginHost: () => createTestPluginHost([], host),
     fetchGraphQL: createFixtureApi({
       campaigns: [campaign],
-      compendium: ropeEntries,
+      compendium,
       onMutation: api.onMutation,
       onQuery: () => ({ newEncounterParty: party() }),
     }),
@@ -48,7 +54,7 @@ function openEncounter(
   const saved = () =>
     api.calls.filter(({ name }) => name === 'changeEncounterHazards').map(({ input }) => input.hazards as object[]);
 
-  return { ...app, ...api, saved, user: userEvent.setup() };
+  return { ...app, ...api, campaign, saved, user: userEvent.setup() };
 }
 
 const section = async () => within(await screen.findByRole('region', { name: 'Hazards and objects' }));
@@ -164,6 +170,62 @@ describe('Hazards of an encounter', () => {
     await waitFor(() =>
       expect(saved().at(-1)).toEqual([expect.objectContaining({ id: 'hazard-1', note: 'Old rope' })]),
     );
+  });
+
+  it('changes and removes the hazard that is shown when somebody else has changed the list', async () => {
+    const gale = hazardFixture({ id: 'hazard-9', name: 'Cross gale', entryId: 'rope-warden:weather:cross-gale' });
+    const { user, saved, campaign } = openEncounter([hazardFixture()]);
+    const hazard = await card('Snapping line');
+    const changeElsewhere = (hazards: ReturnType<typeof hazardFixture>[]) => {
+      campaign.encounters = campaign.encounters.map((encounter) => ({ ...encounter, hazards }));
+    };
+    const quantities = () =>
+      (saved().at(-1) as { id: string; quantity: number }[]).map(({ id, quantity }) => [id, quantity]);
+
+    changeElsewhere([gale, hazardFixture()]);
+    await user.click(hazard.getByRole('button', { name: 'One more' }));
+    await waitFor(() =>
+      expect(quantities()).toEqual([
+        ['hazard-9', 1],
+        ['hazard-1', 2],
+      ]),
+    );
+
+    await card('Cross gale');
+    changeElsewhere([hazardFixture(), gale]);
+    await user.click(screen.getByRole('button', { name: 'Remove Snapping line' }));
+    await waitFor(() => expect(quantities()).toEqual([['hazard-9', 1]]));
+  });
+
+  it('brings a removed hazard back only when it is not there again', async () => {
+    const net = hazardFixture({ name: 'Old net' });
+    const { user, saved, campaign } = openEncounter([net]);
+    await user.click((await card('Old net')).getByRole('button', { name: 'Remove Old net' }));
+    await waitFor(() => expect(saved().at(-1)).toEqual([]));
+    const { length } = saved();
+
+    campaign.encounters = campaign.encounters.map((encounter) => ({ ...encounter, hazards: [net] }));
+    const toast = (await screen.findByText('Removed Old net')).closest('li')!;
+    await user.click(within(toast).getByRole('button', { name: 'Undo' }));
+
+    await waitFor(() => expect(saved().length).toBeGreaterThan(length));
+    expect(saved().at(-1)).toHaveLength(1);
+  });
+
+  it('marks a description of the rule system as text in the language of the reader', async () => {
+    const compendium = ropeEntries.map((entry) => ({ ...entry, language: 'de' }));
+    const own = openEncounter([hazardFixture()], { compendium });
+    const untranslated = await card('Snapping line');
+    expect(await untranslated.findByText('Not translated')).toBeInTheDocument();
+    own.unmount();
+
+    openEncounter([hazardFixture()], {
+      compendium,
+      host: { hazard: () => Promise.resolve({ description: 'The line is taut.' }) },
+    });
+    const settled = await card('Snapping line');
+    expect((await settled.findByText('The line is taut.')).closest('[lang]')).toHaveAttribute('lang', 'en');
+    expect(settled.queryByText('Not translated')).not.toBeInTheDocument();
   });
 
   it('has no section when the rule system names no hazards and none are stored', async () => {

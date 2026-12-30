@@ -49,6 +49,13 @@ export function withHazardKeys(rows: readonly HazardRow[]): { key: string; row: 
   });
 }
 
+// The list may have changed elsewhere since the row was shown, so its position says nothing.
+export function hazardIndex(rows: readonly HazardRow[], key: string, id: string | null): number {
+  return id === null
+    ? withHazardKeys(rows).findIndex((other) => other.key === key)
+    : rows.findIndex((row) => row.id === id);
+}
+
 export type PartyMember = { level: number };
 
 export function partyLevels(characters: readonly { readonly level: number | null | undefined }[]): PartyMember[] {

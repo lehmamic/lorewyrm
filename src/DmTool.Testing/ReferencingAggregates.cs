@@ -78,7 +78,8 @@ public static class ReferencingAggregates
                     CombatantId.New(), "Rat", CombatantSource.OfEntry(OldId), CombatantSide.Enemy, 1,
                     [new CombatantLoot(LootItem.OfEntry(OldId), 2), new CombatantLoot(LootItem.OfText(Link))]),
             ],
-            participantIds: null, sceneIds: [ArticleId.New()], sessionId: null, Now, Now, deletedAt: null);
+            participantIds: null, sceneIds: [ArticleId.New()], sessionId: null, Now, Now, deletedAt: null,
+            hazards: [new EncounterHazard(HazardId.New(), Link, OldId, 1, Link, initiative: 10, level: 1)]);
 
     public static Fighter Fighter(string groupKey, int initiative) =>
         new(

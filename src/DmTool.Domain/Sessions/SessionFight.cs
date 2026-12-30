@@ -89,7 +89,9 @@ public sealed record SessionFight(
         EnsureRunning();
 
         return contenders.Aggregate(this, (fight, contender) =>
-            contender.IsUnique ? fight.WithUnique(contender) : fight.WithNew(contender, contender.Quantity)).WithTurn();
+            contender.IsUnique ? fight.WithUnique(contender)
+            : contender.HazardId is not null ? fight.WithHazard(contender)
+            : fight.WithNew(contender, contender.Quantity)).WithTurn();
     }
 
     internal SessionFight With(
@@ -193,6 +195,7 @@ public sealed record SessionFight(
 
     private static bool IsSame(Fighter fighter, Contender contender) =>
         (contender.CombatantId is not null && fighter.CombatantId == contender.CombatantId)
+        || (contender.HazardId is not null && fighter.HazardId == contender.HazardId)
         || (contender.IsUnique
             && (fighter.GroupKey == contender.GroupKey
                 || (contender.CharacterId is not null && fighter.CharacterId == contender.CharacterId)
@@ -223,6 +226,30 @@ public sealed record SessionFight(
         };
     }
 
+    // A hazard never stands there more often than the encounter has it, and whoever was removed comes back.
+    private SessionFight WithHazard(Contender contender)
+    {
+        var standing = Fighters.FirstOrDefault(fighter => IsSame(fighter, contender));
+        Fighter[] returning = [.. Removed.Where(fighter => IsSame(fighter, contender))];
+        EnsureRoom(Fighters.Count + returning.Length);
+
+        var fight = this with
+        {
+            Fighters =
+            [
+                .. Fighters,
+                .. returning.Select(fighter => fighter with
+                {
+                    IsOut = false,
+                    Initiative = standing is null ? fighter.Initiative : standing.Initiative,
+                }),
+            ],
+            Removed = [.. Removed.Except(returning)],
+        };
+
+        return fight.WithNew(contender, contender.Quantity - fight.Fighters.Count(fighter => IsSame(fighter, contender)));
+    }
+
     private SessionFight WithNew(Contender contender, int count)
     {
         if (count <= 0)
@@ -235,7 +262,9 @@ public sealed record SessionFight(
         var groupKey = contender.FindGroupKeyAmong(Known.Select(fighter => fighter.GroupKey).ToHashSet());
         var number = Known.Where(fighter => fighter.GroupKey == groupKey)
             .Select(fighter => fighter.Number).DefaultIfEmpty(0).Max();
-        var initiative = Fighters.FirstOrDefault(fighter => fighter.GroupKey == groupKey)?.Initiative;
+        var initiative = Fighters.FirstOrDefault(fighter => fighter.GroupKey == groupKey) is { } standing
+            ? standing.Initiative
+            : contender.Initiative;
 
         return this with
         {
@@ -249,7 +278,7 @@ public sealed record SessionFight(
 
     private SessionFight WithTurn() =>
         Round > 0 && ActiveFighterId is null
-            ? this with { ActiveFighterId = Fighters.FirstOrDefault(fighter => !fighter.IsOut)?.Id }
+            ? this with { ActiveFighterId = Fighters.FirstOrDefault(fighter => fighter.TakesTurns)?.Id }
             : this;
 
     private void EnsureRunning()
@@ -267,7 +296,7 @@ public sealed record SessionFight(
             throw new DomainException("Nobody acts before the first round.");
         }
 
-        var acting = fighters.Where(fighter => !fighter.IsOut).ToList();
+        var acting = fighters.Where(fighter => fighter.TakesTurns).ToList();
         if (round > 0 && acting.Count > 0 && acting.TrueForAll(fighter => fighter.Id != activeFighterId))
         {
             throw new DomainException("Somebody who takes part in the fight has the turn.");

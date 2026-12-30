@@ -1,6 +1,7 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Encounters;
 using DmTool.Domain.Sessions;
 using DmTool.Domain.Statblocks;
@@ -288,6 +289,35 @@ public sealed class EncounterTests
         Assert.Throws<DomainException>(() => Encounter.Create(Campaign, " ", [], null, Now));
         Assert.Throws<DomainException>(() => Create().Rename(new string('a', Encounter.TitleMaxLength + 1), Now));
     }
+
+    [Fact]
+    public void ListsEveryHazardOnceAndAtMostFifty()
+    {
+        var encounter = Create();
+        var hazard = Hazard();
+
+        encounter.ChangeHazards([hazard, Hazard()], Now);
+
+        Assert.Equal(2, encounter.Hazards.Count);
+        Assert.Throws<DomainException>(() => encounter.ChangeHazards([hazard, hazard], Now));
+        Assert.Throws<DomainException>(
+            () => encounter.ChangeHazards([.. Enumerable.Range(0, 51).Select(_ => Hazard())], Now));
+        encounter.Delete(Now);
+        Assert.Throws<DomainException>(() => encounter.ChangeHazards([], Now));
+    }
+
+    [Theory]
+    [InlineData(0, null, null, null)]
+    [InlineData(51, null, null, null)]
+    [InlineData(1, 2001, null, null)]
+    [InlineData(1, null, 1001, null)]
+    [InlineData(1, null, null, -1)]
+    public void RefusesAHazardOutOfItsLimits(int quantity, int? noteLength, int? initiative, int? level) =>
+        Assert.Throws<DomainException>(() => Hazard(
+            quantity, noteLength is { } length ? new string('x', length) : null, initiative, level));
+
+    private static EncounterHazard Hazard(int quantity = 1, string? note = null, int? initiative = null, int? level = null) =>
+        new(HazardId.New(), "Pit", CompendiumEntryId.From("dnd-2024:snare:pit"), quantity, note, initiative, level);
 
     private static Encounter Create() => Encounter.Create(Campaign, "Ambush", [], null, Now);
 

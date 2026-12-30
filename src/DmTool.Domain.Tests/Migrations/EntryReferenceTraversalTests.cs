@@ -129,6 +129,19 @@ public sealed class EntryReferenceTraversalTests
     }
 
     [Fact]
+    public void AHazardOfAFightStaysThatHazardWhenItsEntryIsRenamed()
+    {
+        var hazard = HazardId.New();
+        var session = ReferencingAggregates.Session(ReferencingAggregates.Fighter($"hazard:{hazard.Value:N}:{Old}", initiative: 12));
+
+        ReferenceBackup.Rewrite(session, Rename);
+
+        var fighter = session.Run.Value.Fights[0].Fighters[0];
+        Assert.Equal(($"hazard:{hazard.Value:N}:{New}", hazard), (fighter.GroupKey, fighter.HazardId));
+        Assert.Equal(CompendiumEntryId.From(New), fighter.Source!.EntryId);
+    }
+
+    [Fact]
     public void AGroupIsNotMergedWithARemovedOne()
     {
         var session = ReferencingAggregates.Session([ReferencingAggregates.Fighter($"Enemy:{New}", initiative: 3)], ReferencingAggregates.Fighter($"Enemy:{Old}", initiative: 12));

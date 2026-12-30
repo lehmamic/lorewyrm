@@ -24,7 +24,8 @@
       "type": "lantern",
       "name": { "en": "Lantern", "de": "Laterne" },
       "plural": { "en": "Lanterns", "de": "Laternen" }
-    }
+    },
+    { "type": "rule", "name": { "en": "Rule", "de": "Regel" }, "plural": { "en": "Rules", "de": "Regeln" } }
   ],
   "facets": [
     { "type": "path", "key": "craft", "label": { "en": "Craft", "de": "Handwerk" }, "entryType": "craft" },

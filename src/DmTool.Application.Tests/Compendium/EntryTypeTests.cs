@@ -24,9 +24,9 @@ public sealed class EntryTypeTests
 
         var types = await TypesOfAsync(orchard);
 
-        Assert.Equal(["spell", "path", "frost-engine", "craft", "lantern", "weather-sign"], types.Select(type => type.Type));
+        Assert.Equal(["spell", "path", "frost-engine", "craft", "lantern", "rule", "weather-sign"], types.Select(type => type.Type));
         Assert.Contains("Frost engines", types[2].TypeDefinition);
-        Assert.Null(types[5].TypeDefinition);
+        Assert.Null(types[6].TypeDefinition);
     }
 
     [Fact]

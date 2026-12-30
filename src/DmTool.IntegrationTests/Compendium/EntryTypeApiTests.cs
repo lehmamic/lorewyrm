@@ -53,7 +53,7 @@ public sealed class EntryTypeApiTests
         Assert.False(response.TryGetProperty("errors", out var errors), errors.ToString());
         var data = response.GetProperty("data");
         Assert.Equal(
-            [("spell", "Charm"), ("path", "Path"), ("frost-engine", "Frost engine"), ("craft", "Craft"), ("lantern", "Lantern")],
+            [("spell", "Charm"), ("path", "Path"), ("frost-engine", "Frost engine"), ("craft", "Craft"), ("lantern", "Lantern"), ("rule", "Rule")],
             data.GetProperty("compendiumFilters").GetProperty("types").EnumerateArray()
                 .Select(type => (type.GetProperty("type").GetString()!, NameIn(type))));
         Assert.Equal(

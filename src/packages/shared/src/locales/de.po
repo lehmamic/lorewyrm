@@ -5002,6 +5002,7 @@ msgstr "Neues Geheimnis"
 
 #: src/packages/shared/src/app-commands/commands/session-commands.tsx
 #: src/packages/shared/src/pages/sessions/campaign-sessions-page.tsx
+#: src/packages/shared/src/session-run/run-from-here.tsx
 #: src/packages/shared/src/sessions/new-session.tsx
 msgid "New session"
 msgstr "Neue Session"
@@ -7453,6 +7454,14 @@ msgstr "Regeln"
 msgid "Rumours"
 msgstr "Gerüchte"
 
+#: src/packages/shared/src/session-run/run-from-here.tsx
+msgid "Run from here"
+msgstr "Ab hier leiten"
+
+#: src/packages/shared/src/session-run/run-from-here.tsx
+msgid "Run from here: {name}"
+msgstr "Ab hier leiten: {name}"
+
 #: src/packages/shared/src/session-run/scene-encounters.tsx
 msgid "Run initiative"
 msgstr "Initiative führen"
@@ -7853,7 +7862,7 @@ msgstr "Server"
 msgid "Session"
 msgstr "Session"
 
-#: src/packages/shared/src/sessions/new-session.tsx
+#: src/packages/shared/src/sessions/use-next-session-title.ts
 msgid "Session {number}"
 msgstr "Session {number}"
 
@@ -9839,6 +9848,10 @@ msgstr "Wohin"
 #: src/packages/shared/src/loot/loot-search.tsx
 msgid "Which item is «{entered}»?"
 msgstr "Welcher Gegenstand ist «{entered}»?"
+
+#: src/packages/shared/src/session-run/run-from-here.tsx
+msgid "Which session?"
+msgstr "Welche Session?"
 
 #: src/packages/shared/src/roll-tables/roll-table.tsx
 msgid "Who can get this could not be loaded"

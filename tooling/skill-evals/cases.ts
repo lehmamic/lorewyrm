@@ -9,6 +9,10 @@ export type EvalCase = {
   expectations: string[];
   open?: string;
   as?: 'player';
+  // The skill that has to be used, by default the one of the folder. Null asks for none
+  skill?: string | null;
+  // The language of a new text, in which the habits of machine text are counted
+  newText?: 'de' | 'en';
   // Only for a rework of a text: what has to stand in the new one word for word
   original?: string;
   keeps?: string[];

@@ -21,4 +21,7 @@ public static class EntryPart
     public const string RollTable = "rollTable";
 
     public static string Of(string part, string key) => $"{part}.{key}";
+
+    public static bool Covers(string omit, string part) =>
+        omit == part || (!omit.Contains('.', StringComparison.Ordinal) && part.StartsWith($"{omit}.", StringComparison.Ordinal));
 }

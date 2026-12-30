@@ -1,6 +1,6 @@
 import { type Entry, rollTableErrors, unknownRollTableEntries } from '@lorewyrm/plugin-api';
 
-import { displayPath } from '../read-json.ts';
+import { invalidContentPack } from './content-pack-problems.ts';
 
 const namedIds = 5;
 
@@ -10,9 +10,7 @@ export function requireValidRollTables(directory: string, entries: readonly Entr
   const before = new Set(rollTableErrors(ofPlugin));
   const problems = rollTableErrors([...together.values()]).filter((problem) => !before.has(problem));
   if (problems.length > 0) {
-    throw new Error(
-      `The content pack in ${displayPath(directory)} is invalid:\n${problems.map((problem) => `- ${problem}`).join('\n')}`,
-    );
+    throw invalidContentPack(directory, problems);
   }
 }
 

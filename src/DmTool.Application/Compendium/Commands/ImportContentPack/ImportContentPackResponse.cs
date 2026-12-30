@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace DmTool.Application.Compendium.Commands.ImportContentPack;
 
 public sealed record ImportContentPackResponse(
@@ -16,6 +18,9 @@ public sealed record ImportContentPackResponse(
     public IReadOnlyList<string> Warnings { get; init; } = [];
 
     public IReadOnlyList<RuleConflictResponse> RuleConflicts { get; init; } = [];
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PackOverviewResponse? Overview { get; init; }
 
     public ImportContentPackResponse Warned(IReadOnlyList<string> warnings) => this with { Warnings = [.. Warnings, .. warnings] };
 }

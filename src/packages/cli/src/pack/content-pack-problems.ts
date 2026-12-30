@@ -253,11 +253,15 @@ function missingLanguage(entry: Entry, language: string): string[] {
   ];
 }
 
+export function invalidContentPack(directory: string, problems: readonly string[]): Error {
+  return new Error(
+    `The content pack in ${displayPath(directory)} is invalid:\n${problems.map((problem) => `- ${problem}`).join('\n')}`,
+  );
+}
+
 export function requireValidContentPack(directory: string): void {
   const problems = contentPackProblems(directory);
   if (problems.length > 0) {
-    throw new Error(
-      `The content pack in ${displayPath(directory)} is invalid:\n${problems.map((problem) => `- ${problem}`).join('\n')}`,
-    );
+    throw invalidContentPack(directory, problems);
   }
 }

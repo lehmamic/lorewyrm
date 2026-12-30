@@ -171,7 +171,10 @@ answer "Sells the stolen wicks."
 mcp get_article {"articleId":"<npc>"}
 answer "A coat that smells of tar."
 lacks "Sells the stolen wicks."
-goto /campaigns/<campaign>?tool=details&entry=article%3A<npc>
+graphql { myCampaigns { id name npcs { articleId name } } }
+keep lamps myCampaigns "The Dimming Lamps" id
+keep brine myCampaigns "The Dimming Lamps" npcs "Captain Brine" articleId
+goto /campaigns/<lamps>?tool=details&entry=article%3A<brine>
 see in complementary "Tool: Details" h2 "Captain Brine"
 see in complementary "Tool: Details" text "A coat that smells of tar."
 gone region ="Stat block"
@@ -179,6 +182,9 @@ gone text "Game masters only"
 gone text "Hit points of Captain Brine"
 shot npc-player-panel
 click in complementary "Tool: Details" button ="Close"
+click in navigation "Campaign modes" link "NPCs"
+click in list "NPCs" link /^Captain Brine/
+see h2 "Captain Brine"
 graphql { myCampaigns { npcs { name role } } }
 answer "Captain Brine"
 lacks "Tallow"

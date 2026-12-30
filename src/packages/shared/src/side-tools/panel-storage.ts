@@ -4,7 +4,7 @@ export const sideToolStorageKey = 'dm-tool-tool-panel';
 export const sideToolWidth: SideToolWidth = {
   storageKey: 'dm-tool-tool-panel-width',
   min: 320,
-  initial: 400,
+  initial: 480,
   max: 720,
 };
 

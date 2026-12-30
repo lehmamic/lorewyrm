@@ -1153,6 +1153,17 @@ describe('SessionRunPage, initiative', () => {
     expect(within(details).queryByText('Entry not found')).not.toBeInTheDocument();
   });
 
+  it.each(['Captain Vex', 'Aria'])('opens %s from the order of initiative beside the fight', async (name) => {
+    const { user, router } = await startFight();
+    const rows = await screen.findAllByRole('listitem', { name });
+    const fighter = within(rows.find((row) => row.id.startsWith('fighter-'))!);
+
+    await act(() => user.click(fighter.getByRole('link', { name })));
+
+    await findDetails(name);
+    expect(router.state.location.pathname).toBe(path);
+  });
+
   it('keeps hit points and conditions of a character on the sheet', async () => {
     const { user, calls, characterCalls } = await startFight({
       play: { used: { hitPoints: 3 }, values: { 'hitPoints.temp': 2 } },

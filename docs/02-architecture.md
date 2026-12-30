@@ -128,6 +128,8 @@ Aggregates refer to each other by id. What many people change at the same time i
   compensates.
 - Worlds, campaigns, characters and their content carry a version. A save based on an older version is refused or repeated on the new one.
 - Deleting them is soft and can be undone.
+- Every server keeps the rules content (compendium entries, content packs, replacements, rule plugins) in memory. A write through the
+  repositories announces a new version of it, which other servers see after about a second. A write past them shows only after ten minutes.
 - Several server instances can run at the same time. Background work such as the mail outbox claims each item with a lease.
 
 ## Rule systems and compendium

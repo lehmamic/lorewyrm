@@ -3,6 +3,7 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Domain.RulePlugins;
 using DmTool.Infrastructure;
+using DmTool.Infrastructure.Persistence.RulesContent;
 using DmTool.IntegrationTests.Persistence;
 using DmTool.Testing;
 using Microsoft.AspNetCore.Authentication;
@@ -59,6 +60,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await scope.ServiceProvider.GetRequiredService<IPublishedStudioRepository>()
             .SaveAsync(new PublishedStudio(version, [ApiVersion.From(api)]), CancellationToken.None);
     }
+
+    // For a write to the database behind the repositories, which the server would see only after a while
+    public Task ChangeRulesContentAsync(Func<Task> write) => Services.GetRequiredService<RulesContentCache>().ChangeAsync(write);
 
     public override async ValueTask DisposeAsync()
     {

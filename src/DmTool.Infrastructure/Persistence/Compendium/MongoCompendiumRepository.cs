@@ -21,6 +21,19 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
 
     public async Task<CompendiumPage> SearchAsync(CompendiumSearch search, CancellationToken cancellationToken)
     {
+        var (ids, total) = await FindIdsAsync(search, cancellationToken);
+        return PageOf(ids, total, await FindByIdsAsync(ids, cancellationToken));
+    }
+
+    public static CompendiumPage PageOf(IReadOnlyList<CompendiumEntryId> ids, int total, IReadOnlyList<CompendiumEntry> entries)
+    {
+        var found = entries.ToDictionary(entry => entry.Id);
+        return new CompendiumPage([.. ids.Where(found.ContainsKey).Select(id => found[id])], total);
+    }
+
+    public async Task<(IReadOnlyList<CompendiumEntryId> Ids, int Total)> FindIdsAsync(
+        CompendiumSearch search, CancellationToken cancellationToken)
+    {
         var system = search.SystemId.Value;
         var books = search.Access.OpenSourcesOf(search.SystemId).ToArray();
         var entries = _entries.AsQueryable().Where(entry => entry.SystemId == system);
@@ -122,10 +135,7 @@ internal sealed class MongoCompendiumRepository(IMongoDatabase database) : IComp
                 .ToListAsync(cancellationToken);
         }
 
-        var found = (await FindByIdsAsync([.. ids.Select(CompendiumEntryId.From)], cancellationToken))
-            .ToDictionary(entry => entry.Id.Value, StringComparer.Ordinal);
-
-        return new CompendiumPage([.. ids.Where(found.ContainsKey).Select(id => found[id])], total);
+        return ([.. ids.Select(CompendiumEntryId.From)], total);
     }
 
     public async Task<CompendiumCounts> CountAsync(

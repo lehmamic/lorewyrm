@@ -548,7 +548,7 @@
       }
     },
     "BookText": {
-      "description": "Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>.",
+      "description": "Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>, with #<heading> to a heading of it, the GitHub slug of its text in that locale. Since API 1.59.",
       "type": "object",
       "required": ["en"],
       "propertyNames": { "$ref": "#/$defs/Locale" },

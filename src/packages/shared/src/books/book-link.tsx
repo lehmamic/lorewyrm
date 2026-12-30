@@ -15,7 +15,7 @@ export type BookLinkProps = Omit<LinkProps, 'to'> & {
 export function BookLink({ campaignId, bookId, position, linkSearch, onClick, ...props }: BookLinkProps) {
   const openBook = useBookOpener();
   const path = position
-    ? bookSectionPath(campaignId, bookId, position.chapterId, position.sectionId, linkSearch)
+    ? bookSectionPath(campaignId, bookId, position, linkSearch)
     : bookPath(campaignId, bookId, linkSearch);
 
   return (

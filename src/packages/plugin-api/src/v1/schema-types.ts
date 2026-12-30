@@ -2993,7 +2993,7 @@ export interface BookSection {
   untranslated?: Locale[];
 }
 /**
- * Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>.
+ * Markdown of a book section per locale: GFM without HTML. Images are images/<file>, links to entries entry:<id>, links to sections of the same book section:<chapter>/<section>, with #<heading> to a heading of it, the GitHub slug of its text in that locale. Since API 1.59.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
  * via the `definition` "BookText".

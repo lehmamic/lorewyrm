@@ -9,13 +9,22 @@ export type BookImages = {
   imageUrl: ImageUrl;
 };
 
-const sectionLink = /^section:([^/]+)\/([^/]+)$/;
+const sectionLink = /^section:([^/]+)\/([^/#]+)(#.*)?$/;
 const imageLink = /^images\/(.+)$/;
 
-export function positionOfHref(href: string | undefined): BookPosition | null {
-  const [, chapterId, sectionId] = sectionLink.exec(href ?? '') ?? [];
+export function headingOfHash(hash: string): string | undefined {
+  try {
+    return decodeURIComponent(hash.slice(1)) || undefined;
+  } catch {
+    return undefined;
+  }
+}
 
-  return chapterId && sectionId ? { chapterId, sectionId } : null;
+export function positionOfHref(href: string | undefined): BookPosition | null {
+  const [, chapterId, sectionId, hash = ''] = sectionLink.exec(href ?? '') ?? [];
+  const heading = headingOfHash(hash);
+
+  return chapterId && sectionId ? { chapterId, sectionId, ...(heading && { heading }) } : null;
 }
 
 export function transformBookUrl(url: string, { images, imageUrl }: BookImages): string {

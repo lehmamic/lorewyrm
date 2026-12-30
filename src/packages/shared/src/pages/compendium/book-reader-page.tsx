@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Suspense, useDeferredValue, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-import { Link, Navigate, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useParams } from 'react-router';
 
 import {
   Button,
@@ -22,6 +22,7 @@ import { BookOutline } from '../../books/book-outline';
 import { startPosition, useBookPositions } from '../../books/book-position';
 import { BookSearchResults, minimumBookSearchLength } from '../../books/book-search-results';
 import { BookSectionView } from '../../books/book-section-view';
+import { headingOfHash } from '../../books/book-url';
 import { systemIdOf } from '../../compendium/use-selected-system';
 import { useLocale } from '../../i18n/locale-provider';
 import { bookSectionPath } from '../../routing/app-path';
@@ -36,6 +37,7 @@ type ReaderProps = { campaignId: string | null; bookId: string; chapterId?: stri
 function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
+  const { hash } = useLocation();
   const systemId = campaignId ? null : systemIdOf(bookId);
   const back = useBookReturn(campaignId, bookId);
   const { readPosition } = useBookPositions(campaignId);
@@ -79,7 +81,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
     const start = startPosition(book.chapters, readPosition(bookId));
 
     return start ? (
-      <Navigate to={bookSectionPath(campaignId, bookId, start.chapterId, start.sectionId, linkSearch)} replace />
+      <Navigate to={bookSectionPath(campaignId, bookId, start, linkSearch)} replace />
     ) : (
       <ResourceNotFound backTo={back.path} backLabel={back.label} />
     );
@@ -133,6 +135,7 @@ function Reader({ campaignId, bookId, chapterId, sectionId }: ReaderProps) {
             bookId={bookId}
             chapterId={chapterId}
             sectionId={sectionId}
+            heading={headingOfHash(hash)}
             back={
               <Button asChild>
                 <Link to={back.path}>{back.label}</Link>

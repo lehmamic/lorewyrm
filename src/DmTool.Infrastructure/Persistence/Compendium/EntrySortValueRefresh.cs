@@ -73,11 +73,13 @@ internal sealed class EntrySortValueRefresh(IMongoDatabase database, MongoRulePl
     private static UpdateDefinition<CompendiumEntryDocument> ValuesOf(ReadEntry read, IReadOnlyList<string> paths)
     {
         var update = Builders<CompendiumEntryDocument>.Update;
-        var dataOf = read.Layers.ToDictionary(layer => layer.PackId, layer => layer.Data, StringComparer.Ordinal);
         return update.Combine(read.Views.Select((view, index) =>
-            EntrySortValueDocument.ListOf(view.CompletedData ?? dataOf[view.PackId], paths) is { } values
+        {
+            var data = view.CompletedData ?? read.Layers.FirstOrDefault(layer => layer.PackId == view.PackId)?.Data;
+            return EntrySortValueDocument.ListOf(data, paths) is { } values
                 ? update.Set(entry => entry.SearchViews![index].SortValues, values)
-                : update.Unset(entry => entry.SearchViews![index].SortValues)));
+                : update.Unset(entry => entry.SearchViews![index].SortValues);
+        }));
     }
 
     private sealed record ReadEntry(string Id, List<ReadLayer> Layers, List<ReadView> Views);

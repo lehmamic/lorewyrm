@@ -54,7 +54,7 @@ public sealed class EntrySortValueTests : IClassFixture<MongoFixture>
 
         Assert.Equal(expected, await AnswersAsync());
         Assert.Equal(
-            ["level open: d c b a", "level book: a d c b", "cost open: b a d c", "cost book: b a d c"], expected);
+            ["level open: d c b a", "level book: a d c b", "cost open: b a c d", "cost book: b a d c"], expected);
         var large = await MeasureAsync();
         Assert.True(small > 0);
         Assert.True(
@@ -128,7 +128,7 @@ public sealed class EntrySortValueTests : IClassFixture<MongoFixture>
         [
             Layered("dnd-2024:spell:a", Srd(level: 9, cost: 2), InBook(level: 0)),
             Layered("dnd-2024:spell:b", Srd(level: 5, cost: 1)),
-            Layered("dnd-2024:spell:c", SrdLayer(name: Text("Spark"), data: $$"""{"level":3,"text":"{{text}}"}""", facets: [new EntryFacet("school", "fire")])),
+            Layered("dnd-2024:spell:c", Srd(level: 3, cost: 3), InBook(level: 3) with { Omits = ["data.cost"] }),
             Layered("dnd-2024:spell:d", Srd(level: 1, cost: 4)),
         ];
     }

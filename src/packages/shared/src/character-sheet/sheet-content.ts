@@ -18,6 +18,7 @@ import { traceEntries } from '../rule-engine/character-entries';
 import type { PackFind } from '../rule-engine/pack-find';
 import type { Localize } from '../rule-engine/use-localize';
 import { bindValue, boundKey } from './bind-value';
+import { entriesOfHolding } from './holding/holding-state';
 import { inOrder } from './inventory-order';
 import { statesOn } from './item-states';
 import type { Resource } from './resource-recharge';
@@ -191,6 +192,7 @@ export function usedEntries(
     ...(character.additions ?? []).map(({ id }) => id),
     ...items.flatMap((item) => ('entry' in item ? [item.entry] : [])),
     ...worksOf(character.play).map(([, { entry }]) => entry),
+    ...entriesOfHolding(character.play),
     ...Object.keys(character.play?.conditions ?? {}),
   ];
 }

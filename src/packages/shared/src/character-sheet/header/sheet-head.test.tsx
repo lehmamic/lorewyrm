@@ -22,7 +22,7 @@ import { Providers } from '../../test/render-app';
 import { createTestPluginHost } from '../../test/test-plugin-host';
 import { CharacterSheet } from '../character-sheet';
 import { mergePatch, type PatchOf, type PlayPatch } from '../merge-patch';
-import { SheetPlayProvider } from '../sheet-play';
+import { SheetPlayProvider, type UndoableChange } from '../sheet-play';
 import { type Head, HeadContext } from './head-context';
 
 const label = (en: string, de = en) => ({ en, de });
@@ -181,8 +181,8 @@ function Harness({
       saved.current = mergePatch(saved.current, patch);
       setPlay(saved.current);
     };
-    const changeWithUndo = ({ patch }: { patch: PlayPatch }) => {
-      change(patch);
+    const changeWithUndo = ({ patch }: UndoableChange) => {
+      change(typeof patch === 'function' ? patch(saved.current) : patch);
       return Promise.resolve(true);
     };
     const changeCurrent = (patchOf: PatchOf) => change(patchOf(saved.current));

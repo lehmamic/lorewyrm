@@ -373,24 +373,80 @@
     "name": "the statblock keeps grit and harm",
     "operation": "readStatblock",
     "seed": 1,
-    "input": { "name": "Dune jackal", "data": { "grit": 4, "harm": "1d4" } },
-    "expected": { "grit": 4, "harm": "1d4" }
+    "input": {
+      "name": "Dune jackal",
+      "data": {
+        "grit": 4,
+        "harm": "1d4"
+      }
+    },
+    "expected": {
+      "grit": 4,
+      "harm": "1d4"
+    }
   },
   {
     "name": "the statblock shows grit and harm",
     "operation": "describeStatblock",
     "seed": 1,
     "locale": "de",
-    "input": { "data": { "grit": 4, "harm": "1W4" } },
+    "input": {
+      "data": {
+        "grit": 4,
+        "harm": "1W4"
+      }
+    },
     "expected": {
       "summary": "Zähigkeit 4",
       "facts": [
-        { "label": "Zähigkeit", "value": "4" },
-        { "label": "Schaden", "value": "1W4" }
+        {
+          "label": "Zähigkeit",
+          "value": "4"
+        },
+        {
+          "label": "Schaden",
+          "value": "1W4"
+        }
       ],
       "scores": [],
       "sections": [],
       "values": {}
     }
+  },
+  {
+    "name": "there is no station without a content pack that has the rules",
+    "operation": "holding",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "drift-caravan",
+        "level": 2,
+        "values": {
+          "stamina": 3
+        },
+        "choices": {
+          "drift-caravan:role:drover#craft": {
+            "entries": ["drift-caravan:tool:chisel"]
+          },
+          "drift-caravan:role:drover#kit": {
+            "options": ["a"]
+          },
+          "drift-caravan:home:dune#kit": {
+            "options": ["coins"]
+          }
+        },
+        "entries": [
+          {
+            "id": "drift-caravan:role:drover"
+          },
+          {
+            "id": "drift-caravan:home:dune"
+          }
+        ]
+      },
+      "facilities": [],
+      "rules": []
+    },
+    "expected": {}
   }
 ]

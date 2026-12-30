@@ -46,7 +46,7 @@ internal static partial class ArticleNode
         }
     }
 
-    [GraphQLDescription("The NPCs of a plot or a scene, with those of the plots above it. Empty for players and for every other article.")]
+    [GraphQLDescription("The NPCs of a plot or a scene, with those of the plots above it, for a plot also those of the plots and scenes below it. Empty for players and for every other article.")]
     public static async Task<IReadOnlyList<AssignedNpcModel>> GetAssignedNpcsAsync(
         [Parent] ArticleModel article, [Service] IMediator mediator, CancellationToken cancellationToken)
     {

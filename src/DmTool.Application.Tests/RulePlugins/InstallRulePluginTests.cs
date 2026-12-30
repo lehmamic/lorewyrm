@@ -92,7 +92,7 @@ public sealed class InstallRulePluginTests
     }
 
     [Theory]
-    [InlineData("1.57", "host API 1.57 is not supported")]
+    [InlineData("1.58", "host API 1.58 is not supported")]
     [InlineData("2.0", "host API 2.0 is not supported")]
     public async Task RejectsAnUnsupportedHostApi(string api, string message)
     {
@@ -105,7 +105,7 @@ public sealed class InstallRulePluginTests
     [Fact]
     public async Task AStartLevelNeedsAWorkflowThatAdvances()
     {
-        var manifest = Manifest(api: "1.56").Replace("\"api\"", "\"maxStartLevel\":5,\"api\"", StringComparison.Ordinal);
+        var manifest = Manifest(api: "1.57").Replace("\"api\"", "\"maxStartLevel\":5,\"api\"", StringComparison.Ordinal);
         const string levelUp =
             """{"entries":[],"workflows":[{"id":"level-up","kind":"advance","label":{"en":"Level up"},"steps":[{"id":"training","kind":"choices","label":{"en":"Training"}}]}]}""";
 

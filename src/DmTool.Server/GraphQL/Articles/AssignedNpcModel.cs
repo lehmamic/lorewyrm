@@ -9,7 +9,7 @@ public sealed record AssignedNpcModel(
     string Name,
     string? Role,
     string? Summary,
-    [property: ID("Article"), GraphQLDescription("The article that holds the NPC: this one or a plot above it.")] ArticleId SourceId,
+    [property: ID("Article"), GraphQLDescription("The article that holds the NPC: this one, a plot above it, or a plot or scene below it.")] ArticleId SourceId,
     string SourceName)
 {
     public static AssignedNpcModel From(AssignedNpcResponse npc) =>

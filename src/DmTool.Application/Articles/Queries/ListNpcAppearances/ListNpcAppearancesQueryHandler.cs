@@ -28,16 +28,19 @@ public sealed class ListNpcAppearancesQueryHandler(
         var scenes = fights.SelectMany(encounter => encounter.SceneIds).ToHashSet();
         var mentions = new NpcMentions(npc, query.LinkId);
 
-        var candidates = (await articles.ListByScopeAsync(npc.Scope, cancellationToken))
+        var live = (await articles.ListByScopeAsync(npc.Scope, cancellationToken)).ToDictionary(article => article.Id);
+        var candidates = live.Values
             .Where(article => article.Category is ArticleCategory.Plot or ArticleCategory.Scene)
             .ToList();
         var holders = candidates
             .Where(article => policy.Reveal(article.AssignedNpcs, grant.Campaign.Members)?.Contains(npc.Id) == true)
             .Select(article => article.Id)
             .ToHashSet();
+        var aboveHolders = holders.SelectMany(id => ArticleSiblings.AncestorsOf(live[id], live)).ToHashSet();
         var appearances = candidates
             .Where(article => article.Id == npc.ParentId
                               || holders.Contains(article.Id)
+                              || (article.Category == ArticleCategory.Plot && aboveHolders.Contains(article.Id))
                               || scenes.Contains(article.Id)
                               || mentions.IsIn(article));
         var found = await responses.SummariesAsync(appearances, grant.Campaign, cancellationToken);

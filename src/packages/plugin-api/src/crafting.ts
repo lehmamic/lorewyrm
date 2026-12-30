@@ -4,7 +4,7 @@ import type { Crafting, CraftingPrice, CraftingWork } from './v1/schema-types.ts
 
 export type CraftingPayment = { kind: 'paid'; coins: Record<string, number> } | { kind: 'missing'; missing: number };
 
-export function craftingPurse(crafting: Crafting, valueOf: (key: string) => number): Purse {
+export function craftingPurse(crafting: Pick<Crafting, 'currencies'>, valueOf: (key: string) => number): Purse {
   return {
     currencies: crafting.currencies,
     budget: crafting.currencies.map(({ key }) => ({ currency: key, amount: Math.max(0, valueOf(key)) })),

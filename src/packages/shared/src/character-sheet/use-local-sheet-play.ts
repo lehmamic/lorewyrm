@@ -12,20 +12,16 @@ export function useLocalSheetPlay({ initial }: { initial: CharacterPlay }): Loca
   const [played, setPlayed] = useState<CharacterPlay | null>(null);
   const values = played ?? initial;
   const changeCurrent = useCallback(
-    (patchOf: PatchOf) =>
+    (patchOf: PatchOf) => {
       setPlayed((played) => {
         const current = played ?? initial;
         return mergePatch(current, patchOf(current));
-      }),
-    [initial],
-  );
-  const save = useCallback(
-    (patch: PlayPatch) => {
-      changeCurrent(() => patch);
+      });
       return Promise.resolve(true);
     },
-    [changeCurrent],
+    [initial],
   );
+  const save = useCallback((patch: PlayPatch) => changeCurrent(() => patch), [changeCurrent]);
   const play = useUndoableSheetPlay({ values, isFrozen: false, save, changeCurrent });
 
   return { values, play };

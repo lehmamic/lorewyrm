@@ -3,15 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { CharacterPlay, Crafting, CraftingRecipe, CraftingWork, Inventory } from '@lorewyrm/plugin-api';
 
 import { mergePatch, type PlayPatch } from '../merge-patch';
-import {
-  addDay,
-  cancelWork,
-  changeHelpers,
-  changeTerms,
-  type CraftingContent,
-  priceOfWorth,
-  startWork,
-} from './crafting-patches';
+import { priceOfWorth } from '../purse-patches';
+import { addDay, cancelWork, changeHelpers, changeTerms, type CraftingContent, startWork } from './crafting-patches';
 
 const crafting: Crafting = {
   entries: { types: ['supply'] },

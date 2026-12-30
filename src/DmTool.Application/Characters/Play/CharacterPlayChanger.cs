@@ -61,6 +61,7 @@ internal sealed class CharacterPlayChanger(
         var before = CharacterPlay.Read(character.Play);
         var knownInventory = CharacterPlay.InventoryOf(character);
         var after = CharacterPlay.Patch(character.Play, renamed.InSentJson(await patchOf(context)));
+        HoldingTurns.EnsureAllowed(before, after, campaign, policy);
 
         var added = CharacterPlay.ReferencesOf(after).ToHashSet(StringComparer.Ordinal);
         added.ExceptWith(CharacterPlay.ReferencesOf(before));

@@ -2,10 +2,8 @@ import {
   type CharacterPlay,
   type Crafting,
   type CraftingPrice,
-  craftingPurse,
   type CraftingRecipe,
   type CraftingWork,
-  type DerivedStats,
   pacePerDay,
   payment,
   priceWorth,
@@ -15,6 +13,7 @@ import {
 import { addEntry, freeId, idPrefix } from '../inventory-rows';
 import { addingPatches } from '../inventory-taking-off';
 import type { PatchOf, PlayPatch } from '../merge-patch';
+import { movedBack, purseOf, valuesPatch } from '../purse-patches';
 import { type ItemsContent, shownItems, worksOf } from '../sheet-content';
 
 export type CraftingContent = ItemsContent;
@@ -24,55 +23,6 @@ export type CraftingChange = { patch: PlayPatch; undoPatch: PatchOf };
 export type WorkChange = CraftingChange & { isFinished: boolean };
 
 type Works = Record<string, CraftingWork>;
-
-type Coins = Record<string, number>;
-
-const heldIn =
-  (play: CharacterPlay | undefined, stats: DerivedStats) =>
-  (key: string): number =>
-    play?.values?.[key] ?? stats.values[key] ?? 0;
-
-export function purseOf(crafting: Crafting, { character, data }: CraftingContent) {
-  return craftingPurse(crafting, heldIn(character.play, data.stats));
-}
-
-// The largest coin up to the named one that pays the worth evenly
-export function priceOfWorth(currencies: Crafting['currencies'], worth: number, currency: string): CraftingPrice {
-  const limit = currencies.find(({ key }) => key === currency)?.value ?? Number.POSITIVE_INFINITY;
-  const coin = [...currencies]
-    .sort((first, second) => second.value - first.value)
-    .find(({ value }) => value <= limit && worth % value === 0);
-  return coin ? { amount: worth / coin.value, currency: coin.key } : { amount: worth, currency };
-}
-
-const valuesPatch = (coins: Coins): PlayPatch => (Object.keys(coins).length > 0 ? { values: coins } : {});
-
-// Why: what was held in between counts, so the undo moves the difference and never writes an old amount back.
-function movedBack(crafting: Crafting, content: CraftingContent, coins: Coins, price: CraftingPrice) {
-  const before = heldIn(content.character.play, content.data.stats);
-  const moved = Object.entries(coins).map(([key, amount]) => [key, amount - before(key)] as const);
-  const worth = moved.reduce(
-    (total, [key, difference]) =>
-      total + difference * (crafting.currencies.find((coin) => coin.key === key)?.value ?? 0),
-    0,
-  );
-
-  return (current: CharacterPlay): PlayPatch => {
-    const held = heldIn(current, content.data.stats);
-    const back = Object.fromEntries(moved.map(([key, difference]) => [key, held(key) - difference]));
-    if (Object.values(back).every((amount) => amount >= 0)) {
-      return valuesPatch(back);
-    }
-    const purse = craftingPurse(crafting, held);
-    if (worth < 0) {
-      return valuesPatch(refund(purse, price));
-    }
-    const taken = payment(purse, price);
-    return valuesPatch(
-      taken?.kind === 'paid' ? taken.coins : Object.fromEntries(crafting.currencies.map(({ key }) => [key, 0])),
-    );
-  };
-}
 
 function isSameWork(left: CraftingWork | undefined, right: CraftingWork): boolean {
   return (

@@ -372,11 +372,16 @@ export function setQuantity(
   return changesOf({ group, wanted, taken: idsOf(items), keepsMarks: isLocked });
 }
 
-export function addEntry(items: readonly ShownItem[], entryId: string, quantity = 1): InventoryChanges {
+export function addEntry(
+  items: readonly ShownItem[],
+  entryId: string,
+  quantity = 1,
+  takenIds: readonly string[] = [],
+): InventoryChanges {
   const owned = items.findLast(({ item }) => 'entry' in item && item.entry === entryId && !item.note);
   return owned && owned.quantity + quantity <= maxQuantity
     ? { [owned.id]: { quantity: owned.quantity + quantity } }
-    : { [freeId(idPrefix(entryId), idsOf(items))]: { entry: entryId, quantity } };
+    : { [freeId(idPrefix(entryId), new Set([...idsOf(items), ...takenIds]))]: { entry: entryId, quantity } };
 }
 
 export function addOwnItem(items: readonly ShownItem[], name: string, quantity = 1): InventoryChanges {

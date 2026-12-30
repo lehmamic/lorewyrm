@@ -145,6 +145,7 @@ export function createTestPluginHost(
     describeStatblock: (id, request, options) => call(id, 'describeStatblock', request, options),
     describeOptions: (id, request, options) => call(id, 'describeOptions', request, options),
     crafting: (id, request, options) => call(id, 'crafting', request, options),
+    holding: (id, request, options) => call(id, 'holding', request, options),
     migrate: (id, request, options) => migrateChoices(request, (choices) => call(id, 'migrate', choices, options)),
     dispose: () => undefined,
     ...overrides,

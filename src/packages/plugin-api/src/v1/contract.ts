@@ -7,6 +7,8 @@ import type {
   DerivedStats,
   DifficultyRequest,
   DifficultyResult,
+  HoldingAnswer,
+  HoldingRequest,
   LocalizedText,
   OptionDescriptionRequest,
   OptionDescriptions,
@@ -66,13 +68,14 @@ export type PluginV1 = {
   migrateStatblock?: (data: StatblockData, fromVersion: string, host: HostApiV1) => StatblockData;
   statblockChoices?: (request: StatblockReadRequest, host: HostApiV1) => StatblockChoice[];
   crafting?: (request: CraftingRequest, host: HostApiV1) => CraftingRecipes;
+  holding?: (request: HoldingRequest, host: HostApiV1) => HoldingAnswer;
 };
 
 export function definePlugin<T extends PluginV1>(plugin: T): T {
   return plugin;
 }
 
-export const supportedApiVersions = ['1.54'] as const;
+export const supportedApiVersions = ['1.55'] as const;
 
 export type PluginBundle = {
   manifest: PluginManifest;

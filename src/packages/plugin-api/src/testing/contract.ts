@@ -1,6 +1,14 @@
+import { holdingAnswerErrors } from '../holding.ts';
 import { shopErrors } from '../shop.ts';
 import type { PluginBundle } from '../v1/contract.ts';
-import type { CraftingRecipes, Entry, GoldenCase, StatblockChoice, StepOptions } from '../v1/schema-types.ts';
+import type {
+  CraftingRecipes,
+  Entry,
+  GoldenCase,
+  HoldingAnswer,
+  StatblockChoice,
+  StepOptions,
+} from '../v1/schema-types.ts';
 import { createFakeHost } from './fake-host.ts';
 import { goldenEqual, runGoldenCases } from './golden.ts';
 
@@ -20,6 +28,9 @@ export function verifyPluginContract(
   }
   if (bundle.pack.crafting && !operations.has('crafting')) {
     failures.push(`${bundle.manifest.id}: the pack declares crafting, so add a golden case of crafting.`);
+  }
+  if (bundle.pack.holding && !operations.has('holding')) {
+    failures.push(`${bundle.manifest.id}: the pack declares a holding, so add a golden case of holding.`);
   }
 
   const execute =
@@ -54,6 +65,10 @@ export function verifyPluginContract(
     );
     if (testCase.operation === 'crafting') {
       const problems = recipeProblems(bundle, actual as CraftingRecipes);
+      failures.push(...problems.map((problem) => `${bundle.manifest.id} / ${testCase.name}: ${problem}`));
+    }
+    if (testCase.operation === 'holding') {
+      const problems = holdingAnswerErrors(bundle.pack.holding, actual as HoldingAnswer);
       failures.push(...problems.map((problem) => `${bundle.manifest.id} / ${testCase.name}: ${problem}`));
     }
     if (testCase.error !== undefined) {

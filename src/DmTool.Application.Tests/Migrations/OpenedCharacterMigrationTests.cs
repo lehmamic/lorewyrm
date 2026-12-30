@@ -212,6 +212,16 @@ public sealed class OpenedCharacterMigrationTests
         AssertPlay(play, await MigratedPlayAsync(play));
     }
 
+    [Fact]
+    public async Task AMigrationThatDropsTheHoldingKeepsIt()
+    {
+        const string play =
+            """{"holding":{"called":2,"facilities":{"forge-1":{"entry":"dnd-2024:item:rope","size":{"id":"small","name":{"en":"Small"}}}},"turns":{"1":{"days":7}}}}""";
+        _scenario.Engine.ChangesPlay = migrated => migrated.Remove("holding");
+
+        AssertPlay(play, await MigratedPlayAsync(play));
+    }
+
     private async Task<string> MigratedPlayAsync(string play)
     {
         var character = _scenario.Finished();

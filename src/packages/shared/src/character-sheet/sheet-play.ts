@@ -5,11 +5,9 @@ import type { PatchOf, PlayPatch } from './merge-patch';
 export type UndoableChange = {
   title: string;
   description?: string;
-  patch: PlayPatch;
-  undoPatch?: PlayPatch | PatchOf;
   onSaved?: () => void;
   onUndone?: () => void;
-};
+} & ({ patch: PlayPatch; undoPatch?: PlayPatch | PatchOf } | { patch: PatchOf; undoPatch: PatchOf });
 
 export type SheetPlay = {
   isFrozen: boolean;

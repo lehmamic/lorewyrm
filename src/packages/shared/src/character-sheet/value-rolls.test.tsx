@@ -96,7 +96,8 @@ function Sheet({ section, canPlay, isInHead }: Required<Omit<Options, 'locale'>>
               isFrozen: false,
               change,
               changeCurrent: vi.fn(),
-              changeWithUndo: ({ patch }) => Promise.resolve(change(patch)).then(() => true),
+              changeWithUndo: ({ patch }) =>
+                Promise.resolve(typeof patch !== 'function' && change(patch)).then(() => true),
             }
           : null
       }

@@ -1,7 +1,7 @@
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 
-import type { Crafting, CraftingPrice } from '@lorewyrm/plugin-api';
+import type { Crafting, CraftingPrice, craftingPurse } from '@lorewyrm/plugin-api';
 
 import { useMeasures } from '../../measures/use-measures';
 import { useLocalize } from '../../rule-engine/use-localize';
@@ -16,6 +16,11 @@ export function useCraftingTexts(currencies: Crafting['currencies']) {
     return coin ? measures.text(localize(coin.label)) : currency;
   };
   const price = ({ amount, currency }: CraftingPrice) => `${amount} ${coinName(currency)}`;
+  const purse = ({ currencies: coins, budget }: ReturnType<typeof craftingPurse>) =>
+    [...coins]
+      .sort((first, second) => second.value - first.value)
+      .map(({ key }) => price({ amount: budget.find(({ currency }) => currency === key)?.amount ?? 0, currency: key }))
+      .join(', ');
   const missing = (short: CraftingPrice) => {
     const money = price(short);
     return short.amount === 1 ? t`${money} is missing` : t`${money} are missing`;
@@ -29,5 +34,5 @@ export function useCraftingTexts(currencies: Crafting['currencies']) {
     return count > 0 ? t`${text} with ${helpers}` : text;
   };
 
-  return { coinName, price, missing, days, progress, daysLeft, withHelpers };
+  return { coinName, price, purse, missing, days, progress, daysLeft, withHelpers };
 }

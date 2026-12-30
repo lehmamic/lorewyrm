@@ -2391,6 +2391,8 @@ type RulePlugin {
   theme: String
   "The former ids of entries and the entries they lead to with this plugin, from its pack and the compendium."
   replacedEntries: [EntryReplacement!]! @cost(weight: "10")
+  "Names of values from the content packs of the system, as JSON in the shape of `values` of the plugin's pack.json; the plugin's own names win."
+  packValues: String! @cost(weight: "10")
 }
 
 type RulePluginVersion {

@@ -61,6 +61,7 @@ export function loadPluginSource(environment: IEnvironment, plugin: PluginVersio
           manifest
           script
           pack
+          packValues
         }
       }
     `,

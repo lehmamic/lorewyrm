@@ -105,7 +105,7 @@ describe('the test kit', () => {
         resolveRoll() { return { type: 'check', total: 1, dice: [], outcome: null }; },
         crafting() { return ${JSON.stringify(recipes)}; },
       });`,
-      '1.53',
+      '1.58',
     );
     return { ...bundle, pack: { ...bundle.pack, ...(declared ? { crafting: declared } : {}) } };
   };

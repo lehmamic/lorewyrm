@@ -76,6 +76,25 @@ describe('the preview page', () => {
     expect(document.cookie).toBe('');
   });
 
+  it('names a use as the first content pack names it, and a name of the plugin wins', async () => {
+    const user = userEvent.setup();
+    const loaded = fixturePackage('dnd-2024');
+    const { secondWind: _, ...values } = loaded.bundle.pack.values!;
+    const pack = { ...loaded.bundle.pack, values };
+    const names = (en: string, de: string) => ({
+      originalLanguage: 'en',
+      entries: [],
+      values: { secondWind: { label: { en, de } } },
+    });
+    const compendium = [...loaded.compendium, names('Harbor Breath', 'Hafenatem'), names('Other', 'Anderes')];
+    await renderPreview({ state: buildOf({ ...loaded, bundle: { ...loaded.bundle, pack }, compendium }) });
+    await ready();
+
+    expect(await screen.findByRole('checkbox', { name: 'Harbor Breath: use 1' })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Deutsch' }));
+    expect(await screen.findByRole('checkbox', { name: 'Hafenatem: Anwendung 1' })).toBeInTheDocument();
+  });
+
   it('keeps what was played, the tab and the language when the plugin is built again', async () => {
     const user = userEvent.setup();
     const loaded = fixturePackage('cinder-watch');

@@ -6,6 +6,8 @@ import { expectNoAxeViolations, typeInMarkdownEditor } from '@lorewyrm/design-sy
 import type { CharacterDraft, CharacterPlay, DerivedStats, RollDescription } from '@lorewyrm/plugin-api';
 
 import type { PlayPatch } from '../../character-sheet/merge-patch';
+import { Locale } from '../../i18n/locale';
+import type { PackValues } from '../../rule-engine/pack-values';
 import type { PluginHost } from '../../rule-engine/plugin-host';
 import {
   campaignFixture,
@@ -82,8 +84,9 @@ function setUp(
   search = '',
   compendium: EntryFixture[] = [],
   bundle = dnd,
+  { packValues, locale }: { packValues?: PackValues; locale?: Locale } = {},
 ) {
-  const rulePlugin = rulePluginFixture(bundle);
+  const rulePlugin = rulePluginFixture(bundle, packValues);
   const characters = [
     characterFixture({
       name: 'Aria',
@@ -104,6 +107,7 @@ function setUp(
   const { onMutation, calls, fail } = createCharacterMutations(characters, hero, rulePlugin);
   const app = renderApp({
     path: `${path}${search}`,
+    locale,
     createPluginHost: () => createTestPluginHost([], host),
     fetchGraphQL: createFixtureApi({
       compendium,
@@ -694,6 +698,44 @@ describe('The character of a fellow player', () => {
   });
 });
 
+describe('Uses that only a content pack names', () => {
+  const packValues: PackValues = {
+    'class.surge': { label: { en: 'Harbor Surge', de: 'Hafenwelle' } },
+    hitDice: { label: { en: 'Tide Dice', de: 'Gezeitenwürfel' } },
+  };
+
+  it.each([
+    [Locale.English, 'Harbor Surge', 'Hit Dice', 'use 1', 'Short rest', 'You get back'],
+    [Locale.German, 'Hafenwelle', 'Trefferwürfel', 'Anwendung 1', 'Kurze Rast', 'Du bekommst zurück'],
+  ])(
+    'shows their names on the sheet and in the rest dialog in %s, and the names of the plugin first',
+    async (locale, surge, hitDice, use, rest, returned) => {
+      const derived: DerivedStats = {
+        ...stats,
+        resources: { ...stats.resources, 'class.surge': { max: 2, recharges: [{ rest: 'short-rest', amount: 1 }] } },
+      };
+      const calculation = {
+        __typename: 'CharacterCalculation' as const,
+        pluginVersion: dnd.manifest.version,
+        stats: JSON.stringify(derived),
+        rolls: JSON.stringify(rolls),
+      };
+      const host = { deriveStats: () => Promise.resolve(derived), describeRolls: () => Promise.resolve(rolls) };
+      const { user } = setUp({ calculation }, { used: { 'class.surge': 2 } }, host, '', [], dnd, {
+        packValues,
+        locale,
+      });
+
+      expect(await screen.findByRole('checkbox', { name: `${surge}: ${use}` })).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: `${hitDice}: ${use}` })).toBeInTheDocument();
+      expect(screen.queryByText(/class\.surge|Tide Dice|Gezeitenwürfel/)).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: rest }));
+      const list = within(await screen.findByRole('dialog', { name: rest })).getByRole('region', { name: returned });
+      expect(within(list).getByRole('term')).toHaveTextContent(surge);
+    },
+  );
+});
+
 describe('A character whose rules the client cannot run', () => {
   const needsUpdate = { rulePlugin: null, rulePluginNeedsClientUpdate: true, isCalculationOutdated: true };
   const hint = 'Reload the page to use this rule system';
@@ -710,6 +752,38 @@ describe('A character whose rules the client cannot run', () => {
     expect(screen.queryByRole('button', { name: 'Level up' })).not.toBeInTheDocument();
     expect(calls).toEqual([]);
     await expectNoAxeViolations(container);
+  });
+
+  it('shows the names of content packs with the stored values', async () => {
+    const rulePlugin = rulePluginFixture(dnd, { 'class.surge': { label: { en: 'Harbor Surge' } } });
+    const app = createFixtureApi({
+      campaigns: [
+        campaignFixture({
+          ruleSystem: { __typename: 'RuleSystem', id: 'dnd-2024', name: 'Rules' },
+          rulePlugin,
+          characters: [
+            characterFixture({
+              ...needsUpdate,
+              name: 'Aria',
+              status: 'ACTIVE',
+              state: JSON.stringify(hero),
+              draft: null,
+              calculation: {
+                __typename: 'CharacterCalculation',
+                pluginVersion: dnd.manifest.version,
+                stats: JSON.stringify(stats),
+                rolls: JSON.stringify(rolls),
+              },
+            }),
+          ],
+        }),
+      ],
+      onQuery: (name) => (name === 'usePluginSourceQuery' ? { rulePlugin } : {}),
+    });
+    renderApp({ path, fetchGraphQL: app });
+
+    const saved = await screen.findByRole('region', { name: 'Saved resources' });
+    await waitFor(() => expect(saved).toHaveTextContent(/Harbor Surge\s*1 of 1/));
   });
 
   it('shows the keys when the version of the calculation is gone', async () => {

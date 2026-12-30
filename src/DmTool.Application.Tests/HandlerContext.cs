@@ -302,7 +302,7 @@ internal sealed class HandlerContext
     public CharacterOptions CharacterOptions =>
         new(CompendiumEntryLookup, EntryReplacementCatalog, EngineSourceAccess, CharacterAccess, Compendium, Policy);
 
-    public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, CompendiumEntryLookup, EngineSourceAccess);
+    public CharacterRuleEngine CharacterRuleEngine(IRuleEngine engine) => new(engine, CompendiumEntryLookup, EngineSourceAccess, new ValueNameCatalog(ContentPacks));
 
     public CharacterCalculator CharacterCalculator(IRuleEngine engine) =>
         new(CharacterRuleEngine(engine), ContentPacks, Clock, NullLogger<CharacterCalculator>.Instance);

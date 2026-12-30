@@ -13,6 +13,7 @@ import { repositoryRoot } from '@lorewyrm/plugin-api/testing/repository';
 
 import { migrateChoices } from '../rule-engine/migrate-choices';
 import { askWithOfferedEntries } from '../rule-engine/offered-entries';
+import type { PackValues } from '../rule-engine/pack-values';
 import { PluginError } from '../rule-engine/plugin-error';
 import { PluginErrorKind } from '../rule-engine/plugin-error-kind';
 import type { PluginCallOptions, PluginHost } from '../rule-engine/plugin-host';
@@ -68,7 +69,7 @@ function withCompendium(bundle: PluginBundle): PluginBundle {
   return { ...bundle, pack: { ...bundle.pack, entries: [...bundle.pack.entries, ...added] } };
 }
 
-export function rulePluginFixture(bundle: PluginBundle) {
+export function rulePluginFixture(bundle: PluginBundle, packValues: PackValues = {}) {
   const { manifest, pack, script } = bundle;
 
   return {
@@ -80,6 +81,7 @@ export function rulePluginFixture(bundle: PluginBundle) {
     script,
     pack: JSON.stringify(pack),
     theme: pack.theme ? JSON.stringify(pack.theme) : null,
+    packValues: JSON.stringify(packValues),
     replacedEntries: [],
   };
 }

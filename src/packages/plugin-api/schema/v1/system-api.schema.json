@@ -1710,7 +1710,11 @@
         "id": { "$ref": "#/$defs/Slug" },
         "label": { "$ref": "#/$defs/LocalizedText" },
         "from": { "$ref": "#/$defs/EntryFilter", "description": "The entries that are released for this." },
-        "as": { "$ref": "#/$defs/Slug", "description": "Role of an added entry, such as speaker." }
+        "as": { "$ref": "#/$defs/Slug", "description": "Role of an added entry, such as speaker." },
+        "ownerMayAdd": {
+          "type": "boolean",
+          "description": "The player of the character also adds entries of this kind in a campaign, such as a found spell. Without it only the game master does. Since API 1.62."
+        }
       }
     },
     "StepOptions": {

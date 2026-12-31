@@ -320,7 +320,7 @@ name, a list of strings per language:
 
 ## Rule options and additions
 
-Both need API `1.21`: name it in `manifest.json`.
+Both need API `1.21`: name it in `manifest.json`. `ownerMayAdd` needs `1.62`.
 
 ```json
 {
@@ -394,8 +394,16 @@ export const validateStep: NonNullable<PluginV1['validateStep']> = ({ step, char
 
 ### Additions
 
-An addition is an entry that a game master gives to a finished character outside its choices, such as a language learned in play. An
-addition kind releases the entries that match `from`, which may also come from a content pack. `as` is the role the character has them in.
+An addition is an entry that a finished character receives outside its choices, such as a language learned in play. An addition kind
+releases the entries that match `from`, which may also come from a content pack. `as` is the role the character has them in.
+
+In a campaign only the game master adds and removes entries. Set `ownerMayAdd` on a kind that the player of the character fills in too,
+such as a found spell. The player then adds entries of this kind, and removes their own entries but none of the game master. A character
+without a campaign is changed by its owner, whatever the kind says. Since API `1.62`.
+
+```json
+{ "id": "keepsake", "label": { "en": "Keepsake" }, "from": { "types": ["keepsake"] }, "ownerMayAdd": true }
+```
 
 The character that a hook gets has them in `additions`, with `id` and `as`:
 
@@ -1702,6 +1710,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.61.x` describes API `1.61`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.62.x` describes API `1.62`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

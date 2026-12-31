@@ -609,8 +609,10 @@ describe('CompendiumPage without a campaign', () => {
 
     await user.click(screen.getByRole('button', { name: 'Refresh' }));
 
-    expect(await screen.findByRole('link', { name: 'Changed last' })).toBeInTheDocument();
+    // A search by role takes a second for so many rows and holds up the refresh, so wait for the text
+    await screen.findByText('Changed last');
     observer.disconnect();
+    expect(screen.getByRole('link', { name: 'Changed last' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Changed first' })).toBeInTheDocument();
     expect(screen.getByText('250 of 300 entries')).toBeInTheDocument();
     expect(fewest).toBe(250);
@@ -655,8 +657,10 @@ describe('CompendiumPage without a campaign', () => {
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     held.resolve();
 
-    expect(await screen.findByRole('link', { name: 'Changed first' })).toBeInTheDocument();
+    // A search by role takes a second for so many rows and holds up the refresh, so wait for the text
+    await screen.findByText('Changed first');
     observer.disconnect();
+    expect(screen.getByRole('link', { name: 'Changed first' })).toBeInTheDocument();
     expect(fewest).toBe(100);
     expect(counts).toEqual([50, 100]);
     expect(screen.getByText('100 of 150 entries')).toBeInTheDocument();

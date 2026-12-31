@@ -6,6 +6,7 @@ A member of a campaign finds spells, monsters and rules, opens an entry, rolls f
 
 - `compendium-search` finds by name, in every language of the entry.
 - `compendium-filter` narrows by type and properties. The filter is in the address.
+- `compendium-more` loads the next entries of a long list.
 - `compendium-entry` shows an entry.
 - `compendium-roll` rolls attack and damage.
 - `compendium-print` prints the filtered list as cards, in English or German, on A4 or Letter.
@@ -42,6 +43,17 @@ shot types-on-a-phone
 click in tablist "Entry types" first tab
 see tabpanel /^All/
 size 1440 900
+```
+
+- **Load more** adds the next entries to the list.
+
+```steps gm
+signin
+goto /compendium
+see text /^50 of /
+click button "Load more"
+see text /^100 of /
+url "page=2"
 ```
 
 - **Search and filter.** An entry of the locked book is not found. The compendium also holds the whole SRD, so each look is for an entry of

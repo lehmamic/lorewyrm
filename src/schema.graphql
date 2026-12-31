@@ -1296,8 +1296,8 @@ type CompendiumEntry {
   "The random table of the entry, as JSON. Null without one, or for an entry the reader may not read."
   rollTable: String
   schemaVersion: Int!
-  facets: [EntryFacet!]!
-  rarity: EntryRarity
+  facets: [EntryFacet!]! @cost(weight: "0")
+  rarity: EntryRarity @cost(weight: "0")
   "The former ids of this entry that still lead to it."
   replacedIds: [String!]!
   "The parts that the book of the entry does not have and that come from the SRD. Null when nothing does."

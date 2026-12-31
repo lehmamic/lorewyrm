@@ -2,6 +2,7 @@ using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Compendium;
 using DmTool.Domain.Campaigns;
 using DmTool.Server.Images;
+using HotChocolate.CostAnalysis.Types;
 
 namespace DmTool.Server.GraphQL.Compendium;
 
@@ -38,8 +39,8 @@ public sealed record CompendiumEntryModel(
     [property: GraphQLDescription("What one of the entry holds, as JSON. Null without contents.")] string? Contents,
     [property: GraphQLDescription("The random table of the entry, as JSON. Null without one, or for an entry the reader may not read.")] string? RollTable,
     int SchemaVersion,
-    IReadOnlyList<EntryFacetModel> Facets,
-    EntryRarityModel? Rarity,
+    [property: Cost(0)] IReadOnlyList<EntryFacetModel> Facets,
+    [property: Cost(0)] EntryRarityModel? Rarity,
     [property: GraphQLDescription("The former ids of this entry that still lead to it.")] IReadOnlyList<string> ReplacedIds,
     [property: GraphQLDescription("The parts that the book of the entry does not have and that come from the SRD. Null when nothing does.")]
     EntryCompletionModel? Completion,

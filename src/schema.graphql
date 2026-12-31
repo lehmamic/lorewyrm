@@ -1148,7 +1148,10 @@ type Character implements Node {
   "The rule options its campaign has set; every other option has the default of the plugin."
   ruleOptions: [RuleOptionSetting!]!
   additions: [CharacterAddition!]!
+  "Which additions of the character the viewer may change."
+  viewerAdditionAccess: CharacterAdditionAccess!
   viewerCanChangeAdditions: Boolean!
+    @deprecated(reason: "Use viewerAdditionAccess. True only for ALL.")
   "An NPC that accompanies the group. It keeps its article."
   isCompanion: Boolean!
   "The article of the NPC that accompanies the group, when the viewer may open it."
@@ -1166,7 +1169,7 @@ type CharacterAddition {
   "The role of the addition kind, as CharacterEntry.as of the plugin API."
   role: String
   note: String
-  "False when the owner added it to a character without a campaign."
+  "False when the owner added it without the rights of a game master."
   isFromGameMaster: Boolean!
   addedAt: DateTime!
 }
@@ -4441,6 +4444,15 @@ enum CampaignKind {
 enum CampaignRole {
   GAME_MASTER
   PLAYER
+}
+
+enum CharacterAdditionAccess {
+  "The viewer changes no addition."
+  NONE
+  "The viewer adds the kinds with ownerMayAdd and removes what the game master did not add."
+  OWN_ENTRIES
+  "The viewer adds every kind and removes every addition."
+  ALL
 }
 
 enum CharacterStatus {

@@ -3,7 +3,7 @@ using DmTool.Application.Exceptions;
 
 namespace DmTool.Application.Characters;
 
-internal sealed record PluginAdditionKind(string Id, string? Role, JsonElement From)
+internal sealed record PluginAdditionKind(string Id, string? Role, JsonElement From, bool OwnerMayAdd)
 {
     public static PluginAdditionKind Find(string pack, string kindId)
     {
@@ -15,7 +15,8 @@ internal sealed record PluginAdditionKind(string Id, string? Role, JsonElement F
             ? new PluginAdditionKind(
                 kindId,
                 found.TryGetProperty("as", out var role) ? role.GetString() : null,
-                found.GetProperty("from").Clone())
+                found.GetProperty("from").Clone(),
+                found.TryGetProperty("ownerMayAdd", out var owner) && owner.GetBoolean())
             : throw new ReferenceNotFoundException($"The rule plugin has no addition kind '{kindId}'.");
     }
 }

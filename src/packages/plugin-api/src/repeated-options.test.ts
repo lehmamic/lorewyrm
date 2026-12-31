@@ -15,7 +15,7 @@ const script = `definePlugin({
 
 type Check = { kept?: object; api?: string; choices?: object[] };
 
-function issuesOf(state: object | undefined, selection: ChoiceSelection, { kept, api = '1.61', choices }: Check) {
+function issuesOf(state: object | undefined, selection: ChoiceSelection, { kept, api = '1.62', choices }: Check) {
   const host = createFakeHost();
   host.load(scriptBundle('demo', script, api));
   const offered = { ...(state && { states: { [key]: state } }), choices } as StepOptions;

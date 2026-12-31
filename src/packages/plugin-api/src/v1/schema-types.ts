@@ -1879,6 +1879,10 @@ export interface AdditionKind {
    * Role of an added entry, such as speaker.
    */
   as?: string;
+  /**
+   * The player of the character also adds entries of this kind in a campaign, such as a found spell. Without it only the game master does. Since API 1.62.
+   */
+  ownerMayAdd?: boolean;
 }
 /**
  * Selects entries. All given conditions must match. Of anyTags one is enough, exceptIds are left out.

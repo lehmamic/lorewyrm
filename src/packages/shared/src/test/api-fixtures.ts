@@ -553,7 +553,7 @@ export function characterFixture(overrides: Partial<Record<string, unknown>> = {
     play: null as string | null,
     additions: [] as Record<string, unknown>[],
     ruleOptions: [] as { optionId: string; isEnabled: boolean }[],
-    viewerCanChangeAdditions: false,
+    viewerAdditionAccess: 'NONE',
     keptChoices: null as string | null,
     calculation: null as Record<string, unknown> | null,
     lockedOptions: [] as Record<string, unknown>[],

@@ -16,7 +16,7 @@ public sealed class RuleOptionAndAdditionApiTests(SharedApi factory) : IAsyncLif
     private const string Locked = "Rare tongues need the permission of the game master.";
 
     private const string Fields =
-        "character { id viewerCanChangeAdditions ruleOptions { optionId isEnabled } "
+        "character { id viewerAdditionAccess viewerCanChangeAdditions ruleOptions { optionId isEnabled } "
         + "additions { entryId role note isFromGameMaster addedAt } draft { state kept } }";
 
     public async ValueTask InitializeAsync() => await factory.InstallFixturePluginAsync("reed-ferry");
@@ -133,7 +133,7 @@ public sealed class RuleOptionAndAdditionApiTests(SharedApi factory) : IAsyncLif
     }
 
     [Fact]
-    public async Task CalculatesAnAdditionAndRefusesThePlayerWhoOwnsTheCharacter()
+    public async Task CalculatesAnAdditionAndLetsThePlayerChangeOnlyOwnEntriesOfOpenKinds()
     {
         using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
         using var player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
@@ -141,33 +141,33 @@ public sealed class RuleOptionAndAdditionApiTests(SharedApi factory) : IAsyncLif
         await CharacterOwnershipApiTests.JoinAsync(gameMaster, player, campaign);
         var id = await FinishedAsync(player, campaign);
         var charm = new { id, kindId = "keepsake", entryId = "reed-ferry:keepsake:otter-charm" };
+        var tongue = new { id, kindId = "tongue", entryId = Signs };
+        var charmId = new { id, charm.entryId };
 
-        Assert.Equal(JsonValueKind.Undefined, (await AddAsync(player, charm, allowErrors: true)).ValueKind);
+        Assert.Equal(JsonValueKind.Undefined, (await AddAsync(player, tongue, allowErrors: true)).ValueKind);
         Assert.Equal(
             "The entry 'reed-ferry:tongue:first-speech' cannot be added as 'tongue'.",
             Refusal(await AddAsync(
                 gameMaster, new { id, kindId = "tongue", entryId = "reed-ferry:tongue:first-speech" })));
-        Assert.Null(Refusal(await AddAsync(gameMaster, charm)));
+        var own = (await AddAsync(player, charm)).GetProperty("character");
+        Assert.Equal("OWN_ENTRIES", own.GetProperty("viewerAdditionAccess").GetString());
+        Assert.False(own.GetProperty("viewerCanChangeAdditions").GetBoolean());
+        Assert.False(Assert.Single(own.GetProperty("additions").EnumerateArray()).GetProperty("isFromGameMaster").GetBoolean());
         Assert.Equal(3, await ReachAsync(player, id));
-        Assert.Equal(
-            JsonValueKind.Undefined,
-            (await MutateAsync(
-                player, "removeCharacterAddition", "RemoveCharacterAdditionInput", Fields,
-                new { id, charm.entryId }, allowErrors: true)).ValueKind);
-        var seen = await player.GraphQLAsync(
-            "query($id: ID!) { character(id: $id) { viewerCanChangeAdditions additions { entryId } } }", new { id });
-        Assert.False(seen.GetProperty("data").GetProperty("character").GetProperty("viewerCanChangeAdditions").GetBoolean());
 
-        await MutateAsync(
-            gameMaster, "removeCharacterAddition", "RemoveCharacterAdditionInput", Fields, new { id, charm.entryId });
-
+        Assert.Null(Refusal(await RemoveAsync(player, charmId)));
         Assert.Equal(1, await ReachAsync(player, id));
-        Assert.Equal(
-            JsonValueKind.Undefined,
-            (await RestoreAsync(player, new { id, charm.entryId }, allowErrors: true)).ValueKind);
+        Assert.Null(Refusal(await RestoreAsync(player, charmId)));
+        Assert.Equal(3, await ReachAsync(player, id));
+        Assert.Null(Refusal(await RemoveAsync(player, charmId)));
 
-        Assert.Null(Refusal(await RestoreAsync(gameMaster, new { id, charm.entryId })));
-
+        var given = (await AddAsync(gameMaster, charm)).GetProperty("character");
+        Assert.Equal("ALL", given.GetProperty("viewerAdditionAccess").GetString());
+        Assert.Equal(JsonValueKind.Undefined, (await RemoveAsync(player, charmId, allowErrors: true)).ValueKind);
+        Assert.Null(Refusal(await RemoveAsync(gameMaster, charmId)));
+        Assert.Equal(1, await ReachAsync(player, id));
+        Assert.Equal(JsonValueKind.Undefined, (await RestoreAsync(player, charmId, allowErrors: true)).ValueKind);
+        Assert.Null(Refusal(await RestoreAsync(gameMaster, charmId)));
         Assert.Equal(3, await ReachAsync(player, id));
     }
 
@@ -280,6 +280,9 @@ public sealed class RuleOptionAndAdditionApiTests(SharedApi factory) : IAsyncLif
 
     private static Task<JsonElement> AddAsync(HttpClient client, object input, bool allowErrors = false) =>
         MutateAsync(client, "addCharacterAddition", "AddCharacterAdditionInput", Fields, input, allowErrors);
+
+    private static Task<JsonElement> RemoveAsync(HttpClient client, object input, bool allowErrors = false) =>
+        MutateAsync(client, "removeCharacterAddition", "RemoveCharacterAdditionInput", Fields, input, allowErrors);
 
     private static Task<JsonElement> RestoreAsync(HttpClient client, object input, bool allowErrors = false) =>
         MutateAsync(client, "restoreCharacterAddition", "RestoreCharacterAdditionInput", Fields, input, allowErrors);

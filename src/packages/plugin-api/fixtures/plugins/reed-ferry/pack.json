@@ -258,7 +258,8 @@
       },
       "from": {
         "types": ["keepsake"]
-      }
+      },
+      "ownerMayAdd": true
     }
   ],
   "sheet": {

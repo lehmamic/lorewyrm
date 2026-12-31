@@ -40,11 +40,19 @@ public sealed class AddCharacterAdditionCommandHandler(
     private async Task<CharacterResponse> ChangeAsync(AddCharacterAdditionCommand command, CancellationToken cancellationToken)
     {
         var (character, campaign) = await loader.LoadForEditAsync(command.CharacterId, policy, cancellationToken);
-        access.EnsureCanChangeAdditions(character, campaign, policy);
+        var allowed = access.AdditionAccessOf(character, campaign, policy);
 
         var ruleSet = await rules.ResolveAsync(character, campaign, cancellationToken);
         var plugin = ruleSet.RequirePlugin();
         var kind = PluginAdditionKind.Find(plugin.Pack, command.KindId);
+        if (allowed != CharacterAdditionAccess.All
+            && !(allowed == CharacterAdditionAccess.OwnEntries && kind.OwnerMayAdd))
+        {
+            throw new AccessDeniedException(
+                "Only the game master of the campaign adds this to a character. "
+                + "Its player adds only the kinds that the rule system opens to players.");
+        }
+
         var renamed = await replacements.LoadAsync(character.RuleSystemId, plugin, cancellationToken);
         var entry = renamed.InId(command.EntryId);
         if (!CompendiumEntryId.IsValid(entry))
@@ -65,7 +73,7 @@ public sealed class AddCharacterAdditionCommandHandler(
             CompendiumEntryId.From(entry),
             kind.Role,
             command.Note,
-            isFromGameMaster: campaign is not null,
+            isFromGameMaster: campaign is not null && allowed == CharacterAdditionAccess.All,
             clock.GetCurrentInstant());
         await calculator.CalculateAsync(character, ruleSet, bookAccess, cancellationToken);
         await characters.UpdateAsync(character, cancellationToken);

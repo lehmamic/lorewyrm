@@ -19,6 +19,11 @@ public sealed class EarlierChoicesTests
     private const string Unlocked = "create#unlocked";
     private const string Repeated = "create#repeated";
     private const string Rise = "grow#rise";
+    private const string Again = "grow#again";
+    private const string Knack = "create#knack";
+    private const string Study = "create#study";
+    private const string Grade = "create#grade";
+    private const string Hobby = "create#hobby";
     private const string Gift = "create#gift";
     private const string Aim = "create#aim";
     private const string SecondAim = Aim + "@2";
@@ -210,6 +215,90 @@ public sealed class EarlierChoicesTests
         await RefusedAsync(Aim, () => SaveGiftsAsync(character, 1, "c", "a"));
     }
 
+    [Theory]
+    [InlineData("a")]
+    [InlineData("a", "b")]
+    public async Task TakingAnEntryAgainAddsPicksToItsSharedChoice(params string[] earlier)
+    {
+        var character = LevelingUp(Picks((Knack, earlier)));
+
+        await SavePicksAsync(character, (Again, ["knack"]), (Knack, [.. earlier, "c"]));
+        await _fixture.CompleteAsync(character);
+
+        Assert.Equal([.. earlier, "c"], AllMade(character.State!, Knack));
+    }
+
+    [Theory]
+    [InlineData("b", "c")]
+    [InlineData("a", "c")]
+    [InlineData("a")]
+    public async Task TheEarlierPicksOfAnEntryTakenAgainStay(params string[] picks)
+    {
+        var character = LevelingUp(Picks((Knack, ["a", "b"])));
+
+        await RefusedAsync(Knack, () => SavePicksAsync(character, (Again, ["knack"]), (Knack, picks)));
+    }
+
+    [Theory]
+    [InlineData(Knack)]
+    [InlineData(Hobby)]
+    public async Task AChoiceThatTheLevelDoesNotEnlargeGetsNoFurtherPick(string key)
+    {
+        var character = LevelingUp(Picks((key, ["a"])));
+
+        await RefusedAsync(key, () => SavePicksAsync(character, (key, ["a", "b"])));
+    }
+
+    [Fact]
+    public async Task AChoiceThatGrowsWithTheLevelGetsAFurtherPick()
+    {
+        var character = LevelingUp(Picks((Grade, ["a"])));
+
+        await SavePicksAsync(character, (Grade, ["a", "b"]));
+
+        Assert.Equal(["a", "b"], AllMade(character.Draft!.State, Grade));
+    }
+
+    [Fact]
+    public async Task AFurtherPickOpensNoOtherEarlierChoice()
+    {
+        var character = LevelingUp(Picks((Knack, ["a"]), (Study, ["a"])));
+
+        await RefusedAsync(
+            Study, () => SavePicksAsync(character, (Again, ["knack"]), (Knack, ["a", "b"]), (Study, ["b"])));
+    }
+
+    [Fact]
+    public async Task AnAgentThatTakesAnEntryAgainAndGivesItUpLosesOnlyTheNewPicks()
+    {
+        var character = LevelingUp(Picks((Knack, ["a"])));
+        await _fixture.ChooseAsync(character, "traits", new StepChoiceChange(Again, Options: ["knack"]));
+        await _fixture.ChooseAsync(character, "traits", new StepChoiceChange(Knack, Options: ["a", "b"]));
+        Assert.Equal(["a", "b"], AllMade(character.Draft!.State, Knack));
+
+        await _fixture.ChooseAsync(character, "traits", new StepChoiceChange(Again, Options: ["other"]));
+
+        Assert.Equal(["a"], AllMade(character.Draft!.State, Knack));
+    }
+
+    private static string Picks(params (string Key, string[] Options)[] choices) =>
+        new JsonObject(choices.Select(choice => KeyValuePair.Create(choice.Key, (JsonNode?)Selection(choice.Options))))
+            .ToJsonString();
+
+    private static string[] AllMade(string state, string key) =>
+        [.. JsonNode.Parse(state)!["choices"]![key]!["options"]!.AsArray().Select(id => id!.GetValue<string>())];
+
+    private Task SavePicksAsync(Character character, params (string Key, string[] Options)[] changes)
+    {
+        var state = DraftOf(character);
+        foreach (var (key, options) in changes)
+        {
+            state["choices"]![key] = Selection(options);
+        }
+
+        return _fixture.SaveAsync(character, "traits", state.ToJsonString());
+    }
+
     private static string Gifts(int picks, params string?[] answers) =>
         new JsonObject(
         [
@@ -298,6 +387,28 @@ public sealed class EarlierChoicesTests
             offered.Add(Choice(FollowUp));
         }
 
+        offered.Add("""{"key":"grow#again","choice":{"id":"again","type":"pick","count":1,"options":[{"id":"knack"},{"id":"other"}]}}""");
+        if (Has(Again, "options", "knack"))
+        {
+            offered.Add(Choice(Knack, count: 3));
+        }
+
+        if (made.TryGetProperty(Grade, out _))
+        {
+            offered.Add(Choice(Grade, count: request.GetProperty("character").GetProperty("level").GetInt32()));
+        }
+
+        if (made.TryGetProperty(Hobby, out _))
+        {
+            offered.Add(Choice(Hobby, count: 2));
+        }
+
+        if (made.TryGetProperty(Study, out _))
+        {
+            var known = made.TryGetProperty(Knack, out var knack) ? knack.GetProperty("options").GetArrayLength() : 0;
+            offered.Add(Choice(Study, count: known));
+        }
+
         if (made.TryGetProperty(Gift, out var gifts))
         {
             offered.Add(Choice(Gift, "grow", count: 3));
@@ -320,6 +431,6 @@ public sealed class EarlierChoicesTests
     {
         var changes = changesAt is null ? "" : $$""","changes":[{"at":"{{changesAt}}"}]""";
         var id = key.Split('#')[1].Split('@')[0];
-        return $$$"""{"key":"{{{key}}}","choice":{"id":"{{{id}}}","type":"pick","count":{{{count}}}{{{changes}}},"options":[{"id":"a"},{"id":"b"}]} }""";
+        return $$$"""{"key":"{{{key}}}","choice":{"id":"{{{id}}}","type":"pick","count":{{{count}}}{{{changes}}},"options":[{"id":"a"},{"id":"b"},{"id":"c"}]} }""";
     }
 }

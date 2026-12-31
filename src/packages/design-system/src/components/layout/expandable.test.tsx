@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -67,13 +67,6 @@ describe('Expandable', () => {
       return { ...result, height, show: (content: string) => result.rerender(view(content)) };
     }
 
-    // Why: jsdom has no layout, the box ends at 40 and the later link lies below it.
-    const layOutLinks = () =>
-      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-        const top = this.textContent === 'Later' ? 60 : 0;
-        return { top, bottom: top === 0 && this.tagName !== 'A' ? 40 : top + 20 } as DOMRect;
-      });
-
     it('names its button and opens and closes', async () => {
       const { container } = renderLines(100);
 
@@ -95,26 +88,35 @@ describe('Expandable', () => {
       expect(await screen.findByRole('button', { name: 'More notes on Rope' })).toBeInTheDocument();
     });
 
-    it('opens when the focus reaches something that is clipped away', async () => {
-      layOutLinks();
+    it('opens when the keyboard reaches a link in it, which the ellipsis can hide', async () => {
       renderLines(100);
 
       await userEvent.tab();
-      expect(screen.getByRole('link', { name: 'First' })).toHaveFocus();
-      expect(screen.getByRole('button', { name: 'More notes on Rope' })).toBeInTheDocument();
 
-      await userEvent.tab();
-      expect(screen.getByRole('link', { name: 'Later' })).toHaveFocus();
+      expect(screen.getByRole('link', { name: 'First' })).toHaveFocus();
       expect(screen.getByRole('button', { name: 'Less notes on Rope' })).toBeInTheDocument();
     });
 
-    it('stays closed when a visible link is clicked', async () => {
-      layOutLinks();
+    it('stays closed when a link is clicked', async () => {
       renderLines(100);
+      const link = screen.getByRole('link', { name: 'First' });
+      const matches = link.matches.bind(link);
+      vi.spyOn(link, 'matches').mockImplementation((selector) => selector !== ':focus-visible' && matches(selector));
 
-      await userEvent.click(screen.getByRole('link', { name: 'First' }));
+      await userEvent.click(link);
 
+      expect(link).toHaveFocus();
       expect(screen.getByRole('button', { name: 'More notes on Rope' })).toBeInTheDocument();
+    });
+
+    it('takes the button away when an opened text fits', async () => {
+      const { height, show } = renderLines(100);
+      await userEvent.click(screen.getByRole('button', { name: 'More notes on Rope' }));
+
+      height.mockReturnValue(40);
+      show('Short.');
+
+      await waitFor(() => expect(screen.queryByRole('button')).not.toBeInTheDocument());
     });
   });
 

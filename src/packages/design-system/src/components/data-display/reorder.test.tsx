@@ -163,6 +163,17 @@ describe('ReorderList', () => {
     expect(container.querySelector('[data-reorder-line]')).not.toBeInTheDocument();
   });
 
+  it('ignores the arrow keys during a drag', () => {
+    layOutRows();
+    const { container } = render(<Example />);
+
+    const handle = press('Rope', 55);
+    fireEvent.keyDown(handle, { key: 'ArrowDown' });
+
+    expect(shownOrder()).toEqual(names);
+    expect(container.querySelector('[data-reorder-line]')).toBeInTheDocument();
+  });
+
   it('takes the line away when the dragged item disappears', () => {
     layOutRows();
     const { container, rerender } = render(<Example />);

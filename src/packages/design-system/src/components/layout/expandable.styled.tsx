@@ -27,7 +27,7 @@ export const ExpandableRoot = styled.div<{ $isCompact: boolean }>`
   }
 `;
 
-export const ExpandableClip = styled.div<{ $isOpen: boolean; $isFaded: boolean; $lines?: number }>`
+export const ExpandableClip = styled.div<{ $isOpen: boolean; $isFaded: boolean; $isClipped: boolean; $lines?: number }>`
   width: 100%;
   max-height: ${({ $isOpen }) => ($isOpen ? 'none' : 'calc(var(--space-12) * 4)')};
   overflow: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
@@ -37,6 +37,7 @@ export const ExpandableClip = styled.div<{ $isOpen: boolean; $isFaded: boolean; 
     mask-image: none;
   }
 
+  /* Text that fits is not cut off, so that the focus ring of its links stays whole. */
   ${({ $isOpen, $lines }) =>
     !$isOpen &&
     $lines !== undefined &&
@@ -45,5 +46,6 @@ export const ExpandableClip = styled.div<{ $isOpen: boolean; $isFaded: boolean; 
       -webkit-box-orient: vertical;
       -webkit-line-clamp: ${({ $lines }) => $lines};
       max-height: none;
+      overflow: ${({ $isClipped }) => ($isClipped ? 'hidden' : 'visible')};
     `}
 `;

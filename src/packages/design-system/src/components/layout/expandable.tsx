@@ -1,4 +1,4 @@
-import { type FocusEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type FocusEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { Button } from '../core/button';
 import { ButtonVariant } from '../core/button-variant';
@@ -22,17 +22,25 @@ export function Expandable(props: ExpandableProps) {
   const clipId = useId();
   const clipRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const closedHeight = useRef(0);
   const [isOpen, setIsOpen] = useState(false);
   const [isClipped, setIsClipped] = useState(false);
   const hasPreview = preview !== undefined;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const clip = clipRef.current;
     const content = contentRef.current;
-    if (isOpen || hasPreview || !clip || !content) {
+    if (hasPreview || !clip || !content) {
       return;
     }
-    const measure = () => setIsClipped(clip.scrollHeight > clip.clientHeight + 1);
+    const measure = () => {
+      if (isOpen) {
+        setIsOpen(content.scrollHeight > closedHeight.current + 1);
+        return;
+      }
+      closedHeight.current = clip.clientHeight;
+      setIsClipped(clip.scrollHeight > clip.clientHeight + 1);
+    };
     measure();
     // Why: a clamped box keeps its size when only its text changes.
     const sizes = new ResizeObserver(measure);
@@ -48,12 +56,13 @@ export function Expandable(props: ExpandableProps) {
 
   const openForHidden = ({ target }: FocusEvent<HTMLDivElement>) => {
     const clip = clipRef.current;
-    if (!clip || isOpen || lines === undefined) {
+    if (!clip || isOpen || !isClipped || lines === undefined) {
       return;
     }
     // Why: the browser scrolls a clipped box to what gets the focus, which would hide the first lines.
     clip.scrollTop = 0;
-    if (target.getBoundingClientRect().top >= clip.getBoundingClientRect().bottom - 1) {
+    // Why: the ellipsis can also replace a link on the last shown line. A click must not move what is clicked.
+    if (target.matches(':focus-visible')) {
       setIsOpen(true);
     }
   };
@@ -65,6 +74,7 @@ export function Expandable(props: ExpandableProps) {
         id={clipId}
         $isOpen={isOpen || hasPreview}
         $isFaded={lines === undefined && isClipped && !isOpen && !hasPreview}
+        $isClipped={isClipped}
         $lines={lines}
         onFocus={openForHidden}
       >

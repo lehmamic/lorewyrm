@@ -322,6 +322,10 @@ export function ReorderHandle({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (drag.current?.isMoving) {
+      event.preventDefault();
+      return;
+    }
     const step = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
     if (step !== 0) {
       event.preventDefault();

@@ -84,7 +84,7 @@ export const DetailsRow = styled(TableRow)`
     position: absolute;
     bottom: calc(var(--border-width) * -1);
     left: calc(var(--control-height-sm) / 2 - var(--border-width));
-    border-left: var(--space-0-5) solid color-mix(in srgb, var(--muted) 45%, transparent);
+    border-left: var(--space-0-5) solid color-mix(in srgb, var(--muted) 45%, var(--surface));
   }
 
   &[data-unit-place='first'] > [data-column='sort']::before {
@@ -99,7 +99,7 @@ export const DetailsRow = styled(TableRow)`
     top: 0;
     bottom: 50%;
     width: var(--space-2);
-    border-bottom: var(--space-0-5) solid color-mix(in srgb, var(--muted) 45%, transparent);
+    border-bottom: var(--space-0-5) solid color-mix(in srgb, var(--muted) 45%, var(--surface));
     border-bottom-left-radius: var(--radius-sm);
   }
 

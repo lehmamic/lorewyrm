@@ -21,12 +21,6 @@ export const ReorderRoot = styled.div`
     background: var(--accent-soft);
     transition: none;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    & [data-reorder-item] {
-      transition: none;
-    }
-  }
 `;
 
 export const ReorderDropLine = styled.div<{ $top: number }>`

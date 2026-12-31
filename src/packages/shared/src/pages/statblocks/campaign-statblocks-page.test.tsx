@@ -441,7 +441,9 @@ describe('CampaignStatblocksPage', () => {
   });
 
   const openForm = async (user: ReturnType<typeof userEvent.setup>, label = 'New stat block') => {
-    await user.click(await screen.findByRole('button', { name: label }));
+    const button = await screen.findByRole('button', { name: label });
+    // Why: the form suspends on its query, and React drops that retry unless the act around the click is awaited.
+    await act(() => user.click(button));
     return screen.findByRole('form', { name: label });
   };
 

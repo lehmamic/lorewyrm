@@ -71,7 +71,9 @@ public sealed class PartyCharacterTests
 
         var seen = await GetAsync(character, _fellow);
 
-        Assert.Equal((status, Finished, false, false), (seen.Status, seen.State, seen.ViewerCanEdit, seen.ViewerCanChangeAdditions));
+        Assert.Equal(
+            (status, Finished, false, CharacterAdditionAccess.None),
+            (seen.Status, seen.State, seen.ViewerCanEdit, seen.ViewerAdditionAccess));
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => GetAsync(character, _stranger));
     }
 

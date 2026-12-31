@@ -11,6 +11,7 @@ public sealed class RestoreCharacterAdditionCommandHandler(CharacterAdditionEdit
             command.CharacterId,
             command.EntryId,
             policy,
+            (character, entry, now) => character.FindRestorableAdditions(entry, now).Select(removed => removed.Addition),
             (character, entry, now) => character.RestoreAddition(entry, now),
             cancellationToken);
 }

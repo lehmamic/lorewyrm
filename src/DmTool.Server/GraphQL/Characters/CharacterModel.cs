@@ -46,6 +46,9 @@ public sealed record CharacterModel(
     [property: GraphQLDescription("The rule options its campaign has set; every other option has the default of the plugin.")]
     IReadOnlyList<RuleOptionSettingModel> RuleOptions,
     IReadOnlyList<CharacterAdditionModel> Additions,
+    [property: GraphQLDescription("Which additions of the character the viewer may change.")]
+    CharacterAdditionAccessModel ViewerAdditionAccess,
+    [property: GraphQLDeprecated("Use viewerAdditionAccess. True only for ALL.")]
     bool ViewerCanChangeAdditions,
     [property: GraphQLDescription("An NPC that accompanies the group. It keeps its article.")]
     bool IsCompanion,
@@ -85,7 +88,8 @@ public sealed record CharacterModel(
             CharacterImagesModel.From(character.Images),
             [.. character.RuleOptions.Select(RuleOptionSettingModel.From)],
             [.. character.Additions.Select(CharacterAdditionModel.From)],
-            character.ViewerCanChangeAdditions,
+            character.ViewerAdditionAccess.ToModel(),
+            character.ViewerAdditionAccess == CharacterAdditionAccess.All,
             character.IsCompanion,
             character.CompanionArticleId is { } companion ? ArticleId.From(companion) : null,
             character.NpcReturnRequestedAt,

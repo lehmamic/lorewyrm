@@ -125,7 +125,7 @@ public sealed class CharacterResponses(
             viewerIsOwner: isOwner,
             viewerCanChangeOwner: character.CanChangeOwner && isGameMaster,
             ruleOptions: CharacterRules.PlaysBy(character, live) ? RuleOptionResponse.From(live.RuleOptions) : [],
-            viewerCanChangeAdditions: access.CanChangeAdditions(character, live, policy),
+            viewerAdditionAccess: access.AdditionAccessOf(character, live, policy),
             companionArticleId: npc is not null && live is not null && CanOpen(npc, live) ? npc.Id.Value : null,
             viewerCanMakeNpc: npc is { IsNpc: true } && isGameMaster,
             viewerIsGameMaster: isGameMaster);

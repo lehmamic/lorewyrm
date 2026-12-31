@@ -11,6 +11,7 @@ public sealed class RemoveCharacterAdditionCommandHandler(CharacterAdditionEdito
             command.CharacterId,
             command.EntryId,
             policy,
+            (character, entry, _) => character.RecordedAdditions.Where(addition => addition.EntryId == entry),
             (character, entry, now) => character.RemoveAddition(entry, now),
             cancellationToken);
 }

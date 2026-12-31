@@ -423,17 +423,14 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
     {
         EnsureAdditionsCanChange();
 
-        var last = RemovedAdditions.LastOrDefault(removed => removed.Addition.EntryId == entryId);
-        if (last is null || now - last.RemovedAt > ReopenPeriod || last.CampaignId != CampaignId)
+        var restored = FindRestorableAdditions(entryId, now);
+        if (restored.Count == 0)
         {
             throw new DomainException("This addition can no longer be restored.");
         }
 
         EnsureHasRoomFor(entryId);
 
-        var restored = RemovedAdditions
-            .Where(removed => removed.Addition.EntryId == entryId && removed.RemovedAt == last.RemovedAt)
-            .ToArray();
         RecordedAdditions =
         [
             .. RecordedAdditions
@@ -442,6 +439,19 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         ];
         RemovedAdditions = [.. RemovedAdditions.Except(restored)];
         UpdatedAt = now;
+    }
+
+    public IReadOnlyList<RemovedCharacterAddition> FindRestorableAdditions(CompendiumEntryId entryId, Instant now)
+    {
+        var last = RemovedAdditions.LastOrDefault(removed => removed.Addition.EntryId == entryId);
+
+        return last is null || now - last.RemovedAt > ReopenPeriod || last.CampaignId != CampaignId
+            ? []
+            :
+            [
+                .. RemovedAdditions.Where(removed =>
+                    removed.Addition.EntryId == entryId && removed.RemovedAt == last.RemovedAt),
+            ];
     }
 
     public void AssignTo(CampaignId campaignId, RuleSystemId ruleSystemId, int ruleSystemMajor, Instant now)

@@ -43,7 +43,7 @@ internal static partial class CharacterMapper
         bool viewerIsOwner,
         bool viewerCanChangeOwner,
         IReadOnlyList<RuleOptionResponse> ruleOptions,
-        bool viewerCanChangeAdditions,
+        CharacterAdditionAccess viewerAdditionAccess,
         Guid? companionArticleId,
         bool viewerCanMakeNpc,
         bool viewerIsGameMaster);

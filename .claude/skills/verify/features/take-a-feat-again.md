@@ -62,7 +62,6 @@ click button ="Next"
 see h2 "Features"
 click button /^Weapon Mastery 1 open/
 click radio ="Dagger"
-click button /^Fighter 1 open/
 click radio ="Skilled"
 text group "Skills or Tools" "3 of 6 chosen"
 description checkbox "Arcana" /You chose this earlier, it stays/
@@ -82,7 +81,6 @@ gone text /Could not save/
 - **Another feat after all** takes the new pick away and leaves the earlier ones. Then `Skilled` it is.
 
 ```steps player
-click first button ="Fighter"
 click first button ="Change selection"
 click radio ="Grappler"
 gone group "Skills or Tools"

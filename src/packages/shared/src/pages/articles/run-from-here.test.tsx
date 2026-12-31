@@ -98,8 +98,9 @@ describe('Run from here', () => {
 
     await user.click(await runButton());
 
-    expect(await screen.findByRole('heading', { level: 2, name: 'Camp' })).toBeInTheDocument();
     await waitFor(() => expect(router.state.location.pathname).toBe(runPath('next')));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Session 2' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Camp' })).toBeInTheDocument();
     expect(calls).toEqual([
       {
         name: 'changeSessionPath',

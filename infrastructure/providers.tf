@@ -5,6 +5,3 @@ provider "keycloak" {
   client_id     = "terraform"
   client_secret = var.keycloak_terraform_client_secret
 }
-
-# Only still here to delete the former database. Service account from the environment: MONGODB_ATLAS_CLIENT_ID and MONGODB_ATLAS_CLIENT_SECRET.
-provider "mongodbatlas" {}

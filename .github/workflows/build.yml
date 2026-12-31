@@ -132,6 +132,9 @@ jobs:
       - name: Build the fixture plugins
         run: npm run build:systems
 
+      - name: Generate the queries of the app
+        run: npm run relay
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:

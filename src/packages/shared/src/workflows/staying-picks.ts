@@ -1,6 +1,6 @@
 import {
-  type CharacterDraft,
   changesOf,
+  type CharacterDraft,
   countRange,
   type OpenChoice,
   type StepOptions,

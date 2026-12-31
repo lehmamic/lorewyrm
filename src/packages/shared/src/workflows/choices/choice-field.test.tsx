@@ -866,10 +866,10 @@ describe('ChoiceField with a state', () => {
   });
 
   it('locks the earlier picks that stay and only takes new ones back', async () => {
-    const { user, selection } = await renderChoice(
-      skills,
-      { initial: { choices: { 'create#test': { entries: ['demo:skill:arcana'] } } }, staying: ['demo:skill:arcana'] },
-    );
+    const { user, selection } = await renderChoice(skills, {
+      initial: { choices: { 'create#test': { entries: ['demo:skill:arcana'] } } },
+      staying: ['demo:skill:arcana'],
+    });
     const earlier = await screen.findByRole('checkbox', { name: 'Arcana' });
 
     await user.click(earlier);

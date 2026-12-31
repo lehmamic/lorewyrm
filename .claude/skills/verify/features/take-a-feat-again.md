@@ -163,7 +163,7 @@ see h1 "Corin Vale"
 shot sheet
 reload
 see h1 "Corin Vale"
-graphql query($id: ID!) { character(id: $id) { level draft { stepId } state } } variables {"id":"<web>"}
+graphql query($id: ID!) { character(id: $id) { draft { stepId } state } } variables {"id":"<web>"}
 answer "dnd-2024:skill:performance"
 answer /"draft": null/
 ```

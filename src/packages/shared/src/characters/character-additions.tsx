@@ -50,7 +50,7 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
   const add = useAddCharacterAdditionMutation();
   const remove = useRemoveCharacterAdditionMutation();
   const restore = useRestoreCharacterAdditionMutation();
-  const { id, state, migrationHold, viewerCanChangeAdditions, additions, calculation } = useFragment(
+  const { id, state, migrationHold, viewerAdditionAccess, additions, calculation } = useFragment(
     graphql`
       fragment characterAdditions_character on Character {
         id
@@ -58,7 +58,7 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
         migrationHold {
           reason
         }
-        viewerCanChangeAdditions
+        viewerAdditionAccess
         additions {
           entryId
           role
@@ -88,9 +88,14 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
   useLoadRuleEntries(hadIds);
   const has = useMemo(() => new Set(hadIds.map((entryId) => find(entryId)?.id ?? entryId)), [find, hadIds]);
 
-  const kinds = pack.additionKinds ?? [];
-  const canChange = viewerCanChangeAdditions && state !== null && !migrationHold;
-  const canAdd = canChange && kinds.length > 0;
+  const hasAll = viewerAdditionAccess === 'ALL';
+  const kinds = (pack.additionKinds ?? []).filter(
+    (kind) => hasAll || (viewerAdditionAccess === 'OWN_ENTRIES' && kind.ownerMayAdd),
+  );
+  const isEditable = state !== null && !migrationHold;
+  const canAdd = isEditable && kinds.length > 0;
+  const canRemove = (isFromGameMaster: boolean) =>
+    isEditable && (hasAll || (viewerAdditionAccess === 'OWN_ENTRIES' && !isFromGameMaster));
 
   const openDialog = useCallback(() => {
     setRefusal(null);
@@ -161,7 +166,7 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
               label={name}
               hint={<AdditionHint>{[originOf(addition), addition.note].filter(Boolean).join(' · ')}</AdditionHint>}
             >
-              {canChange && (
+              {canRemove(addition.isFromGameMaster) && (
                 <IconButton
                   label={t`Remove ${name}`}
                   icon={<Trash2 aria-hidden />}

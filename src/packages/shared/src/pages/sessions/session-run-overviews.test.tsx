@@ -220,7 +220,8 @@ describe('The NPCs of a running session', () => {
     const crowd = Array.from({ length: 51 }, (_, index) => person(`guard-${index}`, `Guard ${index}`));
     const { sent } = openRun('?tab=npcs', { people: crowd });
 
-    await waitFor(async () => expect(await card('Guard 50')).toHaveTextContent('No stat block'));
+    // Why: a role query over 51 cards is slow enough in CI to use up the whole wait.
+    await waitFor(() => expect(screen.queryAllByText('No stat block')).toHaveLength(51));
     await waitFor(() => expect(sent('npcCardsQuery').map(({ ids }) => (ids as string[]).length)).toEqual([50, 1]));
   });
 

@@ -8,13 +8,14 @@ name is written. A link can be undone.
 - `loot-link` links `3x Spear` to the spear for a German reader, with the amount.
 - `loot-link-plural` links `3 Speere`.
 - `loot-link-free` keeps a text that names no item.
+- `loot-link-ask` asks which item is meant when several have the name.
 - `loot-unlink` turns a link into its text again.
 - `loot-link-npc` does the same on an NPC.
 - `loot-browse` lists every item without a text, loads more while scrolling and says how many there are. Enter alone adds none.
 
 ## How to get to it (user POV)
 
-- Encounter, `Loot` at a row, the field `Add loot`.
+- Encounter, also a new one before `Create`, `Loot` at a row, the field `Add loot`.
 - Page of an NPC, `Edit`, the field `Add loot` under `Loot`.
 
 ## Driving it with verify.ts
@@ -61,6 +62,14 @@ click option /als 3 × Speer hinzufügen/
 fill in dialog "Beute von Wax Guard" combobox "Beute hinzufügen" "Bent spoon"
 click option /«Bent spoon» als Freitext/
 see in dialog "Beute von Wax Guard" listitem "Bent spoon"
+fill in dialog "Beute von Wax Guard" combobox "Beute hinzufügen" "2 Heiltrank"
+press "Enter"
+text in dialog "Beute von Wax Guard" status "Mehrere Gegenstände heissen so"
+shot loot-ask
+click option /^2 × Heiltrank\s*Gewöhnlich/
+see in dialog "Beute von Wax Guard" listitem "2 × Heiltrank"
+click button "2 × Heiltrank entfernen"
+gone in dialog "Beute von Wax Guard" listitem "2 × Heiltrank"
 axe dialog "Beute von Wax Guard"
 shot loot-linked
 size 320 700
@@ -117,5 +126,4 @@ graphql mutation { updateMyPreferences(input: { locale: "en" }) { errors { ... o
 
 ## Gotchas
 
-- No two items of the sample content share a name, so the question which one is meant is not driven. The tests of `LootEditor` cover it.
 - Handing linked loot out in a fight is not driven here.

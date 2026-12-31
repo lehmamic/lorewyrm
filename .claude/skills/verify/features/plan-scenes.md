@@ -12,6 +12,7 @@ A game master builds a plot from scenes, says what leads where, sees it as a gra
 - `plan-tree-expansion` opens and closes all plots at once.
 - `scene-ready` marks a scene as fully prepared. `Scenes` of its plot show it.
 - `scene-played` marks a scene or a plot as played, counts the scenes of a plot and hides what was played.
+- `plot-side-plots` lists the plots below a plot under `Side plots`, with how much of each was played.
 - `plot-suggestion` offers to mark a plot once all of its scenes are played, and never does so by itself.
 - `plan-hidden` keeps the plan from players, also for a published scene.
 

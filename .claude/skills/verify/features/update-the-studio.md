@@ -14,6 +14,8 @@ unsaved and no save is under way.
 
 - Studio: `Settings`, `Updates`.
 - Command bar: `Check for updates`, `Restart and update`.
+- To get the Studio, in the web app on a Mac only: `Download for Mac` in the notice on the dashboard, `Download Studio for Mac` in the menu
+  `Profile and settings` and in the command bar. Not driven, it needs a browser on macOS.
 - With automatic updates the Studio looks by itself and downloads in the background. Then only the button `Update` in the header shows it.
 
 ## Driving it with verify.ts

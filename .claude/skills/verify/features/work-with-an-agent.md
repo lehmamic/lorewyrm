@@ -14,6 +14,7 @@ runs in the tool `Agent` beside the page, reaches the same tools through the Stu
 - `agent-sessions` ends a session, resumes it and removes it, with undo.
 - `agent-kept` keeps a session and its output while another tool is shown, the panel is closed or another campaign is open.
 - `agent-beside` keeps the navigation and the other tools usable beside the agent in a narrow window.
+- `agent-jobs` does a small job on the open page without a session: `Summarise`, `Check style` or, at a session, `Draft session log`.
 - `agent-link` opens a link with the agent in the web app, which has no such tool.
 
 ## How to get to it (user POV)
@@ -21,6 +22,7 @@ runs in the tool `Agent` beside the page, reaches the same tools through the Stu
 - Any agent that speaks MCP: the address `/mcp` of the server, see `docs/06-connect-agents.md`.
 - Studio: `Agent` in the navigation `Tools`, or `Open agent` in the command bar, then `Start session`. Or the command bar (⌘P) with `Ask agent…`.
 - Studio: `Settings`, `Agent` chooses the program, its model and its access.
+- Small jobs: their buttons in the panel, or the commands of the same name.
 - In the panel: `Insert into the terminal` hands over the page that is open. `End`, `Resume` and `Remove session` under the terminal, `F6` leaves the terminal.
 
 ## Driving it with verify.ts
@@ -180,10 +182,13 @@ see in complementary "Tool: Agent" button "Start session"
 gone in complementary "Tool: Agent" tab /^Running/
 ```
 
-- **A session from a question.** `Ask agent…` starts one with it. `Escape` in the terminal is for the agent. `F6` leaves the terminal for the tab of the
+- **A session from a question,** in the campaign it is shown in once it has ended. `Ask agent…` starts one with it. `Escape` in the terminal is for the agent. `F6` leaves the terminal for the tab of the
   session, and there `Escape` closes the panel.
 
 ```steps gm on studio
+click link "Lorewyrm home"
+click link /^The Dimming Lamps/
+see h1 "The Dimming Lamps"
 press "ControlOrMeta+Shift+p"
 type "ask agent"
 see option "Ask agent…"

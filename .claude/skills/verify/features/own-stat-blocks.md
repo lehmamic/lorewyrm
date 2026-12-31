@@ -16,8 +16,8 @@ A game master copies a monster, changes it, prints it as a card and can undo a d
 
 - `Plan`, then `Stat blocks` in `Planning`.
 - Command bar: `Go to stat blocks`, `New stat block`, or the name.
-- The stat block of an NPC.
-- MCP: `copy_monster_to_statblock`.
+- The stat block of an NPC, and the name of a combatant in an encounter.
+- MCP: `copy_monster_to_statblock`, and tools that list, get, create, update, delete and restore.
 
 ## Driving it with verify.ts
 
@@ -158,4 +158,4 @@ graphql mutation { revokeBook(input: { userId: "<owner>", bookId: "dnd-2024:samp
 - Never click `Print`: it opens the dialog of the system.
 - The language of the print changes the headings. The copied text stays as it was copied.
 - While editing, the preview shows the name as well. Wait for `button ="Edit"` to know that it is saved.
-- An empty stat block and a `Unique opponent` are not driven.
+- Not driven: an empty stat block, a `Unique opponent`, the field `Filter stat blocks` and the MCP tools.

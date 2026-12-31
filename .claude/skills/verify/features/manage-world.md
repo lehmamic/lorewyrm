@@ -9,14 +9,15 @@ An owner shapes a world, writes its wiki with contributors, lets readers see onl
 - `world-tree-expansion` opens and closes the whole wiki, also for a reader on a phone.
 - `world-contributor` may write and see drafts.
 - `world-reader` sees only what is published.
+- `world-members` removes a person, with undo, and withdraws an invitation. Who only reads through a campaign can be kept as a direct member.
 - `world-transfer` makes another person the owner.
 - `world-delete-undo` deletes and restores the world.
 
 ## How to get to it (user POV)
 
 - `Worlds` in `Areas`, the section `Worlds` on the dashboard, or `Switch world`.
-- Then `Wiki` and `Members` in `World modes`, and the link `World settings` on the overview.
-- Command bar: `Go to world wiki`, `Go to world members`, `Go to world settings`.
+- Then `Wiki` and `Members` in `World modes`, and the links `World wiki` and `World settings` on the overview.
+- Command bar: `Go to world overview`, `Go to world wiki`, `Go to world members`, `Go to world settings`.
 
 ## Driving it with verify.ts
 

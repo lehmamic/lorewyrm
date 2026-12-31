@@ -7,7 +7,7 @@ connection is back. The web app also starts without a connection and says that i
 
 - `offline-notice` says that the data may be outdated, and keeps the page as it is.
 - `online-again` removes the notice and fetches what changed meanwhile, without a reload.
-- `offline-start` opens the web app without a connection: it comes from the cache of the browser, says "Offline" and goes on by itself.
+- `offline-start` opens the web app without a connection: it comes from the cache of the browser, says "Offline" and goes on by itself or with `Try again`.
 
 ## How to get to it (user POV)
 

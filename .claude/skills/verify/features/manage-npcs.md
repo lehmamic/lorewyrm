@@ -10,7 +10,7 @@ A game master describes an NPC and gives it a stat block. Once it is published, 
   none drops them, with undo.
 - `npc-sheet` keeps hit points, temporary hit points and conditions of an NPC on its page, the same ones as in a fight, and resets them with undo.
 - `npc-appears` adds the NPC to a plot or a scene from its own page and removes it there, with undo. The plots above such a
-  scene are named too, see [Plan plots and scenes](plan-scenes.md).
+  scene are named too, see [Plan plots and scenes](plan-scenes.md), and so are the encounters with this NPC.
 - `npc-link` turns names in a text into links that show a preview on hover and open beside the page. There the stat block with hit points and
   conditions stands above the texts, for the game master only.
 - `npc-ready` marks it as fully prepared, still hidden from players, and filters the list by status.
@@ -29,6 +29,7 @@ A game master describes an NPC and gives it a stat block. Once it is published, 
 - Page of the NPC, for the game master: `Character sheet` and, below it, the choices in `Stat block`. Command bar:
   `Reset hit points and conditions`.
 - Page of the NPC: `Add to a plot or scene` under `Appears in`. The page of a plot or a scene does the same, see `plan-scenes.md`.
+- `Add to the group…` on that page: see `convert-npc.md`.
 
 ## Driving it with verify.ts
 
@@ -238,7 +239,7 @@ see h2 "Captain Brine"
 gone text "Sells the stolen wicks."
 ```
 
-## Choices and the character sheet
+### Choices and the character sheet
 
 Preconditions: none. These steps run on their own, also without the steps above. They install the test plugin `mausritter`, whose creature
 `Moss Warden` leaves a knack, two tricks and a temper open.

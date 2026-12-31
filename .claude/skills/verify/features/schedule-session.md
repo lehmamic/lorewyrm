@@ -19,7 +19,8 @@ A game master lets the players vote on dates and fixes one. Everybody hears abou
 
 - Campaign, `Sessions`: `New session`, `Without a date` or `Plan a session on <date>`.
 - Campaign, `Sessions`, switch `Calendar`: an entry opens its session, a free day has `New session on <date>`.
-- Page of the session: `Date of the session`, `Date poll…`, `Reopen the last poll`.
+- Page of the session: `Date of the session`, `Date poll…`, `Cancel the poll`, `Reopen the last poll`. In a poll the game master has `Add date`
+  and `Remove <date>`, a player `Propose date`.
 - `Upcoming sessions` on the dashboard, the bell, and `Show notifications` in the command bar.
 - The button of a mail opens the session, its last link the settings `Notifications`. The gear in the bell leads there too.
 - Page of a session with a date: `Add to calendar`, and `Add session to calendar` in the command bar. Every member has it.
@@ -322,7 +323,7 @@ answer /"mutedMails":\s*\[\s*\]/
 - `Undo` within that time takes the cancellation away. Later everybody reads that the session takes place again.
 - A deleted draft, a played session or one in the past gives no new notification.
 - `no-mail` proves nothing before a later mail has arrived.
-- The bell looks for news on load, when it is opened, when the tab becomes visible and, while it is visible, every 60 seconds.
+- The bell looks for news on load, when it is opened, when the page of a session opens, when the tab becomes visible and, while it is visible, every 60 seconds.
 - A game master cannot vote, and who acts gets no notification.
 - A proposal counts as a vote for it. Two dates share `Most votes` here, hence `first`.
 - Dates depend on today. Never check for a date.

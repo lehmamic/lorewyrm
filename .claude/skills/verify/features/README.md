@@ -94,19 +94,19 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 55 | [Link loot that is typed as text](link-loot.md) | amounts, German names, free text, unlink, encounter and NPC | alone, on a fresh launch |
 | 56 | [Keep secrets on a character](keep-secrets.md) | write, private, share, bell, take back, delete and undo, filter, command, phone, German, leaving | after 1 to 53, or alone |
 | 57 | [Gain levels in two callings and rest with both dice](level-two-trades.md) | second calling, own levels, switch, once only, rest with d8 and d10, undo, phone, German | after 1 to 56, or alone |
-| 57 | [Read what a book does not have from the free rules](complete-from-the-srd.md) | text, picture, notice with license, omitted parts, search, MCP, dark, phone, German, without the book | after 1 to 56, or alone |
-| 58 | [Craft items on the character sheet](craft-items.md) | ask, pay, days, helpers, finish, cancel, undo, terms of the game master, filter, phone, German, no crafting | after 1 to 57, or alone |
-| 59 | [Swap one pick of a list after a rest](swap-one-of-a-list.md) | shared amount, own options, lock and free, pencil, undo, phone, German | after 1 to 58, or alone |
-| 60 | [Roll on random tables](roll-tables.md) | entry, nested rolls, chosen row, locked entry, hand over, encounter, session, NPC, book | alone, on a fresh launch |
-| 61 | [Run a holding with facilities and turns](run-a-holding.md) | no rules no holding, add with reasons, enlarge, turns, orders, yields, event, history, connect, overview of the game master, phone, German | after 1 to 59, or alone |
-| 62 | [Start a character at a higher level](start-at-a-higher-level.md) | start level of campaign and person, starting money, level-ups in a row, back, continue later, phone, German | after 1 to 61, or alone |
-| 63 | [Read the name of a use that a content pack brings](name-uses-of-a-pack.md) | sheet, action, rest, print, plugin name wins, MCP, German | after 1 to 59, 61 and 62, or alone |
-| 64 | [Look up a short term of a list](link-short-terms.md) | terms in the facts of an entry of two layers, popover, notes of items, plain words, phone, German | after 1 to 63, or alone |
-| 65 | [Run the session from a scene or a plot](run-from-a-scene.md) | new session, only session, choice, plot, no jump, back and reload, command bar, phone | after 1 to 64, or alone |
-| 66 | [Put traps and siege weapons into an encounter](traps-and-siege-weapons.md) | picker, number, note, initiative, level range, fight, hit points, late join, agent, rights, phone, German | after 1 to 65, or alone |
-| 67 | [Shop again with a finished character](shop-with-a-finished-character.md) | buy and give back over change choices, items changed on the sheet, another package, MCP | after 1 to 66, or alone |
-| 68 | [Swap earlier choices at a level-up](swap-at-a-level-up.md) | cantrip, follow-up, taken back, one list, locked skill, agent, review, sheet, phone, German | after 1 to 67, or alone |
-| 69 | [Pick an option several times](pick-an-option-twice.md) | further card, limit, own choices per pick, take one back, creation, level-up, review, sheet, agent, phone, German | after 1 to 68, or alone |
+| 58 | [Read what a book does not have from the free rules](complete-from-the-srd.md) | text, picture, notice with license, omitted parts, search, MCP, dark, phone, German, without the book | after 1 to 57, or alone |
+| 59 | [Craft items on the character sheet](craft-items.md) | ask, pay, days, helpers, finish, cancel, undo, terms of the game master, filter, phone, German, no crafting | after 1 to 58, or alone |
+| 60 | [Swap one pick of a list after a rest](swap-one-of-a-list.md) | shared amount, own options, lock and free, pencil, undo, phone, German | after 1 to 59, or alone |
+| 61 | [Roll on random tables](roll-tables.md) | entry, nested rolls, chosen row, locked entry, hand over, encounter, session, NPC, book | alone, on a fresh launch |
+| 62 | [Run a holding with facilities and turns](run-a-holding.md) | no rules no holding, add with reasons, enlarge, turns, orders, yields, event, history, connect, overview of the game master, phone, German | after 1 to 60, or alone |
+| 63 | [Start a character at a higher level](start-at-a-higher-level.md) | start level of campaign and person, starting money, level-ups in a row, back, continue later, phone, German | after 1 to 62, or alone |
+| 64 | [Read the name of a use that a content pack brings](name-uses-of-a-pack.md) | sheet, action, rest, print, plugin name wins, MCP, German | after 1 to 60, 62 and 63, or alone |
+| 65 | [Look up a short term of a list](link-short-terms.md) | terms in the facts of an entry of two layers, popover, notes of items, plain words, phone, German | after 1 to 64, or alone |
+| 66 | [Run the session from a scene or a plot](run-from-a-scene.md) | new session, only session, choice, plot, no jump, back and reload, command bar, phone | after 1 to 65, or alone |
+| 67 | [Put traps and siege weapons into an encounter](traps-and-siege-weapons.md) | picker, number, note, initiative, level range, fight, hit points, late join, agent, rights, phone, German | after 1 to 66, or alone |
+| 68 | [Shop again with a finished character](shop-with-a-finished-character.md) | buy and give back over change choices, items changed on the sheet, another package, MCP | after 1 to 67, or alone |
+| 69 | [Swap earlier choices at a level-up](swap-at-a-level-up.md) | cantrip, follow-up, taken back, one list, locked skill, agent, review, sheet, phone, German | after 1 to 68, or alone |
+| 70 | [Pick an option several times](pick-an-option-twice.md) | further card, limit, own choices per pick, take one back, creation, level-up, review, sheet, agent, phone, German | after 1 to 69, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

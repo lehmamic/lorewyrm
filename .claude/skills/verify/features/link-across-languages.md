@@ -18,7 +18,7 @@ entry are in the language of the reader.
 
 ## Driving it with verify.ts
 
-Preconditions: a fresh launch, or the book `Sample book` is locked in the campaign. The language of `gm` changes and is set back.
+Preconditions: a fresh launch, or the book `Sample Handbook` is locked in the campaign. The language of `gm` changes and is set back.
 
 - **Write in one language, read in the other.** The article about the toll is in English only. Its text names a spell, an article, a word that
   is common in English and the German name of a spell, and two names of the closed sample book.
@@ -78,7 +78,7 @@ gone link ="Keen Caster"
 shot foreign-name-log
 ```
 
-- **In a stat block** the facts link too, in the compendium and in one of your own.
+- **In a stat block** the facts link in the compendium, and the notes in one of your own.
 
 ```steps gm
 goto /campaigns/<gid>/compendium/entries/dnd-2024%3Amonster%3Alich
@@ -99,3 +99,8 @@ shot statblock-notes
 ```steps gm
 graphql mutation { updateMyPreferences(input: { locale: "en" }) { errors { ... on Error { message } } } }
 ```
+
+## Gotchas
+
+- The article, the session log and the stat block of this journey stay in the campaign.
+- The journey sets the language of `gm` to German and back. When it stops in between, launch again.

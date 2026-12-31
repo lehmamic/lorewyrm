@@ -21,8 +21,8 @@ assigned to them.
 - Administrator: `Administration` in `Areas`, then `Books` and a book, or `People`. `Read` in a row, or `Read the book` on the page of a book,
   opens the text. `Back to the administration` leads back.
 - Game master: overview, `Campaign settings`, section `Books`.
-- Reading: `Compendium`, then the tab `Books`, the tool `Books` beside the page, or the commands `Go to books` and `Open book`. Without a campaign the same way
-  shows the free rules, administrators see every book there. In a campaign everyone, also an administrator, sees only the free rules and the
+- Reading: `Compendium`, then the tab `Books`, the tool `Books` beside the page, or the commands `Open book` and, in a campaign, `Go to books`. Without a
+  campaign the tab, the tool and `Open book` show the free rules, administrators see every book there. In a campaign everyone, also an administrator, sees only the free rules and the
   unlocked books.
 
 ## Driving it with verify.ts

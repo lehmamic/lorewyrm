@@ -4,8 +4,9 @@ A game master invites a person by email. The person gets a mail with a link, acc
 
 ## Sub-features
 
-- `invite-send` creates an open invitation, as `Player` or `Game master`, and sends a mail to an email address. An invitation by name sends none,
-  its link is passed on with `Copy link for <name>`.
+- `invite-send` creates an open invitation, as `Player` or `Game master`, and sends a mail to an email address. An invitation by name or of a
+  person the field already offers sends none, its link is passed on with `Copy link for <name>`.
+- `invite-closed` says at a link that was used or withdrawn that the invitation is no longer open.
 - `invite-accept` shows who invites to what and makes the person a member.
 - `invite-permissions` gives a player the reduced navigation without `Plan`.
 - `invite-withdraw` ends an open invitation and offers `Undo`.

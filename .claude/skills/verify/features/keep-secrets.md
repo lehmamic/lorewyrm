@@ -18,7 +18,7 @@ until the player shares it with the game master.
 - The page of a character: the last group `Secrets` in the tab with the notes. Without such a tab it stands under the sheet.
 - Command bar on the page of a character: `Add secret`.
 - The game master: the bell, `<player> shared a secret of <character> with you`, or the same group.
-- The side panel `Details` of a character.
+- The side panel `Details` of a character. Not driven.
 
 ## Driving it with verify.ts
 

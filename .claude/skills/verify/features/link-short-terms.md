@@ -14,6 +14,7 @@ the same word stays plain.
 ## How to get to it (user POV)
 
 - An entry page in the `Compendium`, an entry beside the page and the popover of a link.
+- The notes of attacks, the properties of actions, and the facts of an option or of goods in the shop. Not driven.
 - The inventory of a character sheet, in the invented rule system `cinder-watch` the field `Belongings` in the tab `Kit`.
 
 ## Driving it with verify.ts

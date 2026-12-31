@@ -19,8 +19,9 @@ holding comes from the plugin. Only a rule system that offers it, with a content
 
 - The page of a character: a tab with the name of the holding, or a section of its own under a sheet without tabs. The invented rule system
   `drift-caravan` calls it `Way station` and has no tabs.
-- The page of the characters of a campaign, for its game master: the switch `View`, as soon as one character has a facility.
-- The command bar on a character page offers to add a facility, to take the turn and to call one.
+- The page of the characters of a campaign, for its game master: the switch `View`, as soon as one character has a facility or took a turn.
+- The command bar on a character page offers to add a facility, to take the turn and to call one, and in that overview
+  `<holdings>: call a turn for all`.
 
 ## Driving it with verify.ts
 

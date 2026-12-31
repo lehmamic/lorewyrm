@@ -25,6 +25,7 @@ In the Studio their own agent can also make them.
 
 - `Actions for <name>` on the card of a character or on its page, then `Name, avatar and cover…`.
 - In the step `Name` of an unfinished character, `Choose avatar and cover`. The dialog has no name field there. Not driven.
+- While a character is created, the pen `Change name and picture` at the avatar leads to the step `Name`. Not driven.
 - On the sheet, the pen `Edit name, avatar and cover` at the avatar.
 - `Choose avatar` or `Replace avatar`, then `Choose the section` with `Use section`, then `Save`. `Choose cover` has no section.
 - Cards in `My characters` and in `Characters` of a campaign, the page, `Members`, the tabs `Encounter`, `NPCs` and `Characters` of a running session, the side panel that a
@@ -563,7 +564,7 @@ goto /characters
 click link ="Bruna Wick"
 click tab "Notes"
 click button "Add notes"
-fill textbox "Notes" "Owes the ferryman nine wicks."
+fill textbox "General" "Owes the ferryman nine wicks."
 click button ="Save"
 see text "Owes the ferryman nine wicks."
 settle
@@ -581,8 +582,8 @@ answer "Name: Bruna Wick"
 lacks "ferryman"
 click button "Discard"
 click in dialog "Name, avatar and cover" button "Cancel"
-click button "Change Notes"
-fill textbox "Notes" ""
+click button "Change General"
+fill textbox "General" ""
 click button ="Save"
 see button "Add notes"
 gone text "Owes the ferryman nine wicks."
@@ -685,6 +686,7 @@ click in region ="Stat block" link "Old Sallow"
 see h1 "Old Sallow"
 click in main link "Character page"
 see h1 "Old Sallow"
+settle
 click button "Actions for Old Sallow"
 click menuitem "Name, avatar and cover…"
 click button "Generate avatar"

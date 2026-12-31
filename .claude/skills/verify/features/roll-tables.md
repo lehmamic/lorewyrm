@@ -10,7 +10,7 @@ the form of an NPC, and hands the result over as loot. The invented `drift-carav
 - `table-choose` takes a row instead of the dice, at the top and in a nested table.
 - `table-locked` shows only the name of a locked entry and rolls on.
 - `table-hand-over` adds the result to the loot of a combatant or an NPC, or to a character, and takes it back with undo.
-- `table-player` shows a player the rows, but nothing to roll or to hand over.
+- `table-player` shows a player in a campaign the rows, but nothing to roll or to hand over. Outside a campaign everybody rolls.
 - `table-search` finds a table by name in the dialog, only unlocked ones.
 - `table-book` offers the tables that a section of a book links.
 

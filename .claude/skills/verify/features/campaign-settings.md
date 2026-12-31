@@ -15,6 +15,7 @@ A game master changes everything about a campaign later, and can delete it and t
 ## How to get to it (user POV)
 
 - Overview of the campaign, link `Campaign settings`, or `Open settings` under "Next steps".
+- Overview, `View the change`, while a new version of the rules waits.
 - Command bar: `Go to campaign settings`.
 
 ## Driving it with verify.ts

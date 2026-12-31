@@ -13,6 +13,7 @@ says the rule system. A value without one stays text.
 - `value-roll-by-hand` rolls with a value changed by hand, also after a reload.
 - `value-roll-size` writes the bonus as large as the value of a card beside it, a two-digit one on one line.
 - `value-roll-two-targets` rolls from the button of a card and changes it from the rest of the card.
+- `value-roll-read-only` shows who may not change the character the values as text.
 - `value-roll-operation` works by keyboard and finger, in every width, in German and dark, and on a retired character.
 
 ## How to get to it (user POV)
@@ -377,6 +378,7 @@ settle
 
 ```steps player
 goto /characters/<brina>
+settle
 click button "Actions for Brina Tallow"
 press "ArrowDown"
 press "ArrowRight"

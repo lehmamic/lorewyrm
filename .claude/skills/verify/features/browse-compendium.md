@@ -9,7 +9,7 @@ A member of a campaign finds spells, monsters and rules, opens an entry, rolls f
 - `compendium-more` loads the next entries of a long list.
 - `compendium-entry` shows an entry.
 - `compendium-roll` rolls attack and damage.
-- `compendium-print` prints the filtered list as cards, in English or German, on A4 or Letter.
+- `compendium-print` prints the filtered list, or in a campaign one spell or monster with `Print card`, as cards, in English or German, on A4 or Letter.
 - `compendium-order` lists one type under the groups of the rule system, in its order, with the facts of each entry. The journey is
   `actions-and-choices`.
 - `compendium-unlisted` leaves unlisted entries out of the list until a search or filter. The journey is `follow-entry-relations`.
@@ -20,7 +20,8 @@ A member of a campaign finds spells, monsters and rules, opens an entry, rolls f
 - `Compendium` in the navigation `Tools` beside every page: see `use-tools-beside-the-page.md`.
 - Command bar: `#` and a name, or `Go to compendium`.
 - `Peek at <name>` in a row of the list.
-- Without a campaign: `/compendium` or `Go to the compendium of all rule systems` in the command bar. Everyone finds the free rules there,
+- Without a campaign: `/compendium` or `Go to the compendium of all rule systems` in the command bar, with the choice
+  `Rule system`. Everyone finds the free rules there,
   administrators everything, also with `Open the full compendium` in the `Administration`.
 - The tab `Books`, in a campaign too, shows the readable books that have chapters: see `unlock-books.md`.
 

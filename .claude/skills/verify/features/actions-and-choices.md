@@ -39,7 +39,7 @@ actions.
 - After a rest, the notice below the rests: `Change` or `Keep`.
 - Command bar on the page of a character: `Change <name of the choice>`, and every rest by its name.
 - The side panel `Details` of a character: from a linked name in a text, or in a running session.
-- `Actions for <name>`, then `Print character sheet`.
+- `Actions for <name>`, then `Print character sheet`, which is a command in the command bar too.
 
 ## Driving it with verify.ts
 
@@ -972,6 +972,7 @@ page /campaigns/<night>/characters/<wren>
 
 ```steps player
 goto /campaigns/<night>/characters/<wren>
+settle
 click button "Actions for Wren Tallow"
 press "ArrowDown"
 press "ArrowRight"

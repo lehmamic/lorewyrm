@@ -12,6 +12,41 @@ export function listJourneys(): string[] {
     .map((file) => file.slice(0, -'.md'.length));
 }
 
+const featureSections = ['Sub-features', 'How to get to it (user POV)', 'Driving it with verify.ts', 'Gotchas'];
+
+export function findMapProblems(index: string, features: ReadonlyMap<string, string>): string[] {
+  const rows = [...index.matchAll(/^\| (\d+) \| \[[^\]]+\]\(([\w-]+)\.md\)/gm)].map(([, number, name]) => ({
+    number,
+    name: name!,
+  }));
+  const listed = rows.map(({ name }) => name);
+  return [
+    ...rows
+      .filter(({ number }, position) => Number(number) !== position + 1)
+      .slice(0, 1)
+      .map(
+        ({ name, number }) => `README.md: ${name} has the number ${number}. Number the features 1, 2, 3 without a gap.`,
+      ),
+    ...[...features.keys()]
+      .filter((name) => listed.filter((other) => other === name).length !== 1)
+      .map((name) => `README.md: list ${name}.md exactly once.`),
+    ...listed
+      .filter((name) => !features.has(name))
+      .map((name) => `README.md: ${name}.md does not exist. Remove its row.`),
+    ...[...features]
+      .filter(([, text]) => {
+        const sections = [...text.replace(/^```[^]*?^```/gm, '').matchAll(/^## (.+)$/gm)].map(([, title]) => title);
+        return sections.join('\n') !== featureSections.join('\n');
+      })
+      .map(([name]) => `${name}.md: use exactly the sections ${featureSections.join(', ')}, in this order.`),
+  ];
+}
+
+export function readMapProblems(): string[] {
+  const read = (name: string) => readFileSync(join(folder, `${name}.md`), 'utf8');
+  return findMapProblems(read('README'), new Map(listJourneys().map((name) => [name, read(name)])));
+}
+
 export type Block = { person: string; on?: string; update?: string; script: string };
 
 const blockHead = /^ (?<person>\w+)(?: on (?<on>\w+))?(?: with update (?<update>\S+))?$/;

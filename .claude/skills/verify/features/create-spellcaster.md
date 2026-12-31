@@ -19,7 +19,7 @@ A player builds a cleric with the free rules only, chooses cantrips and spells, 
 
 - The same ways as `create-character`, then a class that says `Spells`.
 - The step `Spells` of the flow and of `Level up`. A finished character lists them in the tab `Spells`.
-- `Actions for <name>`, then `Print character sheet` or `Print spell cards`.
+- `Actions for <name>`, then `Print character sheet` or `Print spell cards`. Both are commands in the command bar too.
 
 ## Driving it with verify.ts
 
@@ -186,6 +186,7 @@ see h1 "Brother Tam"
 - **Print the spell cards.**
 
 ```steps player
+settle
 click button "Actions for Brother Tam"
 click menuitem "Print spell cards"
 see h1 "Print view"
@@ -260,4 +261,4 @@ answer "dnd-2024:spell:sanctuary"
 - The cantrips of the class and of `Magic Initiate` have the same names: `first` is the class, `last` the feat.
 - The pages of the PDF are counted in the web app only, `paper` still looks for cut-off content in the Studio.
 - Never click `Print`: it opens the dialog of the system.
-- Not driven: the other casters, preparing other spells on the sheet and using a spell slot.
+- Not driven here: the other casters, `swap-at-a-level-up` drives a warlock. Not driven at all: preparing other spells on the sheet and using a spell slot.

@@ -9,7 +9,7 @@ public sealed record CharacterAdditionModel(
     string EntryId,
     [property: GraphQLDescription("The role of the addition kind, as CharacterEntry.as of the plugin API.")] string? Role,
     string? Note,
-    [property: GraphQLDescription("False when the owner added it to a character without a campaign.")] bool IsFromGameMaster,
+    [property: GraphQLDescription("False when the owner added it without the rights of a game master.")] bool IsFromGameMaster,
     Instant AddedAt)
 {
     public static CharacterAdditionModel From(CharacterAdditionResponse addition) =>

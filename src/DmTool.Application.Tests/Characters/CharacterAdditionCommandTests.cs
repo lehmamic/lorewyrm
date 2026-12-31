@@ -25,15 +25,18 @@ public sealed class CharacterAdditionCommandTests
 {
     private const string Tongue = "dnd-2024:tongue:heron";
     private const string Removed = "dnd-2024:tongue:owl";
+    private const string Charm = "dnd-2024:charm:otter";
 
     private const string Pack =
         """
         {
           "entries": [
             { "id": "dnd-2024:tongue:heron", "type": "tongue", "name": { "en": "Heron" } },
-            { "id": "dnd-2024:tongue:eel", "type": "tongue", "name": { "en": "Eel" } }
+            { "id": "dnd-2024:tongue:eel", "type": "tongue", "name": { "en": "Eel" } },
+            { "id": "dnd-2024:charm:otter", "type": "charm", "name": { "en": "Otter" } }
           ],
-          "additionKinds": [ { "id": "tongue", "label": { "en": "Tongue" }, "from": { "types": ["tongue"] }, "as": "speaker" } ]
+          "additionKinds": [ { "id": "tongue", "label": { "en": "Tongue" }, "from": { "types": ["tongue"] }, "as": "speaker" },
+                             { "id": "charm", "label": { "en": "Charm" }, "from": { "types": ["charm"] }, "ownerMayAdd": true } ]
         }
         """;
 
@@ -80,7 +83,7 @@ public sealed class CharacterAdditionCommandTests
         Assert.Equal(
             (Tongue, "speaker", "Learned", isFromGameMaster),
             (addition.EntryId, addition.Role, addition.Note, addition.IsFromGameMaster));
-        Assert.True(added.ViewerCanChangeAdditions);
+        Assert.Equal(CharacterAdditionAccess.All, added.ViewerAdditionAccess);
         Assert.Empty((await RemoveAsync(character)).Additions);
         Assert.Equal(addition, Assert.Single((await RestoreAsync(character)).Additions));
     }
@@ -104,7 +107,75 @@ public sealed class CharacterAdditionCommandTests
     }
 
     [Fact]
-    public async Task ThePlayerSeesTheAdditionsWithoutTheRightToChangeThem()
+    public async Task ThePlayerAddsRemovesAndRestoresAnEntryOfAKindThatIsOpenToTheOwner()
+    {
+        var character = Arrange(Actor.PlayingOwner);
+
+        var added = await AddAsync(character, Charm, "charm");
+
+        var addition = Assert.Single(added.Additions);
+        Assert.False(addition.IsFromGameMaster);
+        Assert.Equal(CharacterAdditionAccess.OwnEntries, added.ViewerAdditionAccess);
+        Assert.Empty((await RemoveAsync(character, Charm)).Additions);
+        Assert.Equal(addition, Assert.Single((await RestoreAsync(character, Charm)).Additions));
+    }
+
+    [Fact]
+    public async Task ThePlayerAddsNoEntryOfAKindThatIsNotOpenToTheOwner()
+    {
+        var character = Arrange(Actor.PlayingOwner);
+
+        var refusal = await Assert.ThrowsAsync<AccessDeniedException>(() => AddAsync(character));
+
+        Assert.Contains("kinds that the rule system opens to players", refusal.Message, StringComparison.Ordinal);
+        Assert.Empty(character.Additions);
+    }
+
+    [Fact]
+    public async Task ThePlayerNeitherRemovesNorRestoresAnEntryOfTheGameMasterWhoMayDoBoth()
+    {
+        var character = Arrange(Actor.GameMaster);
+        await AddAsync(character, Charm, "charm");
+        _context.SignedIn = _player;
+
+        await Assert.ThrowsAsync<AccessDeniedException>(() => RemoveAsync(character, Charm));
+        _context.SignedIn = _gameMaster;
+        await RemoveAsync(character, Charm);
+        _context.SignedIn = _player;
+        await Assert.ThrowsAsync<AccessDeniedException>(() => RestoreAsync(character, Charm));
+
+        Assert.Empty(character.Additions);
+    }
+
+    [Fact]
+    public async Task TheGameMasterRemovesAnEntryOfThePlayer()
+    {
+        var character = Arrange(Actor.PlayingOwner);
+        await AddAsync(character, Charm, "charm");
+        _context.SignedIn = _gameMaster;
+
+        Assert.Empty((await RemoveAsync(character, Charm)).Additions);
+    }
+
+    [Fact]
+    public async Task AnotherPlayerChangesNothingOfAKindThatIsOpenToTheOwner()
+    {
+        var character = Arrange(Actor.PlayingOwner);
+        await AddAsync(character, Charm, "charm");
+        _context.SignedIn = _otherPlayer;
+
+        await Assert.ThrowsAsync<AccessDeniedException>(() => AddAsync(character, Charm, "charm"));
+        await Assert.ThrowsAsync<AccessDeniedException>(() => RemoveAsync(character, Charm));
+        _context.SignedIn = _player;
+        await RemoveAsync(character, Charm);
+        _context.SignedIn = _otherPlayer;
+        await Assert.ThrowsAsync<AccessDeniedException>(() => RestoreAsync(character, Charm));
+
+        Assert.Empty(character.Additions);
+    }
+
+    [Fact]
+    public async Task ThePlayerSeesTheAdditionsAndTheAccessToOwnEntriesOnly()
     {
         var character = Arrange(Actor.GameMaster);
         await AddAsync(character);
@@ -115,7 +186,7 @@ public sealed class CharacterAdditionCommandTests
             .Handle(new GetCharacterQuery(character.Id), Token);
 
         Assert.Equal(Tongue, Assert.Single(seen.Additions).EntryId);
-        Assert.False(seen.ViewerCanChangeAdditions);
+        Assert.Equal(CharacterAdditionAccess.OwnEntries, seen.ViewerAdditionAccess);
     }
 
     [Fact]

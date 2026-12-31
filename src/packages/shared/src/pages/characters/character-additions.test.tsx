@@ -68,7 +68,7 @@ function setUp({ character = {}, path: at = path, routes, locale, refusal, stats
       status: 'ACTIVE',
       state: JSON.stringify(hero),
       draft: null,
-      viewerCanChangeAdditions: true,
+      viewerAdditionAccess: 'ALL',
       calculation: {
         __typename: 'CharacterCalculation',
         pluginVersion: reedFerry.manifest.version,
@@ -258,8 +258,50 @@ describe('Added entries of a character', () => {
     expect(sent.at(-1)).toEqual({ name: 'restore', input: { id: 'character-1', entryId: eel } });
   });
 
+  it('lets the player add only the kinds that are open to the owner', async () => {
+    const { user, sent } = setUp({ character: { viewerAdditionAccess: 'OWN_ENTRIES' } });
+
+    await user.click(await screen.findByRole('button', { name: 'Add entry' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add entry' });
+    await user.click(await within(dialog).findByRole('radio', { name: 'Otter charm' }));
+    expect(within(dialog).queryByRole('radio', { name: 'Eel murmur' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('combobox', { name: 'Kind' })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(sent).toEqual([
+      { name: 'add', input: { id: 'character-1', kindId: 'keepsake', entryId: otter, note: null } },
+    ]);
+  });
+
+  it('offers the game master every kind', async () => {
+    const { user } = setUp();
+
+    await user.click(await screen.findByRole('button', { name: 'Add entry' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add entry' });
+    await user.click(within(dialog).getByRole('combobox', { name: 'Kind' }));
+
+    expect(await screen.findByRole('option', { name: 'Tongue' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Keepsake' })).toBeInTheDocument();
+  });
+
+  it('lets the player remove what the owner added and nothing of the game master', async () => {
+    const additions = [addition(eel), addition(otter, { role: null, isFromGameMaster: false })];
+    const { user, sent } = setUp({ character: { additions, viewerAdditionAccess: 'OWN_ENTRIES' } });
+
+    const added = await addedSection();
+    expect(await within(added).findByRole('button', { name: 'Remove Otter charm' })).toBeInTheDocument();
+    expect(within(added).queryByRole('button', { name: 'Remove Eel murmur' })).not.toBeInTheDocument();
+    expect(added).toHaveTextContent('From the game master');
+    expect(added).toHaveTextContent('Added by the owner');
+
+    await user.click(within(added).getByRole('button', { name: 'Remove Otter charm' }));
+
+    await waitFor(() => expect(sent).toEqual([{ name: 'remove', input: { id: 'character-1', entryId: otter } }]));
+  });
+
   it('shows a viewer without the right the entries and no buttons', async () => {
-    setUp({ character: { additions: [addition(eel)], viewerCanChangeAdditions: false } });
+    setUp({ character: { additions: [addition(eel)], viewerAdditionAccess: 'NONE' } });
 
     expect(await within(await addedSection()).findByText('Eel murmur')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add entry' })).not.toBeInTheDocument();
@@ -267,7 +309,7 @@ describe('Added entries of a character', () => {
   });
 
   it('shows nothing to a viewer without the right and without entries', async () => {
-    setUp({ character: { viewerCanChangeAdditions: false } });
+    setUp({ character: { viewerAdditionAccess: 'NONE' } });
 
     await sheetSection('Tongues');
     expect(screen.queryByRole('region', { name: 'Added entries' })).not.toBeInTheDocument();
@@ -285,7 +327,7 @@ describe('Added entries of a character', () => {
   });
 
   it('has no command for a viewer without the right', async () => {
-    const { user } = setUp({ character: { viewerCanChangeAdditions: false } });
+    const { user } = setUp({ character: { viewerAdditionAccess: 'NONE' } });
     await sheetSection('Tongues');
 
     await user.keyboard('{Control>}p{/Control}');

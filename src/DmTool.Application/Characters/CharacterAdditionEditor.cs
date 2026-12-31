@@ -25,6 +25,7 @@ public sealed class CharacterAdditionEditor(
         CharacterId id,
         string entryId,
         IAuthorizationPolicy policy,
+        Func<Character, CompendiumEntryId, Instant, IEnumerable<CharacterAddition>> touched,
         Action<Character, CompendiumEntryId, Instant> change,
         CancellationToken cancellationToken)
     {
@@ -32,7 +33,7 @@ public sealed class CharacterAdditionEditor(
         {
             try
             {
-                return await ChangeOnceAsync(id, entryId, policy, change, cancellationToken);
+                return await ChangeOnceAsync(id, entryId, policy, touched, change, cancellationToken);
             }
             catch (ConcurrentChangeException) when (attempt < MaxRetries)
             {
@@ -44,11 +45,16 @@ public sealed class CharacterAdditionEditor(
         CharacterId id,
         string entryId,
         IAuthorizationPolicy policy,
+        Func<Character, CompendiumEntryId, Instant, IEnumerable<CharacterAddition>> touched,
         Action<Character, CompendiumEntryId, Instant> change,
         CancellationToken cancellationToken)
     {
         var (character, campaign) = await loader.LoadForEditAsync(id, policy, cancellationToken);
-        access.EnsureCanChangeAdditions(character, campaign, policy);
+        var allowed = access.AdditionAccessOf(character, campaign, policy);
+        if (allowed == CharacterAdditionAccess.None)
+        {
+            throw new AccessDeniedException("Only the game master of the campaign changes the additions of a character.");
+        }
 
         var ruleSet = await rules.ResolveAsync(character, campaign, cancellationToken);
         var renamed = await replacements.LoadAsync(character.RuleSystemId, ruleSet.Plugin, cancellationToken);
@@ -58,7 +64,16 @@ public sealed class CharacterAdditionEditor(
             throw new InvalidInputException($"'{entryId}' is not the id of an entry.");
         }
 
-        change(character, CompendiumEntryId.From(entry), clock.GetCurrentInstant());
+        var changed = CompendiumEntryId.From(entry);
+        var now = clock.GetCurrentInstant();
+        if (allowed != CharacterAdditionAccess.All
+            && touched(character, changed, now).Any(addition => addition.IsFromGameMaster))
+        {
+            throw new AccessDeniedException(
+                "Only the game master of the campaign changes an addition of the game master.");
+        }
+
+        change(character, changed, now);
         var bookAccess = await options.AccessAsync(character, campaign, cancellationToken);
         await RecalculateAsync(character, ruleSet, bookAccess, cancellationToken);
         await characters.UpdateAsync(character, cancellationToken);

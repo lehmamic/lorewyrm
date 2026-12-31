@@ -30,6 +30,7 @@ import { useLocalize } from '../rule-engine/use-localize';
 import type { characterAdditions_character$key } from './__generated__/characterAdditions_character.graphql';
 import { AddEntryDialog, type NewAddition } from './add-entry-dialog';
 import { useAdditionOrigin } from './additions-context';
+import { CharacterAdditionAccess } from './character-addition-access';
 import { AdditionHint } from './character-additions.styled';
 import { characterDraftOf } from './character-draft-of';
 import { useAddCharacterAdditionMutation } from './use-add-character-addition-mutation';
@@ -50,7 +51,7 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
   const add = useAddCharacterAdditionMutation();
   const remove = useRemoveCharacterAdditionMutation();
   const restore = useRestoreCharacterAdditionMutation();
-  const { id, state, migrationHold, viewerCanChangeAdditions, additions, calculation } = useFragment(
+  const { id, state, migrationHold, viewerAdditionAccess, additions, calculation } = useFragment(
     graphql`
       fragment characterAdditions_character on Character {
         id
@@ -58,7 +59,7 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
         migrationHold {
           reason
         }
-        viewerCanChangeAdditions
+        viewerAdditionAccess
         additions {
           entryId
           role
@@ -88,9 +89,12 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
   useLoadRuleEntries(hadIds);
   const has = useMemo(() => new Set(hadIds.map((entryId) => find(entryId)?.id ?? entryId)), [find, hadIds]);
 
-  const kinds = pack.additionKinds ?? [];
-  const canChange = viewerCanChangeAdditions && state !== null && !migrationHold;
-  const canAdd = canChange && kinds.length > 0;
+  const hasAll = viewerAdditionAccess === CharacterAdditionAccess.All;
+  const hasOwn = viewerAdditionAccess === CharacterAdditionAccess.OwnEntries;
+  const kinds = (pack.additionKinds ?? []).filter((kind) => hasAll || (hasOwn && kind.ownerMayAdd));
+  const isEditable = state !== null && !migrationHold;
+  const canAdd = isEditable && kinds.length > 0;
+  const canRemove = (isFromGameMaster: boolean) => isEditable && (hasAll || (hasOwn && !isFromGameMaster));
 
   const openDialog = useCallback(() => {
     setRefusal(null);
@@ -161,7 +165,7 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
               label={name}
               hint={<AdditionHint>{[originOf(addition), addition.note].filter(Boolean).join(' · ')}</AdditionHint>}
             >
-              {canChange && (
+              {canRemove(addition.isFromGameMaster) && (
                 <IconButton
                   label={t`Remove ${name}`}
                   icon={<Trash2 aria-hidden />}

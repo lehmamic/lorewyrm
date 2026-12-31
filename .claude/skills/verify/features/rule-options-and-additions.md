@@ -13,6 +13,8 @@ choices. The sheet says where they come from, and the server holds everybody to 
 - `addition-remove` takes it away at once. Undo brings it back with its note and origin.
 - `addition-kept` keeps additions through a level up, a change of choices and a discarded workflow.
 - `addition-owner` lets the owner of a character without a campaign do the same.
+- `addition-player` lets the player of a campaign add entries of a kind with `ownerMayAdd`, and remove their own ones but none of the game
+  master.
 - `Add entry` lists the entries under the groups of the rule system, where it declares some, and finds them by group name.
 
 ## How to get to it (user POV)
@@ -194,12 +196,28 @@ text region "Tongues" "Heron call"
 refused "Rare tongues need the permission of the game master." graphql mutation { completeCharacterWorkflow(input: { id: "<cheat>" }) { errors { ... on Error { message } } } }
 ```
 
-- **The player has no buttons** and is refused.
+- **The player adds what is open to the owner,** a keepsake and no tongue, and removes it again.
 
 ```steps player
-gone region "Added entries"
-gone button "Add entry"
-refused "Only the game master of the campaign changes the additions of a character." graphql mutation { addCharacterAddition(input: { id: "<isa>", kindId: "keepsake", entryId: "reed-ferry:keepsake:otter-charm" }) { errors { ... on Error { message } } } }
+see region "Added entries"
+click button "Add entry"
+see dialog "Add entry"
+gone in dialog "Add entry" combobox "Kind"
+gone in dialog "Add entry" radio "Drowned court"
+click in dialog "Add entry" radio "Otter charm"
+click in dialog "Add entry" button ="Add"
+gone dialog "Add entry"
+text region "Added entries" "Added by the owner"
+text region "Abilities" /Reach\s*3/
+shot player-added
+refused "Only the game master of the campaign adds this to a character." graphql mutation { addCharacterAddition(input: { id: "<isa>", kindId: "tongue", entryId: "reed-ferry:tongue:drowned-court" }) { errors { ... on Error { message } } } }
+click button "Remove Otter charm"
+gone button "Remove Otter charm"
+click button "Undo"
+see button "Remove Otter charm"
+click button "Remove Otter charm"
+gone button "Remove Otter charm"
+text region "Abilities" /Reach\s*1/
 ```
 
 - **Add.** The dialog offers only released entries the character lacks, and gives the focus back to its button.
@@ -256,16 +274,16 @@ refused "This character already has this addition." graphql mutation { addCharac
 refused "note of an addition" graphql mutation { addCharacterAddition(input: { id: "<isa>", kindId: "tongue", entryId: "reed-ferry:tongue:eel-murmur", note: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }) { errors { ... on Error { message } } } }
 ```
 
-- **The player sees it,** without buttons.
+- **The player sees it** and cannot remove it.
 
 ```steps player
 reload
 text region "Abilities" /Reach\s*3/
 text region "Keepsakes" "From the game master"
 text region "Added entries" "A gift of the net crew."
-gone button "Add entry"
+see button "Add entry"
 gone button /^Remove /
-refused "Only the game master of the campaign changes the additions of a character." graphql mutation { removeCharacterAddition(input: { id: "<isa>", entryId: "reed-ferry:keepsake:otter-charm" }) { errors { ... on Error { message } } } }
+refused "Only the game master of the campaign changes an addition of the game master." graphql mutation { removeCharacterAddition(input: { id: "<isa>", entryId: "reed-ferry:keepsake:otter-charm" }) { errors { ... on Error { message } } } }
 ```
 
 - **Remove,** and take that back.

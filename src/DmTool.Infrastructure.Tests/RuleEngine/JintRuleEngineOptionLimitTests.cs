@@ -77,8 +77,12 @@ public sealed class JintRuleEngineOptionLimitTests
         var issues = await _engine.InvokeAsync(
             bundle.Script, bundle.Entries, PluginOperation.ValidateStep, request, 0, "en", Token);
 
+        string[] rare = isRefused ? ["Rare tongues need the permission of the game master."] : [];
+        string[] repeated = Tongues(picked).Distinct().Count() < Tongues(picked).Count()
+            ? ["An option is chosen more often than allowed."]
+            : [];
         Assert.Equal(
-            isRefused ? ["Rare tongues need the permission of the game master."] : [],
+            [.. rare, .. repeated],
             issues.EnumerateArray().Select(issue => issue.GetProperty("message").GetString()!));
     }
 

@@ -212,6 +212,21 @@ public sealed class CharacterAdditionTests
     }
 
     [Fact]
+    public void WhatCanBeRestoredIsTheLastRemovalWhileItCanStillBeTakenBack()
+    {
+        var character = Finished();
+        character.AddAddition(Tongue, null, "Former", true, Now);
+        character.RemoveAddition(Tongue, Now);
+        character.AddAddition(Tongue, null, "Again", false, Now);
+        character.RemoveAddition(Tongue, Now + Duration.FromMinutes(1));
+
+        var restorable = character.FindRestorableAdditions(Tongue, Now + Duration.FromMinutes(1));
+
+        Assert.Equal("Again", Assert.Single(restorable).Addition.Note);
+        Assert.Empty(character.FindRestorableAdditions(Tongue, Now + Duration.FromDays(1)));
+    }
+
+    [Fact]
     public void ARestoreKeepsTheLimitAndARemovalForgetsOldOnes()
     {
         var character = Finished();

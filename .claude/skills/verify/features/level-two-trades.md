@@ -11,6 +11,7 @@ level, and a rest spends the dice of each calling on their own.
 - `levels-switch` takes back the choices of a calling when another one rises in the same level-up.
 - `levels-once` keeps a calling that rises again only once.
 - `levels-full` gives folk and upbringing the level of the character.
+- `levels-knack` offers the choices of a knack at the levels of the character, also when a calling gave the knack and another one rises.
 - `rest-kinds` asks for the dice of each kind on its own, names each kind with its rolls and can be undone.
 
 ## How to get to it (user POV)
@@ -198,6 +199,52 @@ click radio "System"
 click combobox "Sprache"
 click option "English"
 see h1 "Settings"
+```
+
+- **A knack of the scout follows the character.** At level 6 the scout reaches level 3 and gives the knack with two songs. The third song comes at
+  level 7, though the smith rises.
+
+```steps player
+goto /characters/<tarn>
+click button "Level up"
+see h1 "Level up"
+click radio /^Scout/
+click button ="Next"
+see h2 "Review"
+click button "Finish"
+see h1 "Tarn Ember"
+text region "Who you are" "Smith 3 / Scout 2"
+click button "Level up"
+see h1 "Level up"
+click radio /^Scout/
+click button ="Next"
+see h2 "New choices"
+click radio /^Marsh eye/
+click radio /^Marching songs/
+click in group /^Song/ radio /^Long dust/
+click in group /^Another song/ radio /^Two bridges/
+gone group /^One more song/
+shot knack
+click button "Next"
+see h2 "Review"
+click button "Finish"
+see h1 "Tarn Ember"
+text region "Who you are" "Smith 3 / Scout 3"
+click button "Level up"
+see h1 "Level up"
+click radio /^Smith/
+click button ="Next"
+see h2 "New choices"
+gone group /^Another song/
+click in group /^One more song/ radio /^Lamp oil/
+shot knack-third-song
+click button "Next"
+see h2 "Review"
+click button "Finish"
+see h1 "Tarn Ember"
+text region "Who you are" "Smith 4 / Scout 3"
+text region "Features" /Long dust[\s\S]*Two bridges[\s\S]*Lamp oil/
+shot songs
 ```
 
 ## Gotchas

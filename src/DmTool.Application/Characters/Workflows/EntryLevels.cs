@@ -10,6 +10,7 @@ internal sealed partial record EntryLevels(
     string Workflow,
     string Choice,
     PluginEntryFilter Entries,
+    PluginEntryFilter? CharacterLevel,
     IReadOnlyList<string> WithoutRoles,
     IReadOnlyList<string> WithoutChoices,
     string? InsteadPath)
@@ -28,6 +29,9 @@ internal sealed partial record EntryLevels(
                     PluginTexts.String(workflow, "id")!,
                     PluginTexts.String(declared, "choice")!,
                     PluginEntryFilter.Parse(declared.GetProperty("entries")),
+                    PluginTexts.Field(declared, "characterLevel") is { } ofCharacter
+                        ? PluginEntryFilter.Parse(ofCharacter)
+                        : null,
                     PluginTexts.Strings(later, "withoutRoles"),
                     PluginTexts.Strings(later, "withoutChoices"),
                     PluginTexts.String(later, "data"));
@@ -45,14 +49,19 @@ internal sealed partial record EntryLevels(
 
     public bool IsPick(string key) => LevelOfKey().Replace(key, "#") == RunningKey;
 
+    public bool Matches(string id, JsonElement? entry) => Matches(Entries, id, entry);
+
+    public bool HasCharacterLevel(string id, JsonElement? entry) =>
+        CharacterLevel is { } filter && Matches(filter, id, entry);
+
     // An entry of a closed book is not found, but its id still names the type, so it keeps its levels
-    public bool Matches(string id, JsonElement? entry) =>
+    private static bool Matches(PluginEntryFilter filter, string id, JsonElement? entry) =>
         entry is { } found
-            ? Entries.Matches(
+            ? filter.Matches(
                 found.GetProperty("id").GetString()!,
                 found.GetProperty("type").GetString()!,
                 PluginTexts.Strings(found, "tags"))
-            : Entries.Types.Contains(id.Split(':').ElementAtOrDefault(1) ?? "", StringComparer.Ordinal);
+            : filter.Types?.Contains(id.Split(':').ElementAtOrDefault(1) ?? "", StringComparer.Ordinal) == true;
 
     public JsonElement AsLater(JsonElement entry)
     {

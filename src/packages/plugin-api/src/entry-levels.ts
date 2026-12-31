@@ -2,9 +2,24 @@ import { fieldOf, valueAt } from './data-path.ts';
 import { type FindEntry, matchesFilter } from './entry-filter.ts';
 import { choiceKey } from './helpers.ts';
 import { ownedEntries } from './owned-entries.ts';
-import type { CharacterDraft, CharacterEntry, Choice, Entry, Grant, PluginPack, Workflow } from './v1/schema-types.ts';
+import type {
+  CharacterDraft,
+  CharacterEntry,
+  Choice,
+  Entry,
+  EntryFilter,
+  Grant,
+  PluginPack,
+  Workflow,
+} from './v1/schema-types.ts';
 
 export type EntryLevels = NonNullable<Workflow['entryLevels']> & { workflow: string };
+
+// An entry of a closed book is not found, but its id still names the type, so it keeps its levels
+export function matchesLeveled(id: string, find: FindEntry, filter: EntryFilter): boolean {
+  const entry = find(id);
+  return entry ? matchesFilter(entry, filter) : (filter.types ?? []).includes(id.split(':')[1] ?? '');
+}
 
 export type RisingEntry = { level: number; isFirst: boolean };
 
@@ -30,11 +45,7 @@ export function risingEntries(
   find: FindEntry,
   levels: EntryLevels,
 ): (id: string) => RisingEntry | undefined {
-  const matches = (id: string) => {
-    const entry = find(id);
-    // An entry of a closed book is not found, but its id still names the type, so it keeps its levels
-    return entry ? matchesFilter(entry, levels.entries) : (levels.entries.types ?? []).includes(id.split(':')[1] ?? '');
-  };
+  const matches = (id: string) => matchesLeveled(id, find, levels.entries);
   const firstOf = (entries: readonly CharacterEntry[] | undefined) =>
     ownedEntries(entries)
       .map(({ id }) => id)

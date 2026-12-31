@@ -1766,7 +1766,7 @@ export interface Workflow {
    */
   preview?: Slug[];
   /**
-   * Gives some entries, such as classes, a level of their own. A choice of this workflow decides which of them rises. The level is counted from the choices and never stored, the first entry also has every level without a pick. What an entry gives has the level of that entry. Only on one workflow of the kind advance. Since API 1.50.
+   * Gives some entries, such as classes, a level of their own. A choice of this workflow decides which of them rises. The level is counted from the choices and never stored, the first entry also has every level without a pick. What an entry gives has the level of that entry. The entries of characterLevel, such as feats, and what they give have the level of the character instead, since API 1.63. Only on one workflow of the kind advance. Since API 1.50.
    */
   entryLevels?: {
     /**
@@ -1774,6 +1774,7 @@ export interface Workflow {
      */
     choice: string;
     entries: EntryFilter;
+    characterLevel?: EntryFilter;
     /**
      * What every such entry except the first one leaves out, also in the steps of its progression, and gives instead.
      */

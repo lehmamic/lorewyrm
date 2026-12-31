@@ -1,5 +1,12 @@
 import type { FindEntry } from './entry-filter.ts';
-import { asLaterEntry, currentIdOf, type EntryLevels, risingEntries, runningPicks } from './entry-levels.ts';
+import {
+  asLaterEntry,
+  currentIdOf,
+  type EntryLevels,
+  matchesLeveled,
+  risingEntries,
+  runningPicks,
+} from './entry-levels.ts';
 import { choiceKey, numberedPicks, pickWithin } from './helpers.ts';
 import { ownedEntries } from './owned-entries.ts';
 import type { CharacterDraft, Choice, ChoiceOption, ChoiceSelection, Entry, Grant } from './v1/schema-types.ts';
@@ -148,12 +155,14 @@ function contributorsOf(
   }
 
   const risingOf = risingEntries(character, find, levels);
+  const { characterLevel } = levels;
+  const isOfCharacter = (id: string) => characterLevel !== undefined && matchesLeveled(id, find, characterLevel);
   const reached = new Map<string, Contributor>();
   const placeOf = (id: string, pick: number) => `${currentIdOf(id, find)}@${pick}`;
   const pending = rootsOf(character).map(({ id, source: { pick = 1 } }) => ({ id, pick, level: full }));
   for (let next = pending.shift(); next; next = pending.shift()) {
     const rising = risingOf(next.id);
-    const level = rising?.level ?? next.level;
+    const level = rising?.level ?? (isOfCharacter(next.id) ? full : next.level);
     const place = placeOf(next.id, next.pick);
     const known = reached.get(place);
     // What an entry gives only grows with its level, so the highest one is found once nothing rises any more

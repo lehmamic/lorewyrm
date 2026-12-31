@@ -48,7 +48,7 @@ describe('verifyPluginContract', () => {
   const hook =
     'definePlugin({ deriveStats: () => ({ values: {} }), resolveRoll: () => ({ dice: [] }), hazard: () => ({}) });';
   const bundle = (declared: boolean) => {
-    const built = scriptBundle('snares', hook, '1.62');
+    const built = scriptBundle('snares', hook, '1.63');
     return declared ? { ...built, pack: { ...built.pack, hazards } } : built;
   };
   const golden: GoldenCase = {

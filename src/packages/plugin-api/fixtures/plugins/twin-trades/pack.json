@@ -65,6 +65,57 @@
       }
     },
     {
+      "id": "twin-trades:knack:marching-songs",
+      "type": "knack",
+      "name": { "en": "Marching songs", "de": "Marschlieder" },
+      "description": {
+        "en": "One song for the road, and one more at the levels 5 and 7 of the character.",
+        "de": "Ein Lied für den Weg und je eines mehr auf den Stufen 5 und 7 des Charakters."
+      },
+      "tags": ["scout"],
+      "choices": [
+        {
+          "id": "song",
+          "type": "pick",
+          "label": { "en": "Song", "de": "Lied" },
+          "count": 1,
+          "from": { "types": ["song"] }
+        }
+      ],
+      "progression": {
+        "track": "level",
+        "steps": [
+          {
+            "at": 5,
+            "choices": [
+              {
+                "id": "song-5",
+                "type": "pick",
+                "label": { "en": "Another song", "de": "Ein weiteres Lied" },
+                "count": 1,
+                "from": { "types": ["song"] }
+              }
+            ]
+          },
+          {
+            "at": 7,
+            "choices": [
+              {
+                "id": "song-7",
+                "type": "pick",
+                "label": { "en": "One more song", "de": "Noch ein Lied" },
+                "count": 1,
+                "from": { "types": ["song"] }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    { "id": "twin-trades:song:long-dust", "type": "song", "name": { "en": "Long dust", "de": "Langer Staub" } },
+    { "id": "twin-trades:song:two-bridges", "type": "song", "name": { "en": "Two bridges", "de": "Zwei Brücken" } },
+    { "id": "twin-trades:song:lamp-oil", "type": "song", "name": { "en": "Lamp oil", "de": "Lampenöl" } },
+    {
       "id": "twin-trades:trade:smith",
       "type": "trade",
       "name": { "en": "Smith", "de": "Schmiedekunst" },
@@ -218,6 +269,13 @@
                 "label": { "en": "Path", "de": "Pfad" },
                 "count": 1,
                 "from": { "types": ["path"], "tags": ["scout"] }
+              },
+              {
+                "id": "knack",
+                "type": "pick",
+                "label": { "en": "Knack", "de": "Kniff" },
+                "count": 1,
+                "from": { "types": ["knack"], "tags": ["scout"] }
               }
             ]
           }
@@ -536,6 +594,13 @@
             "bind": "entries:knack",
             "label": { "en": "Knacks", "de": "Kniffe" },
             "hideEmpty": true
+          },
+          {
+            "id": "song",
+            "widget": "entries",
+            "bind": "entries:song",
+            "label": { "en": "Songs", "de": "Lieder" },
+            "hideEmpty": true
           }
         ]
       }
@@ -584,6 +649,7 @@
       "entryLevels": {
         "choice": "trade",
         "entries": { "types": ["trade"] },
+        "characterLevel": { "types": ["knack"] },
         "later": { "withoutRoles": ["proficiency"], "withoutChoices": ["kit"], "data": "secondTrade" }
       },
       "steps": [

@@ -1074,6 +1074,7 @@ workflow of the kind `advance`, and name `1.50` in `manifest.json`. An older ser
   "entryLevels": {
     "choice": "trade",
     "entries": { "types": ["trade"] },
+    "characterLevel": { "types": ["knack"] },
     "later": { "withoutRoles": ["proficiency"], "withoutChoices": ["kit"], "data": "secondTrade" }
   },
   "steps": [
@@ -1095,6 +1096,9 @@ workflow of the kind `advance`, and name `1.50` in `manifest.json`. An older ser
 - What comes through such an entry follows its level: grants, choices, `progression` on the track `level`, and entries of entries, such as a
   subclass. Everything else follows the level of the character, such as the species or a feat of the background. An entry that comes both ways
   has the higher level.
+- `characterLevel` (API `1.63`) says which entries have the level of the character even when a rising entry gives them, such as a feat that a class
+  offers. What they give has it too. An entry that also matches `entries` keeps its own level. Name `1.63` in `manifest.json`, an older server
+  refuses the package otherwise. Without `characterLevel` such an entry follows the rising one.
 - An entry without a level gives nothing, such as a class whose only level was given to another one.
 - Picking an entry that the character already has raises it. The character still has it once.
 
@@ -1109,6 +1113,7 @@ Both lists reach the entry and the steps of its `progression`, not what a chosen
 answer is `<entry>#<choice>` as well.
 
 In the code, give `traceEntries`, `openChoices` and `characterEntryIds` the declaration as the third argument. Without it, every entry has the level of the character.
+These functions are part of your bundle: a new field of the declaration works only after you raise `@lorewyrm/plugin-api` and build the plugin again.
 
 ```ts
 import { type Entry, type EntryLevels, type PluginV1, traceEntries } from '@lorewyrm/plugin-api';
@@ -1117,6 +1122,7 @@ const levels: EntryLevels = {
   workflow: 'level-up',
   choice: 'trade',
   entries: { types: ['trade'] },
+  characterLevel: { types: ['knack'] },
   later: { withoutRoles: ['proficiency'], withoutChoices: ['kit'], data: 'secondTrade' },
 };
 
@@ -1713,6 +1719,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.62.x` describes API `1.62`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.63.x` describes API `1.63`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

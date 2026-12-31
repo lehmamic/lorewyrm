@@ -140,7 +140,7 @@ internal static class CharacterTrace
             loaded--;
             var entry = await find(next.Id);
             var own = rising.Find(next.Id, entry);
-            var level = own?.Level ?? next.Level;
+            var level = own?.Level ?? (levels.HasCharacterLevel(next.Id, entry) ? full : next.Level);
             var place = (RisingEntries.CurrentIdOf(next.Id, entry), next.Pick);
             // What an entry gives only grows with its level, so the highest one is found once nothing rises any more
             if (reached.TryGetValue(place, out var known) && known.Level >= level)

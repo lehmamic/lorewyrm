@@ -649,5 +649,145 @@
     "expected": [
       { "code": "open-choice", "choice": "twin-trades:trade:scout#lesson", "message": "Choose as many as asked." }
     ]
+  },
+  {
+    "name": "smith 4 and scout 3: the songs of the knack that the scout gives follow the full level 7",
+    "operation": "deriveStats",
+    "seed": 0,
+    "input": {
+      "systemId": "twin-trades",
+      "level": 7,
+      "values": {},
+      "choices": {
+        "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+        "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+        "twin-trades:trade:scout#craft": { "entries": ["twin-trades:craft:snares"] },
+        "twin-trades:trade:scout#lesson": { "options": ["stars"] },
+        "twin-trades:trade:scout#path": { "entries": ["twin-trades:path:marsh-eye"] },
+        "twin-trades:trade:scout#knack": { "entries": ["twin-trades:knack:marching-songs"] },
+        "twin-trades:knack:marching-songs#song": { "entries": ["twin-trades:song:long-dust"] },
+        "twin-trades:knack:marching-songs#song-5": { "entries": ["twin-trades:song:two-bridges"] },
+        "twin-trades:knack:marching-songs#song-7": { "entries": ["twin-trades:song:lamp-oil"] },
+        "level-up@1#trade": { "entries": ["twin-trades:trade:scout"] },
+        "level-up@2#trade": { "entries": ["twin-trades:trade:scout"] },
+        "level-up@3#trade": { "entries": ["twin-trades:trade:scout"] },
+        "level-up@4#trade": { "entries": ["twin-trades:trade:smith"] },
+        "level-up@5#trade": { "entries": ["twin-trades:trade:smith"] },
+        "level-up@6#trade": { "entries": ["twin-trades:trade:smith"] }
+      },
+      "entries": [
+        { "id": "twin-trades:folk:hillfolk" },
+        { "id": "twin-trades:upbringing:mill" },
+        { "id": "twin-trades:trade:smith" },
+        { "id": "twin-trades:trade:scout" }
+      ]
+    },
+    "expected": {
+      "values": {
+        "level": 7,
+        "grit": 2,
+        "dieSides.d8": 8,
+        "dieSides.d10": 10,
+        "tradeLevels.smith": 4,
+        "tradeLevels.scout": 3
+      },
+      "resources": {
+        "vigor": { "max": 58, "recharge": "night" },
+        "tradeDice.d8": { "max": 4, "recharge": "night" },
+        "tradeDice.d10": { "max": 3, "recharge": "night" }
+      },
+      "texts": { "trades": { "en": "Smith 4 / Scout 3", "de": "Schmiedekunst 4 / Spähdienst 3" } },
+      "entries": [
+        { "id": "twin-trades:folk:hillfolk" },
+        { "id": "twin-trades:upbringing:mill" },
+        { "id": "twin-trades:trade:smith" },
+        { "id": "twin-trades:trade:scout" },
+        { "id": "twin-trades:feature:sure-footing" },
+        { "id": "twin-trades:feature:old-stone" },
+        { "id": "twin-trades:knack:steady-hands" },
+        { "id": "twin-trades:skill:hammering", "roles": ["proficiency"] },
+        { "id": "twin-trades:skill:appraising", "roles": ["proficiency"] },
+        { "id": "twin-trades:feature:second-heat" },
+        { "id": "twin-trades:gear:tongs-roll" },
+        { "id": "twin-trades:craft:hinges" },
+        { "id": "twin-trades:skill:tracking", "roles": ["proficiency"] },
+        { "id": "twin-trades:feature:long-look" },
+        { "id": "twin-trades:craft:snares" },
+        { "id": "twin-trades:path:marsh-eye" },
+        { "id": "twin-trades:knack:marching-songs" },
+        { "id": "twin-trades:feature:fine-work" },
+        { "id": "twin-trades:feature:dry-path" },
+        { "id": "twin-trades:song:long-dust" },
+        { "id": "twin-trades:song:two-bridges" },
+        { "id": "twin-trades:song:lamp-oil" }
+      ]
+    }
+  },
+  {
+    "name": "a knack of the scout offers its next song at level 5 of the character while the smith rises",
+    "operation": "options",
+    "seed": 0,
+    "input": {
+      "workflow": "level-up",
+      "step": "growth",
+      "character": {
+        "systemId": "twin-trades",
+        "level": 5,
+        "values": {},
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+          "twin-trades:trade:scout#craft": { "entries": ["twin-trades:craft:snares"] },
+          "twin-trades:trade:scout#lesson": { "options": ["stars"] },
+          "twin-trades:trade:scout#path": { "entries": ["twin-trades:path:marsh-eye"] },
+          "twin-trades:trade:scout#knack": { "entries": ["twin-trades:knack:marching-songs"] },
+          "twin-trades:knack:marching-songs#song": { "entries": ["twin-trades:song:long-dust"] },
+          "level-up@1#trade": { "entries": ["twin-trades:trade:scout"] },
+          "level-up@2#trade": { "entries": ["twin-trades:trade:scout"] },
+          "level-up@3#trade": { "entries": ["twin-trades:trade:scout"] },
+          "level-up#trade": { "entries": ["twin-trades:trade:smith"] }
+        },
+        "entries": [
+          { "id": "twin-trades:folk:hillfolk" },
+          { "id": "twin-trades:upbringing:mill" },
+          { "id": "twin-trades:trade:smith" },
+          { "id": "twin-trades:trade:scout" }
+        ]
+      },
+      "kept": {
+        "choices": {
+          "twin-trades:trade:smith#kit": { "options": ["tongs-roll"] },
+          "twin-trades:trade:smith#craft": { "entries": ["twin-trades:craft:hinges"] },
+          "twin-trades:trade:scout#craft": { "entries": ["twin-trades:craft:snares"] },
+          "twin-trades:trade:scout#lesson": { "options": ["stars"] },
+          "twin-trades:trade:scout#path": { "entries": ["twin-trades:path:marsh-eye"] },
+          "twin-trades:trade:scout#knack": { "entries": ["twin-trades:knack:marching-songs"] },
+          "twin-trades:knack:marching-songs#song": { "entries": ["twin-trades:song:long-dust"] },
+          "level-up@1#trade": { "entries": ["twin-trades:trade:scout"] },
+          "level-up@2#trade": { "entries": ["twin-trades:trade:scout"] },
+          "level-up@3#trade": { "entries": ["twin-trades:trade:scout"] }
+        },
+        "entries": [
+          "twin-trades:folk:hillfolk",
+          "twin-trades:upbringing:mill",
+          "twin-trades:trade:smith",
+          "twin-trades:trade:scout"
+        ]
+      }
+    },
+    "expected": {
+      "choices": [
+        {
+          "key": "twin-trades:knack:marching-songs#song-5",
+          "choice": {
+            "id": "song-5",
+            "type": "pick",
+            "label": { "en": "Another song", "de": "Ein weiteres Lied" },
+            "count": 1,
+            "from": { "types": ["song"] }
+          }
+        }
+      ]
+    }
   }
 ]

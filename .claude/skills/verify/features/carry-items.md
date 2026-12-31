@@ -17,6 +17,11 @@ is switched in a group of its own.
 - `item-print` names every item with the right number.
 - `item-order` gives every item of a group a handle that moves it by dragging, with the arrow keys or through a menu, announces the new place and
   keeps the order for every device. A search hides the handles.
+- `item-order-target` shows during a drag the old place pale, a tag with name and number of pieces at the pointer and a line where the item would go.
+  No line where it would stay. After every move the new place is highlighted for a moment. Escape cancels.
+- `item-units` joins equal items by a bracket at the handle with a fine dashed line between them.
+- `item-notes` clamps notes to two lines with "More" and "Less" only when something is hidden. Equal items show their notes on the first visible one,
+  marks stay on every one.
 - `item-unpack` replaces one pack by its parts, adds to what is carried already and takes it back with undo.
 - `item-state` switches a state of an item, counts the taken places, says why it cannot be switched on and marks the copy in the table.
 - `item-state-limits` keeps a state whose place or lock was lost and says so; the server and MCP know the same.
@@ -601,6 +606,11 @@ focused button ="Move Tar rope"
 see text "Tar rope moved to position 5 of 6"
 above button "Remove Tar rope" switch ="Equip Iron wedge, 1 of 2"
 settle
+hold button ="Move Tar rope" by 0 -900
+shot dragging
+press "Escape"
+drop
+gone text "Tar rope moved to position 1 of 6"
 drag button ="Move Tar rope" by 0 -900
 see text "Tar rope moved to position 1 of 6"
 above button "Remove Tar rope" switch ="Equip Brass cap, 1 of 2"
@@ -657,6 +667,9 @@ settle
 unscrolled main
 tappable button ="Move Tar rope"
 tappable button "Unpack Roof kit"
+hold button ="Move Tar rope" by 0 300
+shot dragging-390
+drop
 drag button ="Move Tar rope" by 0 300
 see text /^Tar rope moved to position [2-7] of 7$/
 scroll table "Equipment"

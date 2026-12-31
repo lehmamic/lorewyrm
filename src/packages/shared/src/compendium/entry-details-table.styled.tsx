@@ -65,6 +65,54 @@ export const DetailsHead = styled(TableHeader)`
 `;
 
 export const DetailsRow = styled(TableRow)`
+  position: relative;
+
+  &:is([data-unit-place='first'], [data-unit-place='middle']) > * {
+    border-bottom: 0;
+  }
+
+  /* The fine line between two rows of one unit starts after the sort column. A pseudo element of a row would add a cell. */
+  @container (min-width: 721px) {
+    &:is([data-unit-place='middle'], [data-unit-place='last']) > :not([data-column='sort']) {
+      border-top: var(--border-width) dashed color-mix(in srgb, var(--muted) 35%, transparent);
+    }
+  }
+
+  /* The bracket at the handle, from below it in the first row to the hook in the last one. */
+  &:not([data-unit-place='single']) > [data-column='sort']::before {
+    content: '';
+    position: absolute;
+    bottom: calc(var(--border-width) * -1);
+    left: calc(var(--control-height-sm) / 2 - var(--border-width));
+    border-left: var(--space-0-5) solid color-mix(in srgb, var(--muted) 45%, var(--surface));
+  }
+
+  &[data-unit-place='first'] > [data-column='sort']::before {
+    top: calc(50% + var(--control-height-sm) / 2 + var(--space-0-5));
+  }
+
+  &[data-unit-place='middle'] > [data-column='sort']::before {
+    top: 0;
+  }
+
+  &[data-unit-place='last'] > [data-column='sort']::before {
+    top: 0;
+    bottom: 50%;
+    width: var(--space-2);
+    border-bottom: var(--space-0-5) solid color-mix(in srgb, var(--muted) 45%, var(--surface));
+    border-bottom-left-radius: var(--radius-sm);
+  }
+
+  @media (pointer: coarse) {
+    &:not([data-unit-place='single']) > [data-column='sort']::before {
+      left: calc((var(--space-12) - var(--space-1)) / 2 - var(--border-width));
+    }
+
+    &[data-unit-place='first'] > [data-column='sort']::before {
+      top: calc(50% + (var(--space-12) - var(--space-1)) / 2);
+    }
+  }
+
   @container (max-width: 720px) {
     display: flex;
     flex-wrap: wrap;
@@ -73,8 +121,51 @@ export const DetailsRow = styled(TableRow)`
     padding-block: var(--space-2);
     border-bottom: var(--border-width) solid var(--divider);
 
+    &:is([data-unit-place='first'], [data-unit-place='middle']),
     &:last-child {
       border-bottom: 0;
+    }
+
+    &:is([data-unit-place='middle'], [data-unit-place='last'])::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      border-top: var(--border-width) dashed color-mix(in srgb, var(--muted) 35%, transparent);
+    }
+
+    &:is([data-unit-place='middle'], [data-unit-place='last']):has([data-column='sort'])::before {
+      left: calc(var(--space-12) + var(--space-2));
+    }
+
+    /* Every line of the row starts after the sort column, so that the bracket crosses no text. */
+    &:has([data-column='sort']) {
+      padding-left: calc(var(--space-12) + var(--space-2));
+
+      & > [data-column='sort'] {
+        margin-left: calc((var(--space-12) + var(--space-2)) * -1);
+      }
+    }
+
+    /* Stacked, the handle stands at the top of its row and not in the middle. */
+    &[data-unit-place='first'] > [data-column='sort']::before {
+      top: calc(var(--space-2) + var(--control-height-sm) + var(--space-0-5));
+    }
+
+    &[data-unit-place='last'] > [data-column='sort']::before {
+      bottom: auto;
+      height: calc(var(--space-2) + var(--control-height-sm) / 2);
+    }
+
+    @media (pointer: coarse) {
+      &[data-unit-place='first'] > [data-column='sort']::before {
+        top: calc(var(--space-2) + var(--space-12) - var(--space-1));
+      }
+
+      &[data-unit-place='last'] > [data-column='sort']::before {
+        height: calc(var(--space-2) + (var(--space-12) - var(--space-1)) / 2);
+      }
     }
 
     &:not([data-plain])::after {
@@ -107,7 +198,7 @@ export const DetailsCell = styled(TableCell)`
       min-height: calc(var(--space-12) - var(--space-1));
     }
 
-    &:is([data-column='before'], [data-column='hints']) button {
+    &:is([data-column='before'], [data-column='hints']) button:not([data-expandable-toggle]) {
       min-width: 0;
       min-height: 0;
     }
@@ -127,9 +218,12 @@ export const DetailsCell = styled(TableCell)`
       display: none;
     }
 
-    &[data-column='sort'] {
+    /* Why: empty in the later rows of a unit, it keeps the names aligned. */
+    &[data-column='sort'],
+    &[data-column='sort']:empty {
       display: block;
       flex: none;
+      align-self: flex-start;
       order: 0;
       width: calc(var(--space-12) - var(--space-1));
     }
@@ -144,7 +238,7 @@ export const DetailsCell = styled(TableCell)`
     &[data-column='name'] {
       flex: 1 1 0;
       order: 0;
-      min-width: min(8rem, 100%);
+      min-width: min(6rem, 100%);
     }
 
     &[data-column='actions'] {

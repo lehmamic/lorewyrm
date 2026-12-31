@@ -280,6 +280,18 @@ describe('steps in a browser', () => {
     expect(output).toContain('"touch"');
   });
 
+  it.each(['on', 'off'])('holds a drag until "drop", with touch %s', async (touch) => {
+    const { output } = await run(
+      'goto /',
+      `touch ${touch}`,
+      'hold first presentation by 30 -10',
+      'gone status "moved 30 -10"',
+      'drop',
+      'text status "moved 30 -10"',
+    );
+    expect(output).not.toContain('FAIL');
+  });
+
   it('finds a loaded picture by its size and name, and only a loaded one', async () => {
     const { output, steps } = await run(
       'goto /',

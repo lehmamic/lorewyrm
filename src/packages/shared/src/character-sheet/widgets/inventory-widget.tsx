@@ -1,3 +1,4 @@
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { Check, PackageOpen, Trash2 } from 'lucide-react';
 import { useId } from 'react';
@@ -190,6 +191,9 @@ export function InventoryWidget(props: WidgetProps) {
   };
 
   const handleOf = ({ row, name, group }: Listed, copy: string, unit: ReorderUnit) => {
+    const pieces = listed
+      .filter((one) => unitOf(items, one.row).key === unit.key)
+      .reduce((sum, one) => sum + one.row.quantity, 0);
     const ordered = units[group];
     const position = ordered.findIndex(({ key }) => key === unit.key);
     const count = ordered.length;
@@ -199,6 +203,8 @@ export function InventoryWidget(props: WidgetProps) {
       <ReorderHandle
         id={unit.key}
         label={t`Move ${moved}`}
+        dragLabel={name}
+        dragNote={pieces > 1 ? plural(pieces, { one: '# piece', other: '# pieces' }) : undefined}
         position={position}
         count={count}
         menuLabels={{ top: t`Move to top`, up: t`Move up`, down: t`Move down`, bottom: t`Move to bottom` }}
@@ -251,14 +257,16 @@ export function InventoryWidget(props: WidgetProps) {
     const focusOn = focusFor(group, row, position);
     const lock = { isLocked: play?.isFrozen ?? false };
     const removal = play && removeRow(items, row, lock);
-    const unit = isSortable ? unitOf(items, row) : null;
-    const isFirstOfUnit = unit && visible.findIndex((other) => unitOf(items, other.row).key === unit.key) === position;
+    const unit = unitOf(items, row);
+    const isFirstOfUnit = visible.findIndex((other) => unitOf(items, other.row).key === unit.key) === position;
 
     return {
       key: keyOf(row),
       entryId: row.shown.entry?.id,
-      reorderItem: unit?.key,
-      sort: isFirstOfUnit && handleOf(one, copy, unit),
+      title: one.name,
+      unit: unit.key,
+      reorderItem: isSortable ? unit.key : undefined,
+      sort: isSortable && isFirstOfUnit && handleOf(one, copy, unit),
       details,
       count: row.quantity,
       name: (

@@ -1,10 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test/axe';
-import { ReorderHandle, ReorderList } from './reorder';
+import { ReorderHandle, ReorderItem, ReorderList } from './reorder';
 
 const names = ['Rope', 'Wick', 'Horn'];
 const menuLabels = { top: 'Move to the top', up: 'Move up', down: 'Move down', bottom: 'Move to the bottom' };
@@ -20,21 +20,25 @@ function Example({ onMove, without }: ExampleProps) {
     <ReorderList>
       <ul>
         {order.map((name, position) => (
-          <li key={name} data-reorder-item={name}>
-            <ReorderHandle
-              id={name}
-              label={`Move ${name}`}
-              position={position}
-              count={order.length}
-              menuLabels={menuLabels}
-              announcement={(place) => `${name} moved to position ${place} of ${order.length}`}
-              onMove={(toIndex) => {
-                onMove?.(name, toIndex);
-                setOrder((current) => current.filter((other) => other !== name).toSpliced(toIndex, 0, name));
-              }}
-            />
-            <span>{name}</span>
-          </li>
+          <ReorderItem key={name} id={name}>
+            <li>
+              <ReorderHandle
+                id={name}
+                label={`Move ${name}`}
+                dragLabel={name}
+                dragNote="2 pieces"
+                position={position}
+                count={order.length}
+                menuLabels={menuLabels}
+                announcement={(place) => `${name} moved to position ${place} of ${order.length}`}
+                onMove={(toIndex) => {
+                  onMove?.(name, toIndex);
+                  setOrder((current) => current.filter((other) => other !== name).toSpliced(toIndex, 0, name));
+                }}
+              />
+              <span>{name}</span>
+            </li>
+          </ReorderItem>
         ))}
       </ul>
     </ReorderList>
@@ -53,7 +57,10 @@ function layOutRows() {
   });
 }
 
-const point = (clientY: number) => ({ pointerId: 1, button: 0, clientY });
+const point = (clientY: number) => ({ pointerId: 1, button: 0, clientX: 10, clientY });
+const rowOf = (name: string) => handleOf(name).closest('li')!;
+const stateOf = (name: string) => rowOf(name).getAttribute('data-reorder-state');
+const tag = () => document.querySelector('[data-reorder-tag]');
 
 function press(name: string, to: number) {
   const handle = handleOf(name);
@@ -156,6 +163,17 @@ describe('ReorderList', () => {
     expect(container.querySelector('[data-reorder-line]')).not.toBeInTheDocument();
   });
 
+  it('ignores the arrow keys during a drag', () => {
+    layOutRows();
+    const { container } = render(<Example />);
+
+    const handle = press('Rope', 55);
+    fireEvent.keyDown(handle, { key: 'ArrowDown' });
+
+    expect(shownOrder()).toEqual(names);
+    expect(container.querySelector('[data-reorder-line]')).toBeInTheDocument();
+  });
+
   it('takes the line away when the dragged item disappears', () => {
     layOutRows();
     const { container, rerender } = render(<Example />);
@@ -184,6 +202,101 @@ describe('ReorderList', () => {
 
     fireEvent.keyDown(handleOf('Wick'), { key: 'Escape' });
     expect(onEscape).toHaveBeenCalledOnce();
+  });
+
+  it('marks the dragged item and lets a tag with its name and note follow the pointer', () => {
+    layOutRows();
+    render(<Example />);
+
+    const handle = press('Rope', 55);
+
+    expect(stateOf('Rope')).toBe('dragged');
+    expect(stateOf('Wick')).toBeNull();
+    expect(tag()).toHaveTextContent('Rope2 pieces');
+    expect(tag()).toHaveAttribute('aria-hidden', 'true');
+    const top = parseFloat((tag() as HTMLElement).style.top);
+
+    fireEvent.pointerMove(handle, point(100));
+    expect(parseFloat((tag() as HTMLElement).style.top)).toBeGreaterThan(top);
+
+    fireEvent.keyDown(handle, { key: 'Escape' });
+    expect(tag()).not.toBeInTheDocument();
+    expect(stateOf('Rope')).toBeNull();
+  });
+
+  it('shows no line where the item would stay', () => {
+    layOutRows();
+    const { container } = render(<Example />);
+
+    press('Rope', 25);
+
+    expect(tag()).toBeInTheDocument();
+    expect(container.querySelector('[data-reorder-line]')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      'a drop',
+      () => {
+        const handle = press('Rope', 55);
+        fireEvent.pointerUp(handle, point(55));
+      },
+    ],
+    ['an arrow key', () => fireEvent.keyDown(handleOf('Rope'), { key: 'ArrowDown' })],
+  ])('highlights the new place for a moment after %s', (_, move) => {
+    vi.useFakeTimers();
+    layOutRows();
+    render(<Example />);
+
+    act(move);
+    expect(stateOf('Rope')).toBe('landed');
+    expect(tag()).not.toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+    fireEvent.keyDown(handleOf('Rope'), { key: 'ArrowUp' });
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+    expect(stateOf('Rope')).toBe('landed');
+
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(stateOf('Rope')).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('highlights the new place after a move through the menu', async () => {
+    const user = userEvent.setup();
+    render(<Example />);
+
+    await user.click(handleOf('Horn'));
+    await user.click(screen.getByRole('menuitem', { name: 'Move to the top' }));
+
+    expect(stateOf('Horn')).toBe('landed');
+  });
+
+  it('highlights nothing when a drag ends where it began', () => {
+    layOutRows();
+    render(<Example />);
+
+    const handle = press('Rope', 25);
+    fireEvent.pointerUp(handle, point(25));
+
+    expect(stateOf('Rope')).toBeNull();
+  });
+
+  it('keeps the row and the focus on the handle while an item is dragged', () => {
+    layOutRows();
+    render(<Example />);
+    const row = rowOf('Rope');
+
+    press('Rope', 55);
+
+    expect(rowOf('Rope')).toBe(row);
+    expect(handleOf('Rope')).toHaveFocus();
   });
 
   it('has no axe violations', async () => {

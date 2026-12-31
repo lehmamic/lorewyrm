@@ -1,7 +1,16 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
-import { Badge, TableBody, TableHead, TableRow, Tone, VisuallyHidden } from '@lorewyrm/design-system';
+import {
+  Badge,
+  Expandable,
+  ReorderItem,
+  TableBody,
+  TableHead,
+  TableRow,
+  Tone,
+  VisuallyHidden,
+} from '@lorewyrm/design-system';
 
 import { PluginText } from '../links/plugin-text';
 import { useMeasures } from '../measures/use-measures';
@@ -17,6 +26,7 @@ import {
   DetailsRow,
   DetailsTableRoot,
 } from './entry-details-table.styled';
+import { unitPlaces } from './entry-details-units';
 import { useHintParts } from './use-hint-text';
 import { useWeightText } from './use-weight-text';
 
@@ -43,6 +53,10 @@ export type EntryDetailsRow = {
   entryId?: string;
   details: EntryDetails;
   count: number;
+  // The plain name of the item, for the accessible names of what belongs to the row.
+  title: string;
+  // Neighbouring rows of one unit belong together, for example the copies of an item.
+  unit?: string;
   // The id of what the row moves with, and its handle on the first such row.
   reorderItem?: string;
   sort?: ReactNode;
@@ -98,8 +112,11 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
   };
   const isShown: Record<ColumnId, boolean> = { sort: false, name: true, quantity: true, ...columns };
   const shown = (Object.keys(titles) as ColumnId[]).filter((column) => isShown[column]);
-  const cellsOf = ({ entryId, details, count, sort, before, name, quantity, actions, marks = [] }: EntryDetailsRow) => {
-    const { kind, weight, price, hints } = details;
+  const places = unitPlaces(rows);
+  const cellsOf = (row: EntryDetailsRow, repeatsHints: boolean) => {
+    const { entryId, details, count, title, sort, before, name, quantity, actions, marks = [] } = row;
+    const { kind, weight, price } = details;
+    const hints = repeatsHints ? [] : details.hints;
     const cells: Record<ColumnId, ReactNode> = {
       sort,
       before,
@@ -123,9 +140,19 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
               ))}
             </DetailsMarks>
           )}
-          {hints.map((hint) => (
-            <Hint key={hint.id} hint={hint} entryId={entryId} />
-          ))}
+          {hints.length > 0 && (
+            <Expandable
+              lines={2}
+              moreLabel={t({ message: 'More', context: 'item notes' })}
+              lessLabel={t({ message: 'Less', context: 'item notes' })}
+              moreName={t`More notes on ${title}`}
+              lessName={t`Less notes on ${title}`}
+            >
+              {hints.map((hint) => (
+                <Hint key={hint.id} hint={hint} entryId={entryId} />
+              ))}
+            </Expandable>
+          )}
         </>
       ),
       actions,
@@ -150,29 +177,31 @@ export function EntryDetailsTable({ label, beforeTitle, columns, rows }: EntryDe
           </TableRow>
         </DetailsHead>
         <TableBody role="rowgroup">
-          {rows.map((row) => {
-            const cells = cellsOf(row);
+          {rows.map((row, index) => {
+            const { place, repeatsHints } = places[index]!;
+            const cells = cellsOf(row, repeatsHints);
             return (
-              <DetailsRow
-                key={row.key}
-                role="row"
-                data-row={row.key}
-                data-reorder-item={row.reorderItem}
-                data-plain={!columns.weight && !columns.price && !columns.hints ? true : undefined}
-              >
-                {shown.map((column) => (
-                  <DetailsCell key={column} role={column === 'name' ? 'rowheader' : 'cell'} data-column={column}>
-                    {cells[column] && (
-                      <>
-                        {(column === 'weight' || column === 'quantity' || column === 'price') && (
-                          <DetailsLabel aria-hidden>{titles[column]}</DetailsLabel>
-                        )}
-                        {cells[column]}
-                      </>
-                    )}
-                  </DetailsCell>
-                ))}
-              </DetailsRow>
+              <ReorderItem key={row.key} id={row.reorderItem}>
+                <DetailsRow
+                  role="row"
+                  data-row={row.key}
+                  data-unit-place={place}
+                  data-plain={!columns.weight && !columns.price && !columns.hints ? true : undefined}
+                >
+                  {shown.map((column) => (
+                    <DetailsCell key={column} role={column === 'name' ? 'rowheader' : 'cell'} data-column={column}>
+                      {cells[column] && (
+                        <>
+                          {(column === 'weight' || column === 'quantity' || column === 'price') && (
+                            <DetailsLabel aria-hidden>{titles[column]}</DetailsLabel>
+                          )}
+                          {cells[column]}
+                        </>
+                      )}
+                    </DetailsCell>
+                  ))}
+                </DetailsRow>
+              </ReorderItem>
             );
           })}
         </TableBody>

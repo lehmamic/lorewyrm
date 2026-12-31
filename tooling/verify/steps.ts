@@ -824,32 +824,41 @@ function parseStyle(tokens: string[]): Run {
   };
 }
 
-async function swipe(session: CDPSession, [fromX, fromY]: [number, number], [x, y]: [number, number]) {
-  const touch = (type: 'touchStart' | 'touchMove', part: number) =>
-    session.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x: fromX + x * part, y: fromY + y * part }] });
-  await touch('touchStart', 0);
-  for (const part of [0.2, 0.4, 0.6, 0.8, 1]) {
-    await touch('touchMove', part);
-  }
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-}
+type Point = [number, number];
 
-async function dragBy(source: Locator, x: number, y: number) {
+// What "hold" keeps down, until "drop".
+const held = new WeakMap<Page, () => Promise<void>>();
+
+// Presses on the middle of an element and moves by so many pixels, then returns how to let go.
+async function pressAndMove(source: Locator, x: number, y: number): Promise<() => Promise<void>> {
   await source.scrollIntoViewIfNeeded({ timeout });
   const box = await source.boundingBox({ timeout });
   if (!box) {
     throw new Error('The element is not visible.');
   }
-  const { mouse } = source.page();
-  const [fromX, fromY] = [box.x + box.width / 2, box.y + box.height / 2];
-  if (touchedPages.has(source.page())) {
-    await swipe(touchSessions.get(source.page())!, [fromX, fromY], [x, y]);
-    return;
+  const page = source.page();
+  const [fromX, fromY]: Point = [box.x + box.width / 2, box.y + box.height / 2];
+  if (touchedPages.has(page)) {
+    const session = touchSessions.get(page)!;
+    const touch = (type: 'touchStart' | 'touchMove', part: number) =>
+      session.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x: fromX + x * part, y: fromY + y * part }] });
+    await touch('touchStart', 0);
+    for (const part of [0.2, 0.4, 0.6, 0.8, 1]) {
+      await touch('touchMove', part);
+    }
+    return async () => {
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
   }
-  await mouse.move(fromX, fromY);
-  await mouse.down();
-  await mouse.move(fromX + x, fromY + y, { steps: 5 });
-  await mouse.up();
+  await page.mouse.move(fromX, fromY);
+  await page.mouse.down();
+  await page.mouse.move(fromX + x, fromY + y, { steps: 5 });
+  return () => page.mouse.up();
+}
+
+async function dragBy(source: Locator, x: number, y: number) {
+  const release = await pressAndMove(source, x, y);
+  await release();
 }
 
 function describePictures(element: Locator): Promise<string[]> {
@@ -895,10 +904,7 @@ function parseDrag(tokens: string[]): Run {
   const source = takeTarget(tokens);
   const kind = tokens.shift();
   if (kind === 'by') {
-    const [x, y] = [Number(takeValue(tokens)), Number(takeValue(tokens))];
-    if (!(Number.isFinite(x) && Number.isFinite(y))) {
-      throw new Error('"by" needs two numbers, the pixels to the right and down.');
-    }
+    const [x, y] = takeNumbers(tokens);
     return ({ page }) => dragBy(source(page), x, y);
   }
   if (kind !== 'onto') {
@@ -906,6 +912,41 @@ function parseDrag(tokens: string[]): Run {
   }
   const target = takeTarget(tokens);
   return ({ page }) => dragOnto(source(page), target(page));
+}
+
+function takeOffset(tokens: string[]): Point {
+  if (tokens.shift() !== 'by') {
+    throw new Error('The step needs "by" and two numbers.');
+  }
+  return takeNumbers(tokens);
+}
+
+function takeNumbers(tokens: string[]): Point {
+  const [x, y] = [Number(takeValue(tokens)), Number(takeValue(tokens))];
+  if (!(Number.isFinite(x) && Number.isFinite(y))) {
+    throw new Error('"by" needs two numbers, the pixels to the right and down.');
+  }
+  return [x, y];
+}
+
+function parseHold(tokens: string[]): Run {
+  const source = takeTarget(tokens);
+  const [x, y] = takeOffset(tokens);
+  return async ({ page }) => {
+    if (held.has(page)) {
+      throw new Error('Something is held already, "drop" it first.');
+    }
+    held.set(page, await pressAndMove(source(page), x, y));
+  };
+}
+
+async function drop({ page }: PageContext) {
+  const release = held.get(page);
+  if (!release) {
+    throw new Error('Nothing is held, "hold <element> by <x> <y>" comes first.');
+  }
+  held.delete(page);
+  await release();
 }
 
 function onTargetWith<Value>(
@@ -1084,6 +1125,18 @@ export const verbs: Record<string, Verb> = {
     summary:
       'drags a row by its handle to the place of another, or from its middle by so many pixels, with "touch on" by a finger',
     parse: parseDrag,
+  },
+  hold: {
+    group: 'Act',
+    usage: 'hold <element> by <x> <y>',
+    summary: 'like "drag", but keeps the button or finger down, to look at the page during a drag, until "drop"',
+    parse: parseHold,
+  },
+  drop: {
+    group: 'Act',
+    usage: 'drop',
+    summary: 'lets go of what "hold" keeps down, also after "press "Escape"" has cancelled the drag',
+    parse: () => drop,
   },
   scroll: {
     group: 'Act',

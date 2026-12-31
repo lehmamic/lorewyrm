@@ -260,6 +260,18 @@ public sealed class EarlierChoicesTests
     }
 
     [Fact]
+    public async Task APickThatASwapTakesAwayIsReplacedInAnEntryTakenAgain()
+    {
+        var character = LevelingUp(Picks((Swap, ["a"]), (Knack, ["a", "b"])));
+
+        await SavePicksAsync(character, (Swap, ["b"]), (Again, ["knack"]), (Knack, ["b", "c"]));
+        await RefusedAsync(
+            Knack, () => SavePicksAsync(character, (Swap, ["b"]), (Again, ["knack"]), (Knack, ["a", "c"])));
+        await RefusedAsync(
+            Knack, () => SavePicksAsync(character, (Swap, ["a"]), (Again, ["knack"]), (Knack, ["b", "c"])));
+    }
+
+    [Fact]
     public async Task AFurtherPickOpensNoOtherEarlierChoice()
     {
         var character = LevelingUp(Picks((Knack, ["a"]), (Study, ["a"])));
@@ -421,7 +433,12 @@ public sealed class EarlierChoicesTests
             offered.Add(Choice(Unlocked));
         }
 
-        return $$"""{"choices":[{{string.Join(',', offered)}}]}""";
+        // What the swap gave away can no longer be picked, like a plugin that locks what the character lacks
+        var states = Has(Swap, "options", "b")
+            ? """{"create#knack":{"limits":[{"options":["a"],"max":0,"sparesKept":false,"reason":"You gave it away."}]}}"""
+            : "{}";
+
+        return $$"""{"choices":[{{string.Join(',', offered)}}],"states":{{states}}}""";
     }
 
     private static string Rising() =>

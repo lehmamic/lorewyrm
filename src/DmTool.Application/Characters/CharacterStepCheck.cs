@@ -201,6 +201,28 @@ internal sealed class CharacterStepCheck
         return found;
     }
 
+    // The options that the plugin locks outright, by the key of their choice
+    public async Task<ILookup<string, string>> ClosedOptionsAsync(
+        string ruled, JsonElement state, CancellationToken cancellationToken)
+    {
+        var closed = new List<(string Key, string Id)>();
+        foreach (var step in _workflow.Steps.Where(step => step.AppliesTo(state)))
+        {
+            var options = await OptionsAsync(step, ruled, cancellationToken);
+            if (options.TryGetProperty("states", out var states))
+            {
+                closed.AddRange(
+                    from choice in states.EnumerateObject()
+                    from limit in PluginTexts.Items(choice.Value, "limits")
+                    where limit.GetProperty("max").GetInt32() == 0 && !PluginTexts.Flag(limit, "sparesKept")
+                    from id in limit.GetProperty("options").EnumerateArray()
+                    select (choice.Name, id.GetString()!));
+            }
+        }
+
+        return closed.ToLookup(option => option.Key, option => option.Id, StringComparer.Ordinal);
+    }
+
     private static string IdOf(JsonElement element) => element.GetProperty("id").GetString()!;
 
     // The hooks are pure, the same draft gets the same answer

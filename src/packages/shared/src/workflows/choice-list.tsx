@@ -9,7 +9,7 @@ import { ChoiceField } from './choices/choice-field';
 import { JoinedChoiceField } from './choices/joined-choice-field';
 import { tileBonuses } from './choices/tile-bonus';
 import { choiceError } from './issues';
-import { stayingPicks } from './staying-picks';
+import { lockedPicksOf } from './locked-picks';
 import { useStepInputs } from './step-inputs';
 import type { WorkflowDraftAction } from './workflow-draft';
 
@@ -34,7 +34,7 @@ export function ChoiceList({ workflow, choices, offered = [], states, issues, di
 
   return choices.map((open) => {
     const { key, members } = open;
-    const staying = (members ?? [open]).flatMap((one) => stayingPicks(one, workflow, kept, states));
+    const lockedPicks = (members ?? [open]).flatMap((one) => lockedPicksOf(one, workflow, kept, states));
     if (!members) {
       return (
         <ChoiceField
@@ -43,7 +43,7 @@ export function ChoiceList({ workflow, choices, offered = [], states, issues, di
           state={states?.[key]}
           error={choiceError(issues, key)}
           offered={offered}
-          staying={staying}
+          lockedPicks={lockedPicks}
           states={states}
           bonuses={tileBonuses(open, states, issues)}
           dispatch={dispatch}
@@ -57,7 +57,7 @@ export function ChoiceList({ workflow, choices, offered = [], states, issues, di
         members={members}
         states={states}
         offered={offered}
-        staying={staying}
+        lockedPicks={lockedPicks}
         error={members.map((member) => choiceError(issues, member.key)).find(Boolean)}
         dispatch={(action) => dispatch(action.type === 'choose' ? { ...action, joined: { members, former } } : action)}
         {...context}

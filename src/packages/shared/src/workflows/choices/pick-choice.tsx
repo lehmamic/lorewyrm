@@ -151,7 +151,7 @@ export function PickChoice(props: ChoiceProps<'pick'>) {
           count={count}
           pack={pack}
           optional={choice.optional}
-          staying={props.staying}
+          lockedPicks={props.lockedPicks}
           startsOpen={startsOpen}
           extra={packages && (({ id }) => packages.nested(id))}
           isWide={packages && (({ id }) => Boolean(packages.nested(id)))}

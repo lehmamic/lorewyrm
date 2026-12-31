@@ -8,6 +8,7 @@ are added.
 - `again-add` asks for six instead of three skills or tools after the second time, and for nine after the third.
 - `again-stay` keeps the earlier picks locked and says why.
 - `again-back` leaves only the earlier picks when the player chooses another feat after all.
+- `again-swap` frees an earlier pick that a swap at the same level takes away, and locks it again when the swap is taken back.
 - `again-save` keeps the new picks after a reload and on the finished sheet.
 - `again-agent` lets an agent add picks in the same way and refuses to exchange an earlier one.
 
@@ -166,6 +167,61 @@ see h1 "Corin Vale"
 graphql query($id: ID!) { character(id: $id) { draft { stepId } state } } variables {"id":"<web>"}
 answer "dnd-2024:skill:performance"
 answer /"draft": null/
+```
+
+- **A swap at the same level** takes away what an earlier pick pointed at. A warlock takes `Agonizing Blast` again and swaps `Eldritch Blast`, so
+  both picks are new.
+
+```steps player
+mcp create_character {"ruleSystemId":"dnd-2024"}
+keep ossa characterId
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"app.name","name":"Ossa Fell"}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"class","entries":[{"id":"dnd-2024:class:warlock"}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"background","entries":[{"id":"dnd-2024:background:soldier"}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"species","entries":[{"id":"dnd-2024:species:orc"}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"abilities","choices":[{"key":"create#ability-method","options":["standard-array"]}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"class","choices":[{"key":"dnd-2024:class:warlock#skills","entries":["dnd-2024:skill:arcana","dnd-2024:skill:deception"]},{"key":"dnd-2024:class:warlock#eldritch-invocations-1","entries":["dnd-2024:feature:warlock-armor-of-shadows"]}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"background","choices":[{"key":"dnd-2024:background:soldier#tool","entries":["dnd-2024:tool:dice"]}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"species","choices":[{"key":"create#languages","entries":["dnd-2024:language:common-sign-language","dnd-2024:language:draconic"]}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"abilities","choices":[{"key":"create#standard-array","assign":{"str":8,"dex":14,"con":13,"int":12,"wis":10,"cha":15}},{"key":"dnd-2024:background:soldier#ability-scores","assign":{"con":1,"dex":2}}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"equipment","choices":[{"key":"dnd-2024:class:warlock#equipment","options":["a"]},{"key":"dnd-2024:background:soldier#equipment","options":["a"]}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"spells","choices":[{"key":"dnd-2024:class:warlock#cantrips-1","entries":["dnd-2024:spell:eldritch-blast","dnd-2024:spell:poison-spray"]},{"key":"dnd-2024:class:warlock#prepared-spells-1","entries":["dnd-2024:spell:hex","dnd-2024:spell:charm-person"]}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"details","choices":[{"key":"create#alignment","options":["neutral"]}]}
+mcp complete_character_workflow {"characterId":"<ossa>"}
+mcp start_character_workflow {"characterId":"<ossa>","workflowId":"level-up"}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"hit-points","choices":[{"key":"level-up#hit-points","options":["average"]}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"features","choices":[{"key":"dnd-2024:class:warlock#eldritch-invocations-2","entries":["dnd-2024:feature:warlock-agonizing-blast","dnd-2024:feature:warlock-devils-sight"]}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"spells","choices":[{"key":"dnd-2024:feature:warlock-agonizing-blast#cantrip","entries":["dnd-2024:spell:eldritch-blast"]},{"key":"dnd-2024:class:warlock#prepared-spells-2","entries":["dnd-2024:spell:unseen-servant"]}]}
+mcp complete_character_workflow {"characterId":"<ossa>"}
+mcp start_character_workflow {"characterId":"<ossa>","workflowId":"level-up"}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"hit-points","choices":[{"key":"level-up#hit-points","options":["average"]}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"features","choices":[{"key":"dnd-2024:class:warlock#subclass","entries":["dnd-2024:subclass:fiend-patron"]},{"key":"dnd-2024:class:warlock#eldritch-invocations-1","entries":["dnd-2024:feature:warlock-agonizing-blast"]}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"spells","choices":[{"key":"dnd-2024:class:warlock#cantrips-1","entries":["dnd-2024:spell:chill-touch","dnd-2024:spell:poison-spray"]}]}
+mcp change_character_workflow_step {"characterId":"<ossa>","stepId":"spells","choices":[{"key":"dnd-2024:feature:warlock-agonizing-blast#cantrip","entries":["dnd-2024:spell:chill-touch","dnd-2024:spell:poison-spray"]}]}
+```
+
+- **The swap is taken back in the app.** The earlier pick returns and is locked again, and only the new one is asked for.
+
+```steps player
+graphql { myCharacters { id name } }
+keep fell myCharacters "Ossa Fell" id
+goto /characters/<fell>/workflow
+see h2 "Spells"
+click checkbox "Chill Touch"
+click checkbox "Eldritch Blast"
+click radio "Misty Step"
+see heading /Agonizing Blast 1 open/
+checked in group /^Cantrip$/ checkbox "Eldritch Blast"
+disabled in group /^Cantrip$/ checkbox "Eldritch Blast"
+click in group /^Cantrip$/ checkbox "Chill Touch"
+click in group /^Cantrip$/ checkbox "Poison Spray"
+shot swap-taken-back
+click button ="Next"
+see h2 "Review"
+click button "Finish"
+see h1 "Ossa Fell"
+graphql query($id: ID!) { character(id: $id) { state } } variables {"id":"<fell>"}
+answer /agonizing-blast#cantrip\W+entries\W+dnd-2024:spell:eldritch-blast\W+dnd-2024:spell:poison-spray/
 ```
 
 ## Gotchas

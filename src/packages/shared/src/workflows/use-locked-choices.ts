@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 
-import type { CharacterDraft, Workflow } from '@lorewyrm/plugin-api';
+import type { CharacterDraft, StepOptions, Workflow } from '@lorewyrm/plugin-api';
 
 import type { OfferedChoice } from '../features/offered-choices';
 import { traceEntries } from '../rule-engine/character-entries';
 import type { PackFind } from '../rule-engine/pack-find';
+import { missingLockedPicks } from './locked-picks';
 import { useStepInputs } from './step-inputs';
 import { lockedChanges, type WorkflowDraftAction } from './workflow-draft';
 
@@ -13,6 +14,7 @@ export function useLockedChoices(
   workflow: Workflow,
   character: CharacterDraft,
   offered: readonly OfferedChoice[],
+  states: StepOptions['states'],
   isAnswered: boolean,
   find: PackFind,
   dispatch: (action: WorkflowDraftAction) => void,
@@ -29,9 +31,12 @@ export function useLockedChoices(
       return;
     }
     const keysOf = (choices: readonly { key: string }[]) => new Set(choices.map(({ key }) => key));
-    const locked = lockedChanges(character, kept, keysOf(offered), keysOf(traced.flatMap((entry) => entry.choices)));
+    const locked = {
+      ...lockedChanges(character, kept, keysOf(offered), keysOf(traced.flatMap((entry) => entry.choices))),
+      ...missingLockedPicks(offered, workflow, character.choices, kept, states),
+    };
     if (Object.keys(locked).length > 0) {
       dispatch({ type: 'restoreChoices', choices: locked });
     }
-  }, [character, dispatch, find, isAnswered, kept, offered, workflow.kind]);
+  }, [character, dispatch, find, isAnswered, kept, offered, states, workflow]);
 }

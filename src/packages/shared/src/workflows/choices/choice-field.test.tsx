@@ -36,7 +36,7 @@ function Harness({
   state: choiceState,
   nested,
   newPicks,
-  staying,
+  lockedPicks,
   extraEntries = [],
   onState,
 }: {
@@ -46,7 +46,7 @@ function Harness({
   state?: ChoiceState;
   nested?: Choice;
   newPicks?: NewPicksLimit;
-  staying?: readonly string[];
+  lockedPicks?: readonly string[];
   extraEntries?: Entry[];
   onState: (character: CharacterDraft) => void;
 }) {
@@ -72,7 +72,7 @@ function Harness({
         state={choiceState}
         error={error}
         newPicks={newPicks}
-        staying={staying}
+        lockedPicks={lockedPicks}
         {...shared}
       />
       {nested && state.character.choices['create#test'] && (
@@ -94,7 +94,7 @@ async function renderChoice(
     state?: ChoiceState;
     nested?: Choice;
     newPicks?: NewPicksLimit;
-    staying?: readonly string[];
+    lockedPicks?: readonly string[];
     extraEntries?: Entry[];
     descriptions?: OptionDescriptions;
     peek?: CompendiumPeek | null;
@@ -868,7 +868,7 @@ describe('ChoiceField with a state', () => {
   it('locks the earlier picks that stay and only takes new ones back', async () => {
     const { user, selection } = await renderChoice(skills, {
       initial: { choices: { 'create#test': { entries: ['demo:skill:arcana'] } } },
-      staying: ['demo:skill:arcana'],
+      lockedPicks: ['demo:skill:arcana'],
     });
     const earlier = await screen.findByRole('checkbox', { name: 'Arcana' });
 

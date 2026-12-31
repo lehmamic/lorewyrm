@@ -1014,7 +1014,10 @@ without `count` and `feature`, so a choice has one of the two.
 - `at` is the id of a rest of the sheet, or of a workflow of the kind `advance` for a change that happens at a level-up. The same id must not
   be both. Only rests are offered on the sheet, so a choice that changes only at a level-up cannot be changed there.
 - At a level-up the server accepts another selection of a choice made before only when (a) a step of that workflow offers it and `at` of one of
-  its changes is the workflow, or (b) it is a follow-up: after an accepted change it is offered, and before that change it was not or with another definition.
+  its changes is the workflow, or (b) it is a follow-up: after an accepted change it is offered, and before that change it was not or with another definition,
+  or (c) it only gets further picks: a step offers it with a larger `count` than was picked and than it had before the level, for example because
+  an entry was taken again. The picks made before stay, and the app locks them, except those that the step closes with a limit of
+  `max: 0` without `sparesKept`, for example because a swap took them away.
   Return such choices from `options` of a step, or leave `choices` out of the answer of a step of the kind `choices` to offer every open one.
   Every other earlier choice keeps its selection, also one that is offered because of a new pick alone. The server counts no new picks: show
   the amount with `limits` and refuse too many in `validateStep`.

@@ -107,6 +107,7 @@ Run them in this order when you run them all. "Needs" names the journeys that mu
 | 67 | [Shop again with a finished character](shop-with-a-finished-character.md) | buy and give back over change choices, items changed on the sheet, another package, MCP | after 1 to 66, or alone |
 | 68 | [Swap earlier choices at a level-up](swap-at-a-level-up.md) | cantrip, follow-up, taken back, one list, locked skill, agent, review, sheet, phone, German | after 1 to 67, or alone |
 | 69 | [Pick an option several times](pick-an-option-twice.md) | further card, limit, own choices per pick, take one back, creation, level-up, review, sheet, agent, phone, German | after 1 to 68, or alone |
+| 70 | [Take a feat again at a level-up](take-a-feat-again.md) | second and third time, earlier picks locked, another feat after all, review, stored, agent, refusal, phone, German, dark | after 1 to 69, or alone |
 
 All of them run in the web app and with `--on studio`, `update-the-studio` drives the Studio in both. Each checks what is stored over GraphQL or
 MCP, except where nothing is stored, and what another person may not see, where rights matter.

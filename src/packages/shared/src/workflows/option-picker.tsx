@@ -45,6 +45,8 @@ type OptionPickerProps = {
   count: { min: number; max: number } | null;
   pack: PluginPack;
   optional?: boolean;
+  // Picks of an earlier level that cannot be taken back.
+  staying?: readonly string[];
   startsOpen?: boolean;
   // The list closes with a pick: the arrow keys must not pick, and it never collapses to the picked one.
   closesOnPick?: boolean;
@@ -123,6 +125,7 @@ export function OptionPicker({
   count,
   pack,
   optional = false,
+  staying = [],
   startsOpen = false,
   closesOnPick = false,
   extra,
@@ -188,6 +191,8 @@ export function OptionPicker({
     return addition.isFromGameMaster ? t`the game master` : t`the owner`;
   };
   const isFull = count !== null && chosen >= count.max;
+  const stays = (id: string, pick: number) =>
+    pick <= countOf(staying, id) ? t`You chose this earlier, it stays` : undefined;
   const furtherCards = (option: StepOption) => {
     const picks = countOf(picked, option.id);
     const shown = picks + (option.further && !isFull && !isCollapsed ? 1 : 0);
@@ -201,6 +206,7 @@ export function OptionPicker({
           checked={isPicked}
           onCheckedChange={() => toggle(option, pick)}
           {...furtherCardOf(option, pick, isPicked, answers)}
+          lockedReason={stays(option.id, pick)}
         />
       );
     });
@@ -241,6 +247,7 @@ export function OptionPicker({
           disabled={!isPicked && option.status.kind === 'open' && isFull}
           onCheckedChange={() => toggle(option, 1)}
           {...shared}
+          lockedReason={stays(option.id, 1) ?? shared.lockedReason}
           note={answers.length > 0 ? <TextParts parts={answers} self={option.entryId} /> : shared.note}
         />
         {furtherCards(option)}

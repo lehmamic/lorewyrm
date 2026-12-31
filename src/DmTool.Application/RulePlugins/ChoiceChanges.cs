@@ -53,8 +53,10 @@ internal static class ChoiceChanges
         return minimum > 0 ? minimum : null;
     }
 
-    public static int PickCount(JsonNode? selection) =>
-        ((selection?["options"] ?? selection?["entries"]) as JsonArray)?.Count ?? 0;
+    public static int PickCount(JsonNode? selection) => PicksOf(selection).Count;
+
+    public static IReadOnlyList<string> PicksOf(JsonNode? selection) =>
+        [.. ((selection?["options"] ?? selection?["entries"]) as JsonArray ?? []).Select(id => id!.GetValue<string>())];
 
     public static IEnumerable<string> Conflicts(JsonElement data)
     {

@@ -40,6 +40,8 @@ export type ChoiceProps<TType extends Choice['type']> = {
   pluginId: string;
   sheet: CharacterSheetData | null;
   newPicks?: NewPicksLimit;
+  // Earlier picks that cannot be taken back.
+  staying?: readonly string[];
   memberKeys?: readonly string[];
   offered?: readonly OpenChoice[];
   states?: StepOptions['states'];

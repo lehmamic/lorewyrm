@@ -49,6 +49,7 @@ export function TextStep({ workflow, step, state, options, issues, pack, pluginI
   return (
     <>
       <ChoiceList
+        workflow={workflow}
         choices={choicesOfOfferedStep(workflow, step, options, state.character, find)}
         states={options.states}
         issues={issues}

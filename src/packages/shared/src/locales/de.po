@@ -10302,6 +10302,10 @@ msgstr "Du kannst es direkt danach rückgängig machen."
 msgid "You can vote on the date of a session."
 msgstr "Du kannst über den Termin einer Session abstimmen."
 
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "You chose this earlier, it stays"
+msgstr "Früher gewählt, das bleibt"
+
 #: src/packages/shared/src/characters/campaign-holdings.tsx
 msgid "You decide when a turn is due. The players take it on their sheet."
 msgstr "Du entscheidest, wann ein Zug fällig ist. Die Spielenden führen ihn auf ihrem Bogen aus."

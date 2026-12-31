@@ -36,6 +36,7 @@ function Harness({
   state: choiceState,
   nested,
   newPicks,
+  staying,
   extraEntries = [],
   onState,
 }: {
@@ -45,6 +46,7 @@ function Harness({
   state?: ChoiceState;
   nested?: Choice;
   newPicks?: NewPicksLimit;
+  staying?: readonly string[];
   extraEntries?: Entry[];
   onState: (character: CharacterDraft) => void;
 }) {
@@ -70,6 +72,7 @@ function Harness({
         state={choiceState}
         error={error}
         newPicks={newPicks}
+        staying={staying}
         {...shared}
       />
       {nested && state.character.choices['create#test'] && (
@@ -91,6 +94,7 @@ async function renderChoice(
     state?: ChoiceState;
     nested?: Choice;
     newPicks?: NewPicksLimit;
+    staying?: readonly string[];
     extraEntries?: Entry[];
     descriptions?: OptionDescriptions;
     peek?: CompendiumPeek | null;
@@ -859,6 +863,24 @@ describe('ChoiceField with a state', () => {
     });
 
     expect(screen.queryAllByRole('button', { name: 'Use suggestion' })).toHaveLength(offered);
+  });
+
+  it('locks the earlier picks that stay and only takes new ones back', async () => {
+    const { user, selection } = await renderChoice(
+      skills,
+      { initial: { choices: { 'create#test': { entries: ['demo:skill:arcana'] } } }, staying: ['demo:skill:arcana'] },
+    );
+    const earlier = await screen.findByRole('checkbox', { name: 'Arcana' });
+
+    await user.click(earlier);
+    expect(earlier).toBeChecked();
+    expect(earlier).toHaveAccessibleDescription(/You chose this earlier, it stays/);
+
+    const added = screen.getByRole('checkbox', { name: 'History' });
+    await user.click(added);
+    expect(selection()).toEqual({ entries: ['demo:skill:arcana', 'demo:skill:history'] });
+    await user.click(added);
+    expect(selection()).toEqual({ entries: ['demo:skill:arcana'] });
   });
 
   it('keeps the focus at the choice after a suggestion that asked first', async () => {

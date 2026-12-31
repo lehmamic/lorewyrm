@@ -10302,6 +10302,10 @@ msgstr "You can undo it right afterwards."
 msgid "You can vote on the date of a session."
 msgstr "You can vote on the date of a session."
 
+#: src/packages/shared/src/workflows/option-picker.tsx
+msgid "You chose this earlier, it stays"
+msgstr "You chose this earlier, it stays"
+
 #: src/packages/shared/src/characters/campaign-holdings.tsx
 msgid "You decide when a turn is due. The players take it on their sheet."
 msgstr "You decide when a turn is due. The players take it on their sheet."

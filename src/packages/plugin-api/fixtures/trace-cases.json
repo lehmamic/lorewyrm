@@ -2201,5 +2201,608 @@
         "choices": ["demo:item:key#mark"]
       }
     ]
+  },
+  {
+    "name": "an entry with the level of the character keeps it when a rising entry gives it, and so does what it gives",
+    "workflows": [
+      {
+        "id": "level-up",
+        "kind": "advance",
+        "entryLevels": {
+          "choice": "class",
+          "entries": {
+            "types": ["class"]
+          },
+          "characterLevel": {
+            "types": ["feat"]
+          }
+        }
+      }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": {
+          "en": "Warden"
+        }
+      },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": {
+          "en": "Seer"
+        },
+        "choices": [
+          {
+            "id": "feat",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["feat"]
+            },
+            "level": 2
+          },
+          {
+            "id": "omen",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["feature"]
+            },
+            "level": 3
+          }
+        ]
+      },
+      {
+        "id": "vale:feat:chants",
+        "type": "feat",
+        "name": {
+          "en": "Chants"
+        },
+        "choices": [
+          {
+            "id": "chant",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["chant"]
+            }
+          },
+          {
+            "id": "refrain",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["chant"]
+            },
+            "level": 6
+          },
+          {
+            "id": "coda",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["chant"]
+            },
+            "level": 7
+          }
+        ],
+        "grants": [
+          {
+            "type": "entry",
+            "entry": "vale:feature:echo"
+          }
+        ],
+        "progression": {
+          "track": "level",
+          "steps": [
+            {
+              "at": 5,
+              "choices": [
+                {
+                  "id": "chant-5",
+                  "type": "pick",
+                  "count": 1,
+                  "from": {
+                    "types": ["chant"]
+                  }
+                }
+              ]
+            },
+            {
+              "at": 7,
+              "choices": [
+                {
+                  "id": "chant-7",
+                  "type": "pick",
+                  "count": 1,
+                  "from": {
+                    "types": ["chant"]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "vale:feature:echo",
+        "type": "feature",
+        "name": {
+          "en": "Echo"
+        },
+        "choices": [
+          {
+            "id": "tone",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["chant"]
+            },
+            "level": 6
+          }
+        ]
+      }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 6,
+      "values": {},
+      "entries": [
+        {
+          "id": "vale:class:warden"
+        },
+        {
+          "id": "vale:class:seer"
+        }
+      ],
+      "choices": {
+        "level-up@1#class": {
+          "entries": ["vale:class:seer"]
+        },
+        "level-up@2#class": {
+          "entries": ["vale:class:seer"]
+        },
+        "level-up@3#class": {
+          "entries": ["vale:class:warden"]
+        },
+        "level-up@4#class": {
+          "entries": ["vale:class:warden"]
+        },
+        "level-up@5#class": {
+          "entries": ["vale:class:warden"]
+        },
+        "vale:class:seer#feat": {
+          "entries": ["vale:feat:chants"]
+        }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 4,
+        "sources": [
+          {
+            "from": "owned",
+            "root": "vale:class:warden"
+          },
+          {
+            "from": "level-up@3#class",
+            "root": "level-up@3#class"
+          },
+          {
+            "from": "level-up@4#class",
+            "root": "level-up@4#class"
+          },
+          {
+            "from": "level-up@5#class",
+            "root": "level-up@5#class"
+          }
+        ],
+        "choices": []
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 2,
+        "sources": [
+          {
+            "from": "owned",
+            "root": "vale:class:seer"
+          },
+          {
+            "from": "level-up@1#class",
+            "root": "level-up@1#class"
+          },
+          {
+            "from": "level-up@2#class",
+            "root": "level-up@2#class"
+          }
+        ],
+        "choices": ["vale:class:seer#feat"]
+      },
+      {
+        "id": "vale:feat:chants",
+        "known": true,
+        "level": 6,
+        "sources": [
+          {
+            "from": "vale:class:seer#feat",
+            "root": "vale:class:seer"
+          }
+        ],
+        "choices": ["vale:feat:chants#chant", "vale:feat:chants#refrain", "vale:feat:chants#chant-5"]
+      },
+      {
+        "id": "vale:feature:echo",
+        "known": true,
+        "level": 6,
+        "sources": [
+          {
+            "from": "vale:feat:chants",
+            "root": "vale:class:seer"
+          }
+        ],
+        "choices": ["vale:feature:echo#tone"]
+      }
+    ],
+    "openChoices": ["vale:class:seer#feat"]
+  },
+  {
+    "name": "without such a declaration an entry of a rising entry has the level of that one",
+    "workflows": [
+      {
+        "id": "level-up",
+        "kind": "advance",
+        "entryLevels": {
+          "choice": "class",
+          "entries": {
+            "types": ["class"]
+          }
+        }
+      }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": {
+          "en": "Warden"
+        }
+      },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": {
+          "en": "Seer"
+        },
+        "choices": [
+          {
+            "id": "feat",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["feat"]
+            },
+            "level": 2
+          },
+          {
+            "id": "omen",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["feature"]
+            },
+            "level": 3
+          }
+        ]
+      },
+      {
+        "id": "vale:feat:chants",
+        "type": "feat",
+        "name": {
+          "en": "Chants"
+        },
+        "choices": [
+          {
+            "id": "chant",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["chant"]
+            }
+          },
+          {
+            "id": "refrain",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["chant"]
+            },
+            "level": 6
+          },
+          {
+            "id": "coda",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["chant"]
+            },
+            "level": 7
+          }
+        ],
+        "grants": [
+          {
+            "type": "entry",
+            "entry": "vale:feature:echo"
+          }
+        ],
+        "progression": {
+          "track": "level",
+          "steps": [
+            {
+              "at": 5,
+              "choices": [
+                {
+                  "id": "chant-5",
+                  "type": "pick",
+                  "count": 1,
+                  "from": {
+                    "types": ["chant"]
+                  }
+                }
+              ]
+            },
+            {
+              "at": 7,
+              "choices": [
+                {
+                  "id": "chant-7",
+                  "type": "pick",
+                  "count": 1,
+                  "from": {
+                    "types": ["chant"]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "vale:feature:echo",
+        "type": "feature",
+        "name": {
+          "en": "Echo"
+        },
+        "choices": [
+          {
+            "id": "tone",
+            "type": "pick",
+            "count": 1,
+            "from": {
+              "types": ["chant"]
+            },
+            "level": 6
+          }
+        ]
+      }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 6,
+      "values": {},
+      "entries": [
+        {
+          "id": "vale:class:warden"
+        },
+        {
+          "id": "vale:class:seer"
+        }
+      ],
+      "choices": {
+        "level-up@1#class": {
+          "entries": ["vale:class:seer"]
+        },
+        "level-up@2#class": {
+          "entries": ["vale:class:seer"]
+        },
+        "level-up@3#class": {
+          "entries": ["vale:class:warden"]
+        },
+        "level-up@4#class": {
+          "entries": ["vale:class:warden"]
+        },
+        "level-up@5#class": {
+          "entries": ["vale:class:warden"]
+        },
+        "vale:class:seer#feat": {
+          "entries": ["vale:feat:chants"]
+        }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 4,
+        "sources": [
+          {
+            "from": "owned",
+            "root": "vale:class:warden"
+          },
+          {
+            "from": "level-up@3#class",
+            "root": "level-up@3#class"
+          },
+          {
+            "from": "level-up@4#class",
+            "root": "level-up@4#class"
+          },
+          {
+            "from": "level-up@5#class",
+            "root": "level-up@5#class"
+          }
+        ],
+        "choices": []
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 2,
+        "sources": [
+          {
+            "from": "owned",
+            "root": "vale:class:seer"
+          },
+          {
+            "from": "level-up@1#class",
+            "root": "level-up@1#class"
+          },
+          {
+            "from": "level-up@2#class",
+            "root": "level-up@2#class"
+          }
+        ],
+        "choices": ["vale:class:seer#feat"]
+      },
+      {
+        "id": "vale:feat:chants",
+        "known": true,
+        "level": 2,
+        "sources": [
+          {
+            "from": "vale:class:seer#feat",
+            "root": "vale:class:seer"
+          }
+        ],
+        "choices": ["vale:feat:chants#chant"]
+      },
+      {
+        "id": "vale:feature:echo",
+        "known": true,
+        "level": 2,
+        "sources": [
+          {
+            "from": "vale:feat:chants",
+            "root": "vale:class:seer"
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "openChoices": ["vale:class:seer#feat"]
+  },
+  {
+    "name": "an entry that rises keeps its own level, also when it is named among those with the level of the character",
+    "workflows": [
+      {
+        "id": "level-up",
+        "kind": "advance",
+        "entryLevels": {
+          "choice": "class",
+          "entries": {
+            "types": ["class"]
+          },
+          "characterLevel": {
+            "types": ["class"]
+          }
+        }
+      }
+    ],
+    "entries": [
+      {
+        "id": "vale:class:warden",
+        "type": "class",
+        "name": {
+          "en": "Warden"
+        }
+      },
+      {
+        "id": "vale:class:seer",
+        "type": "class",
+        "name": {
+          "en": "Seer"
+        }
+      }
+    ],
+    "character": {
+      "systemId": "vale",
+      "level": 6,
+      "values": {},
+      "entries": [
+        {
+          "id": "vale:class:warden"
+        },
+        {
+          "id": "vale:class:seer"
+        }
+      ],
+      "choices": {
+        "level-up@1#class": {
+          "entries": ["vale:class:seer"]
+        },
+        "level-up@2#class": {
+          "entries": ["vale:class:seer"]
+        },
+        "level-up@3#class": {
+          "entries": ["vale:class:warden"]
+        },
+        "level-up@4#class": {
+          "entries": ["vale:class:warden"]
+        },
+        "level-up@5#class": {
+          "entries": ["vale:class:warden"]
+        }
+      }
+    },
+    "expected": [
+      {
+        "id": "vale:class:warden",
+        "known": true,
+        "level": 4,
+        "sources": [
+          {
+            "from": "owned",
+            "root": "vale:class:warden"
+          },
+          {
+            "from": "level-up@3#class",
+            "root": "level-up@3#class"
+          },
+          {
+            "from": "level-up@4#class",
+            "root": "level-up@4#class"
+          },
+          {
+            "from": "level-up@5#class",
+            "root": "level-up@5#class"
+          }
+        ],
+        "choices": []
+      },
+      {
+        "id": "vale:class:seer",
+        "known": true,
+        "level": 2,
+        "sources": [
+          {
+            "from": "owned",
+            "root": "vale:class:seer"
+          },
+          {
+            "from": "level-up@1#class",
+            "root": "level-up@1#class"
+          },
+          {
+            "from": "level-up@2#class",
+            "root": "level-up@2#class"
+          }
+        ],
+        "choices": []
+      }
+    ]
   }
 ]

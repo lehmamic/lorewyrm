@@ -9,7 +9,6 @@ import {
   type HostApiV1,
   type LocalizedText,
   type OpenChoice,
-  openChoices,
   pickedIds,
   type PluginPack,
   type StepIssue,
@@ -55,17 +54,19 @@ function tradeTexts(trades: readonly Trade[]): LocalizedText {
   return { en: inLanguage('en'), de: inLanguage('de') };
 }
 
+function choicesOf(character: CharacterDraft, host: HostApiV1): OpenChoice[] {
+  return traced(character, host).flatMap(({ choices }) => choices);
+}
+
 function openedChoices({ workflow, step, character, kept }: StepRequest, host: HostApiV1): OpenChoice[] | undefined {
   if (workflow === 'create' && step === 'choices') {
-    return openChoices(character, finder(host), levels);
+    return choicesOf(character, host);
   }
   if (workflow !== levels.workflow || step !== 'growth') {
     return undefined;
   }
   // Without a pick the new level still counts for the first trade
-  return character.choices[risingTrade]
-    ? openChoices(character, finder(host), levels).filter(({ key }) => !kept?.choices[key])
-    : [];
+  return character.choices[risingTrade] ? choicesOf(character, host).filter(({ key }) => !kept?.choices[key]) : [];
 }
 
 function tradeStates({ character }: StepRequest, host: HostApiV1): StepOptions {

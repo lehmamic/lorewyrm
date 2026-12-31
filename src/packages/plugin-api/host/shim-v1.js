@@ -29,7 +29,7 @@ __shims['1'] = (function () {
   }
 
   var host = Object.freeze({
-    apiVersion: '1.62',
+    apiVersion: '1.63',
     get locale() {
       return __primitives.locale();
     },
@@ -225,7 +225,7 @@ __shims['1'] = (function () {
   }
 
   return {
-    minor: 62,
+    minor: 63,
     host: host,
     validate: validate,
     operations: {

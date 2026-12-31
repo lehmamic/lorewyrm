@@ -53,4 +53,16 @@ describe('missingLockedPicks', () => {
 
     expect(missing(['stealth', 'nature'], states)).toEqual({});
   });
+
+  it('leaves an answer that moved here because one of several picks went', () => {
+    const aim = 'demo:feat:sharp#aim';
+    const before = {
+      feats: { entries: ['demo:feat:sharp', 'demo:feat:sharp'] },
+      [aim]: { entries: ['lore'] },
+      [`${aim}@2`]: { entries: ['stealth'] },
+    };
+    const now = { feats: { entries: ['demo:feat:sharp'] }, [aim]: { entries: ['stealth'] } };
+
+    expect(missingLockedPicks([{ ...pick(2), key: aim }], levelUp, now, before, undefined)).toEqual({});
+  });
 });

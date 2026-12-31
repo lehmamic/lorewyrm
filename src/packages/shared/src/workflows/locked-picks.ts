@@ -8,6 +8,7 @@ import {
 } from '@lorewyrm/plugin-api';
 
 import { leftOf, picksOf } from '../features/pick-counts';
+import { hasOtherPicks } from './workflow-draft';
 
 // An entry taken again asks for more picks in the same choice. The server keeps the earlier ones, unless a swap took them away.
 export function lockedPicksOf(
@@ -40,7 +41,7 @@ export function missingLockedPicks(
       const { key, choice } = open;
       const locked = lockedPicksOf(open, workflow, kept, states);
       const picks = picksOf(choices[key]);
-      if (choice.type !== 'pick' || leftOf(locked, picks).length === 0) {
+      if (choice.type !== 'pick' || leftOf(locked, picks).length === 0 || hasOtherPicks(choices, kept, key)) {
         return [];
       }
       const restored = [...locked, ...leftOf(picks, locked)].slice(0, countRange(choice.count).max);

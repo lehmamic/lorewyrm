@@ -152,7 +152,7 @@ export function WorkflowRunner({
   const fallen = useFallenChoices(offered, state.character.choices, optionsByStep !== null, state.fallen, find);
   const isAnswered =
     answers.isCurrent && optionsByStep !== null && askedStepIds.every((id) => !optionsByStep[id]!.hasFailed);
-  useLockedChoices(workflow, state.character, offered, isAnswered, find, dispatch);
+  useLockedChoices(workflow, state.character, offered, states, isAnswered, find, dispatch);
   const emptyStepIds = emptyStepsOf(workflow, knownOptions, state.character, find);
   const steps = wizardSteps(
     workflow,

@@ -37,6 +37,7 @@ export function ChoicesStep(props: StepProps) {
   }
   const looseList = (
     <ChoiceList
+      workflow={workflow}
       choices={loose}
       offered={offered}
       states={options.states}

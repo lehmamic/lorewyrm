@@ -52,22 +52,16 @@ internal static class EarlierChoices
             made[key] = before.DeepClone();
         }
 
-        Task<IReadOnlyDictionary<string, JsonElement>> OfferedAsync()
+        async Task<Offers> OfferedAsync(string? asked = null)
         {
-            var ruled = CharacterAdditions.AddTo(draft.ToJsonString(), character.Additions);
-            return check.OfferedChoicesAsync(
-                ruled, CharacterState.Read(ruled, character.RuleSystemId), cancellationToken);
+            var ruled = CharacterAdditions.AddTo(asked ?? draft.ToJsonString(), character.Additions);
+            var state = CharacterState.Read(ruled, character.RuleSystemId);
+            return new Offers(
+                await check.OfferedChoicesAsync(ruled, state, cancellationToken),
+                await check.ClosedOptionsAsync(ruled, state, cancellationToken));
         }
 
-        var unchanged = await OfferedAsync();
-        var offered = unchanged;
-        while (pending
-                   .Where(change => MovedAnswers.Explains(change.Key, start, wanted, applied)
-                                    || (offered.TryGetValue(change.Key, out var choice)
-                                        && (ChoiceChanges.Of(choice).Any(at => at.At == workflow.Id)
-                                            || !unchanged.TryGetValue(change.Key, out var before)
-                                            || !JsonElement.DeepEquals(before, choice))))
-                   .ToList() is { Count: > 0 } due)
+        void Apply(List<(string Key, JsonNode? Selection, JsonNode Before)> due)
         {
             foreach (var change in due)
             {
@@ -82,10 +76,45 @@ internal static class EarlierChoices
                     made[change.Key] = change.Selection;
                 }
             }
+        }
 
+        var unchanged = await OfferedAsync();
+        var hasRoom = pending.Any(change => unchanged.Choices.TryGetValue(change.Key, out var choice)
+                                            && PickAdditions.IsEnlarged(choice, change.Before, default));
+        var beforeLevel = hasRoom ? await OfferedAsync(finished) : unchanged;
+
+        bool IsAddition((string Key, JsonNode? Selection, JsonNode Before) change, Offers offers) =>
+            offers.Choices.TryGetValue(change.Key, out var choice)
+            && !IsSwap(choice, workflow)
+            && PickAdditions.IsEnlarged(choice, change.Before, beforeLevel.Choices.GetValueOrDefault(change.Key))
+            && PickAdditions.KeepEarlier(change.Before, change.Selection, offers.Closed[change.Key]);
+
+        while (pending.Where(change => IsAddition(change, unchanged)).ToList() is { Count: > 0 } additions)
+        {
+            Apply(additions);
+            // Further picks are no swap, so what they change about other offers opens nothing
+            unchanged = await OfferedAsync();
+        }
+
+        var offered = unchanged;
+        while (pending
+                   .Where(change => MovedAnswers.Explains(change.Key, start, wanted, applied)
+                                    || IsAddition(change, offered)
+                                    || (offered.Choices.TryGetValue(change.Key, out var choice)
+                                        && (IsSwap(choice, workflow)
+                                            || !unchanged.Choices.TryGetValue(change.Key, out var before)
+                                            || !JsonElement.DeepEquals(before, choice))))
+                   .ToList() is { Count: > 0 } due)
+        {
+            Apply(due);
             offered = await OfferedAsync();
         }
 
         return [.. pending.Select(change => new LockedChoice(change.Key, change.Before, change.Selection is null))];
     }
+
+    private static bool IsSwap(JsonElement choice, PluginWorkflow workflow) =>
+        ChoiceChanges.Of(choice).Any(change => change.At == workflow.Id);
+
+    private sealed record Offers(IReadOnlyDictionary<string, JsonElement> Choices, ILookup<string, string> Closed);
 }

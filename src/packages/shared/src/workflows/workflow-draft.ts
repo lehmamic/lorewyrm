@@ -244,7 +244,7 @@ function standInOrder(answers: readonly string[], all: readonly string[]): boole
 }
 
 // The server decides the same way. Only a pick that went or came elsewhere explains answers at other keys.
-function hasOtherPicks(choices: Choices, kept: Choices, key: string): boolean {
+export function hasOtherPicks(choices: Choices, kept: Choices, key: string): boolean {
   const { base } = splitPickKey(key);
   const [now, before] = [choices, kept].map((all) => answersOfPicks(all, base));
   if ([...now!, ...before!].every(([one]) => splitPickKey(one).pick === 1)) {

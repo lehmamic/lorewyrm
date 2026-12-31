@@ -44,6 +44,7 @@ export type ChoiceFieldProps = {
   sheet: CharacterSheetData | null;
   selection?: ChoiceSelection;
   newPicks?: ChoiceProps<'pick'>['newPicks'];
+  lockedPicks?: ChoiceProps<'pick'>['lockedPicks'];
   memberKeys?: ChoiceProps<'pick'>['memberKeys'];
   offered?: ChoiceProps<'pick'>['offered'];
   states?: ChoiceProps<'pick'>['states'];

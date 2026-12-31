@@ -105,6 +105,7 @@ function ChoiceRow({ row, openCount, chosen, origin, missing, shownBelow, contex
             </>
           )}
           <ChoiceList
+            workflow={context.workflow}
             choices={row.choices}
             offered={context.offered}
             states={options.states}

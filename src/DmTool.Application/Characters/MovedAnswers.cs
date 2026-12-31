@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using DmTool.Application.RulePlugins;
 
 namespace DmTool.Application.Characters;
 
@@ -24,7 +25,7 @@ internal static class MovedAnswers
         }
 
         var changes = applied.Where(change => PickKeys.Split(change.Key).Base != family)
-            .Select(change => (Before: PicksOf(change.Before), After: PicksOf(change.Selection)))
+            .Select(change => (Before: ChoiceChanges.PicksOf(change.Before), After: ChoiceChanges.PicksOf(change.Selection)))
             .ToList();
         var gone = changes.Sum(change => MoreRepeats(change.Before, change.After));
         var come = changes.Sum(change => MoreRepeats(change.After, change.Before));
@@ -52,9 +53,6 @@ internal static class MovedAnswers
 
         return next == answers.Count;
     }
-
-    private static List<string> PicksOf(JsonNode? selection) =>
-        [.. ((selection?["options"] ?? selection?["entries"]) as JsonArray ?? []).Select(id => id!.GetValue<string>())];
 
     private static List<JsonNode> AnswersOf(JsonObject choices, IEnumerable<string> keys) =>
         [.. keys.Select(key => choices[key]).OfType<JsonNode>()];

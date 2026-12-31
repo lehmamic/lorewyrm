@@ -128,6 +128,18 @@ size 1440 900
 page /campaigns/<party>/characters/<sora>
 ```
 
+- **The print view** opens for a member too, by its address only, and leaves the notes out.
+
+```steps player
+goto /campaigns/<party>/characters/<sora>/print
+see h1 "Print view"
+text region "Page 1" "Sora Reed"
+gone text "Heir of the drowned house"
+shot party-print
+goto /campaigns/<party>/characters/<sora>
+see h1 "Sora Reed"
+```
+
 - **The server** leaves out the notes and the open level up, and refuses changes.
 
 ```steps player

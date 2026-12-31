@@ -16,7 +16,7 @@ A person sets theme, language, units, paper size and the mails once for the web 
 
 ## How to get to it (user POV)
 
-- `Profile and settings`, then `Settings`. The same menu has theme, language and `Sign out`.
+- `Profile and settings`, then `Settings`. The same menu has theme, language and `Sign out`, which is also under `Account`.
 - Command bar: `Go to settings`, `Switch theme…`, `Switch language…`, `Switch units…`,
   `Switch paper size…`.
 - Mails: the gear in the bell, or the last link of a mail about a session.

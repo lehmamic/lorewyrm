@@ -448,5 +448,5 @@ settle
 
 - A checkbox is named by its label alone, an open radio of a list by label and text.
 - `Undo` is there for 10 seconds. The server restores a removed entry for 5 minutes, and only in the campaign it was removed in.
-- Not driven: the command `Add entry`, an entry of a closed book, a transfer into another campaign and a migration
+- Not driven: the command `Add entry`, the groups in `Add entry`, which this rule system does not declare, an entry of a closed book, a transfer into another campaign and a migration
   to a new plugin version. Tests of the server cover the last three.

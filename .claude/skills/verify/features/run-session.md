@@ -46,9 +46,11 @@ reload, and start the session log.
 - Campaign, `Plan`, then `Encounters` in the navigation `Planning`.
 - Dashboard: `Upcoming sessions`. Overview: `Sessions`, or `Open sessions` under "Next steps".
 - Page of the session: `New encounter` and `Add an existing encounter`. A running session: tab `Encounter`.
-- Command bar: `New session`, `Run session`, `Open session`, `New encounter`, `Next turn`, `Write session log`.
-- Tab `Scene`: the keys `1` to `9` open a scene under `Where to`, `Backspace` steps back.
-- Tab `Encounter`: `Start the fight` and, after the end, `Start again` with the choice of who takes part. In a running fight `Add combatants`,
+- Command bar: `New session`, `Run session`, `Open session`, `New encounter`, `Next turn`, `Write session log`, and in a running session
+  `Go to the scene`, `Go to the encounter`, `Go to the NPCs of the scene` and `Go to the characters of the session`.
+- Tab `Scene`: the keys `1` to `9` open a scene under `Where to`, `Step back` or `Backspace` steps back, and
+  `Improvised…` with `Add to the path` notes what is in no scene.
+- Tab `Encounter`: `Start the fight` and, after the end, `Reopen` to go on or `Start again` with the choice of who takes part. In a running fight `Add combatants`,
   `Remove … from the fight` at a fighter and `Remove all: …` at a group.
 - Encounter, `Loot` at a row: `Each` or `Only some`, from two opponents in the row. The line `Loot: …` in the card opens the list with the dice.
 - Tab `Encounter` in a running fight: `Loot` in the bar. After the end the loot stands below `This fight has ended`.
@@ -89,6 +91,7 @@ click link "New encounter"
 click in form "New encounter" button "Create"
 see h2 "Encounter 1"
 click button "Add opponents and allies"
+see option /^Aboleth/
 click option "Wax Guard"
 click in listitem "Wax Guard" button "One more"
 value spinbutton "Number of Wax Guard" "2"
@@ -949,9 +952,10 @@ answer "\"errors\": null"
 
 ## Gotchas
 
-- Only a character with a player is on the tab `Characters`, so `gm` becomes the player of `Nils Tallow`.
+- Only a character with a player and an NPC that joined the group are on the tab `Characters`, so `gm` becomes the player of `Nils Tallow`.
 - `Tallow` stays an NPC of `The cellar door` after this journey.
 - Not driven: stepping back, an improvised note on the path and reopening a fight.
+- The monsters of the compendium come later than the own stat blocks and push the fields below them down: `see` one before you go on.
 - The editors of the notes and of the log are no input fields: check them with `text`, not `value`.
 - The difficulty says `Not rated` because no finished character belongs to the campaign. That is no error.
 - All fighters of one group share an initiative, so with one group every `Next turn` starts a new round.

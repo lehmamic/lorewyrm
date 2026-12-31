@@ -8,6 +8,9 @@ From any page except a print view a person finds an entry or runs an action with
 - `bar-find-compendium` shows an entry beside the page.
 - `bar-count` says in the heading of a group how many hits there are when it shows only some.
 - `bar-run-action` runs an action, also one that asks for a text.
+- `bar-pick` asks an action that ends in `…` for its choice in the same bar. `Back to the search` or Escape leads back.
+- `bar-section` jumps to a heading of the page.
+- `bar-message` shows a text as a notice with `Show message`, which an agent can use too. Not driven.
 - `bar-recent` offers the next session and what was used last.
 - `copy-link` copies the address of the page.
 

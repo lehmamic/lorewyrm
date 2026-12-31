@@ -229,5 +229,5 @@ settle
 - `mausritter` gives its sections no label, so `Habits` is a heading inside the text. A label is only driven with D&D.
 - `style` reads what the browser computed. A custom property such as `--surface` tells which theme an element stands in.
 - A second launch is not needed: the upload of an installed version answers `unchanged`.
-- Not driven: the side panel, the stat block of an NPC and the printed sheet, which the tests of `@lorewyrm/shared` hold.
+- Not driven: the printed card of a compendium entry, the preview while a stat block is edited, the side panel, the stat block of an NPC and the printed sheet, which the tests of `@lorewyrm/shared` hold.
 - `lorewyrm plugin preview` shows the same theme in creation, level up and the dialog that changes a choice. The tests of `@lorewyrm/plugin-preview` hold it.

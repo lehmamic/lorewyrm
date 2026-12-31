@@ -698,6 +698,7 @@ paper 1 A4
 
 ```steps player
 goto /campaigns/<salt>/characters/<ott>
+settle
 click button "Actions for Ottoline"
 press "ArrowDown"
 press "ArrowRight"

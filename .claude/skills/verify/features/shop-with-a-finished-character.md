@@ -14,7 +14,7 @@ carried, what was given back is gone, and everything the player changed on the s
 ## How to get to it (user POV)
 
 - The sheet of a finished character, button `Change choices`, step `Equipment`. The same command is in the command bar.
-- An agent over MCP: `start_character_workflow`, `change_character_step`, `complete_character_workflow`.
+- An agent over MCP: `start_character_workflow`, `change_character_workflow_step`, `complete_character_workflow`.
 
 ## Driving it with verify.ts
 

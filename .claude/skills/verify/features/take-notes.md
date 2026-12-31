@@ -21,7 +21,7 @@ names the groups. Notes that were stored before stand in the first one.
 - The page of a character: the tab with the notes, with a pencil at a filled group and `+ Add` at an empty one.
 - Command bar on the page of a character: `Change <name of the group>`.
 - The side panel `Details` of a character: from a linked name in a text, or in a running session.
-- D&D 5.5e has a single notes field in the tab `Notes`, with the pencil at its heading (`character-pictures`).
+- D&D 5.5e has the groups `General`, `Organizations`, `Allies` and `Enemies` in the tab `Notes`.
 
 ## Driving it with verify.ts
 
@@ -403,6 +403,7 @@ click in complementary "Tool: Details" button ="Close"
 
 ```steps player
 goto /campaigns/<notes>/characters/<wil>?tab=jottings
+settle
 click button "Actions for Wilhelmina"
 press "ArrowDown"
 press "ArrowRight"

@@ -12,7 +12,7 @@ and lets the player choose it there.
 ## How to get to it (user POV)
 
 - The page of a finished character after its rule system was updated.
-- Command bar on the page of a character: `Choose <name of the choice>`.
+- The pencil `Choose <name of the choice>` where the sheet shows the choice, and the same command in the command bar.
 
 ## Driving it with verify.ts
 

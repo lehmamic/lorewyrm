@@ -12,7 +12,7 @@ Players and game masters read all played sessions with the log entries they may 
 - `story-collapse` closes an entry of a player.
 - `story-empty` leads from a session without an entry to the editor.
 - `story-links` links published names only for players.
-- `story-paging` loads more sessions while scrolling.
+- `story-paging` loads more sessions while scrolling, or with `Load more`.
 - `story-print` prints it on A4 and Letter, the secret parts only on request.
 
 ## How to get to it (user POV)

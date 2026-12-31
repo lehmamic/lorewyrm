@@ -13,6 +13,7 @@ A game master collects tasks and expected scenes for a session. Players see none
 ## How to get to it (user POV)
 
 - Page of the session, regions `Preparation` and `Scenes`, there also the switch `Hide played`.
+- `New session`: the form has the same scenes and tasks, `Create` also takes a task that is typed but not added.
 - MCP: `change_session_prep_tasks`, `change_session_scenes`.
 
 ## Driving it with verify.ts

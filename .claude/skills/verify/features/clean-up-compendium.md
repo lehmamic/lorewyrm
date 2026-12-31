@@ -20,7 +20,9 @@ They delete what nothing uses, choose a replacement for what is used, and clean 
 
 - Administrator: `Administration` in `Areas`, then `Clean up` under `Compendium`.
 - The name of a row opens its references, `All removed content` leads back.
-- `Delete` in a row, `Delete all unused …` below a list, `Choose a replacement` in the detail of a used entry.
+- `Delete` in a row or on the page of its references, `Delete all unused …` at a list, also for plugin versions and images, and
+  `Choose a replacement` in the detail of a used entry.
+- The column `Compendium` counts the content of the compendium that still refers to a row.
 
 ## Driving it with verify.ts
 

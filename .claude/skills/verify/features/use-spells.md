@@ -389,6 +389,7 @@ lacks "Vesna"
 
 ```steps player
 goto /campaigns/<winter>/characters/<vesna>
+settle
 click button "Actions for Vesna Emberlode"
 press "ArrowDown"
 press "ArrowRight"

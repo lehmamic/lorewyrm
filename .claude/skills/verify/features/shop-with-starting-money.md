@@ -79,6 +79,18 @@ description button "Shopping" "52 MK 2 kn of 130 MK left"
 text list "Bought" /Hand loom\s*×3/
 axe main
 shot open
+fill searchbox "Search the shop" "loom"
+see table "Tool"
+gone tablist "Kinds of goods"
+fill searchbox "Search the shop" "zz"
+see text "Nothing in the shop matches this."
+click button "Clear the search"
+see tablist "Kinds of goods"
+click button ="Give back Rope"
+see text ="Rope given back"
+click button "Undo"
+text list "Bought" /Rope/
+description button "Shopping" "52 MK 2 kn of 130 MK left"
 ```
 
 - **With the keyboard.** A row that gets the focus stands below the line that says what is left.

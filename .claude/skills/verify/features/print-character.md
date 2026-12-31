@@ -8,7 +8,8 @@ A player gets a printable character sheet and spell cards, in English or German,
 - `print-language` switches the language of the print only.
 - `print-paper-size` switches the paper of this print only. It starts with the setting of the person.
 - `print-spells` shows the spell cards.
-- `print-private` keeps the print view from everybody except the player and the game masters of the campaign the character is in.
+- `print-private` keeps the print view from everybody who may not read the character. Only its player and the game masters have the menu and the
+  commands, but another member of the campaign can open the address for a character that the party sees, see `read-the-party.md`.
 - Cards are printed in the order in which the rule system lists the entries.
 
 ## How to get to it (user POV)
@@ -29,6 +30,7 @@ signin
 click in navigation "Areas" link "My characters"
 click link ="Bruna Wick"
 see h1 "Bruna Wick"
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Print character sheet"
 see h1 "Print view"
@@ -61,6 +63,7 @@ graphql { myPreferences { paperFormat } }
 answer /"paperFormat":\s*null/
 click link "Back"
 see h1 "Bruna Wick"
+settle
 click button "Actions for Bruna Wick"
 click menuitem "Print spell cards"
 see text "This character has no spells"

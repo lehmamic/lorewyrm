@@ -162,5 +162,6 @@ graphql mutation { deleteWorld(input: { id: "<rime>" }) { errors { ... on Error 
 
 ## Gotchas
 
-- The notice names only what the page shows. Tags and word forms from the free rules are not in it, agents get the whole list.
+- The notice names only what the page shows. Tags, word forms and the rows of a random table from the free rules are not in
+  it, agents get the whole list. In the popover of a link the notice has no attribution.
 - Not driven: characters that are calculated again after an update of the free rules. It needs a second version of the plugin, and tests cover it.

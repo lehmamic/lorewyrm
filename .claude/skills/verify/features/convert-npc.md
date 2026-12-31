@@ -5,7 +5,7 @@ A game master lets an NPC join the group, on its own or played by a player, and 
 ## Sub-features
 
 - `npc-join` moves the character of an NPC to the characters. The article stays with its text and links it.
-- `npc-join-missing` offers to create a character for an NPC without one.
+- `npc-join-missing` offers to create a character for an NPC without one, or to `Continue` one that is not finished.
 - `npc-secrets-stay` keeps the secrets of the article from the player.
 - `npc-return` makes it an NPC again at once when nobody plays it.
 - `npc-return-asks` asks the player first, who agrees or keeps the character. The game master can withdraw the request.
@@ -17,7 +17,8 @@ A game master lets an NPC join the group, on its own or played by a player, and 
 
 - Campaign, `NPCs`, an NPC, `Add to the group…` beside the text.
 - The same place shows the character afterwards, with `Make an NPC again` or `Withdraw the request`.
-- `Actions for <name>` on the card and page of the character: `Open the article`, `Make an NPC again`, `Withdraw the request`.
+- `Actions for <name>` on the card and page of the character: `Open the article`, `Make an NPC again`, `Withdraw the request`. While the
+  player has not answered, the page of the character also says `Waiting for <player>`, with the same `Withdraw the request`.
 - Command bar on the page of an NPC: `Add to the group…`.
 
 ## Driving it with verify.ts
@@ -257,10 +258,13 @@ see in complementary "Tool: Details" h2 "Sable Finch"
 see h2 "Dock Hand"
 unscrolled complementary "Tool: Details"
 shot panel-character-sheet
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
 ```
 
 ## Gotchas
 
-- `Undo` is only there while no player has the character. The way back from a player is theirs to allow.
+- Adding to the group offers `Undo` only while no other player has the character. Asking a player back and withdrawing the request always
+  offer it. The way back from a player is theirs to allow.
 - A character of the group that never was an NPC has no `Make an NPC again`.
 - The article stays in the articles while its character is with the group, only the list of NPCs leaves it out.

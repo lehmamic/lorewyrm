@@ -691,4 +691,4 @@ size 1440 900
   same person, so this one chooses its own before it looks at a weight.
 - Not driven: what a viewer without the right to edit sees, an item of a book that is not open to the viewer, a locked character, an undo after the
   place was taken and the refusals of the plugin API. Their tests are in `@lorewyrm/shared`, the server and `@lorewyrm/plugin-api`.
-- The D&D plugin names no details for items yet: `play-character` shows the table with `Active`, `Name` and `Quantity` only.
+- The D&D plugin names details such as `Weight` and `Price` too, `play-character` looks at them.

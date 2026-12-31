@@ -167,6 +167,8 @@ did for each request, with every query to MongoDB: use it when something is slow
 
 - Wait with `see` for the new page before `aria`, `shot` or `gone`. A click returns before the page has changed. `settle` is for looking
   around; a proof names what it waits for.
+- After opening the page of a character, `settle` before you open `Actions for <name>`: the header is replaced once the rule system has
+  loaded, which closes an open menu.
 - In `fill`, `upload`, `text` and `value` the last part is always the value: `text status "Saved"` looks at the only status.
 - When a name matches several elements the step fails and lists them. Narrow it with `in`, `=` or a regular expression, take `first` only
   when any of them is right, and `last` for the later of two that nothing else tells apart.

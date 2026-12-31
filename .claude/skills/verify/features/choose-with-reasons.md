@@ -28,17 +28,6 @@ and what the character already has. The rule plugin says all of it, and the serv
 - The character page: `Level up` and `Change choices`. A single choice with its pencil, see `actions-and-choices`.
 - `lorewyrm plugin preview <folder>`: the same buttons on the sheet, `Create a new character` in its bar.
 
-## The workflows in the plugin preview
-
-Driven without the app. `tooling/preview-package.test.ts` plays creation, level-up and the failures on `lantern-guild` with a real Chromium:
-`npx vitest run --config tooling/vitest.config.ts preview-package`. For another look, write a flow file (the commands are in
-`src/packages/cli/README.md`) and keep its pictures as evidence, with `CHROME_PATH` set to a Chrome without a window:
-
-```sh
-npm run build --workspace=@lorewyrm/plugin-preview
-node tooling/lorewyrm.ts plugin preview src/packages/plugin-api/fixtures/plugins/lantern-guild --flow <file> --screenshot <folder>
-```
-
 ## Driving it with verify.ts
 
 Preconditions: a fresh launch, or the journeys 1 to 28 passed. The journey installs the invented rule system `lantern-guild`, which has every kind
@@ -576,6 +565,17 @@ graphql { myCharacters { name status } }
 answer /"Violet Vex",\s+"status": "DRAFT"/
 ```
 
+### The workflows in the plugin preview
+
+Driven without the app. `tooling/preview-package.test.ts` plays creation, level-up and the failures on `lantern-guild` with a real Chromium:
+`npx vitest run --config tooling/vitest.config.ts preview-package`. For another look, write a flow file (the commands are in
+`src/packages/cli/README.md`) and keep its pictures as evidence, with `CHROME_PATH` set to a Chrome without a window:
+
+```sh
+npm run build --workspace=@lorewyrm/plugin-preview
+node tooling/lorewyrm.ts plugin preview src/packages/plugin-api/fixtures/plugins/lantern-guild --flow <file> --screenshot <folder>
+```
+
 ## Gotchas
 
 - What is not available lies in a closed section, open it with `click button "Not available (n)"` before looking at its cards.
@@ -584,4 +584,4 @@ answer /"Violet Vex",\s+"status": "DRAFT"/
 - A change is saved 600 ms after the last click, or at once with `Back` and `Next`. A page that is opened again before that misses it.
 - A roll on the table that lands on a locked result chooses nothing: the status beside the button names the result and the reason.
 - Not driven: the notice `No longer yours: …`, a roll on the table, because its result is random, and a plugin of an
-  older version, see `create-spellcaster`.
+  older version.

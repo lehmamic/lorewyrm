@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { parsePerson } from './issuer.ts';
-import { listJourneys, parseBlocks, readJourney } from './journeys.ts';
+import { findMapProblems, listJourneys, parseBlocks, readJourney, readMapProblems } from './journeys.ts';
 import { parseSteps } from './steps.ts';
 import { parseSurface, parseUpdate } from './surface.ts';
 
@@ -14,6 +14,28 @@ describe('the feature map', () => {
       expect(() => parseSteps(script, parseSurface(on ?? 'web'))).not.toThrow();
       expect(() => parseSteps(script, parseSurface(on ?? 'studio')), 'with --on studio').not.toThrow();
     }
+  });
+
+  it('has four sections in every file and one numbered row for it in the index', () => {
+    expect(readMapProblems()).toEqual([]);
+  });
+
+  it('names a wrong number, a missing row, a dead row and a wrong section', () => {
+    const sections = ['Sub-features', 'How to get to it (user POV)', 'Driving it with verify.ts', 'Gotchas'];
+    const file = sections.map((title) => `## ${title}\n`).join('\n');
+    const index = '| 1 | [Sail](sail.md) | |\n| 1 | [Gone](gone.md) | |\n';
+    const features = new Map([
+      ['sail', `${file}\n\`\`\`sh\n## no heading\n\`\`\`\n`],
+      ['row', `${file}\n## More\n`],
+    ]);
+
+    expect(findMapProblems(index, features)).toEqual([
+      'README.md: gone has the number 1. Number the features 1, 2, 3 without a gap.',
+      'README.md: list row.md exactly once.',
+      'README.md: gone.md does not exist. Remove its row.',
+      expect.stringMatching(/^row\.md: use exactly the sections /),
+    ]);
+    expect(findMapProblems('| 1 | [Sail](sail.md) | |', new Map([['sail', file]]))).toEqual([]);
   });
 
   it('names the journeys that exist when one is missing', () => {

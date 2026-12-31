@@ -10,6 +10,7 @@ An administrator takes a content pack out of use that others replace. Other pack
 - `pack-restore` brings it back.
 - `pack-replacement` starts the rewriting of references once the pack that still had an old id is gone.
 - `pack-no-revival` keeps it retired when it is uploaded again.
+- A pack whose entries were deleted under `Clean up` cannot be restored, an upload brings it back. See `clean-up-compendium.md`.
 - `pack-book-gone` takes a book out of every list when no active pack brings it.
 - `pack-of-plugin` keeps a pack that came with a plugin: it cannot be retired or uploaded on its own.
 - `pack-retire-rights` refuses everybody who is no administrator.

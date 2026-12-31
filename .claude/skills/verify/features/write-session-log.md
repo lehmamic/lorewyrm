@@ -18,7 +18,8 @@ After a session the log of the game master opens to the group, its secret part o
 - Command bar: `Write session log`.
 - Start page, region `New session logs`, a click on an entry.
 - `Write entry` at a session without an entry in the story so far: driven by `read-the-story`.
-- MCP: `add_session_log`, `list_session_logs`, `release_session_log`, `release_session_log_secret`.
+- MCP: `add_session_log`, `list_session_logs`, `update_session_log`, `delete_session_log`, `restore_session_log`, `release_session_log`,
+  `release_session_log_secret`.
 
 ## Driving it with verify.ts
 

@@ -735,7 +735,8 @@ function describedRoll(roll: GuildRoll, value: number, host: HostApiV1): RollDes
 
 export default definePlugin({
   deriveStats(character) {
-    return { values: sheetValues(character) };
+    const values = sheetValues(character);
+    return pathOf(character) === warden ? { values, resources: { breath: { max: 8 }, oil: { max: 3 } } } : { values };
   },
 
   resolveRoll(request, host) {

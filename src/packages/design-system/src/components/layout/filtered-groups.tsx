@@ -15,6 +15,7 @@ import {
 export type FilteredGroup = {
   id: string;
   label: string;
+  heading?: ReactNode;
   content: ReactNode;
   action?: ReactNode;
   aside?: ReactNode;
@@ -76,11 +77,11 @@ export function FilteredGroups({
           </ToggleChipGroup>
         </FilteredGroupsChips>
       )}
-      {(active?.groups ?? groups).map(({ id, label, action, aside, content }) => {
+      {(active?.groups ?? groups).map(({ id, label, heading = label, action, aside, content }) => {
         const title = (
           <>
             <Heading level={headingLevel} size={HeadingSize.Small} id={`${headingId}-${id}`}>
-              {label}
+              {heading}
             </Heading>
             {action}
           </>

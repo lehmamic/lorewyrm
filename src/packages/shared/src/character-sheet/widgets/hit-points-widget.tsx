@@ -3,6 +3,7 @@ import { HeartPlus, ShieldPlus, Swords } from 'lucide-react';
 
 import { Button, Field, HitPointBar, NumberInput, VisuallyHidden } from '@lorewyrm/design-system';
 
+import { ValueName } from '../../rule-engine/value-name';
 import { useIsSectionLabel } from '../section-label';
 import { useSheetPlay } from '../sheet-play';
 import { TemporaryChoice } from '../temporary-choice';
@@ -11,7 +12,7 @@ import { HitPointActions, HitPointButtons, HitPointPanel } from './hit-points-wi
 import { ValueEditor } from './value-editor';
 import type { WidgetProps } from './widget-props';
 
-export function HitPointsWidget({ field, label, source, character }: WidgetProps) {
+export function HitPointsWidget({ field, label, source, character, pack }: WidgetProps) {
   const { t } = useLingui();
   const play = useSheetPlay();
   const isRepeated = useIsSectionLabel(label);
@@ -28,6 +29,11 @@ export function HitPointsWidget({ field, label, source, character }: WidgetProps
     <HitPointPanel>
       <HitPointBar
         label={label}
+        shownLabel={
+          <ValueName pack={pack} valueKey={key}>
+            {label}
+          </ValueName>
+        }
         isLabelHidden={isRepeated}
         current={current}
         max={max}

@@ -1,13 +1,15 @@
 # Read the senses and the training of a character
 
 A player sees under the abilities what the character perceives, one value per row with its unit directly after the name, reads the rule of a value where the rule system
-has one, and finds the training grouped by kind.
+has one, also on a switch, on the hit points and on the uses of a resource, and finds the training grouped by kind.
 
 ## Sub-features
 
 - `senses-place` shows the sections of the rule system for this place directly below the abilities.
 - `senses-rows` shows one value per row, directly after its name in every width, with the unit at the value, in the units of the person.
 - `value-rule` explains a value with a rule on hover, focus, click, Enter and Space, in a row and on a card. A value without a rule is plain text.
+- `value-name-places` opens the rule from the name of a switch, of the card of the hit points and of a resource. The switch
+  and its name never do the work of each other.
 - `value-card-edit` changes a value by hand on a card whose name is a link.
 - `value-elsewhere` leaves out of the list what a card shows.
 - `training-groups` shows one group per kind, leaves out an empty group and what belongs to no group.
@@ -138,6 +140,52 @@ text region "Gifts" /Passive watchfulness\s*17/
 gone in region "Senses" text /watchfulness/
 ```
 
+- **A switch, the hit points and a resource.** The name of the switch opens the rule and does not toggle, the rest of the card
+  toggles and opens nothing. The first button of that name is the name, the last one the switch.
+
+```steps player
+goto /characters/<nessa>
+click in region "Gifts" first button ="Guiding beacon"
+see in complementary "Tool: Details" h2 "Guiding beacon"
+unpressed in region "Gifts" last button ="Guiding beacon"
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
+click in region "Gifts" last button ="Guiding beacon"
+pressed in region "Gifts" last button ="Guiding beacon"
+gone complementary "Tool: Details"
+focus in region "Gifts" first button ="Guiding beacon"
+press "Enter"
+see in complementary "Tool: Details" h2 "Guiding beacon"
+pressed in region "Gifts" last button ="Guiding beacon"
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
+focus in region "Gifts" first button ="Guiding beacon"
+press "Tab"
+focused in region "Gifts" last button ="Guiding beacon"
+press " "
+unpressed in region "Gifts" last button ="Guiding beacon"
+gone complementary "Tool: Details"
+shot switch
+click in region "Health" button ="Health"
+see in complementary "Tool: Details" h2 "Breath"
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
+click in region "Supplies" button ="Lamp oil"
+see in complementary "Tool: Details" h2 "Lamp oil"
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
+click in region "Supplies" first button ="Storm shutter closed"
+pressed in region "Supplies" first button ="Storm shutter closed"
+gone complementary "Tool: Details"
+click in region "Supplies" last button ="Storm shutter closed"
+see in complementary "Tool: Details" h2 "Storm shutter"
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
+pressed in region "Supplies" first button ="Storm shutter closed"
+shot switch-in-a-list
+axe main
+```
+
 - **Medium width.**
 
 ```steps player
@@ -183,6 +231,31 @@ click in region "Senses" button ="Dusk sight"
 see text "You see in dim light as if it were day, up to the range of your sense."
 shot phone-rule
 press "Escape"
+tappable in region "Gifts" first button ="Guiding beacon"
+tappable in region "Gifts" last button ="Guiding beacon"
+tappable in region "Health" button ="Health"
+tappable in region "Supplies" button ="Lamp oil"
+tappable in region "Supplies" checkbox "Lamp oil: use 1"
+click-top in region "Supplies" checkbox "Lamp oil: use 1"
+see in region "Supplies" group /^Lamp oil: 2 of 3 left/
+gone dialog "Details"
+tappable in region "Supplies" first button ="Storm shutter closed"
+tappable in region "Supplies" last button ="Storm shutter closed"
+click in region "Gifts" first button ="Guiding beacon"
+see in dialog "Details" h2 "Guiding beacon"
+press "Escape"
+gone dialog "Details"
+unpressed in region "Gifts" last button ="Guiding beacon"
+click in region "Gifts" last button ="Guiding beacon"
+pressed in region "Gifts" last button ="Guiding beacon"
+gone dialog "Details"
+shot phone-switch
+click in region "Gifts" last button ="Guiding beacon"
+unpressed in region "Gifts" last button ="Guiding beacon"
+click in region "Health" button ="Health"
+see in dialog "Details" h2 "Breath"
+press "Escape"
+gone dialog "Details"
 touch off
 size 1440 900
 ```
@@ -258,6 +331,8 @@ axe main
 - The hover card stays while the mouse is over it, so a step moves the mouse to the heading before it expects the card to be gone.
 - `page` looks for the English navigation, so it runs only before the switch to German.
 - On a card the whole card changes the value, only the name opens the rule.
+- The card of the hit points shows the name only in its heading, so the heading `Health` opens the rule of `Breath`.
+- A section without number cards shows a switch as a chip with `On` or `Off`, and its name with the rule beside it.
 - An entry of a closed book comes without tags, so it is in no group by tag. A group by type keeps it.
 - Not driven: a rule of a closed book, which needs a book, the side panel of a fighter, and the Studio.
 - The printed sheet of this rule system is not driven. `print-character` prints a sheet with a layout of its own.

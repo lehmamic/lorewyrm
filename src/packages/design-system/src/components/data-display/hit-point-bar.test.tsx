@@ -26,6 +26,22 @@ describe('HitPointBar', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('shows a link in place of its name and keeps the name of the meter', async () => {
+    const { container } = render(
+      <HitPointBar
+        label="Hit Points"
+        shownLabel={<a href="#rule">Hit Points</a>}
+        current={7}
+        max={31}
+        valueLabel="7"
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: 'Hit Points' })).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Hit Points' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
   it('leaves out temporary hit points when there are none', () => {
     const { container } = render(<HitPointBar label="Hit Points" current={0} max={0} valueLabel="0 of 0" />);
 

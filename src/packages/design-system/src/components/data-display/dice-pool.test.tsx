@@ -25,6 +25,25 @@ describe('DicePool', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('keeps a link in its name apart from the roll', async () => {
+    const onRoll = vi.fn();
+    const { container } = render(
+      <DicePool
+        label="Firearms"
+        shownLabel={<a href="#rule">Firearms</a>}
+        count={8}
+        countLabel="8 dice"
+        rollLabel="Roll"
+        onRoll={onRoll}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('link', { name: 'Firearms' }));
+    expect(onRoll).not.toHaveBeenCalled();
+    expect(screen.getByRole('group', { name: 'Firearms' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
   it('cannot roll an empty pool and shows no button without a handler', () => {
     const props = { label: 'Magic', count: 0, countLabel: '0 dice', rollLabel: 'Roll' };
     const { rerender } = render(<DicePool {...props} onRoll={vi.fn()} />);

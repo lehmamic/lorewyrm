@@ -8,6 +8,7 @@ import { localizeDice } from '../../loot/dice-expression';
 import { useMeasures } from '../../measures/use-measures';
 import { useCanRoll } from '../../rolls/can-roll-context';
 import { DescribedRoll } from '../../rolls/described-roll';
+import { ValueName } from '../../rule-engine/value-name';
 import { boundKey, boundNumber } from '../bind-value';
 import { isImpossible, rollValue } from '../roll-circumstance';
 import { RollMark } from '../roll-mark';
@@ -32,7 +33,7 @@ import { isOverridden, ValueEditor } from './value-editor';
 import { RowRollButton, ValueRollButton } from './value-roll.styled';
 import { missingValue, type WidgetProps } from './widget-props';
 
-export function AbilityWidget({ field, isDense, label, source, character, data }: WidgetProps) {
+export function AbilityWidget({ field, isDense, label, source, character, data, pack }: WidgetProps) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const canRoll = useCanRoll();
@@ -64,7 +65,11 @@ export function AbilityWidget({ field, isDense, label, source, character, data }
   return (
     <AbilityBlock role="group" aria-label={label}>
       <AbilityHeader>
-        <AbilityName>{label}</AbilityName>
+        <AbilityName>
+          <ValueName pack={pack} valueKey={valueKey}>
+            {label}
+          </ValueName>
+        </AbilityName>
         <ValueEditor edit={field.edit} valueKey={valueKey} label={label} value={score} character={character} />
       </AbilityHeader>
       <AbilityNumbers>

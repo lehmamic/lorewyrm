@@ -12,6 +12,7 @@ import { unitAtValue } from '../../measures/convert-labelled';
 import { useMeasures } from '../../measures/use-measures';
 import { valueLabel } from '../../rule-engine/value-label';
 import { ValueName } from '../../rule-engine/value-name';
+import { boundKey } from '../bind-value';
 import { shownValues } from '../sheet-content';
 import { TagRow } from '../sheet-field.styled';
 import { Labelled } from './labelled';
@@ -21,17 +22,22 @@ export function ValueListWidget(props: WidgetProps) {
   const { field, label, layout, pack, localize } = props;
   const measures = useMeasures();
   const values = shownValues(field, props);
+  const shownLabel = (
+    <ValueName pack={pack} valueKey={boundKey(field.bind)}>
+      {label}
+    </ValueName>
+  );
 
   if (values.length === 0) {
     return (
-      <Labelled label={label}>
+      <Labelled label={label} shownLabel={shownLabel}>
         <Text>{missingValue}</Text>
       </Labelled>
     );
   }
   if (field.flags) {
     return (
-      <Labelled label={label}>
+      <Labelled label={label} shownLabel={shownLabel}>
         <TagRow>
           {values.map(({ key }) => (
             <Tag key={key} isWrapping>

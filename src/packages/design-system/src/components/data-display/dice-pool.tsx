@@ -1,4 +1,5 @@
 import { Dices } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { Button } from '../core/button';
 import { ControlSize } from '../core/control-size';
@@ -18,6 +19,7 @@ export type DicePoolDieData = { value: number; isHit: boolean };
 
 export type DicePoolProps = {
   label: string;
+  shownLabel?: ReactNode;
   count: number;
   countLabel: string;
   rollLabel: string;
@@ -30,6 +32,7 @@ export type DicePoolProps = {
 
 export function DicePool({
   label,
+  shownLabel = label,
   count,
   countLabel,
   rollLabel,
@@ -43,7 +46,7 @@ export function DicePool({
     <DicePoolRoot role="group" aria-label={label} className={className}>
       <DicePoolHeader>
         <DicePoolText>
-          <DicePoolLabel>{label}</DicePoolLabel>
+          <DicePoolLabel>{shownLabel}</DicePoolLabel>
           <DicePoolCount>{countLabel}</DicePoolCount>
         </DicePoolText>
         {onRoll && (

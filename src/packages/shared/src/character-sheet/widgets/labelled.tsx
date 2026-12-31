@@ -5,12 +5,14 @@ import { VisuallyHidden } from '@lorewyrm/design-system';
 import { useIsSectionLabel } from '../section-label';
 import { FieldBlock, FieldLabel } from '../sheet-field.styled';
 
-export function Labelled({ label, children }: { label: string; children: ReactNode }) {
+type LabelledProps = { label: string; shownLabel?: ReactNode; children: ReactNode };
+
+export function Labelled({ label, shownLabel = label, children }: LabelledProps) {
   const isRepeated = useIsSectionLabel(label);
 
   return (
     <FieldBlock>
-      {isRepeated ? <VisuallyHidden>{label}</VisuallyHidden> : <FieldLabel>{label}</FieldLabel>}
+      {isRepeated ? <VisuallyHidden>{label}</VisuallyHidden> : <FieldLabel>{shownLabel}</FieldLabel>}
       {children}
     </FieldBlock>
   );

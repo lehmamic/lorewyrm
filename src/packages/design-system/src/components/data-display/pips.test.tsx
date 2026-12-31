@@ -29,6 +29,26 @@ describe('Pips', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('keeps a link in its name apart from the pips', async () => {
+    const user = userEvent.setup();
+    const onUsedChange = vi.fn();
+    const onOpen = vi.fn();
+    const link = (
+      <button type="button" onClick={onOpen}>
+        Level 1
+      </button>
+    );
+    const { container } = render(<Pips {...props} shownLabel={link} onUsedChange={onUsedChange} />);
+
+    await user.tab();
+    await user.keyboard('{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Level 1' }));
+    expect(onOpen).toHaveBeenCalledTimes(2);
+    expect(onUsedChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('group', { name: 'Level 1: 2 of 3 left' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
   it('only shows the state without a handler', async () => {
     const { container } = render(<Pips {...props} />);
 

@@ -20,6 +20,7 @@ import { useSheetDetailGroups } from './details-editing-context';
 import { useSheetFeatures } from './features/sheet-features-context';
 import { NotePencil } from './note-pencil';
 import { NoteHeadingProvider } from './notes-context';
+import { useSectionHeading } from './section-heading';
 import { SectionLabelProvider } from './section-label';
 import { shownFields } from './sheet-content';
 import { SheetField } from './sheet-field';
@@ -139,9 +140,10 @@ export function SheetSection({ section, level, isDense = false, ...context }: Sh
   const notePencil = useRef<HTMLSpanElement>(null);
   const isDetailGroup = useSheetDetailGroups().groups.has(section.id);
   const name = localize(section.label);
+  const headingOf = useSectionHeading(context);
   const heading = (
     <HeaderLineHeading level={level} size={HeadingSize.Small} id={headingId}>
-      {name}
+      {headingOf(section)}
     </HeaderLineHeading>
   );
   const body = <SheetSectionBody section={section} isDense={isDense} {...context} />;

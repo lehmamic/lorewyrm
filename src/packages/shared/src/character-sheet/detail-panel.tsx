@@ -10,6 +10,7 @@ import { useSheetDetailGroups } from './details-editing-context';
 import type { ExtraGroup } from './extra-group';
 import { NotePencil } from './note-pencil';
 import { NoteHeadingProvider } from './notes-context';
+import { useSectionHeading } from './section-heading';
 import { SheetField } from './sheet-field';
 import type { NotedSection } from './sheet-notes';
 import { type SheetContext, SheetSectionBody, SheetSectionDescription, type SheetSectionLevel } from './sheet-section';
@@ -26,6 +27,7 @@ export function DetailPanel({ sections, extraGroup, level, filter, onFilterChang
   const { t } = useLingui();
   const localize = useLocalize();
   const { groups } = useSheetDetailGroups();
+  const headingOf = useSectionHeading(context);
 
   const noteGroup = (section: NotedSection, field: SheetFieldData, name: string) => {
     const pencil = createRef<HTMLSpanElement>();
@@ -50,7 +52,7 @@ export function DetailPanel({ sections, extraGroup, level, filter, onFilterChang
         };
       });
     }
-    const group = { id: section.id, label: localize(section.label) };
+    const group = { id: section.id, label: localize(section.label), heading: headingOf(section) };
     const body = <SheetSectionBody section={section} {...context} />;
     if (section.notesLook === 'single') {
       const { action, wrap } = noteGroup(section, section.fields[0], group.label);

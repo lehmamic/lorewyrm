@@ -22,7 +22,8 @@
         "horn": 3,
         "senses.dusk": 60,
         "senses.stone": 30
-      }
+      },
+      "resources": { "breath": { "max": 8 }, "oil": { "max": 3 } }
     }
   },
   {

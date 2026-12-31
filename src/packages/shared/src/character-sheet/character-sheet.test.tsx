@@ -422,7 +422,7 @@ describe('CharacterSheet', () => {
     const user = userEvent.setup();
     const { container } = renderSheet(testBundle('shadowrun-6'), runner);
 
-    expect(await screen.findByRole('img', { name: /Physical damage: 2 of \d+/ })).toBeInTheDocument();
+    expect(await screen.findByRole('group', { name: /Physical damage: 2 of \d+/ })).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('tab', { name: 'Combat' }));

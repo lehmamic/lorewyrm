@@ -1,9 +1,11 @@
 import { Check } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { Pip, PipButton, PipList, PipsHeader, PipsLabel, PipsRoot, PipsValue } from './pips.styled';
 
 export type PipsProps = {
   label: string;
+  shownLabel?: ReactNode;
   used: number;
   max: number;
   valueLabel: string;
@@ -12,13 +14,22 @@ export type PipsProps = {
   className?: string;
 };
 
-export function Pips({ label, used, max, valueLabel, pipLabel, onUsedChange, className }: PipsProps) {
+export function Pips({
+  label,
+  shownLabel = label,
+  used,
+  max,
+  valueLabel,
+  pipLabel,
+  onUsedChange,
+  className,
+}: PipsProps) {
   const positions = Array.from({ length: Math.max(0, max) }, (_, index) => index);
 
   return (
     <PipsRoot role="group" aria-label={`${label}: ${valueLabel}`} className={className}>
       <PipsHeader>
-        <PipsLabel>{label}</PipsLabel>
+        <PipsLabel>{shownLabel}</PipsLabel>
         <PipsValue>{valueLabel}</PipsValue>
       </PipsHeader>
       <PipList>

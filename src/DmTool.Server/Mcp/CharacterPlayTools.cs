@@ -17,7 +17,7 @@ public sealed class CharacterPlayTools(IMediator mediator)
     private const string LocaleText = "Language of the texts, en or de.";
     private const string OutOfDateText =
         " isOutOfDate true means the calculated values are from before the latest change; get_character_play after a "
-        + "minute calculates them again.";
+        + "minute tries to calculate them again.";
 
     [McpServerTool(Name = "get_character_play", ReadOnly = true)]
     [Description(
@@ -25,7 +25,7 @@ public sealed class CharacterPlayTools(IMediator mediator)
         + "resources such as hit points, the values a player tracks, conditions, notes, the main calculated values and the "
         + "attacks. Much shorter than get_character. Notes and noteGroups are null for the character of another player. "
         + "isOutOfDate true means the calculated values are from before the latest change; reading again after a minute "
-        + "calculates them again.")]
+        + "tries to calculate them again.")]
     public async Task<CharacterPlayResponse> GetCharacterPlay(
         [Description(CharacterIdText)] Guid characterId,
         [Description(LocaleText)] string? locale = "en",

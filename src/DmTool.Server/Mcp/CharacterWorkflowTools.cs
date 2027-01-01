@@ -146,7 +146,7 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
         + "A creation with a higher start level is not finished yet while the answer has nextLevel: that level up is open now, "
         + "continue with get_character_workflow_step. "
         + "isOutOfDate true means the calculated values are from before the latest change; get_character_play after a "
-        + "minute calculates them again.")]
+        + "minute tries to calculate them again.")]
     public async Task<CharacterCompletionResponse> CompleteCharacterWorkflow(
         [Description(CharacterIdText)] Guid characterId,
         [Description(LocaleText)] string? locale = "en",

@@ -89,6 +89,7 @@ click link "New encounter"
 click in form "New encounter" button "Create"
 see h2 "Encounter 1"
 click button "Add opponents and allies"
+see option /^Aboleth/
 click option "Wax Guard"
 click in listitem "Wax Guard" button "One more"
 value spinbutton "Number of Wax Guard" "2"

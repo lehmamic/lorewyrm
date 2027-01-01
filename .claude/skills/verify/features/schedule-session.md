@@ -190,6 +190,8 @@ click in navigation "Campaign modes" link "Sessions"
 click radio "Calendar"
 see table /\d{4}$/
 url "view=calendar"
+click button "Next month"
+url "month="
 click first button /^New session on /
 see link "Back to the calendar"
 fill in form "New session" textbox /^Title/ "Calendar night"
@@ -325,6 +327,6 @@ answer /"mutedMails":\s*\[\s*\]/
 - The bell looks for news on load, when it is opened, when the tab becomes visible and, while it is visible, every 60 seconds.
 - A game master cannot vote, and who acts gets no notification.
 - A proposal counts as a vote for it. Two dates share `Most votes` here, hence `first`.
-- Dates depend on today. Never check for a date.
+- Dates depend on today. Never check for a date. The calendar goes to the next month, because on the last day of a month no free day is left in it.
 - The rhythm suggests no date in a week that holds a session or an open poll, two weeks or a month for rarer rhythms.
 - The chosen view is kept on the device, so end a drive on `List`.

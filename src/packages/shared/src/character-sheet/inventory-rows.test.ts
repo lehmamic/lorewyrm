@@ -346,7 +346,14 @@ describe('holding an entry', () => {
   const blank = 'demo:gear:sheet';
   const hold = (inventory: Inventory, id: string, entryId: string | null) => {
     const items = itemsOf(inventory);
-    return apply(inventory, holdEntry(items, items.find((item) => item.id === id)!, entryId));
+    return apply(
+      inventory,
+      holdEntry(
+        items,
+        items.find((item) => item.id === id)!,
+        entryId,
+      ),
+    );
   };
 
   it('writes on a single piece itself', () => {

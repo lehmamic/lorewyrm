@@ -104,7 +104,7 @@
       "ring-1": { "entry": "demo:item:ring", "quantity": 1, "states": { "bonded": false } },
       "ring-2": { "entry": "demo:item:ring", "quantity": 1, "states": { "bonded": true } }
     }
-    },
+  },
   {
     "name": "adding does not raise an item that holds an entry",
     "inventory": { "sheet-1": { "entry": "demo:gear:sheet", "quantity": 1, "holds": "demo:tune:ebb" } },

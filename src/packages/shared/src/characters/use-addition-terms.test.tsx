@@ -15,7 +15,10 @@ const tongue: AdditionKind = { id: 'tongue', label: { en: 'Tongue' }, from: { ty
 const kinds = [chant, tongue];
 const hum = 'test:chant:hum';
 const offersKind: AdditionTerms = { offered: true, entries: {} };
-const offered: AdditionTerms = { offered: true, entries: { [hum]: { ways: [{ id: 'elder', label: 'From an elder' }] } } };
+const offered: AdditionTerms = {
+  offered: true,
+  entries: { [hum]: { ways: [{ id: 'elder', label: 'From an elder' }] } },
+};
 
 const characterAt = (level: number) =>
   ({ systemId: 'test', level, values: {}, choices: {}, entries: [] }) as CharacterDraft;
@@ -26,7 +29,9 @@ function wrapperAnswering(answers: Answer[]) {
   const additionTerms = () => answers.shift()!();
   return ({ children }: { children: ReactNode }) => (
     <Providers>
-      <PluginHostProvider createPluginHost={() => createTestPluginHost({ additionTerms })}>{children}</PluginHostProvider>
+      <PluginHostProvider createPluginHost={() => createTestPluginHost({ additionTerms })}>
+        {children}
+      </PluginHostProvider>
     </Providers>
   );
 }
@@ -64,10 +69,10 @@ describe('the kinds the plugin offers', () => {
 describe('the terms of entries', () => {
   it('keeps the terms while the plugin is asked again for a changed character', async () => {
     const wrapper = wrapperAnswering([() => Promise.resolve(offered), never]);
-    const { result, rerender } = renderHook(
-      ({ character }) => useEntryTerms('test@1.0.0', character, chant, [hum]),
-      { wrapper, initialProps: { character: characterAt(1) } },
-    );
+    const { result, rerender } = renderHook(({ character }) => useEntryTerms('test@1.0.0', character, chant, [hum]), {
+      wrapper,
+      initialProps: { character: characterAt(1) },
+    });
     await waitFor(() => expect(result.current.status).toBe(OfferStatus.Ready));
 
     rerender({ character: characterAt(2) });

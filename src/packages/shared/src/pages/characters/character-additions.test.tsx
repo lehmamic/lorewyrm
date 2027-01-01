@@ -505,6 +505,50 @@ describe('Added entries on terms of the rule system', () => {
   });
 });
 
+describe('Entries that items hold', () => {
+  const playPatches = (calls: { name: string; input: Record<string, unknown> }[]) =>
+    calls.filter(({ name }) => name === 'changeCharacterPlay').map(({ input }) => JSON.parse(input.patch as string));
+
+  it('shows what an item holds and lets the player pick another', async () => {
+    const { user, calls } = setUp({ character: withTuneSheet(20) });
+
+    const hold = await sheetSection('Hold');
+    const picker = await within(hold).findByRole('button', { name: 'Tune of Tune sheet' });
+    await waitFor(() => expect(picker).toHaveTextContent('Ebb hum'));
+    await user.click(picker);
+    await user.click(await screen.findByRole('option', { name: 'Mist reel' }));
+
+    await waitFor(() =>
+      expect(playPatches(calls)).toEqual([{ inventory: { sheet: { holds: 'reed-ferry:tune:mist-reel' } } }]),
+    );
+  });
+
+  it('clears what an item holds and brings it back on undo', async () => {
+    const { user, calls } = setUp({ character: withTuneSheet(20) });
+
+    const hold = await sheetSection('Hold');
+    await user.click(await within(hold).findByRole('button', { name: 'Clear Tune of Tune sheet' }));
+    await waitFor(() =>
+      expect(within(hold).getByRole('button', { name: 'Tune of Tune sheet' })).toHaveTextContent('Holds nothing'),
+    );
+    const toast = (await screen.findByText('Tune sheet no longer holds Ebb hum')).closest('li')!;
+    await user.click(within(toast).getByRole('button', { name: /Undo/ }));
+
+    await waitFor(() =>
+      expect(playPatches(calls)).toEqual([
+        { inventory: { sheet: { holds: null } } },
+        { inventory: { sheet: { holds: ebb } } },
+      ]),
+    );
+  });
+
+  it('shows a viewer without the right what an item holds', async () => {
+    setUp({ character: { ...withTuneSheet(20), viewerCanEdit: false } });
+
+    expect(await sheetSection('Hold')).toHaveTextContent('Tune: Ebb hum');
+  });
+});
+
 const kept = JSON.stringify({ choices: { [tonguesKey]: { entries: [heron] } }, entries: ['reed-ferry:crew:pole'] });
 
 function inWorkflow(stepId: string, overrides: Partial<CharacterFixture> = {}) {

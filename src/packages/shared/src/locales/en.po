@@ -110,6 +110,10 @@ msgstr "{chosen} chosen, {min} to {max} possible"
 msgid "{chosen} of {max} chosen"
 msgstr "{chosen} of {max} chosen"
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "{copy} no longer holds {heldName}"
+msgstr "{copy} no longer holds {heldName}"
+
 #: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
 msgid "{copy} removed"
 msgstr "{copy} removed"
@@ -319,6 +323,10 @@ msgstr "{label} is out of the fight"
 #: src/packages/shared/src/session-logs/use-session-log-labels.ts
 msgid "{label} of {characterName}"
 msgstr "{label} of {characterName}"
+
+#: src/packages/shared/src/character-sheet/widgets/held-entry.tsx
+msgid "{label} of {copy}"
+msgstr "{label} of {copy}"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "{label}, but not equipped"
@@ -2019,6 +2027,10 @@ msgstr "Changed since, left as it is"
 msgid "Changed the player of {name}"
 msgstr "Changed the player of {name}"
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Changed what {copy} holds"
+msgstr "Changed what {copy} holds"
+
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Changed, base: {baseText}"
 msgstr "Changed, base: {baseText}"
@@ -2306,6 +2318,10 @@ msgstr "Classes"
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 msgid "Clean up"
 msgstr "Clean up"
+
+#: src/packages/shared/src/character-sheet/widgets/held-entry.tsx
+msgid "Clear {label} of {copy}"
+msgstr "Clear {label} of {copy}"
 
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "Clear the filter"
@@ -4016,6 +4032,10 @@ msgstr "Hit points are on the character sheet"
 #: src/packages/shared/src/session-run/fighter-vitals.tsx
 msgid "Hit points of {name}"
 msgstr "Hit points of {name}"
+
+#: src/packages/shared/src/character-sheet/widgets/held-entry.tsx
+msgid "Holds nothing"
+msgstr "Holds nothing"
 
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 msgid "Home world"
@@ -5893,6 +5913,7 @@ msgid "Nothing chosen yet"
 msgstr "Nothing chosen yet"
 
 #: src/packages/shared/src/books/book-search-results.tsx
+#: src/packages/shared/src/character-sheet/widgets/held-entry.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/lists/list-target-filter.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
@@ -7865,6 +7886,7 @@ msgstr "Score {shownTotal}"
 msgid "Score {shownTotal} = {sum}"
 msgstr "Score {shownTotal} = {sum}"
 
+#: src/packages/shared/src/character-sheet/widgets/held-entry.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 #: src/packages/shared/src/workflows/option-picker.tsx

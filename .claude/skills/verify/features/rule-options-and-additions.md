@@ -15,6 +15,11 @@ choices. The sheet says where they come from, and the server holds everybody to 
 - `addition-owner` lets the owner of a character without a campaign do the same.
 - `addition-player` lets the player of a campaign add entries of a kind with `ownerMayAdd`, and remove their own ones but none of the game
   master.
+- `addition-terms` lets the rule system decide per character: a kind it does not offer is hidden, a locked entry shows its reason, and each
+  way of an entry shows cost, time, the item it uses up and the roll before the confirm. The server takes the money and the item, and adds
+  the entry only when the roll succeeds.
+- `held-entry` lets an item of the inventory hold an entry, such as the tune on a tune sheet, with undo. The server refuses one it may not
+  hold.
 - `Add entry` lists the entries under the groups of the rule system, where it declares some, and finds them by group name.
 
 ## How to get to it (user POV)
@@ -426,6 +431,98 @@ click checkbox /^Lamp code/
 checked checkbox /^Lamp code/
 ```
 
+- **A net crew member** with 20 shells and a tune sheet. The player writes a tune on the sheet, takes it off with undo and writes it again.
+  The server refuses a keepsake on it. Isa of the pole crew never saw the kind `Tune` above: the dialog had no `Kind` field.
+
+```steps player
+graphql mutation { startCharacter(input: { campaignId: "<delta>", workflowId: "create" }) { character { id } errors { ... on Error { message } } } }
+keep nell startCharacter character id
+graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<nell>", stepId: "review", state: $state, name: "Nell Net" }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"reed-ferry\",\"level\":1,\"values\":{},\"choices\":{\"reed-ferry:crew:net#tongues\":{\"entries\":[\"reed-ferry:tongue:marsh-cant\"]},\"reed-ferry:crew:net#river-lore\":{\"options\":[\"fords\"]}},\"entries\":[{\"id\":\"reed-ferry:crew:net\"}]}"}
+graphql mutation { completeCharacterWorkflow(input: { id: "<nell>" }) { errors { ... on Error { message } } } }
+graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", patch: $patch }) { errors { ... on Error { message } } } } variables {"patch":"{\"values\":{\"shells\":20},\"inventory\":{\"sheet\":{\"entry\":\"reed-ferry:gear:tune-sheet\",\"quantity\":1}}}"}
+refused "cannot hold" graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", patch: $patch }) { errors { ... on Error { message } } } } variables {"patch":"{\"inventory\":{\"sheet\":{\"holds\":\"reed-ferry:keepsake:otter-charm\"}}}"}
+goto /campaigns/<delta>/characters/<nell>
+see h1 "Nell Net"
+text in region "Hold" button "Tune of Tune sheet" "Holds nothing"
+click in region "Hold" button "Tune of Tune sheet"
+click option "Ebb hum"
+text in region "Hold" button "Tune of Tune sheet" "Ebb hum"
+click in region "Hold" button "Clear Tune of Tune sheet"
+text in region "Hold" button "Tune of Tune sheet" "Holds nothing"
+click button "Undo"
+text in region "Hold" button "Tune of Tune sheet" "Ebb hum"
+reload
+text in region "Hold" button "Tune of Tune sheet" "Ebb hum"
+shot held-entry
+```
+
+- **Terms of a tune.** Higher tunes are locked with their reason. The sheet needs a roll of at least 10 and is lost when it fails, the purse
+  keeps its shells. The elder is too dear for 10 shells, so the dialog says what is missing and cannot confirm.
+
+```steps player
+click button "Add entry"
+click in dialog "Add entry" combobox "Kind"
+click option "Tune"
+disabled in dialog "Add entry" radio /^Mist reel/
+text dialog "Add entry" "Needs level 2."
+click in dialog "Add entry" radio "Ebb hum"
+checked in dialog "Add entry" radio "From a tune sheet"
+text in dialog "Add entry" group "Terms" /Cost\s*4 sh/
+text in dialog "Add entry" group "Terms" "Tune sheet with Ebb hum"
+text in dialog "Add entry" group "Terms" "Reach check, at least 10"
+text in dialog "Add entry" group "Terms" "Not added, Tune sheet is lost"
+disabled in dialog "Add entry" button ="Add"
+shot terms
+axe dialog "Add entry"
+fill in dialog "Add entry" spinbutton /Roll total/ "3"
+click in dialog "Add entry" button ="Add"
+gone dialog "Add entry"
+see text "The roll failed"
+see text "Ebb hum was not added. Lost: Tune sheet."
+gone in region "Hold" button "Tune of Tune sheet"
+graphql { character(id: "<nell>") { play additions { entryId } } }
+answer /\\"shells\\":20/
+lacks "tune-sheet"
+lacks "reed-ferry:tune:ebb-hum"
+graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", patch: $patch }) { errors { ... on Error { message } } } } variables {"patch":"{\"values\":{\"shells\":10}}"}
+reload
+click button "Add entry"
+click in dialog "Add entry" combobox "Kind"
+click option "Tune"
+click in dialog "Add entry" radio "Ebb hum"
+text in dialog "Add entry" group "Terms" "From a river elder"
+text in dialog "Add entry" group "Terms" "5 sh are missing"
+disabled in dialog "Add entry" button ="Add"
+press "Escape"
+```
+
+- **The server** holds everybody to the terms: no way, a locked tune, a way without its roll, too little money, and the pole crew.
+
+```steps player
+refused "Choose how the character gets" graphql mutation { addCharacterAddition(input: { id: "<nell>", kindId: "tune", entryId: "reed-ferry:tune:ebb-hum" }) { errors { ... on Error { message } } } }
+refused "is locked for this character: Needs level 2." graphql mutation { addCharacterAddition(input: { id: "<nell>", kindId: "tune", entryId: "reed-ferry:tune:mist-reel", way: "elder" }) { errors { ... on Error { message } } } }
+refused "cannot pay the way 'elder'" graphql mutation { addCharacterAddition(input: { id: "<nell>", kindId: "tune", entryId: "reed-ferry:tune:ebb-hum", way: "elder" }) { errors { ... on Error { message } } } }
+refused "does not offer this kind of entry" graphql mutation { addCharacterAddition(input: { id: "<isa>", kindId: "tune", entryId: "reed-ferry:tune:ebb-hum", way: "elder" }) { errors { ... on Error { message } } } }
+```
+
+- **From the elder** with enough shells: the tune is added and 15 shells are paid.
+
+```steps player
+graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", patch: $patch }) { errors { ... on Error { message } } } } variables {"patch":"{\"values\":{\"shells\":20}}"}
+reload
+click button "Add entry"
+click in dialog "Add entry" combobox "Kind"
+click option "Tune"
+click in dialog "Add entry" radio "Ebb hum"
+text in dialog "Add entry" group "Terms" /Time\s*3 days/
+click in dialog "Add entry" button ="Add"
+gone dialog "Add entry"
+text region "Tunes" "Ebb hum"
+text region "Added entries" "Ebb hum"
+graphql { character(id: "<nell>") { play } }
+answer /\\"shells\\":5/
+```
+
 - **In German,** also at the width of a phone.
 
 ```steps gm
@@ -466,5 +563,6 @@ settle
 
 - A checkbox is named by its label alone, an open radio of a list by label and text.
 - `Undo` is there for 10 seconds. The server restores a removed entry for 5 minutes, and only in the campaign it was removed in.
+- The tune kind asks the rule system with the known inventory: a character without a stored inventory is asked with the calculated one.
 - Not driven: the command `Add entry`, an entry of a closed book, a transfer into another campaign and a migration
   to a new plugin version. Tests of the server cover the last three.

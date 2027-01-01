@@ -28,6 +28,7 @@ type ItemChange = {
   equipped?: boolean;
   states?: Record<string, boolean>;
   note?: string;
+  holds?: string | null;
 };
 
 export type InventoryChanges = Record<string, ItemChange | null>;

@@ -145,6 +145,9 @@ size 1440 900
 click button "Level up"
 see h1 "Level up"
 gone textbox "What is your character called?"
+see h2 "Class"
+click button ="Next"
+see h2 ="Hit Points"
 click radio /^Average/
 click button ="Next"
 see h2 ="Features"

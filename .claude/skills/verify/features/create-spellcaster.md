@@ -181,6 +181,7 @@ paper 2 A4
 shot sheet-de
 click link "Back"
 see h1 "Brother Tam"
+settle
 ```
 
 - **Print the spell cards.**
@@ -215,6 +216,9 @@ see h1 "Brother Tam"
 ```steps player
 click button "Level up"
 see h1 "Level up"
+see h2 "Class"
+click button ="Next"
+see h2 ="Hit Points"
 click radio /^Average/
 click button ="Next"
 see h2 ="Features"

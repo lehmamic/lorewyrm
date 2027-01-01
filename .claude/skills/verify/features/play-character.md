@@ -132,6 +132,9 @@ page /characters/<bruna>?tab=_start
 ```steps player
 click button "Level up"
 see h1 "Level up"
+see h2 "Class"
+click button ="Next"
+see h2 ="Hit Points"
 click radio /^Average/
 click button ="Next"
 see h2 ="Features"
@@ -256,7 +259,7 @@ click tab "Spells"
 see in region "Spellcasting" button "Not possible: No training with Leather Armor"
 shot armor-on-spells
 click tab "Features"
-text region ="Features & Traits" "Martial Arts (only without armor and shield)"
+text region ="Features & Traits" "Martial Arts (only without armor and shield and without weapons other than Simple Melee weapons or Martial Melee weapons (Light))"
 text region ="Features & Traits" "Unarmored Defense (only without armor and shield)"
 shot armor-on-features
 settle

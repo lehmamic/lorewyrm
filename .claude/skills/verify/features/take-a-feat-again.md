@@ -57,6 +57,9 @@ keep web myCharacters "Corin Vale" id
 goto /characters/<web>
 click button "Level up"
 see h1 "Level up"
+see h2 "Class"
+click button ="Next"
+see h2 ="Hit Points"
 click radio /^Average/
 click button ="Next"
 see h2 "Features"
@@ -83,6 +86,8 @@ gone text /Could not save/
 ```steps player
 click first button ="Change selection"
 click radio ="Grappler"
+text group "Skills or Tools" "4 of 3 chosen"
+click checkbox "Nature"
 gone group "Skills or Tools"
 click button ="Next"
 see h2 "Review"

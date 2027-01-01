@@ -250,8 +250,9 @@ gone button /^Roll/
 shot locked-again
 ```
 
-- **An administrator is no exception in a campaign.** The administrator runs a campaign of their own, at level 4 so that creation offers feats,
-  and creates a character without a player in it. `Keen Caster` is a feat of the book.
+- **An administrator is no exception in a campaign.** The administrator runs a campaign of their own, at level 4 so that creation reaches a
+  feat, and creates a character without a player in it. An agent builds its first levels, because they are not what this proves. `Keen Caster` is a
+  feat of the book.
 
 ```steps admin
 graphql mutation { createCampaign(input: { newWorld: { kind: OWN, name: "Vault Marsh", appearance: { color: TEAL } }, kind: CAMPAIGN, name: "The Locked Vault", ruleSystemId: "dnd-2024", startLevel: 4, party: { plannedPlayers: [] }, rhythm: { kind: BY_ARRANGEMENT, slots: [] }, appearance: { color: AMBER } }) { campaign { id } errors { ... on Error { message } } } }
@@ -260,20 +261,38 @@ graphql { myWorlds { id name } }
 keep marsh myWorlds "Vault Marsh" id
 mcp list_campaigns
 keep vaultuuid "The Locked Vault" id
-goto /campaigns/<vault>/characters
-click button "Create character"
-see h2 ="Name"
-click button "Next"
-see h2 ="Class"
-click radio "Fighter"
-see in group "Feat" radio /^Alert/
-gone in group "Feat" radio /^Keen Caster/
-shot admin-feat-not-offered
-click button "Save and close"
-see text ="The draft is saved."
+mcp create_campaign_character {"campaignId":"<vaultuuid>","forCampaign":true}
+keep doll characterId
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"app.name","name":"Dorrit Quill"}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"class","entries":[{"id":"dnd-2024:class:fighter"}]}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"background","entries":[{"id":"dnd-2024:background:soldier"}]}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"species","entries":[{"id":"dnd-2024:species:orc"}]}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"abilities","choices":[{"key":"create#ability-method","options":["standard-array"]}]}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"abilities","choices":[{"key":"create#standard-array","assign":{"str":15,"dex":10,"con":13,"int":14,"wis":12,"cha":8}},{"key":"dnd-2024:background:soldier#ability-scores","assign":{"str":2,"con":1}}]}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"class","choices":[{"key":"dnd-2024:class:fighter#skills","entries":["dnd-2024:skill:perception","dnd-2024:skill:survival"]},{"key":"dnd-2024:class:fighter#weapon-mastery-1","entries":["dnd-2024:weapon:battleaxe","dnd-2024:weapon:blowgun","dnd-2024:weapon:club"]},{"key":"dnd-2024:feature:fighter-fighting-style#fighting-style","entries":["dnd-2024:feat:defense"]}]}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"background","choices":[{"key":"dnd-2024:background:soldier#tool","entries":["dnd-2024:tool:dice"]}]}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"species","choices":[{"key":"create#languages","entries":["dnd-2024:language:common-sign-language","dnd-2024:language:draconic"]}]}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"equipment","choices":[{"key":"dnd-2024:class:fighter#equipment","options":["a"]},{"key":"dnd-2024:background:soldier#equipment","options":["b"]},{"key":"create#magic-items-common","entries":["dnd-2024:magic-item:potion-of-climbing"]}]}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"details","choices":[{"key":"create#alignment","options":["neutral"]}]}
+mcp complete_character_workflow {"characterId":"<doll>"}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"hit-points","choices":[{"key":"level-up#hit-points","options":["average"]}]}
+mcp complete_character_workflow {"characterId":"<doll>"}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"hit-points","choices":[{"key":"level-up#hit-points","options":["average"]}]}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"features","choices":[{"key":"dnd-2024:class:fighter#subclass","entries":["dnd-2024:subclass:champion"]}]}
+mcp complete_character_workflow {"characterId":"<doll>"}
+mcp change_character_workflow_step {"characterId":"<doll>","stepId":"hit-points","choices":[{"key":"level-up#hit-points","options":["average"]}]}
 graphql { campaign(id: "<vault>") { characters { id } } }
-keep doll campaign characters 0 id
-refused "not available to this character: Keen Caster" graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<doll>", stepId: "class", state: $state }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"dnd-2024\",\"level\":4,\"values\":{},\"choices\":{\"dnd-2024:class:fighter#feat-4\":{\"entries\":[\"dnd-2024:feat:keen-caster\"]}},\"entries\":[{\"id\":\"dnd-2024:class:fighter\"}]}"}
+keep dollid campaign characters 0 id
+goto /campaigns/<vault>/characters/<dollid>/workflow
+see text "Level 4 of 4"
+click in list "Steps" button /^Features/
+see h2 "Features"
+see in group ="Feat" radio /^Alert/
+click in group ="Feat" button /^Not available/
+see in group ="Feat" radio /^Grappler/
+gone in group ="Feat" radio /^Keen Caster/
+shot admin-feat-not-offered
+refused "not available to this character: Keen Caster" mcp change_character_workflow_step {"characterId":"<doll>","stepId":"features","choices":[{"key":"dnd-2024:class:fighter#feat-4","entries":["dnd-2024:feat:keen-caster"]}]}
 ```
 
 - **Before the unlock** the campaign shows nothing of the book: compendium, entry, print, bookshelf, reader and MCP. Without a campaign the
@@ -325,7 +344,7 @@ goto /compendium/books/dnd-2024%3Asample-book/creatures/deep-caves
 see h1 "The deep caves"
 ```
 
-- **Unlock it** and it is there at once, also for the character.
+- **Unlock it** and it is there at once, also for the character. The rules of D&D still lock `Keen Caster`, because no class has `Ember Dart`.
 
 ```steps admin
 goto /campaigns/<vault>/settings
@@ -341,14 +360,13 @@ see h1 "The deep caves"
 mcp search_compendium {"systemId":"dnd-2024","search":"Cave Toad","campaignId":"<vaultuuid>"}
 answer "A pale toad of the deep caves."
 goto /campaigns/<vault>/characters
-click link "Continue Unnamed character"
-see h2 ="Class"
-click in group "Feat" radio /^Keen Caster/
-see in main text ="Saved"
-reload
-click button ="Feat"
-checked in group "Feat" radio /^Keen Caster/
-shot admin-feat-taken
+click link "Continue Dorrit Quill"
+see h2 "Features"
+click in group ="Feat" button /^Not available/
+see in group ="Feat" radio /^Keen Caster/
+see in group ="Feat" text /Needs Intelligence 13 or higher and/
+shot admin-feat-listed
+refused "'Keen Caster' cannot be taken: Needs Intelligence 13 or higher and Ember Dart." mcp change_character_workflow_step {"characterId":"<doll>","stepId":"features","choices":[{"key":"dnd-2024:class:fighter#feat-4","entries":["dnd-2024:feat:keen-caster"]}]}
 ```
 
 - **Assigned does not count.** Unlocking assigned the book to the administrator. Locked again, the campaign and the character are without it.
@@ -363,13 +381,13 @@ see text "No entries found"
 goto /campaigns/<vault>/compendium/books
 see link /Sample Reference Document/
 gone link /Sample Handbook/
-refused "not available to this character: Keen Caster" graphql mutation($state: String!) { saveCharacterDraft(input: { id: "<doll>", stepId: "class", state: $state }) { errors { ... on Error { message } } } } variables {"state":"{\"systemId\":\"dnd-2024\",\"level\":4,\"values\":{},\"choices\":{\"dnd-2024:class:fighter#feat-4\":{\"entries\":[\"dnd-2024:feat:keen-caster\"]}},\"entries\":[{\"id\":\"dnd-2024:class:fighter\"}]}"}
+refused "not available to this character: Keen Caster" mcp change_character_workflow_step {"characterId":"<doll>","stepId":"features","choices":[{"key":"dnd-2024:class:fighter#feat-4","entries":["dnd-2024:feat:keen-caster"]}]}
 ```
 
 - **The start state again:** no character, campaign or world of the administrator, and the book assigned to nobody.
 
 ```steps admin
-graphql mutation { deleteCharacter(input: { id: "<doll>" }) { errors { ... on Error { message } } } }
+graphql mutation { deleteCharacter(input: { id: "<dollid>" }) { errors { ... on Error { message } } } }
 graphql mutation { deleteCampaign(input: { id: "<vault>" }) { errors { ... on Error { message } } } }
 graphql mutation { deleteWorld(input: { id: "<marsh>" }) { errors { ... on Error { message } } } }
 graphql { myCampaigns { name } myWorlds { name } }

@@ -164,7 +164,7 @@ public sealed class McpStartLevelTests(SharedApi factory) : IAsyncLifetime
     [Theory]
     [InlineData(System, 0)]
     [InlineData(System, 6)]
-    [InlineData("dnd-2024", 2)]
+    [InlineData("dnd-2024", 21)]
     public async Task RefusesAStartLevelThatThePluginDoesNotGuideTo(string ruleSystemId, int startLevel) =>
         await _player.RefusedAsync("create_character", new { ruleSystemId, startLevel });
 

@@ -4,6 +4,8 @@ export { type PackValues, withPackValues } from './pack-values';
 export { type FailedPlugin, PluginError } from './plugin-error';
 export { PluginErrorKind } from './plugin-error-kind';
 export type {
+  AdditionTerms,
+  AdditionTermsRequest,
   CharacterDraft,
   ChoiceIssue,
   CraftingRecipes,

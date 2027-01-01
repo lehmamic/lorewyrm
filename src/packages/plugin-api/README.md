@@ -328,7 +328,7 @@ name, a list of strings per language:
 
 ## Rule options and additions
 
-Both need API `1.21`: name it in `manifest.json`. `ownerMayAdd` needs `1.62`.
+Both need API `1.21`: name it in `manifest.json`. `ownerMayAdd` needs `1.62`, `terms` and `currencies` need `1.65`.
 
 ```json
 {
@@ -419,6 +419,85 @@ The character that a hook gets has them in `additions`, with `id` and `as`:
 - `meetsPrerequisite` counts them as entries the character has.
 - Their own choices are not opened.
 - `migrate` does not get them, and what it returns as `additions` is ignored.
+
+### Terms of an addition kind
+
+Set `terms: true` on a kind when it depends on the character, such as a tune a character learns in play. The hook `additionTerms` then
+decides for each character whether the kind is offered, which entries are open, which are locked and what each takes. Without `terms` the
+kind works as above and the hook is never called for it. Since API `1.65`.
+
+```json
+{
+  "id": "tune",
+  "label": { "en": "Tune" },
+  "from": { "types": ["tune"] },
+  "ownerMayAdd": true,
+  "terms": true,
+  "currencies": [
+    { "key": "pearls", "label": { "en": "pe" }, "value": 10 },
+    { "key": "shells", "label": { "en": "sh" }, "value": 1 }
+  ]
+}
+```
+
+`currencies` are the coins the costs of the kind are paid with, with the same rules as those of [crafting](#crafting). A kind needs them as
+soon as a way has a `cost`, and only a kind with `terms` may have them.
+
+The hook gets the character with its `additions` and `play`, the `kind` and up to 100 `entries` of `from` that the character does not have.
+`play.inventory` is the inventory of the character, the starting equipment while the player has changed none. With no entries the app asks only whether the
+kind is `offered`. An entry that the answer leaves out is not offered.
+
+```ts
+import type { AdditionEntryTerms, AdditionWay, PluginV1 } from '@lorewyrm/plugin-api';
+
+export const additionTerms: NonNullable<PluginV1['additionTerms']> = ({ character, entries }, host) => {
+  if (!character.entries.some(({ id }) => id === 'my-system:crew:net')) {
+    return { offered: false };
+  }
+  const inventory = Object.entries(character.play?.inventory ?? {});
+  const elder: AdditionWay = {
+    id: 'elder',
+    label: host.localize({ en: 'From a river elder' }),
+    cost: { amount: 15, currency: 'shells' },
+    days: 3,
+  };
+  const termsOf = (id: string): AdditionEntryTerms => {
+    if (id === 'my-system:tune:flood-chant') {
+      return { locked: host.localize({ en: 'Needs level 3.' }) };
+    }
+    const sheet = inventory.find(([, item]) => 'holds' in item && item.holds === id)?.[0];
+    const fromSheet: AdditionWay[] = sheet
+      ? [
+          {
+            id: 'sheet',
+            label: host.localize({ en: 'From a tune sheet' }),
+            cost: { amount: 4, currency: 'shells' },
+            consumes: sheet,
+            roll: { label: host.localize({ en: 'Reach check' }), target: 10, loses: ['item'] },
+          },
+        ]
+      : [];
+    return { ways: [...fromSheet, elder] };
+  };
+  return { offered: true, entries: Object.fromEntries(entries.map((id) => [id, termsOf(id)])) };
+};
+```
+
+- `offered: false` hides the kind from this character. The server refuses it too.
+- `locked` shows the entry, but the player cannot choose it. The text says why, localize it yourself.
+- `ways` are the ways to get an open entry, at least one. The player chooses one, the app sends back its `id`. One entry can have a way that
+  needs an item and a roll and another one that needs neither.
+- `cost` is paid from the play values of the currencies, with change as in a shop. Its `currency` is a `key` of the `currencies` of the kind.
+- `days` is only shown.
+- `consumes` is the id in `play.inventory` of an item that is used up. One piece of it is removed.
+- `roll` is a roll the player makes. It succeeds when its total reaches `target`. The entry is added only then. `loses` says what is still
+  taken when it fails: `cost`, `item`, both or nothing.
+
+The app shows all of it before the player confirms and asks for the total of the roll. On confirm the server asks the hook again, refuses a
+kind that is not offered, a locked entry, an unknown way and a purse that is too small, then takes the money and the item and adds the
+entry. `additionOutcome(way, rollTotal)` says what is taken and whether the entry is added.
+
+Add a golden case of `additionTerms`, `plugin test` asks for it.
 
 ## Actions
 
@@ -680,6 +759,17 @@ follows, so name it in `manifest.json`.
   in the label.
 - The capacity of the inventory is the `max` of its field, such as `values.capacity`.
 - An item has one `equipped` for its whole `quantity`. With a quantity above 1, one of them is equipped.
+
+An item can hold an entry, such as a page with a tune written on it. `itemContents` says which items hold what. The first rule whose `items`
+match counts, and `label` names the held entry in the inventory. Since API `1.65`.
+
+```json
+"itemContents": [{ "items": { "ids": ["my-system:gear:tune-sheet"] }, "holds": { "types": ["tune"] }, "label": { "en": "Tune" } }]
+```
+
+The player picks the held entry in the inventory. It is stored as `holds` of the item in `play.inventory`, which the hooks get. The server
+refuses an entry that the rule does not allow. `itemContentOf(itemContents, item)` finds the rule of an item, and
+`mayHold(itemContents, item, held)` says whether it holds an entry.
 
 ## Groups and order of entries
 
@@ -1756,6 +1846,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.64.x` describes API `1.64`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.65.x` describes API `1.65`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

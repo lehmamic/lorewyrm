@@ -1,0 +1,225 @@
+{
+  "currencies": [
+    {
+      "key": "pearls",
+      "label": {
+        "en": "pe"
+      },
+      "value": 100
+    },
+    {
+      "key": "crowns",
+      "label": {
+        "en": "cr"
+      },
+      "value": 10
+    },
+    {
+      "key": "bits",
+      "label": {
+        "en": "bits"
+      },
+      "value": 1
+    }
+  ],
+  "cases": [
+    {
+      "name": "from the currency of the price alone",
+      "held": {
+        "crowns": 12,
+        "bits": 40
+      },
+      "price": {
+        "amount": 12,
+        "currency": "bits"
+      },
+      "expected": {
+        "kind": "paid",
+        "coins": {
+          "bits": 28
+        }
+      }
+    },
+    {
+      "name": "the whole of the currency of the price",
+      "held": {
+        "crowns": 3,
+        "bits": 40
+      },
+      "price": {
+        "amount": 3,
+        "currency": "crowns"
+      },
+      "expected": {
+        "kind": "paid",
+        "coins": {
+          "crowns": 0
+        }
+      }
+    },
+    {
+      "name": "nothing for a price of nothing",
+      "held": {
+        "crowns": 1
+      },
+      "price": {
+        "amount": 0,
+        "currency": "bits"
+      },
+      "expected": {
+        "kind": "paid",
+        "coins": {}
+      }
+    },
+    {
+      "name": "with a larger coin and change",
+      "held": {
+        "crowns": 2,
+        "bits": 5
+      },
+      "price": {
+        "amount": 12,
+        "currency": "bits"
+      },
+      "expected": {
+        "kind": "paid",
+        "coins": {
+          "crowns": 1,
+          "bits": 3
+        }
+      }
+    },
+    {
+      "name": "with smaller coins",
+      "held": {
+        "crowns": 1,
+        "bits": 15
+      },
+      "price": {
+        "amount": 2,
+        "currency": "crowns"
+      },
+      "expected": {
+        "kind": "paid",
+        "coins": {
+          "crowns": 0,
+          "bits": 5
+        }
+      }
+    },
+    {
+      "name": "everything there is",
+      "held": {
+        "crowns": 1,
+        "bits": 2
+      },
+      "price": {
+        "amount": 12,
+        "currency": "bits"
+      },
+      "expected": {
+        "kind": "paid",
+        "coins": {
+          "crowns": 0,
+          "bits": 0
+        }
+      }
+    },
+    {
+      "name": "with change through two coins",
+      "held": {
+        "pearls": 1
+      },
+      "price": {
+        "amount": 7,
+        "currency": "bits"
+      },
+      "expected": {
+        "kind": "paid",
+        "coins": {
+          "pearls": 0,
+          "crowns": 9,
+          "bits": 3
+        }
+      }
+    },
+    {
+      "name": "with larger and smaller coins",
+      "held": {
+        "pearls": 2,
+        "crowns": 0,
+        "bits": 30
+      },
+      "price": {
+        "amount": 5,
+        "currency": "crowns"
+      },
+      "expected": {
+        "kind": "paid",
+        "coins": {
+          "pearls": 1,
+          "crowns": 5
+        }
+      }
+    },
+    {
+      "name": "with a value below zero as nothing",
+      "held": {
+        "crowns": 2,
+        "bits": -3
+      },
+      "price": {
+        "amount": 5,
+        "currency": "bits"
+      },
+      "expected": {
+        "kind": "paid",
+        "coins": {
+          "crowns": 1,
+          "bits": 5
+        }
+      }
+    },
+    {
+      "name": "not, and says what is missing in the smallest unit",
+      "held": {
+        "crowns": 12,
+        "bits": 40
+      },
+      "price": {
+        "amount": 20,
+        "currency": "crowns"
+      },
+      "expected": {
+        "kind": "missing",
+        "missing": 40
+      }
+    },
+    {
+      "name": "not with a value below zero",
+      "held": {
+        "pearls": 1,
+        "bits": -5
+      },
+      "price": {
+        "amount": 2,
+        "currency": "pearls"
+      },
+      "expected": {
+        "kind": "missing",
+        "missing": 100
+      }
+    },
+    {
+      "name": "not in a currency the purse does not know",
+      "held": {
+        "crowns": 12
+      },
+      "price": {
+        "amount": 1,
+        "currency": "shells"
+      },
+      "expected": null
+    }
+  ]
+}

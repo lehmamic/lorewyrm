@@ -444,16 +444,17 @@ graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", p
 refused "cannot hold" graphql mutation($patch: String!) { changeCharacterPlay(input: { id: "<nell>", patch: $patch }) { errors { ... on Error { message } } } } variables {"patch":"{\"inventory\":{\"sheet\":{\"holds\":\"reed-ferry:keepsake:otter-charm\"}}}"}
 goto /campaigns/<delta>/characters/<nell>
 see h1 "Nell Net"
-text in region "Hold" button "Tune of Tune sheet" "Holds nothing"
-click in region "Hold" button "Tune of Tune sheet"
+text in region "Hold" button ="Tune of Tune sheet" "Holds nothing"
+click in region "Hold" button ="Tune of Tune sheet"
 click option "Ebb hum"
-text in region "Hold" button "Tune of Tune sheet" "Ebb hum"
+text in region "Hold" button ="Tune of Tune sheet" "Ebb hum"
 click in region "Hold" button "Clear Tune of Tune sheet"
-text in region "Hold" button "Tune of Tune sheet" "Holds nothing"
-click button "Undo"
-text in region "Hold" button "Tune of Tune sheet" "Ebb hum"
+text in region "Hold" button ="Tune of Tune sheet" "Holds nothing"
+see text ="Tune sheet no longer holds Ebb hum"
+click last button "Undo"
+text in region "Hold" button ="Tune of Tune sheet" "Ebb hum"
 reload
-text in region "Hold" button "Tune of Tune sheet" "Ebb hum"
+text in region "Hold" button ="Tune of Tune sheet" "Ebb hum"
 shot held-entry
 ```
 
@@ -480,7 +481,8 @@ click in dialog "Add entry" button ="Add"
 gone dialog "Add entry"
 see text "The roll failed"
 see text "Ebb hum was not added. Lost: Tune sheet."
-gone in region "Hold" button "Tune of Tune sheet"
+shot roll-failed
+gone in region "Hold" button ="Tune of Tune sheet"
 graphql { character(id: "<nell>") { play additions { entryId } } }
 answer /\\"shells\\":20/
 lacks "tune-sheet"

@@ -473,6 +473,19 @@ internal static partial class PluginPackReferences
     {
         RequireUnique("rule option", Items(pack, "ruleOptions"), errors);
         RequireUnique("addition kind", Items(pack, "additionKinds"), errors);
+        foreach (var kind in Items(pack, "additionKinds").Where(kind => kind.TryGetProperty("currencies", out _)))
+        {
+            if (kind.TryGetProperty("terms", out var terms) && terms.GetBoolean())
+            {
+                CheckCurrencies($"addition kind '{Id(kind)}': currencies", Items(kind, "currencies"), errors);
+            }
+            else
+            {
+                errors.Add($"addition kind '{Id(kind)}' has currencies but no terms: "
+                           + "only the hook additionTerms asks a price, set terms: true");
+            }
+        }
+
         if (pack.TryGetProperty("crafting", out var crafting))
         {
             CheckCurrencies("crafting.currencies", Items(crafting, "currencies"), errors);

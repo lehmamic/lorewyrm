@@ -2,6 +2,7 @@ using System.Text.Json;
 using DmTool.Application.Abstractions.Compendium;
 using DmTool.Application.Abstractions.Persistence;
 using DmTool.Application.Authorization;
+using DmTool.Application.Characters.Play;
 using DmTool.Application.Compendium;
 using DmTool.Application.Exceptions;
 using DmTool.Application.RulePlugins;
@@ -152,27 +153,74 @@ public sealed class CharacterOptions(
         SourceAccess access,
         CancellationToken cancellationToken)
     {
-        var stored = (await lookup.FindAsync([id], cancellationToken, plugin)).GetValueOrDefault(id) is
-            { IsRemoved: false } found && found.SystemId == character.RuleSystemId
-                ? found
-                : null;
-        var packed = id.SystemId == character.RuleSystemId ? PluginPackEntrySource.Of(plugin).Find(id.Value) : null;
-        if (stored is null && packed is null)
-        {
-            throw new ReferenceNotFoundException($"The rule system has no entry '{id.Value}'.");
-        }
+        var found = await TypeAndTagsAsync(id.Value, character.RuleSystemId, plugin, access, cancellationToken)
+                    ?? throw new ReferenceNotFoundException($"The rule system has no entry '{id.Value}'.");
 
         await EnsureAllOpenAsync([id.Value], character.RuleSystemId, plugin, access, cancellationToken);
 
         var renamed = await replacements.LoadAsync(character.RuleSystemId, plugin, cancellationToken);
-        var filter = PluginEntryFilter.Parse(renamed.InJson(kind.From));
-        var isReleased = stored?.Read(access) is { } shown
-            ? filter.Matches(id.Value, shown.Type, shown.Tags)
-            : filter.Matches(id.Value, id.Type, TagsOf(packed!.Value));
-        if (!isReleased)
+        if (!PluginEntryFilter.Parse(renamed.InJson(kind.From)).Matches(id.Value, found.Type, found.Tags))
         {
             throw new InvalidInputException($"The entry '{id.Value}' cannot be added as '{kind.Id}'.");
         }
+    }
+
+    // Port of mayHold in additions.ts of the plugin API, for the pairs of item and held entry that are new
+    internal async Task EnsureMayHoldAsync(
+        IReadOnlyCollection<(string Item, string Held)> held,
+        RuleSystemId systemId,
+        RulePlugin plugin,
+        SourceAccess access,
+        CancellationToken cancellationToken)
+    {
+        if (held.Count == 0)
+        {
+            return;
+        }
+
+        var renamed = await replacements.LoadAsync(systemId, plugin, cancellationToken);
+        var contents = ItemContents.Of(plugin.Pack, renamed);
+        foreach (var (item, entry) in held)
+        {
+            var carrier = await TypeAndTagsAsync(item, systemId, plugin, access, cancellationToken);
+            var content = carrier is { } known
+                ? contents.FirstOrDefault(one => one.Items.Matches(item, known.Type, known.Tags))
+                : null;
+            if (content is null)
+            {
+                throw new InvalidInputException(
+                    $"The item '{item}' holds no entry, so remove what it holds. The rule plugin names the items that do in itemContents.");
+            }
+
+            if (await TypeAndTagsAsync(entry, systemId, plugin, access, cancellationToken) is not { } found
+                || !content.Holds.Matches(entry, found.Type, found.Tags))
+            {
+                throw new InvalidInputException($"The item '{item}' cannot hold '{entry}'. Choose an entry it may hold.");
+            }
+        }
+    }
+
+    // The stored entry wins over one of the pack with the same id
+    private async Task<(string Type, IReadOnlyCollection<string> Tags)?> TypeAndTagsAsync(
+        string id, RuleSystemId systemId, RulePlugin plugin, SourceAccess access, CancellationToken cancellationToken)
+    {
+        if (!CompendiumEntryId.IsValid(id))
+        {
+            return null;
+        }
+
+        var entryId = CompendiumEntryId.From(id);
+        if ((await lookup.FindAsync([entryId], cancellationToken, plugin)).GetValueOrDefault(entryId) is
+                { IsRemoved: false } stored
+            && stored.SystemId == systemId)
+        {
+            var shown = stored.Read(access);
+            return (shown.Type, shown.Tags);
+        }
+
+        return entryId.SystemId == systemId && PluginPackEntrySource.Of(plugin).Find(id) is { } packed
+            ? (entryId.Type, TagsOf(packed))
+            : null;
     }
 
     private static string[] TagsOf(JsonElement entry) =>

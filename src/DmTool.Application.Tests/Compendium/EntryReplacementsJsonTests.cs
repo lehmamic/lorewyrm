@@ -19,6 +19,9 @@ public sealed class EntryReplacementsJsonTests
     [InlineData(
         """{"a":"dnd-2024:feat:a-storm","b":"the dnd-2024:feat:a id"}""",
         """{"a":"dnd-2024:feat:a-storm","b":"the dnd-2024:feat:a id"}""")]
+    [InlineData(
+        """{"inventory":{"sheet-1":{"entry":"dnd-2024:gear:sheet","holds":"dnd-2024:feat:a"}}}""",
+        """{"inventory":{"sheet-1":{"entry":"dnd-2024:gear:sheet","holds":"dnd-2024:feat:b"}}}""")]
     [InlineData("""{ "untouched" : true }""", """{ "untouched" : true }""")]
     public void RewritesJson(string json, string expected) =>
         Assert.Equal(

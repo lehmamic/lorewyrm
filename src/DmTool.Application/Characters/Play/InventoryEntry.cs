@@ -18,8 +18,12 @@ internal sealed record InventoryEntry(string Id, JsonObject Item, JsonObject? Kn
 
     public IReadOnlyList<string> OfferedStates => [.. (Known?["states"] as JsonObject ?? []).Select(state => state.Key)];
 
+    public string? Holds => (string?)Item[ItemContents.Holding];
+
     public string GroupKey =>
-        new JsonArray(Entry is null ? "name" : "entry", Entry ?? Name, Note ?? string.Empty).ToJsonString();
+        (Holds is null
+            ? new JsonArray(Entry is null ? "name" : "entry", Entry ?? Name, Note ?? string.Empty)
+            : new JsonArray("entry", Entry, Note ?? string.Empty, Holds)).ToJsonString();
 
     public static IReadOnlyList<InventoryEntry> Read(JsonObject inventory, JsonObject? derived, JsonArray? order)
     {

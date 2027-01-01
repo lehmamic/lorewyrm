@@ -40,7 +40,7 @@ internal sealed class InventoryEditor
     public string AddEntry(string entryId, int quantity, string? note)
     {
         var owned = note is null
-            ? Items.LastOrDefault(item => item.Entry == entryId && string.IsNullOrEmpty(item.Note))
+            ? Items.LastOrDefault(item => item.Entry == entryId && string.IsNullOrEmpty(item.Note) && item.Holds is null)
             : null;
         if (owned is not null && owned.Quantity + (long)quantity <= MaxQuantity)
         {

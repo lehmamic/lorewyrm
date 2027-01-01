@@ -184,6 +184,12 @@
         "crafting": { "$ref": "#/$defs/Crafting" },
         "holding": { "$ref": "#/$defs/Holding" },
         "hazards": { "$ref": "#/$defs/Hazards" },
+        "itemContents": {
+          "description": "Which items of the inventory may hold an entry, such as a page with a text on it. The first rule whose items match counts. Since API 1.65.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ItemContent" },
+          "maxItems": 50
+        },
         "attribution": {
           "$ref": "#/$defs/LocalizedText",
           "description": "Markdown. Names the source and the license of the entries, shown with the character."
@@ -1238,6 +1244,10 @@
               "type": "object",
               "propertyNames": { "$ref": "#/$defs/Slug" },
               "additionalProperties": { "$ref": "#/$defs/Explanation" }
+            },
+            "holds": {
+              "$ref": "#/$defs/EntryId",
+              "description": "The entry the item carries, such as the text written on a page. Only for an item that pack.itemContents lets hold it. Since API 1.65."
             }
           }
         },
@@ -1722,6 +1732,17 @@
         "ownerMayAdd": {
           "type": "boolean",
           "description": "The player of the character also adds entries of this kind in a campaign, such as a found spell. Without it only the game master does. Since API 1.62."
+        },
+        "terms": {
+          "type": "boolean",
+          "description": "The hook additionTerms decides for each character whether the kind is offered and on which terms its entries are open. Without it the kind works as before and the hook is never called for it. Since API 1.65."
+        },
+        "currencies": {
+          "description": "The coins the costs of this kind are paid with. Required when a way of the hook additionTerms has a cost. The smallest has the value 1 and every value divides the next larger one. Since API 1.65.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/CraftingCurrency" },
+          "minItems": 1,
+          "maxItems": 20
         }
       }
     },
@@ -3778,6 +3799,124 @@
         }
       ]
     },
+    "ItemContent": {
+      "description": "An item whose entry matches items may hold one entry that matches holds. label names the held entry in the inventory. Since API 1.65.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items", "holds", "label"],
+      "properties": {
+        "items": { "$ref": "#/$defs/EntryFilter" },
+        "holds": { "$ref": "#/$defs/EntryFilter" },
+        "label": { "$ref": "#/$defs/LocalizedText" }
+      }
+    },
+    "AdditionTermsRequest": {
+      "description": "Asks on which terms one character gets entries of an addition kind with terms. Since API 1.65.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["character", "kind", "entries"],
+      "properties": {
+        "character": {
+          "$ref": "#/$defs/CharacterDraft",
+          "description": "With additions and play. play.inventory is the known inventory, the calculated one while the player has none."
+        },
+        "kind": { "$ref": "#/$defs/Slug", "description": "Id of an addition kind with terms." },
+        "entries": {
+          "description": "Entries of the kind that the character does not have. Empty asks only whether the kind is offered.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/EntryId" },
+          "uniqueItems": true,
+          "maxItems": 100
+        }
+      }
+    },
+    "AdditionTerms": {
+      "description": "Whether the kind is offered to the character and on which terms the asked entries are open. Since API 1.65.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["offered"],
+      "properties": {
+        "offered": {
+          "type": "boolean",
+          "description": "False hides the kind from this character, and the server refuses it."
+        },
+        "entries": {
+          "description": "Terms by asked entry. An asked entry that is missing is not offered.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/EntryId" },
+          "additionalProperties": { "$ref": "#/$defs/AdditionEntryTerms" }
+        }
+      }
+    },
+    "AdditionEntryTerms": {
+      "description": "An entry is locked with a reason or open in one or more ways. Since API 1.65.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["locked"],
+          "properties": {
+            "locked": {
+              "description": "Why the character cannot get the entry now, localized by the plugin.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ways"],
+          "properties": {
+            "ways": { "type": "array", "items": { "$ref": "#/$defs/AdditionWay" }, "minItems": 1, "maxItems": 10 }
+          }
+        }
+      ]
+    },
+    "AdditionWay": {
+      "description": "One way to get an entry, with what it takes. Without a roll or when the roll succeeds the cost is paid and the item used up. Since API 1.65.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Slug", "description": "Unique within the entry, sent back on confirm." },
+        "label": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Localized by the plugin." },
+        "cost": {
+          "$ref": "#/$defs/CraftingPrice",
+          "description": "Its currency is a key of the currencies of the kind."
+        },
+        "days": { "type": "integer", "minimum": 0, "maximum": 100000, "description": "How long it takes, only shown." },
+        "consumes": {
+          "description": "Id in play.inventory of the item that is used up. One piece of it is removed.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 200
+        },
+        "roll": { "$ref": "#/$defs/AdditionRoll" }
+      }
+    },
+    "AdditionRoll": {
+      "description": "A roll the player makes before the entry is added. Since API 1.65.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "target", "loses"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Localized by the plugin." },
+        "target": {
+          "type": "integer",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "The roll succeeds when its total is at least this."
+        },
+        "loses": {
+          "description": "What is still taken when the roll fails. The entry is never added then.",
+          "type": "array",
+          "items": { "enum": ["cost", "item"] },
+          "uniqueItems": true
+        }
+      }
+    },
     "HazardRequest": {
       "description": "Asks what a hazard is for one party. Only for the entry types of hazards in the pack. Since API 1.60.",
       "type": "object",
@@ -3868,7 +4007,8 @@
         "statblockChoices",
         "crafting",
         "holding",
-        "hazard"
+        "hazard",
+        "additionTerms"
       ]
     },
     "GoldenCase": {

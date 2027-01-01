@@ -19,11 +19,12 @@ public static class PluginOperation
     public const string Crafting = "crafting";
     public const string Holding = "holding";
     public const string Hazard = "hazard";
+    public const string AdditionTerms = "additionTerms";
 
     public static IReadOnlyList<string> All { get; } = [
         DeriveStats, ResolveRoll, ValidateChoices, AdvanceCost, Migrate, DescribeRolls, Difficulty, Options,
         ValidateStep, ReadStatblock, DescribeStatblock, DescribeOptions, MigrateStatblock,
-        StatblockChoices, Crafting, Holding, Hazard,
+        StatblockChoices, Crafting, Holding, Hazard, AdditionTerms,
     ];
 
     public static bool IsKnown(string operation) => All.Contains(operation, StringComparer.Ordinal);

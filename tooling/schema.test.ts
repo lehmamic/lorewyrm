@@ -25,6 +25,7 @@ const outputDefinition = {
   crafting: 'CraftingRecipes',
   holding: 'HoldingAnswer',
   hazard: 'HazardAnswer',
+  additionTerms: 'AdditionTerms',
 } as const;
 
 const inputDefinition = {
@@ -45,6 +46,7 @@ const inputDefinition = {
   crafting: 'CraftingRequest',
   holding: 'HoldingRequest',
   hazard: 'HazardRequest',
+  additionTerms: 'AdditionTermsRequest',
 } as const;
 
 function readBuilt(directory: string, file: string): unknown {
@@ -349,6 +351,37 @@ describe('the v1 schema', () => {
     expect(schemaErrors('DerivedStats', stats({ note }))).toEqual([]);
     expect(schemaErrors('DerivedStats', stats({ note: { de: 'Ohne Englisch' } }))).not.toEqual([]);
     expect(schemaErrors('DerivedStats', stats({ notes: note }))).not.toEqual([]);
+  });
+
+  it('accepts the terms of an addition kind, held entries and item contents of API 1.65', () => {
+    const roll = { label: 'Nerve', target: 12, loses: ['item'] };
+    const way = { id: 'sheet', label: 'From a sheet', cost: { amount: 5, currency: 'shells' }, days: 2 };
+    const terms = (entry: object) => ({ offered: true, entries: { 'x:tune:a': entry } });
+    const coin = { key: 'shells', label: { en: 'sh' }, value: 1 };
+    const kind = { id: 'tune', label: { en: 'Tune' }, from: { types: ['tune'] }, terms: true, currencies: [coin] };
+    const contents = { items: { types: ['sheet'] }, holds: { types: ['tune'] }, label: { en: 'Tune' } };
+
+    expect(schemaErrors('AdditionTerms', terms({ ways: [{ ...way, consumes: 'sheet-1', roll }] }))).toEqual([]);
+    expect(schemaErrors('AdditionTerms', terms({ locked: 'Too high for you.' }))).toEqual([]);
+    expect(schemaErrors('AdditionTerms', { offered: false })).toEqual([]);
+    expect(schemaErrors('AdditionTerms', terms({ ways: [] }))).not.toEqual([]);
+    expect(schemaErrors('AdditionTerms', terms({ locked: 'No.', ways: [way] }))).not.toEqual([]);
+    expect(
+      schemaErrors('AdditionTerms', terms({ ways: [{ ...way, roll: { ...roll, loses: ['entry'] } }] })),
+    ).not.toEqual([]);
+    expect(schemaErrors('AdditionTerms', terms({ ways: [{ ...way, roll: { ...roll, target: 1.5 } }] }))).not.toEqual(
+      [],
+    );
+    const character = { systemId: 'x', values: {}, choices: {}, entries: [] };
+    expect(schemaErrors('AdditionTermsRequest', { character, kind: 'tune', entries: [] })).toEqual([]);
+    expect(schemaErrors('PluginPack', { entries: [], additionKinds: [kind], itemContents: [contents] })).toEqual([]);
+    expect(schemaErrors('PluginPack', { entries: [], itemContents: [{ ...contents, label: undefined }] })).not.toEqual(
+      [],
+    );
+    expect(schemaErrors('Inventory', { 'sheet-1': { entry: 'x:sheet:a', quantity: 1, holds: 'x:tune:a' } })).toEqual(
+      [],
+    );
+    expect(schemaErrors('Inventory', { 'sheet-1': { name: 'Page', quantity: 1, holds: 'x:tune:a' } })).not.toEqual([]);
   });
 
   it('accepts general actions, range, marks and alternative damage of API 1.27 and limits them', () => {

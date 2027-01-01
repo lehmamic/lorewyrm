@@ -1,8 +1,11 @@
+import { additionTermsErrors } from '../additions.ts';
 import { hazardAnswerErrors } from '../hazard.ts';
 import { holdingAnswerErrors } from '../holding.ts';
 import { shopErrors } from '../shop.ts';
 import type { PluginBundle } from '../v1/contract.ts';
 import type {
+  AdditionTerms,
+  AdditionTermsRequest,
   CraftingRecipes,
   Entry,
   GoldenCase,
@@ -42,6 +45,7 @@ export function verifyPluginContract(
           const host = createFakeHost({ ...runOrOptions, refusesInvalidIds: true });
           host.load(bundle);
           failures.push(...hazardHookProblems(host, bundle, operations));
+          failures.push(...additionTermsHookProblems(host, bundle, operations));
           return (_: PluginBundle, testCase: GoldenCase) =>
             host.call(bundle.manifest.id, testCase.operation, testCase.input, {
               seed: testCase.seed,
@@ -72,6 +76,12 @@ export function verifyPluginContract(
     }
     if (testCase.operation === 'hazard') {
       const problems = hazardAnswerErrors(bundle.pack.hazards, actual as HazardAnswer);
+      failures.push(...problems.map((problem) => `${bundle.manifest.id} / ${testCase.name}: ${problem}`));
+    }
+    if (testCase.operation === 'additionTerms') {
+      const { kind, entries } = testCase.input as AdditionTermsRequest;
+      const declared = bundle.pack.additionKinds?.find(({ id }) => id === kind);
+      const problems = additionTermsErrors(declared, entries, actual as AdditionTerms);
       failures.push(...problems.map((problem) => `${bundle.manifest.id} / ${testCase.name}: ${problem}`));
     }
     if (testCase.operation === 'holding') {
@@ -105,6 +115,24 @@ function hazardHookProblems(host: FakeHost, bundle: PluginBundle, operations: Re
     ];
   }
   return operations.has('hazard') ? [] : [`${id}: the pack declares hazards, so add a golden case of hazard.`];
+}
+
+function additionTermsHookProblems(host: FakeHost, bundle: PluginBundle, operations: ReadonlySet<string>): string[] {
+  const { id } = bundle.manifest;
+  const withTerms = (bundle.pack.additionKinds ?? []).filter(({ terms }) => terms);
+  if (!host.hasHook(id, 'additionTerms')) {
+    return withTerms.map(
+      (kind) => `${id}: the addition kind '${kind.id}' has terms, but the plugin has no hook additionTerms. Add it.`,
+    );
+  }
+  if (withTerms.length === 0) {
+    return [
+      `${id}: the plugin has the hook additionTerms, which the app never calls without a kind with terms. Set terms on a kind.`,
+    ];
+  }
+  return operations.has('additionTerms')
+    ? []
+    : [`${id}: an addition kind has terms, so add a golden case of additionTerms.`];
 }
 
 function recipeProblems({ pack }: PluginBundle, recipes: CraftingRecipes): string[] {

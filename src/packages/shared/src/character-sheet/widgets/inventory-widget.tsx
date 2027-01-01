@@ -38,6 +38,7 @@ import {
   addOwnItem,
   changesEquipment,
   equipRow,
+  holdEntry,
   type InventoryChanges,
   inventoryPatches,
   type InventoryRow,
@@ -265,7 +266,7 @@ export function InventoryWidget(props: WidgetProps) {
       focusOn('actions');
       const title =
         heldName && entryId === null ? t`${copy} no longer holds ${heldName}` : t`Changed what ${copy} holds`;
-      void play?.changeWithUndo({ title, ...inventoryPatches(props, { [shown.id]: { holds: entryId } }) });
+      void play?.changeWithUndo({ title, ...inventoryPatches(props, holdEntry(items, shown, entryId)) });
     };
     return (
       <HeldEntry

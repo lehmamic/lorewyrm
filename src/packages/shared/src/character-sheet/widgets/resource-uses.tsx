@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { NumberInput, Pips } from '@lorewyrm/design-system';
 import type { DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
 
+import { NoteText } from '../../links/note-text';
 import { useLocalize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
 import { ValueName } from '../../rule-engine/value-name';
@@ -12,7 +13,7 @@ import { useSheetPlay } from '../sheet-play';
 import { useDieLabel } from '../use-die-label';
 import { useRechargeText } from '../use-recharge-text';
 import { Labelled } from './labelled';
-import { ResourceCounter } from './resource-list-widget.styled';
+import { ResourceCounter, ResourceNote } from './resource-list-widget.styled';
 
 const maxPips = 10;
 
@@ -24,7 +25,7 @@ type ResourceUsesProps = {
 };
 
 export function ResourceUses({ pack, values, resource, marks }: ResourceUsesProps) {
-  const { key, max, used } = resource;
+  const { key, max, used, note } = resource;
   const { t } = useLingui();
   const localize = useLocalize();
   const play = useSheetPlay();
@@ -37,6 +38,7 @@ export function ResourceUses({ pack, values, resource, marks }: ResourceUsesProp
   const die = dieLabel(spend && values[spend.sides]);
   const valueText = [die, count, marks ? null : rechargeText(resource)].filter(Boolean).join(' · ');
   const change = (next: number) => play?.change({ used: { [key]: next || null } });
+  const shownNote = note && <NoteText note={note} />;
   const shownName = (
     <ValueName pack={pack} valueKey={key}>
       {name}
@@ -48,6 +50,7 @@ export function ResourceUses({ pack, values, resource, marks }: ResourceUsesProp
       <Pips
         label={name}
         shownLabel={shownName}
+        note={shownNote}
         used={used}
         max={max}
         valueLabel={valueText}
@@ -67,6 +70,7 @@ export function ResourceUses({ pack, values, resource, marks }: ResourceUsesProp
           </>
         }
       >
+        {shownNote && <ResourceNote>{shownNote}</ResourceNote>}
         {play && (
           <NumberInput
             aria-label={t`${name} left`}

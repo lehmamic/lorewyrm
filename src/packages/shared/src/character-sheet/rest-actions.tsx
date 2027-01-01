@@ -9,6 +9,9 @@ import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } fr
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
 import { useListsName } from '../characters/use-lists-name';
 import { changesAt, type ChosenList, type OfferedRow, offeredRows, settledBy } from '../features/chosen-lists';
+import { noteParts } from '../links/note-parts';
+import { partsText } from '../links/text-part';
+import { useMeasures } from '../measures/use-measures';
 import { useLocalize } from '../rule-engine/use-localize';
 import { valueLabel } from '../rule-engine/value-label';
 import { rollDie } from '../workflows/roll-dice';
@@ -72,6 +75,7 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
   const localize = useLocalize();
   const [asked, setAsked] = useState<SheetRest | null>(null);
   const dieLabel = useDieLabel();
+  const measures = useMeasures();
   const rests = pack.sheet?.rests;
   const changes = useChoiceChanges();
   const buttons = useMemo(() => new Map((rests ?? []).map(({ id }) => [id, createRef<HTMLButtonElement>()])), [rests]);
@@ -127,14 +131,18 @@ function RestButtons({ pack, character, stats, play }: RestActionsProps & { play
           .flatMap((field) => shownResources(field, { character, data: { stats } }))
           .map(({ key }) => key),
       );
-      return returned.map(({ key, count }) => ({
-        key,
-        name: valueLabel(pack, key, localize),
-        count,
-        isMark: marks.has(key),
-      }));
+      return returned.map(({ key, count }) => {
+        const note = stats.resources?.[key]?.note;
+        return {
+          key,
+          name: valueLabel(pack, key, localize),
+          note: note && partsText(noteParts(note, localize, measures.text)),
+          count,
+          isMark: marks.has(key),
+        };
+      });
     },
-    [character, localize, pack, stats],
+    [character, localize, measures.text, pack, stats],
   );
   const start = useCallback(
     (rest: SheetRest) => {

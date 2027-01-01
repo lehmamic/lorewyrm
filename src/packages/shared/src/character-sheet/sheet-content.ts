@@ -14,6 +14,7 @@ import {
   type SheetField,
 } from '@lorewyrm/plugin-api';
 
+import { linkedTextParts } from '../links/note-parts';
 import { traceEntries } from '../rule-engine/character-entries';
 import type { PackFind } from '../rule-engine/pack-find';
 import type { Localize } from '../rule-engine/use-localize';
@@ -47,7 +48,13 @@ export type ItemsContent = {
 
 type ResourceContent = Pick<SheetContent, 'character' | 'groupedKeys'> & { data: Pick<CharacterSheetData, 'stats'> };
 
-export type ShownEntry = { id: string; entry: Entry | null; roles?: readonly string[]; level?: number };
+export type ShownEntry = {
+  id: string;
+  entry: Entry | null;
+  roles?: readonly string[];
+  level?: number;
+  note?: Explanation;
+};
 
 export type ShownResource = Resource & { key: string; used: number };
 
@@ -173,6 +180,14 @@ export function worksOf(play: CharacterPlay | undefined): [string, CraftingWork]
   return Object.entries(play?.crafting ?? {}).filter(([, work]) => 'entry' in work && 'cost' in work);
 }
 
+function notedEntries({ entries = [], resources = {} }: Partial<DerivedStats>): string[] {
+  return [...entries, ...Object.values(resources)].flatMap(({ note }) =>
+    Object.values(note ?? {}).flatMap((text) =>
+      linkedTextParts(text).flatMap((part) => (part.kind === 'entry' ? [part.entryId] : [])),
+    ),
+  );
+}
+
 export function usedEntries(
   character: CharacterDraft,
   data: CharacterSheetData | null,
@@ -189,6 +204,7 @@ export function usedEntries(
     ...(data?.stats.actions ?? []).flatMap(({ marks = [] }) =>
       marks.flatMap((mark) => ('entry' in mark ? [mark.entry] : [])),
     ),
+    ...notedEntries(data?.stats ?? {}),
     ...(character.additions ?? []).map(({ id }) => id),
     ...items.flatMap((item) => ('entry' in item ? [item.entry] : [])),
     ...worksOf(character.play).map(([, { entry }]) => entry),

@@ -3,7 +3,7 @@ import type { PrintBlock, PrintPart } from '@lorewyrm/plugin-api';
 
 import { PrintAbility } from './print-ability';
 import { PrintAttacks } from './print-attacks';
-import { listItems, printedAttacks, printedSpells, type PrintSheetContent } from './print-content';
+import { listItems, printedAttacks, entryNote, printedSpells, type PrintSheetContent } from './print-content';
 import { longestText, printDensities } from './print-density';
 import { PrintCheckList, PrintFields, PrintSingleField, PrintSlotTable } from './print-fields';
 import { PrintPartLabel } from './print-fields.styled';
@@ -69,6 +69,7 @@ function PartBody({ block, part, content, scale, fit, isPlaced, onFit }: PrintPa
         <PrintSpells
           label={name}
           spells={printedSpells(part, content)}
+          noteOf={(spell) => entryNote(spell, content)}
           localize={localize}
           entryViews={content.pack.entryViews}
           rowCount={part.rows}

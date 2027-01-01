@@ -18,6 +18,7 @@ type PrintSpellsProps = PrintTableSize & {
   spells: readonly ShownEntry[];
   localize: Localize;
   entryViews: EntryViews | undefined;
+  noteOf: (spell: ShownEntry) => string | undefined;
 };
 
 const beforeComma = (text: string | null | undefined) => text?.split(',')[0] ?? null;
@@ -31,7 +32,7 @@ function factsOf({ entry }: ShownEntry, view: EntryViewValues | null, localize: 
   return { level: own('level'), castingTime: beforeComma(castingTime), range, duration };
 }
 
-export function PrintSpells({ label, spells, localize, entryViews, ...size }: PrintSpellsProps) {
+export function PrintSpells({ label, spells, localize, entryViews, noteOf, ...size }: PrintSpellsProps) {
   const { t } = useLingui();
   const measures = useMeasures();
   const viewOf = useEntryView();
@@ -75,7 +76,7 @@ export function PrintSpells({ label, spells, localize, entryViews, ...size }: Pr
         castingTime,
         range && measures.text(range),
         requirements(view),
-        duration,
+        [duration, noteOf(shown)].filter(Boolean).join(' · ') || null,
       ],
     };
   });

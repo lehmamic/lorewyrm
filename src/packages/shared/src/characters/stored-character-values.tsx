@@ -20,6 +20,8 @@ import { conditionFieldOf, useConditionCatalog } from '../character-sheet/use-co
 import { EntryName } from '../links/entry-name';
 import { LinkKind } from '../links/link-kind';
 import { LinkScope } from '../links/link-scope';
+import { noteParts } from '../links/note-parts';
+import { partsText } from '../links/text-part';
 import { MarkdownText } from '../markdown/markdown-text';
 import { useMeasures } from '../measures/use-measures';
 import { PageSection } from '../pages/page';
@@ -171,9 +173,10 @@ export function StoredCharacterValues({ character: characterRef }: { character: 
     notes,
     noteGroups = {},
   } = parsePlay(play);
-  const resources = Object.entries(stats?.resources ?? {}).map(([key, { max }]) => {
+  const resources = Object.entries(stats?.resources ?? {}).map(([key, { max, note }]) => {
     const left = Math.max(0, max - (used[key] ?? 0));
-    return { key, label: labelOf(key), text: t`${left} of ${max}` };
+    const noted = note && partsText(noteParts(note, localize, measures.text));
+    return { key, label: labelOf(key), text: [t`${left} of ${max}`, noted].filter(Boolean).join(' · ') };
   });
   const storedValue = (key: string, value: string): StoredValue => {
     const shown = measures.labelled({ label: labelOf(key), value });

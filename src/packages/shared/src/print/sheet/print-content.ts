@@ -1,5 +1,6 @@
 import {
   type Entry,
+  type Explanation,
   type PluginPack,
   type PrintField,
   type PrintPart,
@@ -17,11 +18,14 @@ import {
   type SheetContent,
   shownAttacks,
   shownEntries,
+  type ShownEntry,
   shownItems,
 } from '../../character-sheet/sheet-content';
 import { signed } from '../../character-sheet/signed';
 import type { RechargeText } from '../../character-sheet/use-recharge-text';
 import { ruleShortTextOf } from '../../compendium/short-text';
+import { noteParts } from '../../links/note-parts';
+import { partsText } from '../../links/text-part';
 import type { Measures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
 import { valueLabel } from '../../rule-engine/value-label';
@@ -44,7 +48,7 @@ export type PrintTextItem = {
   marks?: readonly string[];
 };
 
-export type PrintUses = { name: string; max: number; rest: string | null };
+export type PrintUses = { name: string; max: number; rest: string | null; note?: string };
 
 export type PrintActionItem = { key: string; action: ShownAction; group: string | null; uses: PrintUses | null };
 
@@ -58,8 +62,17 @@ export function traitNames(description: string): string[] {
 }
 
 function withoutRepeats(items: readonly PrintTextItem[]): PrintTextItem[] {
-  const isSame = (one: PrintTextItem, other: PrintTextItem) => one.text === other.text && one.detail === other.detail;
+  const isSame = (one: PrintTextItem, other: PrintTextItem) =>
+    one.text === other.text && one.detail === other.detail && one.marks?.join() === other.marks?.join();
   return items.filter((item, index) => items.findIndex((other) => isSame(item, other)) === index);
+}
+
+function plainNote(note: Explanation | undefined, { localize, measures }: PrintSheetContent): string | undefined {
+  return note && partsText(noteParts(note, localize, measures.text));
+}
+
+export function entryNote({ id, note }: ShownEntry, content: PrintSheetContent): string | undefined {
+  return content.isLocked(id) ? undefined : plainNote(note, content);
 }
 
 type EntriesPart = PrintPart & Pick<SheetField, 'from'>;
@@ -71,14 +84,17 @@ export function entryItems(part: EntriesPart, content: PrintSheetContent): Print
   const entries = part.bind ? shownEntries({ ...part, bind: part.bind }, content) : [];
   const items = entries
     .filter(({ entry }) => !part.tags || part.tags.some((tag) => entry?.tags?.includes(tag)))
-    .flatMap(({ id, entry }) => {
+    .flatMap((shown): PrintTextItem[] => {
+      const { id, entry } = shown;
+      const note = entryNote(shown, content);
       const name = entry ? localize(entry.name) : id;
       const traits = part.traits && entry?.description ? traitNames(localize(entry.description)) : [];
       if (traits.length > 0) {
-        return traits.map((text, index) => ({ key: `${id}-${index}`, text, isName: true }));
+        const named = traits.map((text, index) => ({ key: `${id}-${index}`, text, isName: true }));
+        return note ? [...named, { key: `${id}-note`, text: note }] : named;
       }
       const detail = entry && shortTextFor(id, entry);
-      return [{ key: `${id}-0`, text: name, isName: true, ...(detail && { detail }) }];
+      return [{ key: `${id}-0`, text: name, isName: true, ...(detail && { detail }), ...(note && { marks: [note] }) }];
     });
   return withoutRepeats([
     ...(part.prefix ? [{ key: 'prefix', text: localize(part.prefix), isName: true }] : []),
@@ -159,6 +175,7 @@ export function actionItems(content: PrintSheetContent): PrintActionItem[] {
         name: valueLabel(pack, resource.key, localize),
         max: resource.max,
         rest: rechargeText(resource),
+        note: plainNote(resource.note, content),
       },
     };
   });

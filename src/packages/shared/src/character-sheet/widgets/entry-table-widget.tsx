@@ -4,6 +4,7 @@ import { Badge, FilteredGroups, Text, TextColor, TextSize, Tone } from '@lorewyr
 
 import { useFindAddition } from '../../characters/additions-context';
 import { useEntryView } from '../../compendium/use-entry-view';
+import { NoteText } from '../../links/note-text';
 import { useMeasures } from '../../measures/use-measures';
 import { useChoiceChanges } from '../choice-changes-context';
 import { type EntryTableGroup, entryTableGroups, type EntryTableRow, offeredMarks, withMark } from '../entry-table';
@@ -48,13 +49,21 @@ export function EntryTableWidget(props: WidgetProps) {
   const originOf = (row: EntryTableRow) => {
     const text = originTextOf(row);
     const addition = findAddition(row.id);
-    if (!text && !addition) {
+    const note = row.isLocked ? undefined : data.stats.entries?.find(({ id }) => id === row.id)?.note;
+    if (!text && !addition && !note) {
       return null;
     }
     return (
       <>
         {text}
         {addition && <Badge tone={Tone.Dm}>{addition.origin}</Badge>}
+        {note && (
+          <div>
+            <EntryNote>
+              <NoteText note={note} self={row.id} />
+            </EntryNote>
+          </div>
+        )}
         {addition?.note && <EntryNote>{addition.note}</EntryNote>}
       </>
     );

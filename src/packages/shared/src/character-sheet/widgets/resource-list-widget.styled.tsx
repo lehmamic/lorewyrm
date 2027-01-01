@@ -9,3 +9,9 @@ export const ResourceGrid = styled.div`
 export const ResourceCounter = styled.div`
   min-width: 0;
 `;
+
+export const ResourceNote = styled.div`
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+`;

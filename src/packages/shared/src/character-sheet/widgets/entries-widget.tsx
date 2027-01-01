@@ -107,7 +107,7 @@ export function EntriesWidget(props: WidgetProps) {
     return (
       <EntryList
         aria-label={name}
-        $isCompact={shown.every(({ id, entry }) => !entry?.description && !findAddition(id))}
+        $isCompact={shown.every(({ id, entry, note }) => !entry?.description && !note && !findAddition(id))}
       >
         {shown.map((entry) => (
           <EntryRow key={entry.id}>{row(entry)}</EntryRow>

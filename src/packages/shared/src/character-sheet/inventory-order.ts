@@ -2,7 +2,9 @@ import type { Inventory, InventoryItem } from '@lorewyrm/plugin-api';
 
 export const refOf = (item: InventoryItem) => ('entry' in item ? ['entry', item.entry] : ['name', item.name]);
 
-export const groupKeyOf = (item: InventoryItem) => JSON.stringify([...refOf(item), item.note ?? '']);
+const heldBy = (item: InventoryItem) => ('holds' in item && item.holds !== undefined ? [item.holds] : []);
+
+export const groupKeyOf = (item: InventoryItem) => JSON.stringify([...refOf(item), item.note ?? '', ...heldBy(item)]);
 
 export function inOrder<Item>(items: readonly Item[], idOf: (item: Item) => string, order: readonly string[] = []) {
   const ranks = new Map(order.map((id, rank) => [id, rank]));

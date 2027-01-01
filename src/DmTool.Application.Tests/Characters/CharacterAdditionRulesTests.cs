@@ -463,11 +463,8 @@ public sealed class CharacterAdditionRulesTests
 
     private async Task<CharacterResponse> AddAsync(
         Character character, string entry, string kind = "tongue", string? note = null) =>
-        await new AddCharacterAdditionCommandHandler(
-                _context.Characters, _context.CharacterLoader(_engine), _context.CharacterAccess, _context.CharacterRules,
-                _context.CharacterOptions, _context.EntryReplacementCatalog,
-                _context.CharacterCalculator(_engine), _context.CharacterResponses, _context.Policy, _context.Clock)
-            .Handle(new AddCharacterAdditionCommand(character.Id, kind, entry, note), Token);
+        (await _context.AddCharacterAdditionHandler(_engine)
+            .Handle(new AddCharacterAdditionCommand(character.Id, kind, entry, note), Token)).Character;
 
     private async Task<bool> IsOutdatedAsync(Character character) =>
         (await new GetCharacterRulePluginQueryHandler(

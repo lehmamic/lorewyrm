@@ -28,6 +28,7 @@ type ItemChange = {
   equipped?: boolean;
   states?: Record<string, boolean>;
   note?: string;
+  holds?: string | null;
 };
 
 export type InventoryChanges = Record<string, ItemChange | null>;
@@ -378,10 +379,32 @@ export function addEntry(
   quantity = 1,
   takenIds: readonly string[] = [],
 ): InventoryChanges {
-  const owned = items.findLast(({ item }) => 'entry' in item && item.entry === entryId && !item.note);
+  const owned = items.findLast(({ item }) => 'entry' in item && item.entry === entryId && !item.note && !item.holds);
   return owned && owned.quantity + quantity <= maxQuantity
     ? { [owned.id]: { quantity: owned.quantity + quantity } }
     : { [freeId(idPrefix(entryId), new Set([...idsOf(items), ...takenIds]))]: { entry: entryId, quantity } };
+}
+
+// Only one piece of a stack is written on, so the others keep what they hold
+export function holdEntry(
+  items: readonly ShownItem[],
+  { id, item, quantity, isEquipped }: ShownItem,
+  entryId: string | null,
+): InventoryChanges {
+  if (quantity <= 1) {
+    return { [id]: { holds: entryId } };
+  }
+  const piece = freeId('entry' in item ? idPrefix(item.entry) : 'own', idsOf(items));
+  return {
+    [id]: { quantity: quantity - 1 },
+    [piece]: {
+      ...('entry' in item ? { entry: item.entry } : { name: item.name }),
+      ...(item.note !== undefined && { note: item.note }),
+      quantity: 1,
+      ...(isEquipped !== null && { equipped: false }),
+      ...(entryId !== null && { holds: entryId }),
+    },
+  };
 }
 
 export function addOwnItem(items: readonly ShownItem[], name: string, quantity = 1): InventoryChanges {

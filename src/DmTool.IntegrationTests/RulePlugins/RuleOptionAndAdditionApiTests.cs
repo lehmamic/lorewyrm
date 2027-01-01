@@ -17,7 +17,7 @@ public sealed class RuleOptionAndAdditionApiTests(SharedApi factory) : IAsyncLif
 
     private const string Fields =
         "character { id viewerAdditionAccess viewerCanChangeAdditions ruleOptions { optionId isEnabled } "
-        + "additions { entryId role note isFromGameMaster addedAt } draft { state kept } }";
+        + "additions { entryId role note isFromGameMaster addedAt } draft { state kept } play }";
 
     public async ValueTask InitializeAsync() => await factory.InstallFixturePluginAsync("reed-ferry");
 
@@ -171,6 +171,47 @@ public sealed class RuleOptionAndAdditionApiTests(SharedApi factory) : IAsyncLif
         Assert.Equal(3, await ReachAsync(player, id));
     }
 
+    [Fact]
+    public async Task TakesWhatATuneCostsOnTheTermsOfThePluginAndRefusesALockedOne()
+    {
+        const string ebbHum = "reed-ferry:tune:ebb-hum";
+        using var gameMaster = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
+        using var player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Gus");
+        var campaign = await gameMaster.CreateCampaignAsync("reed-ferry");
+        await CharacterOwnershipApiTests.JoinAsync(gameMaster, player, campaign);
+        var id = await StartInAsync(player, campaign);
+        Assert.Null(await FinishAsync(player, id, "review", state =>
+        {
+            state["entries"] = new JsonArray(new JsonObject { ["id"] = "reed-ferry:crew:net" });
+            Pick(state, "reed-ferry:crew:net#tongues", "reed-ferry:tongue:marsh-cant");
+        }));
+        Assert.Null(Refusal(await MutateAsync(
+            player, "changeCharacterPlay", "ChangeCharacterPlayInput", "character { id }",
+            new
+            {
+                id,
+                patch = """{"values":{"shells":20},"inventory":{"sheet-1":{"entry":"reed-ferry:gear:tune-sheet","quantity":1,"holds":"reed-ferry:tune:ebb-hum"}}}""",
+            })));
+
+        Assert.Equal(
+            "'reed-ferry:tune:flood-chant' is locked for this character: Needs level 3.",
+            Refusal(await AddAsync(
+                player, new { id, kindId = "tune", entryId = "reed-ferry:tune:flood-chant", way = "elder" })));
+        var failed = await AddAsync(player, new { id, kindId = "tune", entryId = ebbHum, way = "sheet", rollTotal = 9 });
+        var learned = await AddAsync(player, new { id, kindId = "tune", entryId = ebbHum, way = "elder" });
+
+        Assert.False(failed.GetProperty("isAdded").GetBoolean());
+        Assert.Empty(failed.GetProperty("character").GetProperty("additions").EnumerateArray());
+        Assert.True(learned.GetProperty("isAdded").GetBoolean());
+        Assert.Equal(
+            ebbHum,
+            Assert.Single(learned.GetProperty("character").GetProperty("additions").EnumerateArray())
+                .GetProperty("entryId").GetString());
+        Assert.True(JsonNode.DeepEquals(
+            JsonNode.Parse("""{"values":{"shells":5},"inventory":{}}"""),
+            JsonNode.Parse(learned.GetProperty("character").GetProperty("play").GetString()!)));
+    }
+
     [Theory]
     [MemberData(nameof(BookClient.GameMastersAndCharacters), MemberType = typeof(BookClient))]
     public async Task OnlyAnOwnCharacterGetsAnAdditionOfALockedBook(bool isAdministrator, string whose)
@@ -279,7 +320,7 @@ public sealed class RuleOptionAndAdditionApiTests(SharedApi factory) : IAsyncLif
             allowErrors);
 
     private static Task<JsonElement> AddAsync(HttpClient client, object input, bool allowErrors = false) =>
-        MutateAsync(client, "addCharacterAddition", "AddCharacterAdditionInput", Fields, input, allowErrors);
+        MutateAsync(client, "addCharacterAddition", "AddCharacterAdditionInput", Fields + " isAdded", input, allowErrors);
 
     private static Task<JsonElement> RemoveAsync(HttpClient client, object input, bool allowErrors = false) =>
         MutateAsync(client, "removeCharacterAddition", "RemoveCharacterAdditionInput", Fields, input, allowErrors);

@@ -1,4 +1,7 @@
 import {
+  type AdditionEntryTerms,
+  type AdditionTermsRequest,
+  type AdditionWay,
   type CharacterDraft,
   type ChoiceState,
   definePlugin,
@@ -78,7 +81,62 @@ function reachOf(character: CharacterDraft, host: HostApiV1): number {
     );
 }
 
+const netCrew = 'reed-ferry:crew:net';
+
+function sheetHolding(character: CharacterDraft, tune: string): string | undefined {
+  return Object.entries(character.play?.inventory ?? {}).find(
+    ([, item]) => 'holds' in item && item.holds === tune,
+  )?.[0];
+}
+
+function tuneTerms(character: CharacterDraft, tune: string, level: number, host: HostApiV1): AdditionEntryTerms {
+  if (level > (character.level ?? 1)) {
+    return { locked: say(host, `Needs level ${level}.`, `Braucht Stufe ${level}.`) };
+  }
+  const sheet = sheetHolding(character, tune);
+  const fromSheet: AdditionWay[] = sheet
+    ? [
+        {
+          id: 'sheet',
+          label: say(host, 'From a tune sheet', 'Von einem Notenblatt'),
+          cost: { amount: 4 * level, currency: 'shells' },
+          days: level,
+          consumes: sheet,
+          roll: { label: say(host, 'Reach check', 'Reichweitenprobe'), target: 8 + 2 * level, loses: ['item'] },
+        },
+      ]
+    : [];
+  return {
+    ways: [
+      ...fromSheet,
+      {
+        id: 'elder',
+        label: say(host, 'From a river elder', 'Von einer Flussältesten'),
+        cost: { amount: 15 * level, currency: 'shells' },
+        days: 3 * level,
+      },
+    ],
+  };
+}
+
+function additionTerms({ character, kind, entries }: AdditionTermsRequest, host: HostApiV1) {
+  if (kind !== 'tune' || !character.entries.some(({ id }) => id === netCrew)) {
+    return { offered: false };
+  }
+  return {
+    offered: true,
+    entries: Object.fromEntries(
+      entries.flatMap((tune) => {
+        const level = host.entries.get<Entry>(tune)?.data?.level;
+        return typeof level === 'number' ? [[tune, tuneTerms(character, tune, level, host)]] : [];
+      }),
+    ),
+  };
+}
+
 export default definePlugin({
+  additionTerms,
+
   deriveStats(character, host) {
     return { values: { ...character.values, reach: reachOf(character, host) } };
   },

@@ -1,4 +1,6 @@
 import type {
+  AdditionTerms,
+  AdditionTermsRequest,
   CharacterDraft,
   ChoiceIssue,
   CraftingRecipes,
@@ -31,6 +33,8 @@ import type {
 } from '@lorewyrm/plugin-api';
 
 export type {
+  AdditionTerms,
+  AdditionTermsRequest,
   CharacterDraft,
   ChoiceIssue,
   CraftingRecipes,
@@ -115,6 +119,11 @@ export type PluginHost = {
   crafting: (pluginId: string, request: CraftingRequest, options?: PluginCallOptions) => Promise<CraftingRecipes>;
   holding: (pluginId: string, request: HoldingRequest, options?: PluginCallOptions) => Promise<HoldingAnswer>;
   hazard: (pluginId: string, request: HazardRequest, options?: PluginCallOptions) => Promise<HazardAnswer>;
+  additionTerms: (
+    pluginId: string,
+    request: AdditionTermsRequest,
+    options?: PluginCallOptions,
+  ) => Promise<AdditionTerms>;
   migrate: (pluginId: string, request: MigrateRequest, options?: PluginCallOptions) => Promise<CharacterDraft>;
   dispose: () => void;
 };

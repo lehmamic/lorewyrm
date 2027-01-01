@@ -98,6 +98,10 @@ msgstr "{changedSince} seither geändert"
 msgid "{chapterCount, plural, =0 {No book chapter loses sections.} one {# book chapter loses sections that no other pack has.} other {# book chapters lose sections that no other pack has.}}"
 msgstr "{chapterCount, plural, =0 {Kein Buchkapitel verliert Abschnitte.} one {# Buchkapitel verliert Abschnitte, die kein anderes Paket hat.} other {# Buchkapitel verlieren Abschnitte, die kein anderes Paket hat.}}"
 
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "{check}, at least {target}"
+msgstr "{check}, mindestens {target}"
+
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "{chosen} chosen, {min} to {max} possible"
 msgstr "{chosen} gewählt, {min} bis {max} möglich"
@@ -105,6 +109,10 @@ msgstr "{chosen} gewählt, {min} bis {max} möglich"
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "{chosen} of {max} chosen"
 msgstr "{chosen} von {max} gewählt"
+
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "{copy} no longer holds {heldName}"
+msgstr "{copy} enthält {heldName} nicht mehr"
 
 #: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
 msgid "{copy} removed"
@@ -280,6 +288,10 @@ msgstr "{inviter} lädt dich ein, in dieser Kampagne mitzuspielen."
 msgid "{inviter} invites you to write this world with them."
 msgstr "{inviter} lädt dich ein, an dieser Welt mitzuschreiben."
 
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "{itemName} with {held}"
+msgstr "{itemName} mit {held}"
+
 #: src/packages/shared/src/pages/admin/use-cleanup.ts
 msgid "{kept, plural, one {# was kept, because it is used.} other {# were kept, because they are used.}}"
 msgstr "{kept, plural, one {# bleibt, weil es verwendet wird.} other {# bleiben, weil sie verwendet werden.}}"
@@ -311,6 +323,10 @@ msgstr "{label} ist aus dem Kampf"
 #: src/packages/shared/src/session-logs/use-session-log-labels.ts
 msgid "{label} of {characterName}"
 msgstr "{label} von {characterName}"
+
+#: src/packages/shared/src/character-sheet/widgets/held-entry.tsx
+msgid "{label} of {copy}"
+msgstr "{label} von {copy}"
 
 #: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
 msgid "{label}, but not equipped"
@@ -526,6 +542,14 @@ msgstr "Text auf {name} entfernt"
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 msgid "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
 msgstr "{name} verwaltet danach die Mitglieder und kann die Welt löschen. Du wirkst weiter mit, kannst das aber nicht selbst rückgängig machen."
+
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "{name} was not added. Lost: {lost}."
+msgstr "{name} wurde nicht hinzugefügt. Verloren: {lost}."
+
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "{name} was not added. Nothing was lost."
+msgstr "{name} wurde nicht hinzugefügt. Nichts ging verloren."
 
 #: src/packages/shared/src/characters/use-call-turns.ts
 msgid "{name} was not changed"
@@ -2003,6 +2027,10 @@ msgstr "Seither geändert, unverändert gelassen"
 msgid "Changed the player of {name}"
 msgstr "Spieler von {name} geändert"
 
+#: src/packages/shared/src/character-sheet/widgets/inventory-widget.tsx
+msgid "Changed what {copy} holds"
+msgstr "Inhalt von {copy} geändert"
+
 #: src/packages/shared/src/statblocks/statblock-field.tsx
 msgid "Changed, base: {baseText}"
 msgstr "Geändert, Basis: {baseText}"
@@ -2290,6 +2318,10 @@ msgstr "Klassen"
 #: src/packages/shared/src/pages/admin/admin-page.tsx
 msgid "Clean up"
 msgstr "Aufräumen"
+
+#: src/packages/shared/src/character-sheet/widgets/held-entry.tsx
+msgid "Clear {label} of {copy}"
+msgstr "{label} von {copy} entfernen"
 
 #: src/packages/shared/src/statblocks/statblock-list.tsx
 msgid "Clear the filter"
@@ -2583,6 +2615,7 @@ msgstr "In andere Kampagne kopieren …"
 
 #: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
 #: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+#: src/packages/shared/src/characters/addition-way-terms.tsx
 msgid "Cost"
 msgstr "Kosten"
 
@@ -4000,6 +4033,10 @@ msgstr "Die Trefferpunkte stehen auf dem Charakterbogen"
 msgid "Hit points of {name}"
 msgstr "Trefferpunkte von {name}"
 
+#: src/packages/shared/src/character-sheet/widgets/held-entry.tsx
+msgid "Holds nothing"
+msgstr "Enthält nichts"
+
 #: src/packages/shared/src/sessions/guest-world-field.tsx
 msgid "Home world"
 msgstr "Heimatwelt"
@@ -4047,6 +4084,10 @@ msgstr "Ich spiele mit"
 #: src/packages/shared/src/pages/admin/admin-cleanup-references.tsx
 msgid "Id"
 msgstr "ID"
+
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "If the roll fails"
+msgstr "Wenn der Wurf misslingt"
 
 #: src/packages/shared/src/characters/npc-return-alert.tsx
 msgid "If you agree, the character leaves your list and only the game master sees it. Everything on the sheet stays as it is."
@@ -4115,6 +4156,7 @@ msgstr "In Verwendung"
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
 #: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
 #: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+#: src/packages/shared/src/characters/addition-way-terms.tsx
 msgid "In your purse"
 msgstr "In deinem Beutel"
 
@@ -4685,6 +4727,10 @@ msgstr "Tiefere Stufe"
 #: src/packages/shared/src/character-sheet/crafting/terms-fields.tsx
 msgid "Lower material cost"
 msgstr "Tiefere Materialkosten"
+
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Lower the roll total"
+msgstr "Wurfergebnis senken"
 
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "M"
@@ -5697,6 +5743,14 @@ msgstr "Keiner dieser Gegner trägt Beute."
 msgid "Not above {max}"
 msgstr "Höchstens {max}"
 
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Not added, {lost} is lost"
+msgstr "Nicht hinzugefügt, {lost} geht verloren"
+
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Not added, nothing is lost"
+msgstr "Nicht hinzugefügt, nichts geht verloren"
+
 #: src/packages/shared/src/workflows/choices/number-targets.tsx
 msgid "Not assigned"
 msgstr "Nicht zugeteilt"
@@ -5859,6 +5913,7 @@ msgid "Nothing chosen yet"
 msgstr "Noch nichts ausgewählt"
 
 #: src/packages/shared/src/books/book-search-results.tsx
+#: src/packages/shared/src/character-sheet/widgets/held-entry.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/lists/list-target-filter.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
@@ -6914,6 +6969,10 @@ msgstr "R"
 msgid "Raise {name}"
 msgstr "{name} erhöhen"
 
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Raise the roll total"
+msgstr "Wurfergebnis erhöhen"
+
 #: src/packages/shared/src/roll-tables/roll-table.tsx
 msgid "Random table {name}"
 msgstr "Zufallstabelle {name}"
@@ -7440,6 +7499,7 @@ msgid "Role of {name}"
 msgstr "Rolle von {name}"
 
 #: src/packages/shared/src/character-sheet/widgets/pool-widget.tsx
+#: src/packages/shared/src/characters/addition-way-terms.tsx
 #: src/packages/shared/src/roll-tables/linked-roll-tables.tsx
 #: src/packages/shared/src/roll-tables/roll-result.tsx
 #: src/packages/shared/src/roll-tables/roll-table.tsx
@@ -7521,6 +7581,10 @@ msgstr "Würfeln auf {name}"
 #: src/packages/shared/src/character-sheet/holding/event-roll.tsx
 msgid "Roll the event again"
 msgstr "Ereignis neu würfeln"
+
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Roll total"
+msgstr "Wurfergebnis"
 
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Roll under"
@@ -7822,6 +7886,7 @@ msgstr "Wert {shownTotal}"
 msgid "Score {shownTotal} = {sum}"
 msgstr "Wert {shownTotal} = {sum}"
 
+#: src/packages/shared/src/character-sheet/widgets/held-entry.tsx
 #: src/packages/shared/src/characters/add-entry-dialog.tsx
 #: src/packages/shared/src/statblocks/statblock-rows-field.tsx
 #: src/packages/shared/src/workflows/option-picker.tsx
@@ -8288,6 +8353,10 @@ msgstr "Schiefer"
 msgid "Slot {0}"
 msgstr "Termin {0}"
 
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "Some entries cannot be offered right now"
+msgstr "Einige Einträge können gerade nicht angeboten werden"
+
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
 #: src/packages/shared/src/workflows/workflow-preview.tsx
@@ -8535,6 +8604,10 @@ msgstr "Unterklasse"
 msgid "Subclasses"
 msgstr "Unterklassen"
 
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Succeeds at {target} or more."
+msgstr "Gelingt ab {target}."
+
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Success"
 msgstr "Erfolg"
@@ -8662,6 +8735,10 @@ msgstr "Temporäre Trefferpunkte addieren sich nicht. Der höhere Wert wird vorg
 #: src/packages/shared/src/character-sheet/temporary-choice.tsx
 msgid "Temporary hit points of {owner}"
 msgstr "Temporäre Trefferpunkte von {owner}"
+
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Terms"
+msgstr "Bedingungen"
 
 #: src/packages/shared/src/character-secrets/secret-editor.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
@@ -8949,6 +9026,10 @@ msgstr "Die Einkäufe konnten nicht geladen werden"
 msgid "The role \"administrator\" is given in Keycloak, not here. It applies after you sign out and in again."
 msgstr "Die Rolle «administrator» wird in Keycloak vergeben, nicht hier. Sie gilt, nachdem du dich ab- und wieder angemeldet hast."
 
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "The roll failed"
+msgstr "Der Wurf ist misslungen"
+
 #: src/packages/shared/src/feedback/use-error-message.ts
 msgid "The rule plugin {name} {version} could not finish the check. This is not because of your input."
 msgstr "Das Regel-Plugin {name} {version} konnte die Prüfung nicht abschliessen. Es liegt nicht an deinen Eingaben."
@@ -9020,6 +9101,10 @@ msgstr "Das Regelsystem dieser Kampagne bewertet keine Begegnungen."
 #: src/packages/shared/src/pages/statblocks/campaign-statblocks-page.tsx
 msgid "The rule system of this campaign has no stat blocks yet"
 msgstr "Das Regelsystem dieser Kampagne hat noch keine Statblöcke"
+
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "The rules could not say whether this character can get: {unanswered}."
+msgstr "Die Regeln konnten nicht sagen, ob dieser Charakter Folgendes bekommen kann: {unanswered}."
 
 #: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
 msgid "The rules of this facility are not available."
@@ -9532,6 +9617,11 @@ msgctxt "duration of crafting"
 msgid "Time"
 msgstr "Dauer"
 
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgctxt "duration of learning"
+msgid "Time"
+msgstr "Dauer"
+
 #: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
 msgctxt "entries"
 msgid "Time"
@@ -9591,6 +9681,7 @@ msgstr "Übergang entfernt"
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
 #: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
 #: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+#: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 #: src/packages/shared/src/pages/offline/offline-page.tsx
 #: src/packages/shared/src/pages/print/print-story-page.tsx
@@ -9863,6 +9954,10 @@ msgstr "Verwendet von"
 msgid "Used for markers and as the banner when there is no cover image."
 msgstr "Für Markierungen und als Banner, wenn kein Cover-Bild gesetzt ist."
 
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Uses up"
+msgstr "Verbraucht"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Vehicle"
 msgstr "Fahrzeug"
@@ -9924,6 +10019,10 @@ msgstr "Wartet auf ein gesperrtes Buch"
 #: src/packages/shared/src/characters/holding-partners.tsx
 msgid "wants to connect"
 msgstr "möchte sich verbinden"
+
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Way"
+msgstr "Weg"
 
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Weapon"

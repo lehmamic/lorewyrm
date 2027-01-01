@@ -8,6 +8,7 @@ import {
   addOwnItem,
   changesEquipment,
   equipRow,
+  holdEntry,
   type InventoryChanges,
   inventoryPatches,
   type InventoryRow,
@@ -121,6 +122,15 @@ describe('inventoryRows', () => {
       null,
       '3/3',
     ]);
+  });
+
+  it('keeps copies apart that hold different entries', () => {
+    const rows = rowsOf({
+      a: { ...of(hook, 1, true), holds: 'test:tune:ebb' },
+      b: { ...of(hook), holds: 'test:tune:mist' },
+    });
+
+    expect(new Set(rows.map(({ group }) => group)).size).toBe(2);
   });
 
   it('keeps two stored items of one entry that cannot be equipped apart', () => {
@@ -329,6 +339,39 @@ describe('adding', () => {
       'Map',
       'Seal',
     ]);
+  });
+});
+
+describe('holding an entry', () => {
+  const blank = 'demo:gear:sheet';
+  const hold = (inventory: Inventory, id: string, entryId: string | null) => {
+    const items = itemsOf(inventory);
+    return apply(
+      inventory,
+      holdEntry(
+        items,
+        items.find((item) => item.id === id)!,
+        entryId,
+      ),
+    );
+  };
+
+  it('writes on a single piece itself', () => {
+    expect(hold({ a: of(blank) }, 'a', 'test:tune:ebb')).toEqual({ a: { ...of(blank), holds: 'test:tune:ebb' } });
+  });
+
+  it('splits one piece off a stack, so the others stay blank', () => {
+    expect(hold({ a: of(blank, 3) }, 'a', 'test:tune:ebb')).toEqual({
+      a: of(blank, 2),
+      'gear-sheet-1': { ...of(blank), holds: 'test:tune:ebb' },
+    });
+  });
+
+  it('clears one piece of a stack that holds an entry', () => {
+    expect(hold({ a: { ...of(blank, 2), holds: 'test:tune:ebb' } }, 'a', null)).toEqual({
+      a: { ...of(blank), holds: 'test:tune:ebb' },
+      'gear-sheet-1': of(blank),
+    });
   });
 });
 

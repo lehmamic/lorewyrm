@@ -65,3 +65,10 @@ export const QuantityField = styled.div`
     max-width: calc(var(--space-12) * 3);
   }
 `;
+
+export const HeldEntryRow = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+`;

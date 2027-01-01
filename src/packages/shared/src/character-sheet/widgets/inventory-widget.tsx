@@ -20,7 +20,7 @@ import {
   TextSize,
   VisuallyHidden,
 } from '@lorewyrm/design-system';
-import { type ItemState, rarityOf } from '@lorewyrm/plugin-api';
+import { itemContentOf, type ItemState, rarityOf } from '@lorewyrm/plugin-api';
 
 import { readEntryDetails } from '../../compendium/entry-details';
 import { EntryDetailsTable, filledDetailColumns } from '../../compendium/entry-details-table';
@@ -38,6 +38,7 @@ import {
   addOwnItem,
   changesEquipment,
   equipRow,
+  holdEntry,
   type InventoryChanges,
   inventoryPatches,
   type InventoryRow,
@@ -58,6 +59,7 @@ import { stateObstacle, statePlaces } from '../item-states';
 import { itemName, shownItems, worksOf } from '../sheet-content';
 import { FieldBlock } from '../sheet-field.styled';
 import { useSheetPlay } from '../sheet-play';
+import { HeldEntry } from './held-entry';
 import { AddEquipment, AddOwnItem } from './inventory-adding';
 import { Adding, EquippedMark, GroupBody, InventoryBody, ItemName, QuantityField } from './inventory-widget.styled';
 import { Labelled } from './labelled';
@@ -251,6 +253,34 @@ export function InventoryWidget(props: WidgetProps) {
     );
   };
 
+  const heldEntry = ({ row }: Listed, copy: string, focusOn: FocusOn) => {
+    const { shown } = row;
+    const content = shown.entry && itemContentOf(pack.itemContents, shown.entry);
+    if (!content) {
+      return null;
+    }
+    const held = 'holds' in shown.item ? shown.item.holds : undefined;
+    const found = held ? props.find(held) : null;
+    const heldName = held ? (found ? measures.text(localize(found.name)) : held) : null;
+    const hold = (entryId: string | null) => {
+      focusOn('actions');
+      const title =
+        heldName && entryId === null ? t`${copy} no longer holds ${heldName}` : t`Changed what ${copy} holds`;
+      void play?.changeWithUndo({ title, ...inventoryPatches(props, holdEntry(items, shown, entryId)) });
+    };
+    return (
+      <HeldEntry
+        pack={pack}
+        localize={localize}
+        content={content}
+        held={held}
+        heldName={heldName}
+        copy={copy}
+        onChange={play ? hold : undefined}
+      />
+    );
+  };
+
   const rowOf = (one: Listed, position: number, visible: readonly Listed[]) => {
     const { row, group, details } = one;
     const copy = copyOf(one);
@@ -272,6 +302,7 @@ export function InventoryWidget(props: WidgetProps) {
       name: (
         <>
           {nameOf(one)}
+          {heldEntry(one, copy, focusOn)}
           {unpackButton(one, copy, focusOn)}
         </>
       ),

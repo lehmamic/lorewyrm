@@ -206,7 +206,7 @@ export function usedEntries(
     ),
     ...notedEntries(data?.stats ?? {}),
     ...(character.additions ?? []).map(({ id }) => id),
-    ...items.flatMap((item) => ('entry' in item ? [item.entry] : [])),
+    ...items.flatMap((item) => ('entry' in item ? [item.entry, ...(item.holds ? [item.holds] : [])] : [])),
     ...worksOf(character.play).map(([, { entry }]) => entry),
     ...entriesOfHolding(character.play),
     ...Object.keys(character.play?.conditions ?? {}),

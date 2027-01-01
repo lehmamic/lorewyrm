@@ -83,6 +83,15 @@ describe('NumberInput', () => {
     expect(onValueChange).toHaveBeenCalledWith(7);
   });
 
+  it('commits each keystroke when it commits while typing', async () => {
+    const onValueChange = vi.fn();
+    renderNumberInput({ commitsWhileTyping: true, onValueChange });
+
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'Hit points' }), '12');
+
+    expect(onValueChange.mock.calls).toEqual([[1], [12]]);
+  });
+
   it('has no axe violations', async () => {
     const { container } = renderNumberInput({ defaultValue: 5 });
 

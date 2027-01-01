@@ -189,6 +189,10 @@ describe('lists of entries in the order of the plugin', () => {
     renderListed(
       <AddEntryDialog
         pack={cinder}
+        pluginId="cinder"
+        character={{ systemId: 'cinder', values: {}, choices: {}, entries: [] }}
+        stats={{ values: {} }}
+        nameOf={(entryId) => entryId}
         kinds={[{ id: 'tool', label: { en: 'Tool' }, from: { types: ['tool'] } }]}
         has={new Set()}
         isProcessing={false}

@@ -67,6 +67,12 @@ internal sealed class CharacterPlayChanger(
         added.ExceptWith(CharacterPlay.ReferencesOf(before));
         added.ExceptWith(CharacterPlay.EntriesOf(knownInventory));
         await options.EnsureAllOpenAsync(added, character.RuleSystemId, ruleSet.Plugin, access, cancellationToken);
+        var held = ItemContents.NewIn(knownInventory, after[CharacterPlay.Inventory] as JsonObject);
+        if (held.Count > 0)
+        {
+            await options.EnsureMayHoldAsync(
+                held, character.RuleSystemId, ruleSet.RequirePlugin(), access, cancellationToken);
+        }
 
         if (CharacterPlay.NeedsCalculation(
                 before, after, knownInventory, CharacterPlay.CalculatedInventoryOf(character))

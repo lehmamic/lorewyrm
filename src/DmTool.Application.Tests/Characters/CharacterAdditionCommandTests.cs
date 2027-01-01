@@ -277,12 +277,8 @@ public sealed class CharacterAdditionCommandTests
     private async Task<CharacterResponse> AddAsync(
         Character character, string entry = Tongue, string kind = "tongue", string? note = null)
     {
-        var engine = new MigratingRuleEngine();
-        return await new AddCharacterAdditionCommandHandler(
-                _context.Characters, _context.CharacterLoader(engine), _context.CharacterAccess, _context.CharacterRules,
-                _context.CharacterOptions, _context.EntryReplacementCatalog,
-                _context.CharacterCalculator(engine), _context.CharacterResponses, _context.Policy, _context.Clock)
-            .Handle(new AddCharacterAdditionCommand(character.Id, kind, entry, note), Token);
+        return (await _context.AddCharacterAdditionHandler(new MigratingRuleEngine())
+            .Handle(new AddCharacterAdditionCommand(character.Id, kind, entry, note), Token)).Character;
     }
 
     private async Task<CharacterResponse> RemoveAsync(Character character, string entry = Tongue) =>

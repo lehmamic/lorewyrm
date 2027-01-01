@@ -51,6 +51,24 @@ public sealed class PluginPackReferencesTests
             PluginPackReferences.Errors(pack));
     }
 
+    [Theory]
+    [InlineData(true, """[["shells",1],["pearls",10]]""")]
+    [InlineData(true, """[["shells",1],["shells",1]]""",
+        "addition kind 'tune': currencies: the key 'shells' is used twice, give each coin its own key.")]
+    [InlineData(true, """[["shells",1],["mark",4],["pearls",10]]""",
+        "addition kind 'tune': currencies: the value 4 does not divide 10, change cannot be given.")]
+    [InlineData(false, """[["shells",1]]""",
+        "addition kind 'tune' has currencies but no terms: only the hook additionTerms asks a price, set terms: true")]
+    public void ChecksTheCoinsOfAnAdditionKind(bool terms, string coins, params string[] expected)
+    {
+        var currencies = JsonSerializer.Deserialize<JsonElement[][]>(coins)!
+            .Select(coin => new { key = coin[0].GetString(), label = new { en = "Coin" }, value = coin[1].GetInt32() });
+        var kind = new { id = "tune", label = new { en = "Tune" }, from = new { types = new[] { "tune" } }, terms, currencies };
+        var pack = JsonSerializer.SerializeToElement(new { entries = Array.Empty<object>(), additionKinds = new[] { kind } });
+
+        Assert.Equal(expected, PluginPackReferences.Errors(pack));
+    }
+
     [Fact]
     public void NamesASectionThatTheLayoutPlacesTwice() =>
         Assert.Equal(

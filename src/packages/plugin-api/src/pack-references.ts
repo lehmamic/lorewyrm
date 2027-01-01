@@ -1,3 +1,4 @@
+import { additionKindErrors } from './additions.ts';
 import { fixedOptions } from './character-entries.ts';
 import { craftingErrors } from './crafting.ts';
 import { changesOf } from './helpers.ts';
@@ -49,6 +50,7 @@ function declarationErrors({ ruleOptions = [], additionKinds = [], crafting, hol
   return [
     ...declaredTwice('rule option', ruleOptions),
     ...declaredTwice('addition kind', additionKinds),
+    ...additionKinds.flatMap(additionKindErrors),
     ...(crafting ? craftingErrors(crafting) : []),
     ...(holding ? holdingErrors(holding) : []),
   ];

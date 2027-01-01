@@ -1,3 +1,4 @@
+export * from './additions.ts';
 export * from './character-entries.ts';
 export * from './crafting.ts';
 export * from './entry-completion.ts';

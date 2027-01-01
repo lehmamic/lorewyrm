@@ -104,5 +104,31 @@
       "ring-1": { "entry": "demo:item:ring", "quantity": 1, "states": { "bonded": false } },
       "ring-2": { "entry": "demo:item:ring", "quantity": 1, "states": { "bonded": true } }
     }
+  },
+  {
+    "name": "adding does not raise an item that holds an entry",
+    "inventory": { "sheet-1": { "entry": "demo:gear:sheet", "quantity": 1, "holds": "demo:tune:ebb" } },
+    "derived": { "sheet-1": { "entry": "demo:gear:sheet", "quantity": 1, "holds": "demo:tune:ebb" } },
+    "actions": [{ "type": "add", "entryId": "demo:gear:sheet", "quantity": 1 }],
+    "expected": {
+      "sheet-1": { "entry": "demo:gear:sheet", "quantity": 1, "holds": "demo:tune:ebb" },
+      "gear-sheet-1": { "entry": "demo:gear:sheet", "quantity": 1 }
+    }
+  },
+  {
+    "name": "copies that hold other entries stay apart when their states become alike",
+    "inventory": {
+      "sheet-1": { "entry": "demo:gear:sheet", "quantity": 1, "holds": "demo:tune:ebb", "states": { "wet": true } },
+      "sheet-2": { "entry": "demo:gear:sheet", "quantity": 1, "holds": "demo:tune:reel" }
+    },
+    "derived": {
+      "sheet-1": { "entry": "demo:gear:sheet", "quantity": 1, "holds": "demo:tune:ebb", "states": { "wet": true } },
+      "sheet-2": { "entry": "demo:gear:sheet", "quantity": 1, "holds": "demo:tune:reel", "states": { "wet": false } }
+    },
+    "actions": [{ "type": "state", "id": "sheet-1", "state": "wet", "isOn": false }],
+    "expected": {
+      "sheet-1": { "entry": "demo:gear:sheet", "quantity": 1, "holds": "demo:tune:ebb", "states": { "wet": false } },
+      "sheet-2": { "entry": "demo:gear:sheet", "quantity": 1, "holds": "demo:tune:reel" }
+    }
   }
 ]

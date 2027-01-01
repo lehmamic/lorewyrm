@@ -135,6 +135,9 @@ internal static class CharacterPlay
 
     public static IEnumerable<string> ReferencesOf(JsonObject play) =>
         EntriesOf(play[Inventory] as JsonObject)
+            .Concat((play[Inventory] as JsonObject ?? [])
+                .Select(item => (string?)item.Value?[Play.ItemContents.Holding])
+                .OfType<string>())
             .Concat((play[Conditions] as JsonObject ?? []).Select(condition => condition.Key))
             .Concat(EntriesOf(play[Crafting] as JsonObject))
             .Concat(EntriesOf(play[Holding]?["facilities"] as JsonObject));

@@ -67,6 +67,8 @@ export type NumberInputProps = {
   id?: string;
   // The steps can be tabbed to and stay focusable at their limit.
   focusableSteps?: boolean;
+  // Each keystroke commits, so a form can be submitted with Enter.
+  commitsWhileTyping?: boolean;
   incrementDescribedBy?: string;
   className?: string;
   placeholder?: string;
@@ -91,6 +93,7 @@ export function NumberInput({
   className,
   ref,
   focusableSteps = false,
+  commitsWhileTyping = false,
   incrementDescribedBy,
   ...props
 }: NumberInputProps) {
@@ -180,7 +183,12 @@ export function NumberInput({
         aria-valuemin={Number.isFinite(min) ? min : undefined}
         aria-valuemax={Number.isFinite(max) ? max : undefined}
         value={draft ?? (current === null ? '' : numberFormat.format(current))}
-        onChange={(event) => setDraft(event.target.value)}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          if (commitsWhileTyping) {
+            commit(numberFormat.parse(event.target.value));
+          }
+        }}
         onBlur={commitDraft}
         onKeyDown={onKeyDown}
         {...props}

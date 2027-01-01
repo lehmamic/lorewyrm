@@ -1,9 +1,20 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
-import { craftingErrors, craftingPurse, daysLeft, pacePerDay, payment, priceWorth, refund } from './crafting.ts';
+import {
+  craftingErrors,
+  type CraftingPayment,
+  craftingPurse,
+  daysLeft,
+  pacePerDay,
+  payment,
+  priceWorth,
+  refund,
+} from './crafting.ts';
 import { verifyPluginContract } from './testing/index.ts';
 import { scriptBundle } from './testing/repository.ts';
-import type { Crafting, GoldenCase } from './v1/schema-types.ts';
+import type { Crafting, CraftingPrice, GoldenCase } from './v1/schema-types.ts';
 
 const coin = (key: string, value: number) => ({ key, label: { en: key }, value });
 const crafting: Crafting = { entries: { types: ['gear'] }, currencies: [coin('crowns', 10), coin('bits', 1)] };
@@ -28,25 +39,27 @@ describe('priceWorth', () => {
   });
 });
 
+type PaymentCase = {
+  name: string;
+  held: Record<string, number>;
+  price: CraftingPrice;
+  expected: CraftingPayment | null;
+};
+
+const payments = JSON.parse(readFileSync(new URL('../fixtures/payment-cases.json', import.meta.url), 'utf8')) as {
+  currencies: Crafting['currencies'];
+  cases: PaymentCase[];
+};
+
 describe('payment', () => {
-  it.each<[string, Record<string, number>, { amount: number; currency: string }, Record<string, number>]>([
-    ['from the currency of the price alone', { crowns: 12, bits: 40 }, bits(12), { bits: 28 }],
-    ['the whole of the currency of the price', { crowns: 3, bits: 40 }, crowns(3), { crowns: 0 }],
-    ['nothing for a price of nothing', { crowns: 1 }, bits(0), {}],
-    ['with a larger coin and change', { crowns: 2, bits: 5 }, bits(12), { crowns: 1, bits: 3 }],
-    ['with smaller coins', { crowns: 1, bits: 15 }, crowns(2), { crowns: 0, bits: 5 }],
-    ['everything there is', { crowns: 1, bits: 2 }, bits(12), { crowns: 0, bits: 0 }],
-  ])('pays %s and names only what changes', (_, held, price, coins) => {
-    expect(payment(purseOf(held), price)).toEqual({ kind: 'paid', coins });
-  });
+  it.each(payments.cases.map((paymentCase) => [paymentCase.name, paymentCase] as const))(
+    'pays %s',
+    (_, { held, price, expected }) => {
+      const purse = craftingPurse(payments, (key) => held[key] ?? 0);
 
-  it('says how much is missing in the smallest unit', () => {
-    expect(payment(purseOf({ crowns: 12, bits: 40 }), crowns(20))).toEqual({ kind: 'missing', missing: 40 });
-  });
-
-  it('cannot pay a currency the crafting does not declare', () => {
-    expect(payment(purseOf({ crowns: 12 }), { amount: 1, currency: 'shells' })).toBeNull();
-  });
+      expect(payment(purse, price)).toEqual(expected);
+    },
+  );
 });
 
 describe('refund', () => {
@@ -105,7 +118,7 @@ describe('the test kit', () => {
         resolveRoll() { return { type: 'check', total: 1, dice: [], outcome: null }; },
         crafting() { return ${JSON.stringify(recipes)}; },
       });`,
-      '1.64',
+      '1.65',
     );
     return { ...bundle, pack: { ...bundle.pack, ...(declared ? { crafting: declared } : {}) } };
   };

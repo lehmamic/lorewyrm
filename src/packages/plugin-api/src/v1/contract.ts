@@ -1,4 +1,6 @@
 import type {
+  AdditionTerms,
+  AdditionTermsRequest,
   AdvanceRequest,
   CharacterDraft,
   ChoiceIssue,
@@ -72,13 +74,14 @@ export type PluginV1 = {
   crafting?: (request: CraftingRequest, host: HostApiV1) => CraftingRecipes;
   holding?: (request: HoldingRequest, host: HostApiV1) => HoldingAnswer;
   hazard?: (request: HazardRequest, host: HostApiV1) => HazardAnswer;
+  additionTerms?: (request: AdditionTermsRequest, host: HostApiV1) => AdditionTerms;
 };
 
 export function definePlugin<T extends PluginV1>(plugin: T): T {
   return plugin;
 }
 
-export const supportedApiVersions = ['1.64'] as const;
+export const supportedApiVersions = ['1.65'] as const;
 
 export type PluginBundle = {
   manifest: PluginManifest;

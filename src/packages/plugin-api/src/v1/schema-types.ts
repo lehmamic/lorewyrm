@@ -505,6 +505,10 @@ export type InventoryItem =
       stateLocks?: {
         [k: string]: Explanation;
       };
+      /**
+       * Id of an entry: <system id>:<entry type>:<slug>.
+       */
+      holds?: string;
     }
   | {
       name: string;
@@ -615,7 +619,8 @@ export type PluginOperation =
   | 'statblockChoices'
   | 'crafting'
   | 'holding'
-  | 'hazard';
+  | 'hazard'
+  | 'additionTerms';
 export type GoldenCase1 = unknown;
 /**
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -670,6 +675,26 @@ export type ImageFile = string;
  * via the `definition` "HoldingDays".
  */
 export type HoldingDays = number;
+/**
+ * An entry is locked with a reason or open in one or more ways. Since API 1.65.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "AdditionEntryTerms".
+ */
+export type AdditionEntryTerms =
+  | {
+      /**
+       * Why the character cannot get the entry now, localized by the plugin.
+       */
+      locked: string;
+    }
+  | {
+      /**
+       * @minItems 1
+       * @maxItems 10
+       */
+      ways: AdditionWay[];
+    };
 
 /**
  * Contract of the rule system plugin API v1. Every type is a definition in $defs.
@@ -769,6 +794,12 @@ export interface PluginPack {
   crafting?: Crafting;
   holding?: Holding;
   hazards?: Hazards;
+  /**
+   * Which items of the inventory may hold an entry, such as a page with a text on it. The first rule whose items match counts. Since API 1.65.
+   *
+   * @maxItems 50
+   */
+  itemContents?: ItemContent[];
   attribution?: LocalizedText2;
   initiative?: Initiative;
   rarity?: Rarity;
@@ -1884,6 +1915,17 @@ export interface AdditionKind {
    * The player of the character also adds entries of this kind in a campaign, such as a found spell. Without it only the game master does. Since API 1.62.
    */
   ownerMayAdd?: boolean;
+  /**
+   * The hook additionTerms decides for each character whether the kind is offered and on which terms its entries are open. Without it the kind works as before and the hook is never called for it. Since API 1.65.
+   */
+  terms?: boolean;
+  /**
+   * The coins the costs of this kind are paid with. Required when a way of the hook additionTerms has a cost. The smallest has the value 1 and every value divides the next larger one. Since API 1.65.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  currencies?: CraftingCurrency[];
 }
 /**
  * Selects entries. All given conditions must match. Of anyTags one is enough, exceptIds are left out.
@@ -1909,6 +1951,20 @@ export interface EntryFilter1 {
    * @minItems 1
    */
   exceptIds?: EntryId[];
+}
+/**
+ * A coin that pays for material. Its key is the value of the character that counts these coins, tracked while playing. Since API 1.52.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "CraftingCurrency".
+ */
+export interface CraftingCurrency {
+  key: ValueKey;
+  label: LocalizedText;
+  /**
+   * Worth in the smallest unit.
+   */
+  value: number;
 }
 /**
  * Overrides of known design tokens, per color scheme, and a heading font from a fixed list. Applies to plugin displays only. Checked for WCAG AA contrast. surface-tint is deprecated: it is accepted and ignored.
@@ -2064,20 +2120,6 @@ export interface Crafting {
   currencies: CraftingCurrency[];
 }
 /**
- * A coin that pays for material. Its key is the value of the character that counts these coins, tracked while playing. Since API 1.52.
- *
- * This interface was referenced by `SystemApiV1`'s JSON-Schema
- * via the `definition` "CraftingCurrency".
- */
-export interface CraftingCurrency {
-  key: ValueKey;
-  label: LocalizedText;
-  /**
-   * Worth in the smallest unit.
-   */
-  value: number;
-}
-/**
  * Lets characters own a holding with facilities that take orders turn by turn. The plugin names it. Without it the app shows nothing about holdings. Since API 1.56.
  *
  * This interface was referenced by `SystemApiV1`'s JSON-Schema
@@ -2138,6 +2180,17 @@ export interface Hazards {
    * The maximum hit points, an integer in the data of the entry. An entry without a value there has none.
    */
   hitPoints?: string;
+}
+/**
+ * An item whose entry matches items may hold one entry that matches holds. label names the held entry in the inventory. Since API 1.65.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "ItemContent".
+ */
+export interface ItemContent {
+  items: EntryFilter;
+  holds: EntryFilter;
+  label: LocalizedText;
 }
 /**
  * Text per locale. English is required, it is the fallback.
@@ -3892,6 +3945,120 @@ export interface FacilityOrder {
    * @maxItems 20
    */
   sizes?: Slug[];
+}
+/**
+ * Asks on which terms one character gets entries of an addition kind with terms. Since API 1.65.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "AdditionTermsRequest".
+ */
+export interface AdditionTermsRequest {
+  character: CharacterDraft1;
+  /**
+   * Id of an addition kind with terms.
+   */
+  kind: string;
+  /**
+   * Entries of the kind that the character does not have. Empty asks only whether the kind is offered.
+   *
+   * @maxItems 100
+   */
+  entries: EntryId[];
+}
+/**
+ * With additions and play. play.inventory is the known inventory, the calculated one while the player has none.
+ */
+export interface CharacterDraft1 {
+  systemId: Slug;
+  level?: number;
+  /**
+   * The level the character is created up to, from the first draft on and kept for good. Only for a plugin with maxStartLevel, and only above 1. Since API 1.57.
+   */
+  startLevel?: number;
+  values: {
+    [k: string]: number;
+  };
+  choices: {
+    [k: string]: ChoiceSelection;
+  };
+  entries: CharacterEntry[];
+  data?: SystemData;
+  play?: CharacterPlay;
+  /**
+   * Entries given to the finished character outside its choices, only id and as. Never part of a draft that is saved. Since API 1.21.
+   */
+  additions?: CharacterEntry[];
+}
+/**
+ * Whether the kind is offered to the character and on which terms the asked entries are open. Since API 1.65.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "AdditionTerms".
+ */
+export interface AdditionTerms {
+  /**
+   * False hides the kind from this character, and the server refuses it.
+   */
+  offered: boolean;
+  /**
+   * Terms by asked entry. An asked entry that is missing is not offered.
+   */
+  entries?: {
+    [k: string]: AdditionEntryTerms;
+  };
+}
+/**
+ * One way to get an entry, with what it takes. Without a roll or when the roll succeeds the cost is paid and the item used up. Since API 1.65.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "AdditionWay".
+ */
+export interface AdditionWay {
+  /**
+   * Unique within the entry, sent back on confirm.
+   */
+  id: string;
+  /**
+   * Localized by the plugin.
+   */
+  label: string;
+  cost?: CraftingPrice2;
+  /**
+   * How long it takes, only shown.
+   */
+  days?: number;
+  /**
+   * Id in play.inventory of the item that is used up. One piece of it is removed.
+   */
+  consumes?: string;
+  roll?: AdditionRoll;
+}
+/**
+ * Coins of one currency of the crafting or the holding. Since API 1.52.
+ */
+export interface CraftingPrice2 {
+  amount: number;
+  currency: ValueKey;
+}
+/**
+ * A roll the player makes before the entry is added. Since API 1.65.
+ *
+ * This interface was referenced by `SystemApiV1`'s JSON-Schema
+ * via the `definition` "AdditionRoll".
+ */
+export interface AdditionRoll {
+  /**
+   * Localized by the plugin.
+   */
+  label: string;
+  /**
+   * The roll succeeds when its total is at least this.
+   */
+  target: number;
+  /**
+   * What is still taken when the roll fails. The entry is never added then.
+   */
+  loses: ('cost' | 'item')[];
 }
 /**
  * Asks what a hazard is for one party. Only for the entry types of hazards in the pack. Since API 1.60.

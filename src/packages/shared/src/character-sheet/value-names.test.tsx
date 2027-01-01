@@ -55,7 +55,7 @@ const answers = {
   'resource-list': resource,
   'pool-roller': { linked: { bind: 'values.tide', action: { id: 'tide', type: 'pool', pool: ['tide'] } } },
   roll: { linked: { bind: 'values.tide', roll: 'tide' } },
-  experience: { plain: 'Its name is only an aria-label, nothing shows it.' },
+  experience: { plain: 'Only its short name XP stands there, and that is tested below.' },
   'slot-grid': notAValue,
   entries: notAValue,
   tags: notAValue,
@@ -203,6 +203,24 @@ describe('the name of a value', () => {
     await userEvent.click(screen.getByRole('button', { name, pressed: state === 'on' }));
     expect(change).toHaveBeenCalledOnce();
     expect(open).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['its widget', undefined],
+    ['the head of the sheet', { progress: 'own' }],
+  ])('opens the rule of the experience from %s before the character has any', async (_, header) => {
+    const { container, open, change } = renderSheet({
+      fields: [{ id: 'field', widget: 'experience', bind: 'values.tide', max: 'values.top' }],
+      header,
+      play: {},
+    });
+
+    const link = await screen.findByRole('button', { name: 'XP' });
+    expect(link.parentElement).toHaveTextContent('0 of 5 XP');
+    await userEvent.click(link);
+    expect(open).toHaveBeenCalledWith(rule);
+    expect(change).not.toHaveBeenCalled();
+    await expectNoAxeViolations(container);
   });
 
   it('stands in the heading of a section that leaves out the label', async () => {

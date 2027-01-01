@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 import {
+  Alert,
   Button,
   IconButton,
   SettingRow,
@@ -113,7 +114,8 @@ export function CharacterAdditions({ character: characterRef, pack, pluginId }: 
     () => (pack.additionKinds ?? []).filter((kind) => hasAll || (hasOwn && kind.ownerMayAdd)),
     [hasAll, hasOwn, pack.additionKinds],
   );
-  const kinds = useOfferedKinds(pluginId, draft, allowed);
+  const offered = useOfferedKinds(pluginId, draft, allowed);
+  const { kinds } = offered;
   const isEditable = state !== null && !migrationHold;
   const canAdd = isEditable && kinds.length > 0;
   const canRemove = (isFromGameMaster: boolean) => isEditable && (hasAll || (hasOwn && !isFromGameMaster));
@@ -140,7 +142,7 @@ export function CharacterAdditions({ character: characterRef, pack, pluginId }: 
   );
   useRegisterAppCommands(commands);
 
-  if (!canAdd && additions.length === 0) {
+  if (!canAdd && additions.length === 0 && offered.failed.length === 0) {
     return null;
   }
 
@@ -148,6 +150,8 @@ export function CharacterAdditions({ character: characterRef, pack, pluginId }: 
     const entry = find(entryId);
     return entry ? measures.text(localize(entry.name)) : entryId;
   };
+
+  const unanswered = offered.failed.map((kind) => measures.text(localize(kind.label))).join(', ');
 
   const submit: SubmitAddition = (addition, lostOnFailure) => {
     setRefusal(null);
@@ -209,6 +213,16 @@ export function CharacterAdditions({ character: characterRef, pack, pluginId }: 
             </SettingRow>
           );
         })}
+        {offered.failed.length > 0 && (
+          <SettingsSectionBody>
+            <Alert
+              tone={Tone.Warning}
+              title={t`Some entries cannot be offered right now`}
+              description={t`The rules could not say whether this character can get: ${unanswered}.`}
+              action={<Button onClick={offered.retry}>{t`Try again`}</Button>}
+            />
+          </SettingsSectionBody>
+        )}
         {canAdd && (
           <SettingsSectionFooter>
             <Button ref={addButtonRef} iconStart={<Plus aria-hidden />} onClick={openDialog}>

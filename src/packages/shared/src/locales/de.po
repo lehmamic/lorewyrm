@@ -8353,6 +8353,10 @@ msgstr "Schiefer"
 msgid "Slot {0}"
 msgstr "Termin {0}"
 
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "Some entries cannot be offered right now"
+msgstr "Einige Einträge können gerade nicht angeboten werden"
+
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
 #: src/packages/shared/src/workflows/workflow-preview.tsx
@@ -9098,6 +9102,10 @@ msgstr "Das Regelsystem dieser Kampagne bewertet keine Begegnungen."
 msgid "The rule system of this campaign has no stat blocks yet"
 msgstr "Das Regelsystem dieser Kampagne hat noch keine Statblöcke"
 
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "The rules could not say whether this character can get: {unanswered}."
+msgstr "Die Regeln konnten nicht sagen, ob dieser Charakter Folgendes bekommen kann: {unanswered}."
+
 #: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
 msgid "The rules of this facility are not available."
 msgstr "Die Regeln dieser Einrichtung sind nicht verfügbar."
@@ -9673,6 +9681,7 @@ msgstr "Übergang entfernt"
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
 #: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
 #: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+#: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 #: src/packages/shared/src/pages/offline/offline-page.tsx
 #: src/packages/shared/src/pages/print/print-story-page.tsx

@@ -8353,6 +8353,10 @@ msgstr "Slate"
 msgid "Slot {0}"
 msgstr "Slot {0}"
 
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "Some entries cannot be offered right now"
+msgstr "Some entries cannot be offered right now"
+
 #: src/packages/shared/src/character-sheet/character-sheet.tsx
 #: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
 #: src/packages/shared/src/workflows/workflow-preview.tsx
@@ -9098,6 +9102,10 @@ msgstr "The rule system of this campaign does not rate encounters."
 msgid "The rule system of this campaign has no stat blocks yet"
 msgstr "The rule system of this campaign has no stat blocks yet"
 
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "The rules could not say whether this character can get: {unanswered}."
+msgstr "The rules could not say whether this character can get: {unanswered}."
+
 #: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
 msgid "The rules of this facility are not available."
 msgstr "The rules of this facility are not available."
@@ -9673,6 +9681,7 @@ msgstr "Transition removed"
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
 #: src/packages/shared/src/character-sheet/holding/holding-panel.tsx
 #: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+#: src/packages/shared/src/characters/character-additions.tsx
 #: src/packages/shared/src/content-packs/retire-content-pack-dialog.tsx
 #: src/packages/shared/src/pages/offline/offline-page.tsx
 #: src/packages/shared/src/pages/print/print-story-page.tsx

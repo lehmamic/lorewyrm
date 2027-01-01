@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
   type AdditionEntryTerms,
@@ -41,14 +41,25 @@ function useAskTerms(pluginId: string, character: CharacterDraft | null): AskTer
   );
 }
 
+export type OfferedKinds = {
+  kinds: AdditionKind[];
+  // Kinds with terms whose plugin call failed
+  failed: AdditionKind[];
+  retry: () => void;
+};
+
+type Offers = { offered: ReadonlySet<string>; failed: ReadonlySet<string> };
+
 // A kind with terms counts only once the plugin offers it to this character
 export function useOfferedKinds(
   pluginId: string,
   character: CharacterDraft | null,
   kinds: readonly AdditionKind[],
-): AdditionKind[] {
+): OfferedKinds {
   const ask = useAskTerms(pluginId, character);
-  const [offered, setOffered] = useState<{ ask: AskTerms; kinds: ReadonlySet<string> } | null>(null);
+  // Why: the last answer stays while the plugin is asked again, so an open dialog keeps its kind.
+  const [offers, setOffers] = useState<Offers | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!ask) {
@@ -60,21 +71,27 @@ export function useOfferedKinds(
       asked.map((kind) =>
         ask(kind, []).then(
           ({ offered: isOffered }) => isOffered,
-          () => false,
+          () => null,
         ),
       ),
     ).then((answers) => {
       if (active) {
-        setOffered({ ask, kinds: new Set(asked.filter((_, index) => answers[index]).map(({ id }) => id)) });
+        const idsAnswering = (answer: boolean | null) =>
+          new Set(asked.filter((_, index) => answers[index] === answer).map(({ id }) => id));
+        setOffers({ offered: idsAnswering(true), failed: idsAnswering(null) });
       }
     });
     return () => {
       active = false;
     };
-  }, [ask, kinds]);
+  }, [ask, attempt, kinds]);
 
-  const current = offered?.ask === ask ? offered.kinds : null;
-  return kinds.filter(({ id, terms }) => !terms || (current?.has(id) ?? false));
+  const retry = useCallback(() => setAttempt((former) => former + 1), []);
+  return {
+    kinds: kinds.filter(({ id, terms }) => !terms || (offers?.offered.has(id) ?? false)),
+    failed: kinds.filter(({ id, terms }) => terms && (offers?.failed.has(id) ?? false)),
+    retry,
+  };
 }
 
 export type EntryTerms = {
@@ -84,7 +101,7 @@ export type EntryTerms = {
   retry: () => void;
 };
 
-type Answer = { ask: AskTerms; key: string; terms: Record<string, AdditionEntryTerms> | null };
+type Answer = { kind: string; key: string; terms: Record<string, AdditionEntryTerms> | null };
 
 export function useEntryTerms(
   pluginId: string,
@@ -110,14 +127,14 @@ export function useEntryTerms(
       (answers) =>
         active &&
         setAnswer({
-          ask,
+          kind: kind.id,
           key,
           terms: Object.assign({}, ...answers.map(({ offered, entries }) => (offered ? entries : {}))) as Record<
             string,
             AdditionEntryTerms
           >,
         }),
-      () => active && setAnswer({ ask, key, terms: null }),
+      () => active && setAnswer({ kind: kind.id, key, terms: null }),
     );
     return () => {
       active = false;
@@ -132,7 +149,8 @@ export function useEntryTerms(
   if (!kind.terms) {
     return { status: OfferStatus.Ready, terms: null, retry };
   }
-  const current = answer?.ask === ask && answer.key === key ? answer : null;
+  // Why: the terms of the last answer stay while the plugin is asked again for a changed character.
+  const current = answer?.kind === kind.id && answer.key === key ? answer : null;
   if (!current) {
     return { status: OfferStatus.Loading, terms: null, retry };
   }

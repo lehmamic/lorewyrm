@@ -26,6 +26,9 @@ import { useLocale } from '../i18n/locale-provider';
 import { useMeasures } from '../measures/use-measures';
 import { WayTermsPanel } from './add-entry-dialog.styled';
 
+// The bound of a roll target in the plugin API
+const rollLimit = 1000;
+
 export type WayContext = {
   kind: AdditionKind;
   character: CharacterDraft;
@@ -129,7 +132,11 @@ export function WayTerms({ currencies, ways, chosen, onWayChange, onRollTotalCha
         <Field label={t`Roll total`} description={t`Succeeds at ${target} or more.`} required>
           <NumberInput
             value={chosen.rollTotal}
-            onValueChange={onRollTotalChange}
+            onValueChange={(total) => onRollTotalChange(total !== null && Number.isInteger(total) ? total : null)}
+            min={-rollLimit}
+            max={rollLimit}
+            step={1}
+            commitsWhileTyping
             decrementLabel={t`Lower the roll total`}
             incrementLabel={t`Raise the roll total`}
             locale={locale}

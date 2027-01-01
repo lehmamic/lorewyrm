@@ -413,7 +413,8 @@ describe('bought entries of a book', () => {
     const { user } = renderShop({ character, step, host: { options }, entries });
 
     expect(await screen.findByText('The purchases could not be loaded')).toBeInTheDocument();
-    expect(screen.queryByText(/130 MK/)).not.toBeInTheDocument();
+    // The starting money needs no purchases and stays, only what is left of it would be a guess
+    expect(screen.queryByText(/MK left|Money (left|missing)/)).not.toBeInTheDocument();
 
     isOnline = true;
     await user.click(button('Try again'));

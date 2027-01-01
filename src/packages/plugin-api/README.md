@@ -208,8 +208,16 @@ export const options: NonNullable<PluginV1['options']> = ({ character, offered =
   every book was open.
 
 A plugin without `offeredEntries` gets no list, and nothing is searched for it. With it, load each entry only once per call, as above:
-`host.entries.get` reads it anew each time, and the server stops a call at 32 MB of allocations. Lists of 20 choices with the same 500 entries are 391 KB. On a
+`host.entries.get` reads it anew each time and counts against the [limits of a call](#limits-of-a-call). Lists of 20 choices with the same 500 entries are 391 KB. On a
 development machine the server took 60 ms for a call that loads them all, and 25 ms to check the request.
+
+## Limits of a call
+
+The server limits every call of a plugin:
+
+- **Memory.** The hard limit is 64 MB of allocations per call, the target is 16 MB. The 64 MB are a reserve, not a budget: a call at the limit
+  is stopped and the character keeps its old values. A character with several classes at a high level needs far more than a new one.
+- **Time.** A call is stopped after 1 second. A busy server takes longer than a development machine.
 
 ## Suggest a choice
 

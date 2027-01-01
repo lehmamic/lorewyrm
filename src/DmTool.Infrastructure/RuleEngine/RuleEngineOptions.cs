@@ -6,7 +6,7 @@ internal sealed class RuleEngineOptions
 
     public int MaxStatements { get; init; } = 5_000_000;
 
-    public long MemoryLimitBytes { get; init; } = 32 * 1024 * 1024;
+    public long MemoryLimitBytes { get; init; } = 64 * 1024 * 1024;
 
     public int MaxRecursionDepth { get; init; } = 256;
 

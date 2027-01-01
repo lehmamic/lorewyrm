@@ -710,6 +710,8 @@ click in complementary "Tool: Details" button ="Close"
 scroll listitem "Second wind"
 shot feature-note
 click tab "Deeds"
+see listitem "Rally"
+settle
 ```
 
 - **By keyboard** alone: filters, a use, the dialog, and the focus comes back.

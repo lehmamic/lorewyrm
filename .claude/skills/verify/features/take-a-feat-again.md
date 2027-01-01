@@ -7,7 +7,7 @@ are added.
 
 - `again-add` asks for six instead of three skills or tools after the second time, and for nine after the third.
 - `again-stay` keeps the earlier picks locked and says why.
-- `again-back` leaves only the earlier picks when the player chooses another feat after all.
+- `again-back` keeps the new pick as one too many when the player chooses another feat after all, and leaves the earlier picks once it is taken away.
 - `again-swap` frees an earlier pick that a swap at the same level takes away, and locks it again when the swap is taken back.
 - `again-save` keeps the new picks after a reload and on the finished sheet.
 - `again-agent` lets an agent add picks in the same way and refuses to exchange an earlier one.
@@ -81,7 +81,7 @@ settle
 gone text /Could not save/
 ```
 
-- **Another feat after all** takes the new pick away and leaves the earlier ones. Then `Skilled` it is.
+- **Another feat after all** leaves one pick too many. The player takes it away, and only the earlier ones stay. Then `Skilled` it is.
 
 ```steps player
 click first button ="Change selection"

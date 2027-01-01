@@ -811,7 +811,7 @@ describe('Printing the actions of a character', () => {
     expect(rowOf('Whistle code')).toHaveTextContent('Breath');
     expect(rowOf('Whistle code')).toHaveTextContent('· Breather');
     expect(itemOf('Whistle code').getByRole('img', { name: '3' }).childElementCount).toBe(3);
-    expect(rowOf('Kindle')).toHaveTextContent(/Sparks12· Night's rest/);
+    expect(rowOf('Kindle')).toHaveTextContent(/SparksChosen: Fire hook, Ember sling\.12· Night's rest/);
     expect(itemOf('Kindle').queryByRole('img')).not.toBeInTheDocument();
   });
 
@@ -1230,5 +1230,88 @@ describe('The print items of a character', () => {
 
     expect(await screen.findByRole('menuitem', { name: 'Delete' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Print character sheet' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Printing what a character chose', () => {
+  const note = { en: 'Chosen: [Hooked](entry:cinder-watch:trait:hooked).' };
+  const noted: DerivedStats = {
+    values: {},
+    resources: { sparks: { max: 2, note } },
+    entries: [{ id: 'cinder-watch:tool:fire-hook', note }, { id: 'cinder-watch:tool:sling' }],
+    actions: [{ id: 'kindle', label: { en: 'Kindle' }, resource: 'sparks' }],
+  };
+
+  function setUpNoted(bundle = watch, compendium: EntryFixture[] = []) {
+    setUp({
+      bundle,
+      bundles: [bundle],
+      compendium,
+      host: { deriveStats: vi.fn(() => Promise.resolve(noted)), describeRolls: vi.fn(() => Promise.resolve([])) },
+      character: { state: JSON.stringify(warden), calculation: null },
+    });
+  }
+
+  it('names it in plain text at the use and at the entry of the print layout', async () => {
+    setUpNoted();
+    await findPrintable();
+
+    const actions = within(screen.getByRole('region', { name: 'Actions' }));
+    expect(actions.getByRole('listitem')).toHaveTextContent('SparksChosen: Hooked.');
+    const tools = within(screen.getByRole('region', { name: 'Tools' }));
+    expect(tools.getByText('Fire hook').closest('li')).toHaveTextContent('· Chosen: Hooked.');
+    expect(tools.getByText('Ember sling').closest('li')).not.toHaveTextContent('Chosen');
+  });
+
+  it('names it in the sections of the sheet without a print layout', async () => {
+    setUpNoted({ ...watch, pack: { ...watch.pack, sheet: { ...watch.pack.sheet!, print: undefined } } });
+    await findPrintable();
+
+    expect(screen.getByText('Sparks', { selector: 'dt' }).parentElement).toHaveTextContent('Sparks2 · Chosen: Hooked.');
+    expect(screen.getAllByText('Fire hook')[0]!.closest('li')).toHaveTextContent('Chosen: Hooked.');
+  });
+
+  it('leaves out the note of an entry from a closed book', async () => {
+    const closed = entryFixture({
+      id: 'cinder-watch:tool:fire-hook',
+      systemId: 'cinder-watch',
+      type: 'tool',
+      name: 'Fire hook',
+      restricted: true,
+      data: null,
+    });
+    setUpNoted(watch, [closed]);
+    await findPrintable();
+
+    const tools = within(screen.getByRole('region', { name: 'Tools' }));
+    expect(tools.getByText('Fire hook').closest('li')).not.toHaveTextContent('Chosen');
+  });
+
+  it('shortens a long note of a spell', async () => {
+    const entries = stats.entries!.map((entry) =>
+      entry.id === spells[0] ? { ...entry, note: { en: 'tide '.repeat(100) } } : entry,
+    );
+    setUp({
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve({ ...stats, entries })),
+        describeRolls: vi.fn(() => Promise.resolve(rolls)),
+      },
+    });
+
+    expect(await screen.findByRole('row', { name: /Tide 00/ })).toHaveTextContent(/(tide ){15}tide…$/);
+  });
+
+  it('adds it to the notes of a spell', async () => {
+    const entries = stats.entries!.map((entry) =>
+      entry.id === spells[0] ? { ...entry, note: { en: 'Chosen: fire.' } } : entry,
+    );
+    setUp({
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve({ ...stats, entries })),
+        describeRolls: vi.fn(() => Promise.resolve(rolls)),
+      },
+    });
+
+    expect(await screen.findByRole('row', { name: /Tide 00/ })).toHaveTextContent('Chosen: fire.');
   });
 });

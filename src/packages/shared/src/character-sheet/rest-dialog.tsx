@@ -23,10 +23,10 @@ import {
   NumberInput,
 } from '@lorewyrm/design-system';
 
-import { RestForm, ReturnLists } from './rest-dialog.styled';
+import { RestForm, ReturnLists, ReturnNote } from './rest-dialog.styled';
 import type { DiceCounts } from './rest-spends';
 
-export type ReturnedRow = { key: string; name: string; count: number; isMark: boolean };
+export type ReturnedRow = { key: string; name: string; note?: string; count: number; isMark: boolean };
 
 export type SpendableDice = { resource: string; diceLabel: string; die: string | null; left: number };
 
@@ -111,9 +111,12 @@ function ReturnList({ title, rows }: { title: string; rows: readonly ReturnedRow
         {title}
       </Heading>
       <DescriptionList layout={DescriptionListLayout.Rows}>
-        {rows.map(({ key, name, count }) => (
+        {rows.map(({ key, name, note, count }) => (
           <DescriptionItem key={key}>
-            <DescriptionTerm>{name}</DescriptionTerm>
+            <DescriptionTerm>
+              {name}
+              {note && <ReturnNote>{note}</ReturnNote>}
+            </DescriptionTerm>
             <DescriptionDetails>{count}</DescriptionDetails>
           </DescriptionItem>
         ))}

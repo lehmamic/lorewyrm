@@ -53,7 +53,7 @@ What the names do not say:
   A click anywhere on the card toggles, except on a link in `shownLabel`.
 - `StatToggle`, `HitPointBar`, `Pips`, `ConditionMonitor` and `DicePool` take a `shownLabel`, shown instead of `label`,
   for example as a link. `label` stays the name for assistive technology. A group of `FilteredGroups` takes a `heading`
-  the same way.
+  the same way. `Pips` also takes a `note`, muted text between the header and the pips.
 - `ToggleChipGroup` chooses several chips. With `type="single"` it chooses one, which cannot be taken back.
 - `FilteredGroups` takes an `action` per group, which stands beside its heading, and an `aside`, which stands there too
   and wraps below it when narrow. `filters` are further chips that show their own groups.

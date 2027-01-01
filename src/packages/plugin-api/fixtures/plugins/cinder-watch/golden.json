@@ -102,14 +102,22 @@
         },
         "sparks": {
           "max": 12,
-          "recharge": "night"
+          "recharge": "night",
+          "note": {
+            "en": "Chosen: [Fire hook](entry:cinder-watch:tool:fire-hook), [Ember sling](entry:cinder-watch:tool:sling).",
+            "de": "Gewählt: [Feuerhaken](entry:cinder-watch:tool:fire-hook), [Glutschleuder](entry:cinder-watch:tool:sling)."
+          }
         },
         "flares": {
           "max": 3,
           "recharges": [
             { "rest": "breather", "amount": 1 },
             { "rest": "night", "amount": "all" }
-          ]
+          ],
+          "note": {
+            "en": "Chosen: [Fire hook](entry:cinder-watch:tool:fire-hook), [Ember sling](entry:cinder-watch:tool:sling).",
+            "de": "Gewählt: [Feuerhaken](entry:cinder-watch:tool:fire-hook), [Glutschleuder](entry:cinder-watch:tool:sling)."
+          }
         }
       },
       "actions": [
@@ -288,7 +296,15 @@
             "en": "Spend a spark to light a wick, however wet it is.",
             "de": "Gib einen Funken aus, um einen Docht zu entzünden, so nass er auch ist."
           },
-          "resource": "sparks"
+          "resource": "sparks",
+          "marks": [
+            { "label": { "en": "Hooked", "de": "Widerhaken" }, "entry": "cinder-watch:trait:hooked" },
+            { "label": { "en": "Two-handed", "de": "Zweihandführung" }, "entry": "cinder-watch:trait:two-handed" },
+            { "label": { "en": "Alarm call", "de": "Alarmruf" }, "entry": "cinder-watch:trait:alarm" },
+            { "label": { "en": "Fire hook", "de": "Feuerhaken" }, "entry": "cinder-watch:tool:fire-hook" },
+            { "label": { "en": "Ember sling", "de": "Glutschleuder" }, "entry": "cinder-watch:tool:sling" },
+            { "label": { "en": "Roof hatchet", "de": "Dachbeil" }, "entry": "cinder-watch:tool:hatchet" }
+          ]
         },
         {
           "id": "read-smoke",
@@ -1255,14 +1271,22 @@
         },
         "sparks": {
           "max": 12,
-          "recharge": "night"
+          "recharge": "night",
+          "note": {
+            "en": "Chosen: [Fire hook](entry:cinder-watch:tool:fire-hook), [Ember sling](entry:cinder-watch:tool:sling).",
+            "de": "Gewählt: [Feuerhaken](entry:cinder-watch:tool:fire-hook), [Glutschleuder](entry:cinder-watch:tool:sling)."
+          }
         },
         "flares": {
           "max": 3,
           "recharges": [
             { "rest": "breather", "amount": 1 },
             { "rest": "night", "amount": "all" }
-          ]
+          ],
+          "note": {
+            "en": "Chosen: [Fire hook](entry:cinder-watch:tool:fire-hook), [Ember sling](entry:cinder-watch:tool:sling).",
+            "de": "Gewählt: [Feuerhaken](entry:cinder-watch:tool:fire-hook), [Glutschleuder](entry:cinder-watch:tool:sling)."
+          }
         }
       },
       "actions": [
@@ -1441,7 +1465,15 @@
             "en": "Spend a spark to light a wick, however wet it is.",
             "de": "Gib einen Funken aus, um einen Docht zu entzünden, so nass er auch ist."
           },
-          "resource": "sparks"
+          "resource": "sparks",
+          "marks": [
+            { "label": { "en": "Hooked", "de": "Widerhaken" }, "entry": "cinder-watch:trait:hooked" },
+            { "label": { "en": "Two-handed", "de": "Zweihandführung" }, "entry": "cinder-watch:trait:two-handed" },
+            { "label": { "en": "Alarm call", "de": "Alarmruf" }, "entry": "cinder-watch:trait:alarm" },
+            { "label": { "en": "Fire hook", "de": "Feuerhaken" }, "entry": "cinder-watch:tool:fire-hook" },
+            { "label": { "en": "Ember sling", "de": "Glutschleuder" }, "entry": "cinder-watch:tool:sling" },
+            { "label": { "en": "Roof hatchet", "de": "Dachbeil" }, "entry": "cinder-watch:tool:hatchet" }
+          ]
         },
         {
           "id": "read-smoke",
@@ -1713,7 +1745,11 @@
         },
         "sparks": {
           "max": 12,
-          "recharge": "night"
+          "recharge": "night",
+          "note": {
+            "en": "Chosen: [Fire hook](entry:cinder-watch:tool:fire-hook), [Ember sling](entry:cinder-watch:tool:sling).",
+            "de": "Gewählt: [Feuerhaken](entry:cinder-watch:tool:fire-hook), [Glutschleuder](entry:cinder-watch:tool:sling)."
+          }
         },
         "flares": {
           "max": 3,
@@ -1726,7 +1762,11 @@
               "rest": "night",
               "amount": "all"
             }
-          ]
+          ],
+          "note": {
+            "en": "Chosen: [Fire hook](entry:cinder-watch:tool:fire-hook), [Ember sling](entry:cinder-watch:tool:sling).",
+            "de": "Gewählt: [Feuerhaken](entry:cinder-watch:tool:fire-hook), [Glutschleuder](entry:cinder-watch:tool:sling)."
+          }
         }
       },
       "actions": [
@@ -1941,7 +1981,15 @@
             "en": "Spend a spark to light a wick, however wet it is.",
             "de": "Gib einen Funken aus, um einen Docht zu entzünden, so nass er auch ist."
           },
-          "resource": "sparks"
+          "resource": "sparks",
+          "marks": [
+            { "label": { "en": "Hooked", "de": "Widerhaken" }, "entry": "cinder-watch:trait:hooked" },
+            { "label": { "en": "Two-handed", "de": "Zweihandführung" }, "entry": "cinder-watch:trait:two-handed" },
+            { "label": { "en": "Alarm call", "de": "Alarmruf" }, "entry": "cinder-watch:trait:alarm" },
+            { "label": { "en": "Fire hook", "de": "Feuerhaken" }, "entry": "cinder-watch:tool:fire-hook" },
+            { "label": { "en": "Ember sling", "de": "Glutschleuder" }, "entry": "cinder-watch:tool:sling" },
+            { "label": { "en": "Roof hatchet", "de": "Dachbeil" }, "entry": "cinder-watch:tool:hatchet" }
+          ]
         },
         {
           "id": "read-smoke",
@@ -2078,7 +2126,11 @@
         },
         "sparks": {
           "max": 12,
-          "recharge": "night"
+          "recharge": "night",
+          "note": {
+            "en": "Chosen: [Ember sling](entry:cinder-watch:tool:sling), [Roof hatchet](entry:cinder-watch:tool:hatchet).",
+            "de": "Gewählt: [Glutschleuder](entry:cinder-watch:tool:sling), [Dachbeil](entry:cinder-watch:tool:hatchet)."
+          }
         },
         "flares": {
           "max": 3,
@@ -2091,7 +2143,11 @@
               "rest": "night",
               "amount": "all"
             }
-          ]
+          ],
+          "note": {
+            "en": "Chosen: [Ember sling](entry:cinder-watch:tool:sling), [Roof hatchet](entry:cinder-watch:tool:hatchet).",
+            "de": "Gewählt: [Glutschleuder](entry:cinder-watch:tool:sling), [Dachbeil](entry:cinder-watch:tool:hatchet)."
+          }
         }
       },
       "inventory": {
@@ -2356,7 +2412,15 @@
             "en": "Spend a spark to light a wick, however wet it is.",
             "de": "Gib einen Funken aus, um einen Docht zu entzünden, so nass er auch ist."
           },
-          "resource": "sparks"
+          "resource": "sparks",
+          "marks": [
+            { "label": { "en": "Hooked", "de": "Widerhaken" }, "entry": "cinder-watch:trait:hooked" },
+            { "label": { "en": "Two-handed", "de": "Zweihandführung" }, "entry": "cinder-watch:trait:two-handed" },
+            { "label": { "en": "Alarm call", "de": "Alarmruf" }, "entry": "cinder-watch:trait:alarm" },
+            { "label": { "en": "Fire hook", "de": "Feuerhaken" }, "entry": "cinder-watch:tool:fire-hook" },
+            { "label": { "en": "Ember sling", "de": "Glutschleuder" }, "entry": "cinder-watch:tool:sling" },
+            { "label": { "en": "Roof hatchet", "de": "Dachbeil" }, "entry": "cinder-watch:tool:hatchet" }
+          ]
         },
         {
           "id": "read-smoke",
@@ -2547,7 +2611,11 @@
         },
         "sparks": {
           "max": 12,
-          "recharge": "night"
+          "recharge": "night",
+          "note": {
+            "en": "Chosen: [Fire hook](entry:cinder-watch:tool:fire-hook), [Ember sling](entry:cinder-watch:tool:sling).",
+            "de": "Gewählt: [Feuerhaken](entry:cinder-watch:tool:fire-hook), [Glutschleuder](entry:cinder-watch:tool:sling)."
+          }
         },
         "flares": {
           "max": 3,
@@ -2560,7 +2628,11 @@
               "rest": "night",
               "amount": "all"
             }
-          ]
+          ],
+          "note": {
+            "en": "Chosen: [Fire hook](entry:cinder-watch:tool:fire-hook), [Ember sling](entry:cinder-watch:tool:sling).",
+            "de": "Gewählt: [Feuerhaken](entry:cinder-watch:tool:fire-hook), [Glutschleuder](entry:cinder-watch:tool:sling)."
+          }
         }
       },
       "inventory": {
@@ -2808,7 +2880,15 @@
             "en": "Spend a spark to light a wick, however wet it is.",
             "de": "Gib einen Funken aus, um einen Docht zu entzünden, so nass er auch ist."
           },
-          "resource": "sparks"
+          "resource": "sparks",
+          "marks": [
+            { "label": { "en": "Hooked", "de": "Widerhaken" }, "entry": "cinder-watch:trait:hooked" },
+            { "label": { "en": "Two-handed", "de": "Zweihandführung" }, "entry": "cinder-watch:trait:two-handed" },
+            { "label": { "en": "Alarm call", "de": "Alarmruf" }, "entry": "cinder-watch:trait:alarm" },
+            { "label": { "en": "Fire hook", "de": "Feuerhaken" }, "entry": "cinder-watch:tool:fire-hook" },
+            { "label": { "en": "Ember sling", "de": "Glutschleuder" }, "entry": "cinder-watch:tool:sling" },
+            { "label": { "en": "Roof hatchet", "de": "Dachbeil" }, "entry": "cinder-watch:tool:hatchet" }
+          ]
         },
         {
           "id": "read-smoke",
@@ -2997,7 +3077,11 @@
         },
         "sparks": {
           "max": 12,
-          "recharge": "night"
+          "recharge": "night",
+          "note": {
+            "en": "Chosen: [Ember sling](entry:cinder-watch:tool:sling), [Long saw](entry:cinder-watch:tool:long-saw).",
+            "de": "Gewählt: [Glutschleuder](entry:cinder-watch:tool:sling), [Zugsäge](entry:cinder-watch:tool:long-saw)."
+          }
         },
         "flares": {
           "max": 3,
@@ -3010,7 +3094,11 @@
               "rest": "night",
               "amount": "all"
             }
-          ]
+          ],
+          "note": {
+            "en": "Chosen: [Ember sling](entry:cinder-watch:tool:sling), [Long saw](entry:cinder-watch:tool:long-saw).",
+            "de": "Gewählt: [Glutschleuder](entry:cinder-watch:tool:sling), [Zugsäge](entry:cinder-watch:tool:long-saw)."
+          }
         }
       },
       "inventory": {
@@ -3268,7 +3356,15 @@
             "en": "Spend a spark to light a wick, however wet it is.",
             "de": "Gib einen Funken aus, um einen Docht zu entzünden, so nass er auch ist."
           },
-          "resource": "sparks"
+          "resource": "sparks",
+          "marks": [
+            { "label": { "en": "Hooked", "de": "Widerhaken" }, "entry": "cinder-watch:trait:hooked" },
+            { "label": { "en": "Two-handed", "de": "Zweihandführung" }, "entry": "cinder-watch:trait:two-handed" },
+            { "label": { "en": "Alarm call", "de": "Alarmruf" }, "entry": "cinder-watch:trait:alarm" },
+            { "label": { "en": "Fire hook", "de": "Feuerhaken" }, "entry": "cinder-watch:tool:fire-hook" },
+            { "label": { "en": "Ember sling", "de": "Glutschleuder" }, "entry": "cinder-watch:tool:sling" },
+            { "label": { "en": "Roof hatchet", "de": "Dachbeil" }, "entry": "cinder-watch:tool:hatchet" }
+          ]
         },
         {
           "id": "read-smoke",
@@ -3356,7 +3452,11 @@
         },
         {
           "id": "cinder-watch:feature:second-wind",
-          "group": "post"
+          "group": "post",
+          "note": {
+            "en": "Chosen: [Ember sling](entry:cinder-watch:tool:sling), [Long saw](entry:cinder-watch:tool:long-saw).",
+            "de": "Gewählt: [Glutschleuder](entry:cinder-watch:tool:sling), [Zugsäge](entry:cinder-watch:tool:long-saw)."
+          }
         },
         {
           "id": "cinder-watch:tool:long-saw",

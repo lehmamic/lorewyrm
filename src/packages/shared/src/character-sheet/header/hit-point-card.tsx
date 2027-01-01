@@ -16,6 +16,7 @@ import {
 } from '@lorewyrm/design-system';
 import type { SheetSection } from '@lorewyrm/plugin-api';
 
+import { NoteText } from '../../links/note-text';
 import { HeaderLineHeading } from '../../plugin-display/header-line.styled';
 import { useFindEntry } from '../../rule-engine/use-find-entry';
 import { useLocalize } from '../../rule-engine/use-localize';
@@ -28,6 +29,7 @@ import { useSheetPlay } from '../sheet-play';
 import { type SheetContext, SheetSectionFields, type SheetSectionLevel } from '../sheet-section';
 import { TemporaryChoice } from '../temporary-choice';
 import { useHitPoints } from '../use-hit-points';
+import { ResourceNote } from '../widgets/resource-list-widget.styled';
 import { ValueEditor } from '../widgets/value-editor';
 import { missingValue } from '../widgets/widget-props';
 import { CardView, type ChosenView, shownView } from './card-view';
@@ -92,6 +94,7 @@ export function HitPointCard({ points, atZero, level, ...context }: HitPointCard
     },
   );
   const { key, max, used, temporary } = hitPoints;
+  const note = data.stats.resources?.[key]?.note;
   const label = field.label ? localize(field.label) : valueLabel(pack, key, localize);
 
   const isAtZero = !data.hasFailed && max > 0 && current === 0;
@@ -156,6 +159,11 @@ export function HitPointCard({ points, atZero, level, ...context }: HitPointCard
           <Text size={TextSize.Small} color={TextColor.Muted}>
             {localize(shown.description)}
           </Text>
+        )}
+        {!atZeroShown && note && (
+          <ResourceNote>
+            <NoteText note={note} />
+          </ResourceNote>
         )}
         {!atZeroShown && (
           <PointsLayout>

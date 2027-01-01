@@ -26,6 +26,10 @@ public sealed class RulePluginSchemasTests
     [InlineData("""{"values":{"ac":12.5}}""", false)]
     [InlineData("""{"values":{"ac":12},"extra":1}""", false)]
     [InlineData("""{"resources":{}}""", false)]
+    [InlineData("""{"values":{},"resources":{"sparks":{"max":1,"note":{"en":"Chosen."}}}}""", true)]
+    [InlineData("""{"values":{},"resources":{"sparks":{"max":1,"notes":{"en":"Chosen."}}}}""", false)]
+    [InlineData("""{"values":{},"entries":[{"id":"demo:feature:a","note":{"en":"Chosen."}}]}""", true)]
+    [InlineData("""{"values":{},"entries":[{"id":"demo:feature:a","notes":{"en":"Chosen."}}]}""", false)]
     public void ValidatesDerivedStats(string json, bool valid) =>
         Assert.Equal(valid, RulePluginSchemas.Errors(RulePluginSchemas.DerivedStats, ParseJson(json)).Count == 0);
 
@@ -37,6 +41,18 @@ public sealed class RulePluginSchemasTests
     public void ExplainsAMarkOfAnActionWithAnEntryOrAText(string mark, bool valid)
     {
         var stats = ParseJson($$"""{"values":{},"actions":[{"id":"oar","label":{"en":"Oar"},"marks":[{{mark}}]}]}""");
+
+        Assert.Equal(valid, RulePluginSchemas.Errors(RulePluginSchemas.DerivedStats, stats).Count == 0);
+    }
+
+    [Theory]
+    [InlineData(20, true)]
+    [InlineData(21, false)]
+    public void LimitsTheMarksOfAnAction(int count, bool valid)
+    {
+        var mark = """{"label":{"en":"Balanced"},"entry":"demo:feature:balanced"}""";
+        var marks = string.Join(',', Enumerable.Repeat(mark, count));
+        var stats = ParseJson($$"""{"values":{},"actions":[{"id":"oar","label":{"en":"Oar"},"marks":[{{marks}}]}]}""");
 
         Assert.Equal(valid, RulePluginSchemas.Errors(RulePluginSchemas.DerivedStats, stats).Count == 0);
     }

@@ -9,6 +9,7 @@ import { noteGroupOf } from '../../character-sheet/notes';
 import { rollValue } from '../../character-sheet/roll-circumstance';
 import { shownFields, shownResources, shownValues } from '../../character-sheet/sheet-content';
 import { signed } from '../../character-sheet/signed';
+import { plainNote } from '../../links/note-parts';
 import { valueLabel } from '../../rule-engine/value-label';
 import { PrintReady } from '../print-document-context';
 import { plainMarkdown } from '../print-markdown';
@@ -35,7 +36,7 @@ import {
   PrintFallbackTitle,
 } from './print-sheet.styled';
 
-type Fact = { key: string; label: string; text: string };
+type Fact = { key: string; label: string; text: string; note?: string };
 
 const blockWidgets: readonly SheetField['widget'][] = ['notes', 'attacks', 'actions'];
 const trackedWidgets: readonly SheetField['widget'][] = ['conditions', 'experience', 'toggle'];
@@ -77,10 +78,11 @@ function factsOf(field: SheetField, content: PrintSheetContent): Fact[] {
   switch (field.widget) {
     case 'resource-list':
     case 'hit-points':
-      return shownResources(field, content).map(({ key, max }) => ({
+      return shownResources(field, content).map(({ key, max, note }) => ({
         key,
         label: valueLabel(pack, key, localize),
         text: String(max),
+        note: plainNote(note, localize, content.measures.text),
       }));
     case 'value-list':
       return shownValues(field, content).map(({ key, value }) => ({
@@ -164,13 +166,13 @@ function FallbackField({ field, content }: { field: SheetField; content: PrintSh
       </PrintFallbackFact>
     );
   }
-  return factsOf(field, content).map(({ key, ...fact }) => {
+  return factsOf(field, content).map(({ key, note, ...fact }) => {
     const original = { label: fact.label, value: fact.text };
     const { label, value } = isPlayerText(field.bind) ? original : content.measures.labelled(original);
     return (
       <PrintFallbackFact key={key}>
         <dt>{label}</dt>
-        <dd>{value}</dd>
+        <dd>{[value, note].filter(Boolean).join(' · ')}</dd>
       </PrintFallbackFact>
     );
   });

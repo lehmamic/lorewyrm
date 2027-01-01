@@ -1005,7 +1005,9 @@ describe('Changing the choices of a feature', () => {
 
     await user.click(screen.getByRole('button', { name: 'Breather' }));
     const shown = await screen.findByRole('dialog', { name: 'Breather' });
-    expect(within(shown).getByRole('region', { name: 'You get back' })).toHaveTextContent('Signal flares1');
+    expect(within(shown).getByRole('region', { name: 'You get back' })).toHaveTextContent(
+      'Signal flaresChosen: Fire hook, Ember sling.1',
+    );
     await user.click(within(shown).getByRole('button', { name: 'Rest' }));
 
     expect(await screen.findByRole('button', { name: 'Change Watchword' })).toBeInTheDocument();

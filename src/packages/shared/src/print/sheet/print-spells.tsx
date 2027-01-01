@@ -10,6 +10,7 @@ import { splitDescription } from '../../compendium/split-description';
 import { useEntryView } from '../../compendium/use-entry-view';
 import { useMeasures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
+import { shortenText } from './print-density';
 import { PrintTable, type PrintTableSize } from './print-table';
 import { PrintMarkedLetter } from './print-table.styled';
 
@@ -18,7 +19,10 @@ type PrintSpellsProps = PrintTableSize & {
   spells: readonly ShownEntry[];
   localize: Localize;
   entryViews: EntryViews | undefined;
+  noteOf: (spell: ShownEntry) => string | undefined;
 };
+
+const longestNote = 80;
 
 const beforeComma = (text: string | null | undefined) => text?.split(',')[0] ?? null;
 
@@ -31,7 +35,7 @@ function factsOf({ entry }: ShownEntry, view: EntryViewValues | null, localize: 
   return { level: own('level'), castingTime: beforeComma(castingTime), range, duration };
 }
 
-export function PrintSpells({ label, spells, localize, entryViews, ...size }: PrintSpellsProps) {
+export function PrintSpells({ label, spells, localize, entryViews, noteOf, ...size }: PrintSpellsProps) {
   const { t } = useLingui();
   const measures = useMeasures();
   const viewOf = useEntryView();
@@ -75,7 +79,7 @@ export function PrintSpells({ label, spells, localize, entryViews, ...size }: Pr
         castingTime,
         range && measures.text(range),
         requirements(view),
-        duration,
+        [duration, shortenText(noteOf(shown) ?? '', longestNote)].filter(Boolean).join(' · ') || null,
       ],
     };
   });

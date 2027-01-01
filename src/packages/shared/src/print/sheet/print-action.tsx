@@ -27,12 +27,13 @@ type PrintActionProps = { item: PrintActionItem; longest: number | null };
 
 const maxBoxes = 10;
 
-function Uses({ uses: { name, max, rest } }: { uses: PrintUses }) {
+function Uses({ uses: { name, max, rest, note }, longest }: { uses: PrintUses; longest: number | null }) {
   const measures = useMeasures();
 
   return (
     <PrintActionUses>
       <span>{measures.text(name)}</span>
+      {note && <PrintActionTerm>{longest === null ? note : shortenText(note, longest)}</PrintActionTerm>}
       {max <= maxBoxes ? (
         <PrintActionBoxes role="img" aria-label={String(max)}>
           {Array.from({ length: max }, (_, index) => (
@@ -87,7 +88,7 @@ export function PrintAction({ item: { action, group, uses }, longest }: PrintAct
       </PrintActionHead>
       {action.properties && <PrintActionProperties>{measures.text(action.properties)}</PrintActionProperties>}
       {description && <div>{longest === null ? description : shortenText(description, longest)}</div>}
-      {uses && <Uses uses={uses} />}
+      {uses && <Uses uses={uses} longest={longest} />}
     </PrintActionRoot>
   );
 }

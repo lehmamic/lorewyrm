@@ -33,7 +33,8 @@ export function EntryRowsWidget({ featureOfChoice, ...props }: WidgetProps & { f
   const findAddition = useFindAddition();
   const entries = shownEntries(field, props);
 
-  const row = ({ id, entry, roles = [] }: ShownEntry) => {
+  const row = (shown: ShownEntry) => {
+    const { id, entry, roles = [] } = shown;
     const name = entry ? localize(entry.name) : id;
     const words = [...new Set(roles)].flatMap((role) => {
       const word = field.roleLabels?.[role];
@@ -46,7 +47,7 @@ export function EntryRowsWidget({ featureOfChoice, ...props }: WidgetProps & { f
     return (
       <EntryRowRoot key={id}>
         <EntryRowName>{entry ? <EntryName entryId={id}>{name}</EntryName> : name}</EntryRowName>
-        {marksOf(id)}
+        {marksOf(shown)}
         <OptionBonus option={{ roll: rollOf(data, id) }} />
         {origins.length > 0 && (
           <EntryRowText>

@@ -2717,6 +2717,7 @@ export interface DerivedStats {
        * @minItems 1
        */
       recharges?: ResourceRecharge[];
+      note?: Explanation1;
     };
   };
   /**
@@ -2737,6 +2738,7 @@ export interface DerivedStats {
      * Id of a group of the stats. An unknown one counts as none. Since API 1.28.
      */
     group?: string;
+    note?: Explanation2;
   }[];
   /**
    * Groups of the entries, in the order of display. Since API 1.28.
@@ -2765,6 +2767,18 @@ export interface ResourceRecharge {
    * Uses that come back, never more than were used.
    */
   amount: number | 'all';
+}
+/**
+ * A short explanation per locale. English is required.
+ */
+export interface Explanation1 {
+  [k: string]: string;
+}
+/**
+ * A short explanation per locale. English is required.
+ */
+export interface Explanation2 {
+  [k: string]: string;
 }
 /**
  * A group of entries with its heading. Since API 1.28.
@@ -2818,9 +2832,9 @@ export interface SheetAction {
   general?: boolean;
   range?: ShortText;
   /**
-   * Named marks of the action, each explained by an entry or a text. Since API 1.27.
+   * Named marks of the action, each explained by an entry or a text. At most 20 since API 1.64, 5 before. Since API 1.27.
    *
-   * @maxItems 5
+   * @maxItems 20
    */
   marks?: ActionMark[];
 }

@@ -179,6 +179,24 @@ function toolsOf(character: CharacterDraft, host: HostApiV1): Tool[] {
   );
 }
 
+// The tools are chosen at the calling, so two uses and the second wind name them in a note.
+function drillNote(drilled: readonly string[], host: HostApiV1): LocalizedText {
+  const links = (locale: 'en' | 'de') =>
+    drilled.map((id) => `[${host.entries.get<Entry>(id)!.name[locale]}](entry:${id})`).join(', ');
+  return drilled.length > 0
+    ? { en: `Chosen: ${links('en')}.`, de: `Gewählt: ${links('de')}.` }
+    : { en: 'Nothing chosen yet.', de: 'Noch nichts gewählt.' };
+}
+
+const kindled: ActionMark[] = [
+  { label: { en: 'Hooked', de: 'Widerhaken' }, entry: 'cinder-watch:trait:hooked' },
+  { label: { en: 'Two-handed', de: 'Zweihandführung' }, entry: 'cinder-watch:trait:two-handed' },
+  { label: { en: 'Alarm call', de: 'Alarmruf' }, entry: 'cinder-watch:trait:alarm' },
+  { label: { en: 'Fire hook', de: 'Feuerhaken' }, entry: 'cinder-watch:tool:fire-hook' },
+  { label: { en: 'Ember sling', de: 'Glutschleuder' }, entry: 'cinder-watch:tool:sling' },
+  { label: { en: 'Roof hatchet', de: 'Dachbeil' }, entry: 'cinder-watch:tool:hatchet' },
+];
+
 const groups: NonNullable<DerivedStats['groups']> = [
   { id: 'post', label: { en: 'At your post', de: 'Auf dem Posten' } },
   { id: 'honours', label: { en: 'Honours', de: 'Ehrungen' } },
@@ -296,6 +314,7 @@ function watchActions(character: CharacterDraft): SheetAction[] {
         de: 'Gib einen Funken aus, um einen Docht zu entzünden, so nass er auch ist.',
       },
       resource: 'sparks',
+      marks: kindled,
     },
     {
       id: 'read-smoke',
@@ -652,6 +671,7 @@ export default definePlugin({
     const isWarmed = Object.values(inventory ?? {}).some(
       (item) => 'entry' in item && item.entry === emberRing && item.equipped && item.states?.bonded,
     );
+    const note = drillNote(drilled, host);
     const itemActions = worn.filter(({ data }) => (data as ItemData).givesAction).map(itemAction);
     return {
       values: {
@@ -667,18 +687,21 @@ export default definePlugin({
         bonds: { max: 1 + level },
         breath: { max: 3, recharge: 'breather' },
         oil: { max: 1 + level, recharge: 'night' },
-        sparks: { max: 12, recharge: 'night' },
+        sparks: { max: 12, recharge: 'night', note },
         flares: {
           max: 3,
           recharges: [
             { rest: 'breather', amount: 1 },
             { rest: 'night', amount: 'all' },
           ],
+          note,
         },
       },
       ...(inventory ? { inventory } : {}),
       actions: [...tools.map(toolAction), ...watchActions(character), ...itemActions],
-      entries: watchEntries(character, host),
+      entries: watchEntries(character, host).map((entry) =>
+        entry.id === 'cinder-watch:feature:second-wind' ? { ...entry, note } : entry,
+      ),
       groups,
       ...(notes ? { texts: { notes: { en: notes, de: notes } } } : {}),
     };

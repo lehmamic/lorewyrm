@@ -4,6 +4,7 @@ import { Badge, FilteredGroups, Text, TextColor, TextSize, Tone } from '@lorewyr
 
 import { useFindAddition } from '../../characters/additions-context';
 import { useEntryView } from '../../compendium/use-entry-view';
+import { NoteText } from '../../links/note-text';
 import { useMeasures } from '../../measures/use-measures';
 import { useChoiceChanges } from '../choice-changes-context';
 import { type EntryTableGroup, entryTableGroups, type EntryTableRow, offeredMarks, withMark } from '../entry-table';
@@ -34,11 +35,11 @@ export function EntryTableWidget(props: WidgetProps) {
     valuesOf: (entry) => viewOf(entry.type, pack.entryViews?.[entry.type], entry.data),
   });
   const rows = groups.flatMap((group) => group.rows);
-  const roles = new Map(shownEntries(field, props).map((one) => [one.id, one.roles ?? []]));
+  const entries = new Map(shownEntries(field, props).map((one) => [one.id, one]));
 
   const originTextOf = ({ id }: EntryTableRow) => {
     const origin = originOfEntry(id);
-    const words = [...new Set(roles.get(id))].flatMap((role) => {
+    const words = [...new Set(entries.get(id)?.roles)].flatMap((role) => {
       const word = field.roleLabels?.[role];
       return word ? [localize(word)] : [];
     });
@@ -48,13 +49,21 @@ export function EntryTableWidget(props: WidgetProps) {
   const originOf = (row: EntryTableRow) => {
     const text = originTextOf(row);
     const addition = findAddition(row.id);
-    if (!text && !addition) {
+    const note = row.isLocked ? undefined : entries.get(row.id)?.note;
+    if (!text && !addition && !note) {
       return null;
     }
     return (
       <>
         {text}
         {addition && <Badge tone={Tone.Dm}>{addition.origin}</Badge>}
+        {note && (
+          <div>
+            <EntryNote>
+              <NoteText note={note} self={row.id} />
+            </EntryNote>
+          </div>
+        )}
         {addition?.note && <EntryNote>{addition.note}</EntryNote>}
       </>
     );

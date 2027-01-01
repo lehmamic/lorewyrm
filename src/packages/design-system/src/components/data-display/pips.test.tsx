@@ -49,6 +49,14 @@ describe('Pips', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('shows a note between its name and the pips and leaves the name of the group plain', async () => {
+    const { container } = render(<Pips {...props} note="Chosen: Entangle." />);
+
+    const group = screen.getByRole('group', { name: 'Level 1: 2 of 3 left' });
+    expect(group).toHaveTextContent('Level 12 of 3 leftChosen: Entangle.');
+    await expectNoAxeViolations(container);
+  });
+
   it('only shows the state without a handler', async () => {
     const { container } = render(<Pips {...props} />);
 

@@ -7,7 +7,8 @@ level-up to that level, in one flow.
 
 - `start-choose` offers the start level in the dialog `New character`, only with a rule system that guides through the levels.
 - `start-hint` says at the start level of a campaign what it means for a new character.
-- `start-goods` gives more starting money and another choice in the equipment step.
+- `start-goods` gives more starting money and another choice in the equipment step. The line `Starting money` counts that gold too and
+  names it as a share, `starting at level 3`.
 - `start-ascend` goes from one level into the next without leaving the flow, and shows `Level 2 of 3`.
 - `start-back` leads back to the level below. What was chosen above returns.
 - `start-later` continues on the level where the player stopped.

@@ -9,6 +9,8 @@ A player sees the characters of everybody in the campaign and reads their sheets
 - `party-notes` keeps the notes and note groups from everybody but the player and the game masters.
 - `party-refused` refuses every change over GraphQL and MCP offers none.
 - `party-private` hides drafts, an open level up and characters without a player.
+- `party-outdated` says above the sheet that the values are out of date, while the server has none from after the latest change.
+  `get_character` and `get_character_play` say it as `isOutOfDate`.
 - `party-former` still shows dead and retired characters.
 - `party-end` ends the access when the character leaves the campaign.
 

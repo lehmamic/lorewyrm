@@ -12,6 +12,8 @@ their input is not the cause and that the draft is kept. They never read a techn
 - `general-sentence` shows one general sentence without a connection, in the runner and in a toast.
 - `abort-language` follows the language of the person, also at the width of a phone.
 - `agent-told` answers an agent with the plugin, the version and that nothing was changed, without the reason.
+- `values-repeated` keeps the old values of a finished character whose calculation failed, marked as out of date, and calculates them again
+  when the character is read a minute later or more.
 
 ## How to get to it (user POV)
 

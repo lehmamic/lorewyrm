@@ -63,6 +63,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<CharacterOptions>();
         services.AddScoped<CharacterRuleEngine>();
         services.AddScoped<CharacterCalculator>();
+        services.AddScoped<CalculationRepeater>();
         services.AddScoped<CharacterResponses>();
         services.AddScoped<CharacterLoader>();
         services.AddScoped<NpcReturn>();

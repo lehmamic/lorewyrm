@@ -61,7 +61,7 @@ public sealed class ChangeCharacterItemsCommandHandler(
             after.CalculatedChanges(calculation),
             [.. currentAttacks.Except(attacks)],
             [.. attacks.Except(currentAttacks)],
-            character.Calculation?.ContentPacks is null);
+            character.Calculation?.IsMarkedOutdated != false);
     }
 
     private static bool IsSame(PlayItemResponse left, PlayItemResponse right) =>

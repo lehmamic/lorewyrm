@@ -268,6 +268,21 @@ public sealed class MongoCharacterRepositoryTests(MongoFixture mongo) : IClassFi
     }
 
     [Fact]
+    public async Task StoresWhenACalculationFailed()
+    {
+        var repository = await CreateAsync();
+        var character = Start(CampaignId.New());
+        character.SaveDraft("review", "{}", "Mira", Now);
+        character.CompleteWorkflow(Now);
+        character.RecordFailedCalculation(Now);
+        await repository.AddAsync(character, Token);
+
+        var loaded = (await repository.FindByIdAsync(character.Id, Token))!;
+
+        Assert.Equal(Now, loaded.CalculationFailedAt);
+    }
+
+    [Fact]
     public async Task StoresTheStateVersionAndTellsNoPacksFromUnknownPacks()
     {
         var repository = await CreateAsync();

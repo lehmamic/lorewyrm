@@ -203,7 +203,8 @@ public sealed class CharacterAdditionRulesTests
 
         _context.SourceAccess.UnlockedBooks.Add(CompendiumEntryFactory.Book);
 
-        Assert.True(await IsOutdatedAsync(character));
+        Assert.True(character.Calculation!.IsMarkedOutdated);
+        Assert.False(await IsOutdatedAsync(character));
     }
 
     [Fact]
@@ -257,7 +258,8 @@ public sealed class CharacterAdditionRulesTests
 
         Assert.Empty(character.Additions);
         Assert.Equal((former.Stats, former.CalculatedAt), (character.Calculation!.Stats, character.Calculation.CalculatedAt));
-        Assert.True(await IsOutdatedAsync(character));
+        Assert.True(character.Calculation.IsMarkedOutdated);
+        Assert.False(await IsOutdatedAsync(character));
     }
 
     [Fact]

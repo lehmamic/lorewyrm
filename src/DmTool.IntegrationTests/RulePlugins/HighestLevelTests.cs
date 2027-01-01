@@ -34,6 +34,8 @@ public sealed class HighestLevelTests : IAsyncLifetime
             Token))!
             .AsArray();
         Assert.Equal(12, characters.Count);
+        // Several classes need the most memory. Built here, because the file is a copy of the plugin's snapshot
+        characters.Add(OfTwoClasses(characters, "warlock", "druid"));
 
         foreach (var character in characters)
         {
@@ -58,4 +60,29 @@ public sealed class HighestLevelTests : IAsyncLifetime
                 Token);
         }
     }
+
+    private static JsonNode OfTwoClasses(JsonArray characters, string first, string second)
+    {
+        var character = OfClass(characters, first).DeepClone();
+        var choices = character["choices"]!.AsObject();
+        foreach (var (key, value) in OfClass(characters, second)["choices"]!.AsObject())
+        {
+            // A class taken later brings neither its skills nor its equipment
+            if (key != $"dnd-2024:class:{second}#skills" && key != $"dnd-2024:class:{second}#equipment")
+            {
+                choices.TryAdd(key, value!.DeepClone());
+            }
+        }
+
+        for (var level = 2; level <= 20; level++)
+        {
+            var taken = $"dnd-2024:class:{(level <= 10 ? first : second)}";
+            choices[$"level-up@{level}#class"] = new JsonObject { ["entries"] = new JsonArray(taken) };
+        }
+
+        return character;
+    }
+
+    private static JsonNode OfClass(JsonArray characters, string name) =>
+        characters.Single(character => (string?)character!["entries"]![0]!["id"] == $"dnd-2024:class:{name}")!;
 }

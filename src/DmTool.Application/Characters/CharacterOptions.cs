@@ -94,7 +94,7 @@ public sealed class CharacterOptions(
             (await lookup.FindAsync([.. used.Keys], cancellationToken)).Values,
             await AccessAsync(character, campaign, cancellationToken));
 
-    internal async Task<SourceAccess> AccessForMigrationAsync(
+    internal async Task<SourceAccess> AccessOfOwnerAsync(
         Character character, Campaign? campaign, bool withBooksOfCaller, CancellationToken cancellationToken)
     {
         var access = await sourceAccess.GetForOwnerAsync(

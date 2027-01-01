@@ -208,8 +208,16 @@ export const options: NonNullable<PluginV1['options']> = ({ character, offered =
   every book was open.
 
 A plugin without `offeredEntries` gets no list, and nothing is searched for it. With it, load each entry only once per call, as above:
-`host.entries.get` reads it anew each time, and the server stops a call at 32 MB of allocations. Lists of 20 choices with the same 500 entries are 391 KB. On a
+`host.entries.get` reads it anew each time and counts against the [limits of a call](#limits-of-a-call). Lists of 20 choices with the same 500 entries are 391 KB. On a
 development machine the server took 60 ms for a call that loads them all, and 25 ms to check the request.
+
+## Limits of a call
+
+The server limits every call of a plugin:
+
+- **Memory.** The hard limit is 64 MB of allocations per call, the target is 16 MB. The 64 MB are a reserve, not a budget: a call at the limit
+  is stopped and the character keeps its old values. A character with several classes at a high level needs far more than a new one.
+- **Time.** A call is stopped after 1 second. A busy server takes longer than a development machine.
 
 ## Suggest a choice
 
@@ -1351,7 +1359,8 @@ options as cards. The app writes nothing about your rules, it reads the grants o
   When the hook does not offer it although its option is picked, the card says "you choose this elsewhere". Leave it out this way when another
   choice answers it. The app does not know which one, or whether it is made.
 - Under the packages the app adds up the `currency` grants of the picked options and names what each entry gives. A currency has the label that
-  `currencies` of a fact with the format `price` gives it, without one the app shows its id in capitals.
+  `currencies` of a fact with the format `price` gives it, without one the app shows its id in capitals. What
+  the `budget` of the `shop` holds beyond these grants is counted too and labelled as the gold of the start level, or as "other".
 - The overview of a workflow lists what the `entries` and `inventory` fields of your sheet show, and those of the sections with the area
   `preview` that the workflow names, with the entry that gives it. An item from the `contents` of a pack that your plugin unpacks names the
   pack. For a character that was finished before, the overview lists only what is new.

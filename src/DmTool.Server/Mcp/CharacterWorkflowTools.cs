@@ -144,7 +144,9 @@ public sealed class CharacterWorkflowTools(IMediator mediator)
         + "Answers with name, level, resources such as hit points and the main calculated values. "
         + "If something is missing it answers with an error that lists it and nothing changes. "
         + "A creation with a higher start level is not finished yet while the answer has nextLevel: that level up is open now, "
-        + "continue with get_character_workflow_step.")]
+        + "continue with get_character_workflow_step. "
+        + "isOutOfDate true means the calculated values are from before the latest change; get_character_play after a "
+        + "minute tries to calculate them again.")]
     public async Task<CharacterCompletionResponse> CompleteCharacterWorkflow(
         [Description(CharacterIdText)] Guid characterId,
         [Description(LocaleText)] string? locale = "en",

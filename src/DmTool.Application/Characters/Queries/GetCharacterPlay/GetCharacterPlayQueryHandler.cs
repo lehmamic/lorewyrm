@@ -42,6 +42,6 @@ public sealed class GetCharacterPlayQueryHandler(
             reader.Calculated(),
             reader.Attacks(calculation),
             await changer.IsFrozenAsync(context, cancellationToken),
-            calculation?.ContentPacks is null);
+            calculation?.IsMarkedOutdated != false);
     }
 }

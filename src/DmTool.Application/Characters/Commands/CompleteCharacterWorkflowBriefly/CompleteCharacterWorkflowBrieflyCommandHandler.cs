@@ -53,6 +53,6 @@ public sealed class CompleteCharacterWorkflowBrieflyCommandHandler(
             CharacterState.LevelOf(character.State),
             reader.Resources(),
             reader.Calculated(),
-            character.Calculation?.ContentPacks is null);
+            character.Calculation?.IsMarkedOutdated != false);
     }
 }

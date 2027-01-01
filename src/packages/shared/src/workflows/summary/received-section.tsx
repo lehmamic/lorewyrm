@@ -21,6 +21,7 @@ import { SummaryLines, SummarySection } from './step-summary.styled';
 type ReceivedSectionProps = {
   groups: readonly ReceivedGroup[];
   money: readonly StartingMoney[];
+  startLevel?: number;
   // What the shop leaves of the money, none where there is no shop.
   moneyLeft: { amount: string; isShort: boolean } | null;
   pack: PluginPack;
@@ -59,7 +60,7 @@ function MoneyLeft({ amount, isShort }: { amount: string; isShort: boolean }) {
   return <Text>{isShort ? t`Money missing: ${amount}` : t`Money left: ${amount}`}</Text>;
 }
 
-export function ReceivedSection({ groups, money, moneyLeft, pack, find }: ReceivedSectionProps) {
+export function ReceivedSection({ groups, money, startLevel, moneyLeft, pack, find }: ReceivedSectionProps) {
   const { t } = useLingui();
   const headingId = useId();
 
@@ -71,7 +72,7 @@ export function ReceivedSection({ groups, money, moneyLeft, pack, find }: Receiv
       <Heading level={3} size={HeadingSize.Small} id={headingId}>
         {t`What you receive`}
       </Heading>
-      <StartingMoneyLines money={money} pack={pack} find={find} />
+      <StartingMoneyLines money={money} startLevel={startLevel} pack={pack} find={find} />
       {moneyLeft && <MoneyLeft {...moneyLeft} />}
       {groups.length > 0 && (
         <SummaryLines>

@@ -73,6 +73,25 @@ public sealed class OpenedCharacterMigrationTests
     }
 
     [Fact]
+    public async Task ValuesKeptByAMigrationThatCouldNotDescribeRollsAreCalculatedLater()
+    {
+        var character = _scenario.Finished();
+        character.RecordCalculation(new CharacterCalculation(
+            "1.0.0", WorldFactory.CreatedAt, "{}", new Dictionary<string, string>(), new Dictionary<ContentPackId, string>()));
+        _scenario.Engine.FailsOn = PluginOperation.DescribeRolls;
+
+        await _scenario.OpenAsync(character);
+
+        Assert.Equal((MigrationScenario.Current, true), (character.StateVersion, character.Calculation!.IsMarkedOutdated));
+
+        _scenario.Engine.FailsOn = null;
+        _scenario.Context.Clock.Advance(Character.CalculationRetryPause);
+        await _scenario.OpenAsync(character);
+
+        Assert.Equal(("1.1.0", false), (character.Calculation!.PluginVersion, character.Calculation.IsMarkedOutdated));
+    }
+
+    [Fact]
     public async Task WithoutTheHookOnlyTheVersionMoves()
     {
         _scenario.Engine.Hooks.Clear();

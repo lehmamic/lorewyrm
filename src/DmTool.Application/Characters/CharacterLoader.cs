@@ -11,6 +11,7 @@ public sealed class CharacterLoader(
     ICharacterRepository characters,
     CharacterAccess access,
     CharacterMigrator migrator,
+    CalculationRepeater repeater,
     CharacterRules rules,
     EntryReplacementCatalog replacements)
 {
@@ -18,14 +19,25 @@ public sealed class CharacterLoader(
 
     public Task<(Character Character, Campaign? Campaign)> LoadForReadAsync(
         CharacterId id, IAuthorizationPolicy policy, CancellationToken cancellationToken) =>
-        LoadAsync(id, character => access.AuthorizeReadAsync(character, policy, cancellationToken), cancellationToken);
+        LoadAsync(
+            id,
+            character => access.AuthorizeReadAsync(character, policy, cancellationToken),
+            repeatsCalculation: true,
+            cancellationToken);
 
     public Task<(Character Character, Campaign? Campaign)> LoadForEditAsync(
         CharacterId id, IAuthorizationPolicy policy, CancellationToken cancellationToken) =>
-        LoadAsync(id, character => access.AuthorizeEditAsync(character, policy, cancellationToken), cancellationToken);
+        LoadAsync(
+            id,
+            character => access.AuthorizeEditAsync(character, policy, cancellationToken),
+            repeatsCalculation: false,
+            cancellationToken);
 
     private async Task<(Character Character, Campaign? Campaign)> LoadAsync(
-        CharacterId id, Func<Character, Task<Campaign?>> authorizeAsync, CancellationToken cancellationToken)
+        CharacterId id,
+        Func<Character, Task<Campaign?>> authorizeAsync,
+        bool repeatsCalculation,
+        CancellationToken cancellationToken)
     {
         for (var attempt = 0; ; attempt++)
         {
@@ -41,6 +53,11 @@ public sealed class CharacterLoader(
             try
             {
                 await migrator.MigrateOpenedAsync(character, campaign, cancellationToken);
+                if (repeatsCalculation)
+                {
+                    await repeater.RepeatIfDueAsync(character, campaign, cancellationToken);
+                }
+
                 return (character, campaign);
             }
             catch (ConcurrentChangeException)

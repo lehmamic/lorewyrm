@@ -372,7 +372,13 @@ public sealed partial class CharacterPlayTests
     [Fact]
     public async Task LockedOptionsNameTheBookAndWhatWasChosen()
     {
-        var character = Finished(Surveyor, Calculation($$"""{"values":{},"entries":[{"id":"{{Sense}}"},{"id":"{{Robe}}"}]}"""));
+        var character = Finished(Surveyor, Calculation($$"""{"values":{},"entries":[{"id":"{{Sense}}"},{"id":"{{Robe}}"}]}""")
+            with
+            {
+                PluginVersion = "1.0.0",
+                ContentPacks = new Dictionary<ContentPackId, string>(),
+                UsedEntries = new Dictionary<CompendiumEntryId, UsedEntry>(),
+            });
         Assert.Empty(await LockedAsync(character));
         _context.SourceAccess.UnlockedBooks.Clear();
 

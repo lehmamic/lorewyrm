@@ -5,6 +5,7 @@ using DmTool.Domain.Images;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.Users;
 using DmTool.Infrastructure.Persistence.Migrations;
+using MongoDB.Bson.Serialization.Attributes;
 using NodaTime;
 
 namespace DmTool.Infrastructure.Persistence.Characters;
@@ -37,7 +38,8 @@ internal sealed record CharacterDocument(
     IReadOnlyList<CharacterAdditionDocument>? Additions = null,
     IReadOnlyList<RemovedCharacterAdditionDocument>? RemovedAdditions = null,
     ArticleId? CompanionArticleId = null,
-    Instant? NpcReturnRequestedAt = null)
+    Instant? NpcReturnRequestedAt = null,
+    [property: BsonIgnoreIfNull] Instant? CalculationFailedAt = null)
 {
     public const string CollectionName = "characters";
 
@@ -70,7 +72,8 @@ internal sealed record CharacterDocument(
             CharacterAdditionDocument.FromList(character.RecordedAdditions),
             RemovedCharacterAdditionDocument.FromList(character.RemovedAdditions),
             character.CompanionArticleId,
-            character.NpcReturnRequestedAt);
+            character.NpcReturnRequestedAt,
+            character.CalculationFailedAt);
 
     public Character ToCharacter() =>
         new(
@@ -99,7 +102,8 @@ internal sealed record CharacterDocument(
             Additions?.Select(addition => addition.ToAddition()),
             RemovedAdditions?.Select(removed => removed.ToRemovedAddition()),
             CompanionArticleId,
-            NpcReturnRequestedAt);
+            NpcReturnRequestedAt,
+            CalculationFailedAt);
 
     private IEnumerable<CampaignAssignment> AssignmentsBeforeHistory() =>
         CampaignId is { } campaign ? [new CampaignAssignment(campaign, CreatedAt, EndedAt: null)] : [];

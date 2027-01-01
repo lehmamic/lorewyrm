@@ -360,7 +360,9 @@ internal sealed class HandlerContext
             EntryReplacementCatalog);
 
     public CalculationRepeater CalculationRepeater(IRuleEngine engine) =>
-        new(Characters, CharacterRules, CharacterOptions, CharacterCalculator(engine), Clock);
+        new(
+            Characters, CharacterRules, CharacterOptions, CharacterCalculator(engine), ContentPacks, Clock,
+            NullLogger<CalculationRepeater>.Instance);
 
     public CharacterAdditionEditor CharacterAdditionEditor(IRuleEngine engine) =>
         new(

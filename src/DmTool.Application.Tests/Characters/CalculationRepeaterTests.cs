@@ -4,6 +4,7 @@ using DmTool.Application.Characters.Commands.CompleteCharacterWorkflow;
 using DmTool.Domain.Authorization;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
 using DmTool.Domain.Users;
@@ -31,6 +32,8 @@ public sealed class CalculationRepeaterTests
           ]
         }
         """;
+
+    private static readonly ContentPackId UsedPack = ContentPackId.From("dnd-2024-core");
 
     private readonly HandlerContext _context = new();
     private readonly IRuleEngine _engine = Substitute.For<IRuleEngine>();
@@ -137,6 +140,64 @@ public sealed class CalculationRepeaterTests
         Assert.Contains("136", read.Calculation!.Stats, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task ValuesOfAnOlderPluginVersionAreRepeatedOnARead()
+    {
+        var character = Calculated();
+        _context.Has(Plugin("1.1.0", pack: Workflows));
+
+        var read = await ReadAsync(character);
+
+        Assert.Equal((1, "1.1.0"), (_attempts, read.Calculation!.PluginVersion));
+    }
+
+    [Fact]
+    public async Task ValuesOfAnOlderPackVersionAreRepeatedOnceOnARead()
+    {
+        var character = Calculated();
+        await _context.ContentPacks.SaveAsync(ContentPackFactory.Pack("2.0.0", UsedPack.Value), Token);
+
+        await ReadAsync(character);
+        var read = await ReadAsync(character);
+
+        Assert.Equal(1, _attempts);
+        Assert.Contains("136", read.Calculation!.Stats, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ACharacterThatWasNeverCalculatedIsCalculatedOnARead()
+    {
+        var character = Finished();
+
+        var read = await ReadAsync(character);
+
+        Assert.Contains("136", read.Calculation!.Stats, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AStateThatDoesNotFitTheSchemaDoesNotBreakTheRead()
+    {
+        var character = Finished("""{"systemId":"dnd-2024","level":"one","values":{},"choices":{},"entries":[]}""");
+
+        await ReadAsync(character);
+
+        Assert.Equal((0, _context.Clock.Now), (_attempts, character.CalculationFailedAt!.Value));
+        Assert.Equal(1, _context.Characters.UpdateCount);
+    }
+
+    private Character Calculated()
+    {
+        var character = Finished();
+        character.RecordCalculation(new CharacterCalculation(
+            "1.0.0",
+            _context.Clock.Now,
+            "{}",
+            new Dictionary<string, string>(),
+            new Dictionary<ContentPackId, string> { [UsedPack] = CharacterCalculation.MissingPackVersion },
+            new Dictionary<CompendiumEntryId, UsedEntry>()));
+        return character;
+    }
+
     private async Task<Character> ReadAsync(Character character) =>
         (await _context.CharacterLoader(_engine).LoadForReadAsync(character.Id, _context.Policy, Token)).Character;
 
@@ -145,18 +206,18 @@ public sealed class CalculationRepeaterTests
                 _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterRuleEngine(_engine), _context.CharacterCalculator(_engine), _context.CharacterResponses, _context.Policy, _context.Clock)
             .Handle(new CompleteCharacterWorkflowCommand(character.Id, "en"), Token);
 
-    private Character Draft()
+    private Character Draft(string state = State)
     {
         var character = Character.Start(
-            _campaign.Id, _owner, RuleSystemCatalog.DnD2024, "create", "class", State, PluginVersion.From("1.0.0"), WorldFactory.CreatedAt);
-        character.SaveDraft("class", State, "Mira", WorldFactory.CreatedAt);
+            _campaign.Id, _owner, RuleSystemCatalog.DnD2024, "create", "class", state, PluginVersion.From("1.0.0"), WorldFactory.CreatedAt);
+        character.SaveDraft("class", state, "Mira", WorldFactory.CreatedAt);
         _context.Characters.AddAsync(character, Token);
         return character;
     }
 
-    private Character Finished()
+    private Character Finished(string state = State)
     {
-        var character = Draft();
+        var character = Draft(state);
         character.CompleteWorkflow(WorldFactory.CreatedAt);
         return character;
     }

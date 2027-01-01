@@ -183,7 +183,7 @@ public sealed class CharacterStateVersionTests
         Assert.False(await IsOutdatedAsync(character));
 
         await InstallPacksAsync("1.1.1");
-        Assert.True(await IsOutdatedAsync(character));
+        Assert.True(await IsStaleAsync(character));
 
         await RefreshAsync(character);
         Assert.Equal("1.1.1", character.Calculation.ContentPacks![Sample]);
@@ -210,7 +210,7 @@ public sealed class CharacterStateVersionTests
 
         await _context.ContentPacks.SaveAsync(
             ContentPackFactory.Pack("1.1.0-dev.1", importedAt: startedAt + Duration.FromSeconds(1)), Token);
-        Assert.True(await IsOutdatedAsync(character));
+        Assert.True(await IsStaleAsync(character));
     }
 
     [Fact]
@@ -379,7 +379,7 @@ public sealed class CharacterStateVersionTests
         Assert.False(await IsOutdatedAsync(character));
 
         await _context.ContentPacks.SaveAsync(ContentPackFactory.Pack("1.0.1", srd.PackId.Value), Token);
-        Assert.True(await IsOutdatedAsync(character));
+        Assert.True(await IsStaleAsync(character));
 
         await RefreshAsync(character);
         Assert.False(await IsOutdatedAsync(character));
@@ -391,7 +391,7 @@ public sealed class CharacterStateVersionTests
         var character = Finished();
         character.RecordCalculation(new CharacterCalculation(
             "1.1.0", WorldFactory.CreatedAt, "{}", new Dictionary<string, string>(), new Dictionary<ContentPackId, string>()));
-        Assert.True(await IsOutdatedAsync(character));
+        Assert.True(await IsStaleAsync(character));
 
         await RefreshAsync(character);
 
@@ -467,6 +467,12 @@ public sealed class CharacterStateVersionTests
         await new RefreshCharacterCalculationCommandHandler(
                 _context.Characters, _context.CharacterLoader(_engine), _context.CharacterRules, _context.CharacterOptions, _context.CharacterCalculator(_engine), _context.CharacterResponses, _context.Policy)
             .Handle(new RefreshCharacterCalculationCommand(character.Id), Token);
+
+    // Without a read, which would calculate the values again
+    private async Task<bool> IsStaleAsync(Character character) =>
+        character.Calculation!.IsOutdated(
+            (await _context.CharacterRules.ResolveAsync(RuleSystemCatalog.DnD2024, Token)).Plugin!,
+            await _context.ContentPacks.ListAsync(Token));
 
     private async Task<bool> IsOutdatedAsync(Character character) =>
         (await new GetCharacterRulePluginQueryHandler(

@@ -360,13 +360,14 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         CalculationFailedAt = now;
     }
 
-    public bool IsCalculationDue(Instant now) =>
+    public bool CanRepeatCalculation(Instant now) =>
         !IsDeleted
         && State is not null
         && MigrationHold is null
-        && (CalculationFailedAt is { } failedAt
-            ? now - failedAt >= CalculationRetryPause
-            : Calculation?.IsMarkedOutdated == true);
+        && (CalculationFailedAt is not { } failedAt || now - failedAt >= CalculationRetryPause);
+
+    public bool IsCalculationDue(Instant now, RulePlugin plugin, IReadOnlyCollection<ContentPack> installedPacks) =>
+        CanRepeatCalculation(now) && Calculation?.IsOutdated(plugin, installedPacks) != false;
 
     public void ChangeStatus(CharacterStatus status, Instant now)
     {

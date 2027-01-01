@@ -17,6 +17,10 @@ public sealed record CharacterCalculation(
 
     public bool IsMarkedOutdated => ContentPacks is null;
 
+    // Where this is false, no installed pack changes the answer of IsOutdated
+    public bool DependsOnPacks(RulePlugin plugin) =>
+        PluginVersion == plugin.Manifest.Version.Value && !IsMarkedOutdated;
+
     public bool IsOutdated(RulePlugin plugin, IReadOnlyCollection<ContentPack> installedPacks) =>
         PluginVersion != plugin.Manifest.Version.Value
         || (plugin.Manifest.Version.IsDevelopment && CalculatedAt < plugin.InstalledAt)

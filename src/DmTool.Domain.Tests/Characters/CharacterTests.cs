@@ -6,6 +6,7 @@ using DmTool.Domain.Images;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
 using DmTool.Domain.RuleSystems;
+using DmTool.Domain.Tests.RulePlugins;
 using DmTool.Domain.Users;
 using DmTool.Testing;
 using NodaTime;
@@ -17,6 +18,15 @@ public sealed class CharacterTests
     private static readonly Instant Now = Instant.FromUtc(2026, 12, 1, 9, 0);
     private static readonly Instant Later = Now.Plus(Duration.FromHours(1));
     private static readonly CharacterCalculation Calculation = new("0.6.0", Now, "{}", new Dictionary<string, string>());
+
+    private static readonly CharacterCalculation Current = Calculation with
+    {
+        ContentPacks = new Dictionary<ContentPackId, string>(),
+        UsedEntries = new Dictionary<CompendiumEntryId, UsedEntry>(),
+    };
+
+    private static bool IsDue(Character character, Instant now) =>
+        character.IsCalculationDue(now, RulePluginFactory.Plugin("0.6.0"), []);
 
     [Fact]
     public void StartsAsADraftWithoutAState()
@@ -489,22 +499,36 @@ public sealed class CharacterTests
     {
         var character = Ready();
 
-        Assert.False(character.IsCalculationDue(Later));
         character.RecordFailedCalculation(Now);
 
         Assert.Null(character.Calculation);
-        Assert.False(character.IsCalculationDue(Now + Character.CalculationRetryPause - Duration.Epsilon));
-        Assert.True(character.IsCalculationDue(Now + Character.CalculationRetryPause));
-        character.RecordCalculation(Calculation with { ContentPacks = new Dictionary<ContentPackId, string>() });
+        Assert.False(IsDue(character, Now + Character.CalculationRetryPause - Duration.Epsilon));
+        Assert.True(IsDue(character, Now + Character.CalculationRetryPause));
+        character.RecordCalculation(Current);
         Assert.Null(character.CalculationFailedAt);
-        Assert.False(character.IsCalculationDue(Now + Character.CalculationRetryPause));
+        Assert.False(IsDue(character, Now + Character.CalculationRetryPause));
+    }
+
+    [Fact]
+    public void AMissingOrOutdatedCalculationIsDue()
+    {
+        var character = Ready();
+
+        Assert.True(IsDue(character, Later));
+        character.RecordCalculation(Current);
+        Assert.False(IsDue(character, Later));
+        character.RecordCalculation(Current with { PluginVersion = "0.5.0" });
+        Assert.True(IsDue(character, Later));
+        Assert.False(IsDue(Start(), Later));
+        character.Delete(Later);
+        Assert.False(IsDue(character, Later));
     }
 
     [Fact]
     public void AFailedCalculationKeepsTheFormerValuesAsOutOfDate()
     {
         var character = Ready();
-        character.RecordCalculation(Calculation with { ContentPacks = new Dictionary<ContentPackId, string>() });
+        character.RecordCalculation(Current);
 
         character.RecordFailedCalculation(Now);
 

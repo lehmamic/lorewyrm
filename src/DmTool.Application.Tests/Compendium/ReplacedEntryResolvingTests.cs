@@ -68,6 +68,11 @@ public sealed class ReplacedEntryResolvingTests
         Seed(Surveyor, data: $$"""{"grants":["{{Marsh}}"],"note":"[sense](entry:{{Marsh}})"}""");
         Seed(Drenched, [Soaked, Sodden]);
         _context.SourceAccess.UnlockedBooks.Add(Book);
+        _engine
+            .InvokeAsync(
+                Arg.Any<RulePluginScript>(), Arg.Any<IRuleEntrySource>(), Arg.Any<string>(), Arg.Any<JsonElement>(),
+                Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(call => ParseJson(call.ArgAt<string>(2) == PluginOperation.DescribeRolls ? "[]" : """{"values":{}}"""));
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -159,6 +164,13 @@ public sealed class ReplacedEntryResolvingTests
     public async Task LoadingACharacterFollowsFormerIdsWithoutWriting()
     {
         var character = Finished(Marsh);
+        character.RecordCalculation(new CharacterCalculation(
+            "1.0.0",
+            WorldFactory.CreatedAt,
+            "{}",
+            new Dictionary<string, string>(),
+            new Dictionary<ContentPackId, string>(),
+            new Dictionary<CompendiumEntryId, UsedEntry>()));
         var saved = character.Version;
 
         var (loaded, _) = await _context.CharacterLoader(_engine).LoadForReadAsync(character.Id, _context.Policy, Token);

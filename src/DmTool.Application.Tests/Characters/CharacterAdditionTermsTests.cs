@@ -175,6 +175,20 @@ public sealed class CharacterAdditionTermsTests
         Assert.Single(Calls(PluginOperation.AdditionTerms));
     }
 
+    [Theory]
+    [InlineData("""{"choices":{"create#origin":{"entries":["dnd-2024:tune:ebb-hum"]}},"entries":[]}""", Stats)]
+    [InlineData("""{"choices":{},"entries":[{"id":"dnd-2024:gear:boat-hook","children":[{"id":"dnd-2024:tune:ebb-hum"}]}]}""", Stats)]
+    [InlineData("""{"choices":{},"entries":[]}""", """{"values":{"shells":99},"entries":[{"id":"dnd-2024:tune:ebb-hum"}]}""")]
+    public async Task AnEntryPickedNestedOrGrantedIsNotBought(string owned, string stats)
+    {
+        var character = Finished(stats: stats, owned: owned);
+
+        var refusal = await Assert.ThrowsAsync<InvalidInputException>(() => AddAsync(character, "elder"));
+
+        Assert.Contains("already has this entry", refusal.Message, StringComparison.Ordinal);
+        Assert.Empty(Calls(PluginOperation.AdditionTerms));
+    }
+
     [Fact]
     public async Task AKindWithoutTermsAddsAsBeforeAndTakesNoWay()
     {
@@ -238,13 +252,13 @@ public sealed class CharacterAdditionTermsTests
     private static string Ways(params string[] ways) =>
         $$"""{"offered":true,"entries":{"{{Tune}}":{"ways":[{{string.Join(',', ways)}}]""" + "}}}";
 
-    private Character Finished(string? play = Play, string stats = Stats)
+    private Character Finished(string? play = Play, string stats = Stats, string owned = """{"choices":{},"entries":[]}""")
     {
         var character = Character.Start(
             _campaign.Id, _player, RuleSystemCatalog.DnD2024, "create", "class", "{}", StateVersions.Current,
             WorldFactory.CreatedAt);
         character.SaveDraft(
-            "class", """{"systemId":"dnd-2024","level":1,"values":{},"choices":{},"entries":[]}""", "Mira",
+            "class", $$"""{"systemId":"dnd-2024","level":1,"values":{},{{owned[1..^1]}}}""", "Mira",
             WorldFactory.CreatedAt);
         character.CompleteWorkflow(WorldFactory.CreatedAt);
         character.RecordCalculation(

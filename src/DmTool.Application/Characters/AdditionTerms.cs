@@ -28,11 +28,6 @@ internal static class AdditionTerms
         });
     }
 
-    public static bool Has(Character character, string entry) =>
-        character.Additions.Any(addition => addition.EntryId.Value == entry)
-        || (JsonNode.Parse(character.RequireFinishedState())!["entries"] as JsonArray ?? [])
-        .Any(owned => (string?)owned?["id"] == entry);
-
     // The way the player chose from the answer of additionTerms for the one asked entry
     public static AdditionWay Choose(JsonElement answer, string entry, string? way)
     {

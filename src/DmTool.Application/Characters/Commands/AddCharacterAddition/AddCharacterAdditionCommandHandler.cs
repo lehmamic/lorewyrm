@@ -110,7 +110,7 @@ public sealed class AddCharacterAdditionCommandHandler(
         SourceAccess access,
         CancellationToken cancellationToken)
     {
-        if (AdditionTerms.Has(character, entry))
+        if (CharacterEntryReferences.OwnedBy(character).Contains(entry))
         {
             throw new InvalidInputException("This character already has this entry.");
         }

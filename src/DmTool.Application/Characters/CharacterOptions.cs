@@ -253,7 +253,7 @@ public sealed class CharacterOptions(
     {
         var chosen = ChosenIn(character);
         var items = ItemsOf(character);
-        var used = GrantedIn(character);
+        var used = CharacterEntryReferences.GrantedIn(character);
         used.UnionWith(chosen);
         used.UnionWith(items);
         used.UnionWith(character.Additions.Select(addition => addition.EntryId.Value));
@@ -268,19 +268,6 @@ public sealed class CharacterOptions(
 
     private static HashSet<string> ItemsOf(Character character) =>
         CharacterPlay.EntriesOf(CharacterPlay.InventoryOf(character)).ToHashSet(StringComparer.Ordinal);
-
-    private static HashSet<string> GrantedIn(Character character)
-    {
-        if (character.Calculation is not { } calculation)
-        {
-            return [];
-        }
-
-        using var stats = JsonDocument.Parse(calculation.Stats);
-        return stats.RootElement.TryGetProperty("entries", out var entries)
-            ? entries.EnumerateArray().Select(entry => entry.GetProperty("id").GetString()!).ToHashSet(StringComparer.Ordinal)
-            : [];
-    }
 
     private async Task<IReadOnlyList<LockedEntry>> FindLockedAsync(
         IReadOnlyCollection<string> ids,

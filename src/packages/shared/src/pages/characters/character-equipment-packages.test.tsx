@@ -293,6 +293,65 @@ describe('Starting packages in the equipment step', () => {
   });
 });
 
+// The purse holds the 29 MK of the packages and 675 MK that no option names.
+const higherStart: SetUp = {
+  hooks: ({ options }) => ({
+    options: async (...call) => ({
+      ...(await options(...call)),
+      shop: {
+        entries: { types: ['gear'] },
+        price: 'price',
+        currencies: [{ key: 'mk', label: { en: 'MK' }, value: 1 }],
+        budget: [
+          { currency: 'mk', amount: 29 },
+          { currency: 'mk', amount: 675 },
+        ],
+      },
+    }),
+  }),
+};
+const bothPackages: CharacterDraft['choices'] = {
+  'drift-caravan:role:drover#craft': { entries: ['drift-caravan:tool:chisel'] },
+  'drift-caravan:role:drover#kit': { options: ['a'] },
+  'drift-caravan:home:dune#kit': { options: ['a'] },
+  'drift-caravan:home:dune#kit-instrument': { entries: ['drift-caravan:tool:hand-drum'] },
+};
+
+describe('Starting money beyond the packages', () => {
+  it.each([
+    [5, 'starting at level 5'],
+    [1, 'other'],
+  ])('joins the total and is named as a share for a creation that starts at level %i', async (startLevel, share) => {
+    const { container } = setUp({ ...traveller, startLevel, choices: bothPackages }, 'gear', higherStart);
+
+    await waitFor(() =>
+      expect(screen.getByText(/^Starting money/)).toHaveTextContent(
+        `Starting money: 704 MK (Drover 15 MK, Dune camp 14 MK, ${share} 675 MK)`,
+      ),
+    );
+    await expectNoAxeViolations(container);
+  });
+
+  it('is on the overview of a creation too', async () => {
+    setUp({ ...traveller, startLevel: 5, choices: bothPackages }, 'review', higherStart);
+
+    const received = await screen.findByRole('region', { name: 'What you receive' });
+    await waitFor(() => expect(received).toHaveTextContent('Starting money: 704 MK'));
+  });
+
+  it('is not named again when a finished character changes something', async () => {
+    const choices = { ...bothPackages, 'drift-caravan:role:drover#kit': { options: ['b'] } };
+    setUp({ ...traveller, choices: bothPackages }, 'review', {
+      ...higherStart,
+      finished: { ...traveller, choices },
+    });
+
+    const received = await screen.findByRole('region', { name: 'What you receive' });
+    await waitFor(() => expect(received).toHaveTextContent('Starting money: 15 MK'));
+    expect(received).not.toHaveTextContent('675');
+  });
+});
+
 describe('The overview of a creation', () => {
   const chosen: CharacterDraft['choices'] = {
     'drift-caravan:role:drover#craft': { entries: ['drift-caravan:tool:chisel'] },

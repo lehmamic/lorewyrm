@@ -109,8 +109,27 @@ describe('startingMoney', () => {
         currency: 'mk',
         total: 65,
         parts: [
-          { ownerId: 'demo:role:drover', amount: 15 },
-          { ownerId: 'demo:home:dune', amount: 50 },
+          { source: { kind: 'choice', ownerId: 'demo:role:drover' }, amount: 15 },
+          { source: { kind: 'choice', ownerId: 'demo:home:dune' }, amount: 50 },
+        ],
+      },
+    ]);
+  });
+
+  it('adds what the purse of the shop holds beyond the picked packages', () => {
+    const picks = { [role.key]: { options: ['a'] } };
+    const budget = [
+      { currency: 'mk', amount: 15 },
+      { currency: 'mk', amount: 675 },
+    ];
+
+    expect(startingMoney([role], picks, budget)).toEqual([
+      {
+        currency: 'mk',
+        total: 690,
+        parts: [
+          { source: { kind: 'choice', ownerId: 'demo:role:drover' }, amount: 15 },
+          { source: { kind: 'shop' }, amount: 675 },
         ],
       },
     ]);

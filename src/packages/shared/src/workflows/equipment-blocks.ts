@@ -1,4 +1,4 @@
-import { type CharacterDraft, chosenOptions, type OpenChoice } from '@lorewyrm/plugin-api';
+import { type CharacterDraft, chosenOptions, type OpenChoice, type Shop } from '@lorewyrm/plugin-api';
 
 import { openerOf, ownerOfKey } from '../features/chosen-lists';
 
@@ -9,8 +9,11 @@ export type EquipmentBlock = { ownerId: string | null; choices: BlockChoice[] };
 export type StartingMoney = {
   currency: string;
   total: number;
-  parts: { ownerId: string | null; amount: number }[];
+  parts: { source: MoneySource; amount: number }[];
 };
+
+// What the shop counts beyond the chosen options, such as the gold of a higher start level
+export type MoneySource = { kind: 'choice'; ownerId: string | null } | { kind: 'shop' };
 
 // A choice that an option grants stands at that option, the others are grouped by the entry that asks them.
 export function equipmentBlocks(
@@ -40,7 +43,11 @@ export function equipmentBlocks(
   return [...blocks].map(([ownerId, placedChoices]) => ({ ownerId, choices: placedChoices }));
 }
 
-export function startingMoney(choices: readonly OpenChoice[], selections: CharacterDraft['choices']): StartingMoney[] {
+export function startingMoney(
+  choices: readonly OpenChoice[],
+  selections: CharacterDraft['choices'],
+  budget: Shop['budget'] = [],
+): StartingMoney[] {
   const amounts = new Map<string, Map<string | null, number>>();
   for (const { key, choice } of choices) {
     const ownerId = ownerOfKey(key);
@@ -51,8 +58,21 @@ export function startingMoney(choices: readonly OpenChoice[], selections: Charac
       }
     }
   }
-  return [...amounts].map(([currency, byOwner]) => {
-    const parts = [...byOwner].map(([ownerId, amount]) => ({ ownerId, amount }));
-    return { currency, total: parts.reduce((total, { amount }) => total + amount, 0), parts };
+  const currencies = new Set([...amounts.keys(), ...budget.map(({ currency }) => currency)]);
+  return [...currencies].flatMap((currency) => {
+    const parts: StartingMoney['parts'] = [...(amounts.get(currency) ?? [])].map(([ownerId, amount]) => ({
+      source: { kind: 'choice', ownerId },
+      amount,
+    }));
+    const granted = sumOf(parts);
+    const rest = sumOf(budget.filter((coins) => coins.currency === currency)) - granted;
+    if (rest > 0) {
+      parts.push({ source: { kind: 'shop' }, amount: rest });
+    }
+    return parts.length > 0 ? [{ currency, total: sumOf(parts), parts }] : [];
   });
+}
+
+function sumOf(values: readonly { amount: number }[]): number {
+  return values.reduce((total, { amount }) => total + amount, 0);
 }

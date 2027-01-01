@@ -115,7 +115,12 @@ export function EquipmentStep(props: StepProps) {
         />
       ))}
       <div aria-live="polite">
-        <StartingMoneyLines money={startingMoney(choices, character.choices)} pack={pack} find={find} />
+        <StartingMoneyLines
+          money={startingMoney(choices, character.choices, options.shop?.budget)}
+          startLevel={character.startLevel}
+          pack={pack}
+          find={find}
+        />
       </div>
       <ShopSection
         shop={options.shop}

@@ -7,9 +7,14 @@ import { useLocalize } from '../rule-engine/use-localize';
 import type { StartingMoney } from './equipment-blocks';
 import { moneyText } from './option-contents';
 
-type StartingMoneyLinesProps = { money: readonly StartingMoney[]; pack: PluginPack; find: FindEntry };
+type StartingMoneyLinesProps = {
+  money: readonly StartingMoney[];
+  startLevel?: number;
+  pack: PluginPack;
+  find: FindEntry;
+};
 
-export function StartingMoneyLines({ money, pack, find }: StartingMoneyLinesProps) {
+export function StartingMoneyLines({ money, startLevel = 1, pack, find }: StartingMoneyLinesProps) {
   const { t } = useLingui();
   const localize = useLocalize();
 
@@ -17,9 +22,13 @@ export function StartingMoneyLines({ money, pack, find }: StartingMoneyLinesProp
     const textOf = (amount: number) => moneyText({ currency, amount }, { pack, localize });
     const sum = textOf(total);
     const shares = parts
-      .flatMap(({ ownerId, amount }) => {
-        const owner = ownerId ? find(ownerId) : null;
-        return owner ? [`${localize(owner.name)} ${textOf(amount)}`] : [];
+      .flatMap(({ source, amount }) => {
+        const share = textOf(amount);
+        if (source.kind === 'shop') {
+          return [startLevel > 1 ? t`starting at level ${startLevel} ${share}` : t`other ${share}`];
+        }
+        const owner = source.ownerId ? find(source.ownerId) : null;
+        return owner ? [`${localize(owner.name)} ${share}`] : [];
       })
       .join(', ');
     return (

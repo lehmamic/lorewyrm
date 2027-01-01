@@ -60,8 +60,9 @@ export function ReviewStep(props: StepProps) {
   const startChoices = finished ? characterForWorkflow(finished, workflow).choices : {};
   const isNew = ({ key }: OfferedChoice) =>
     String(character.choices[key]?.options) !== String(startChoices[key]?.options);
-  const money = startingMoney(offered.filter(isNew), character.choices);
   const shop = shownSteps.map((shown) => optionsByStep?.[shown.id]?.options.shop).find(Boolean);
+  // The purse holds all coins ever gained, so only a creation gains what the choices do not name
+  const money = startingMoney(offered.filter(isNew), character.choices, finished ? [] : shop?.budget);
   const { account, status: purchasesStatus, retry } = useShopAccount(shop, pack, character);
   const moneyLeft =
     shop && account && (account.budget > 0 || account.spent > 0)
@@ -73,7 +74,14 @@ export function ReviewStep(props: StepProps) {
     <>
       {step.values && <KeyValues keys={step.values} character={character} pack={pack} sheet={sheet} />}
       {shop && purchasesStatus === LoadStatus.Failed && <PurchasesNotLoaded onRetry={retry} />}
-      <ReceivedSection groups={groups} money={money} moneyLeft={moneyLeft} pack={pack} find={find} />
+      <ReceivedSection
+        groups={groups}
+        money={money}
+        startLevel={character.startLevel}
+        moneyLeft={moneyLeft}
+        pack={pack}
+        find={find}
+      />
       {optionsByStep ? (
         shownSteps.map((shown) => (
           <StepSummary

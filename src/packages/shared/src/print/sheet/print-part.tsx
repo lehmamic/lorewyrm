@@ -3,7 +3,7 @@ import type { PrintBlock, PrintPart } from '@lorewyrm/plugin-api';
 
 import { PrintAbility } from './print-ability';
 import { PrintAttacks } from './print-attacks';
-import { listItems, printedAttacks, entryNote, printedSpells, type PrintSheetContent } from './print-content';
+import { entryNote, listItems, printedAttacks, printedSpells, type PrintSheetContent } from './print-content';
 import { longestText, printDensities } from './print-density';
 import { PrintCheckList, PrintFields, PrintSingleField, PrintSlotTable } from './print-fields';
 import { PrintPartLabel } from './print-fields.styled';

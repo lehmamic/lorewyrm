@@ -1359,7 +1359,8 @@ options as cards. The app writes nothing about your rules, it reads the grants o
   When the hook does not offer it although its option is picked, the card says "you choose this elsewhere". Leave it out this way when another
   choice answers it. The app does not know which one, or whether it is made.
 - Under the packages the app adds up the `currency` grants of the picked options and names what each entry gives. A currency has the label that
-  `currencies` of a fact with the format `price` gives it, without one the app shows its id in capitals.
+  `currencies` of a fact with the format `price` gives it, without one the app shows its id in capitals. What
+  the `budget` of the `shop` holds beyond these grants is counted too and labelled as the gold of the start level, or as "other".
 - The overview of a workflow lists what the `entries` and `inventory` fields of your sheet show, and those of the sections with the area
   `preview` that the workflow names, with the entry that gives it. An item from the `contents` of a pack that your plugin unpacks names the
   pack. For a character that was finished before, the overview lists only what is new.

@@ -15,12 +15,17 @@ public sealed class CharacterPlayTools(IMediator mediator)
     private const string CharacterIdText = "The id of the character (a UUID), from list_my_characters or list_campaign_characters.";
     private const string ItemIdText = "The id of the carried item, from items of get_character_play.";
     private const string LocaleText = "Language of the texts, en or de.";
+    private const string OutOfDateText =
+        " isOutOfDate true means the calculated values are from before the latest change; get_character_play after a "
+        + "minute calculates them again.";
 
     [McpServerTool(Name = "get_character_play", ReadOnly = true)]
     [Description(
         "Shows what is used of a finished character while playing: items (isEquipped is null if it cannot be equipped), "
         + "resources such as hit points, the values a player tracks, conditions, notes, the main calculated values and the "
-        + "attacks. Much shorter than get_character. Notes and noteGroups are null for the character of another player.")]
+        + "attacks. Much shorter than get_character. Notes and noteGroups are null for the character of another player. "
+        + "isOutOfDate true means the calculated values are from before the latest change; reading again after a minute "
+        + "calculates them again.")]
     public async Task<CharacterPlayResponse> GetCharacterPlay(
         [Description(CharacterIdText)] Guid characterId,
         [Description(LocaleText)] string? locale = "en",
@@ -32,7 +37,7 @@ public sealed class CharacterPlayTools(IMediator mediator)
     [Description(
         "Adds an item to the inventory of a finished character: either an entry of the compendium by entryId, or a thing of "
         + "the player's own by name. An entry already carried without a note gets a higher quantity. Answers with what changed, "
-        + "also in the calculated values and attacks.")]
+        + "also in the calculated values and attacks." + OutOfDateText)]
     public async Task<CharacterItemsChangeResponse> AddCharacterItem(
         [Description(CharacterIdText)] Guid characterId,
         [Description("The id of the item entry, from search_compendium (use the campaign of the character). Leave it out for an own item.")]
@@ -54,7 +59,7 @@ public sealed class CharacterPlayTools(IMediator mediator)
     [Description(
         "Changes one carried item: quantity, equipped, note or the states it offers. What is left out stays. Read "
         + "get_character_play first for the item and its note. Equipping takes off what is in the same place. Answers with what "
-        + "changed, also in the calculated values such as armor class and attacks.")]
+        + "changed, also in the calculated values such as armor class and attacks." + OutOfDateText)]
     public async Task<CharacterItemsChangeResponse> ChangeCharacterItem(
         [Description(CharacterIdText)] Guid characterId,
         [Description(ItemIdText)] string itemId,
@@ -73,7 +78,7 @@ public sealed class CharacterPlayTools(IMediator mediator)
             cancellationToken));
 
     [McpServerTool(Name = "remove_character_item", Destructive = true)]
-    [Description("Removes one carried item with all pieces of it from the inventory of a character.")]
+    [Description("Removes one carried item with all pieces of it from the inventory of a character." + OutOfDateText)]
     public async Task<CharacterItemsChangeResponse> RemoveCharacterItem(
         [Description(CharacterIdText)] Guid characterId,
         [Description(ItemIdText)] string itemId,

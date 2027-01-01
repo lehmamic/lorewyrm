@@ -50,6 +50,7 @@ internal static partial class CharacterMapper
 
     [MapperIgnoreSource(nameof(CharacterCalculation.ContentPacks))]
     [MapperIgnoreSource(nameof(CharacterCalculation.UsedEntries))]
+    [MapProperty(nameof(CharacterCalculation.IsMarkedOutdated), nameof(CharacterCalculationResponse.IsOutOfDate))]
     private static partial CharacterCalculationResponse MapCalculation(CharacterCalculation calculation);
 
     private static WorkflowDraftResponse? MapDraft(WorkflowDraft? draft) =>

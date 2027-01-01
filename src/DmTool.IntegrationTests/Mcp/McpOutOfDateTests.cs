@@ -2,18 +2,25 @@ using DmTool.Application.Abstractions.Persistence;
 using DmTool.Domain.Characters;
 using DmTool.IntegrationTests.Api;
 using DmTool.IntegrationTests.Compendium;
+using DmTool.IntegrationTests.Packages;
+using DmTool.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using NodaTime;
 
 namespace DmTool.IntegrationTests.Mcp;
 
-public sealed class McpOutOfDateTests(SharedApi factory) : IAsyncLifetime
+public sealed class McpOutOfDateTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsyncLifetime
 {
     private readonly HttpClient _player = factory.CreateClientFor(Guid.NewGuid().ToString(), "Hanna");
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    public async ValueTask InitializeAsync() => await factory.InstallFixturePluginAsync("twin-trades");
+    public async ValueTask InitializeAsync() =>
+        await factory.InstallFolderAsync(
+            Path.Combine(Repository.Root, "src", "packages", "plugin-api", "fixtures", "plugins", "twin-trades", "dist"),
+            "manifest.json",
+            "system.js",
+            "pack.json");
 
     public ValueTask DisposeAsync()
     {

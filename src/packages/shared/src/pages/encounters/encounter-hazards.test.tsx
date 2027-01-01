@@ -29,7 +29,7 @@ function openEncounter(
   hazards: ReturnType<typeof hazardFixture>[] = [],
   {
     path = page,
-    system = 'rope-warden' as 'rope-warden' | 'dnd-2024',
+    system = 'rope-warden' as 'rope-warden' | 'mausritter',
     compendium = ropeEntries,
     host = {} as Partial<PluginHost>,
   } = {},
@@ -229,7 +229,7 @@ describe('Hazards of an encounter', () => {
   });
 
   it('has no section when the rule system names no hazards and none are stored', async () => {
-    openEncounter([], { system: 'dnd-2024' });
+    openEncounter([], { system: 'mausritter' });
 
     await screen.findByRole('button', { name: 'Add opponents and allies' });
     await waitFor(() => expect(screen.queryByRole('status', { name: /Loading/ })).not.toBeInTheDocument());
@@ -238,7 +238,7 @@ describe('Hazards of an encounter', () => {
 
   it('keeps a stored hazard readable and removable when the rule system no longer has it', async () => {
     openEncounter([hazardFixture({ entryId: 'rope-warden:snare:gone', name: 'Old net', note: 'By the well' })], {
-      system: 'dnd-2024',
+      system: 'mausritter',
     });
 
     const hazard = await card('Old net');

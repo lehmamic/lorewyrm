@@ -12,6 +12,7 @@ level-up to that level, in one flow.
 - `start-back` leads back to the level below. What was chosen above returns.
 - `start-later` continues on the level where the player stopped.
 - `start-same` ends with the character that single level-ups would make.
+- `start-dnd` takes a D&D fighter to level 3 with a magic item to start with, class, hit points and subclass of each level.
 
 ## How to get to it (user POV)
 
@@ -21,9 +22,9 @@ level-up to that level, in one flow.
 
 ## Driving it with verify.ts
 
-Preconditions: none. The journey installs the invented rule system `moss-courier`, which guides up to level 5.
+Preconditions: none. The journey installs the invented rule system `moss-courier`, which guides up to level 5. D&D guides up to level 20.
 
-- **Choose the start level.** The free rules of D&D do not offer it.
+- **Choose the start level** of the invented rule system.
 
 ```steps admin
 http POST /admin/packages @src/packages/plugin-api/fixtures/plugins/moss-courier
@@ -140,6 +141,129 @@ answer /level\W+3\b/
 answer /startLevel\W+3\b/
 answer /level-up@2#training/
 shot start-sheet
+```
+
+- **A D&D fighter from level 1 to 3.** Above level 1 the equipment step gives a magic item.
+
+```steps player
+goto /characters?new=1
+see dialog "New character"
+click in dialog "New character" combobox /Rule system/
+click option /^D&D/
+description spinbutton "Start level" "At most level 20."
+fill spinbutton "Start level" "3"
+press "Tab"
+click in dialog "New character" button "Create character"
+see h2 ="Name"
+see text "Level 1 of 3"
+fill textbox "What is your character called?" "Maren Holt"
+click button "Next"
+see h2 "Class"
+click radio "Fighter"
+see region "Fighter"
+click checkbox /^Perception/
+click checkbox /^Survival/
+click checkbox /^Flail/
+click checkbox /^Greatsword/
+click checkbox /^Longbow/
+click radio "Defense"
+click button "Next"
+see h2 "Origin: Background"
+click radio "Soldier"
+see region "Soldier"
+click radio "Dice"
+click button "Next"
+see h2 "Origin: Species"
+click radio "Dwarf"
+see region "Dwarf"
+click checkbox /^Dwarvish/
+click checkbox /^Giant/
+click button "Next"
+see h2 "Ability Scores"
+click radio "Standard array"
+click in group "Standard array" combobox "Strength"
+click option ="15"
+click in group "Standard array" combobox "Dexterity"
+click option ="13"
+click in group "Standard array" combobox "Constitution"
+click option ="14"
+click in group "Standard array" combobox "Intelligence"
+click option ="8"
+click in group "Standard array" combobox "Wisdom"
+click option ="12"
+click in group "Standard array" combobox "Charisma"
+click option ="10"
+click button "+2 Strength from Soldier"
+click button "+1 Constitution from Soldier"
+click button "Next"
+see h2 "Equipment"
+click first radio "Package A"
+click radio "50 GP"
+click in group "Common magic items" radio "Potion of Climbing"
+shot start-dnd-equipment
+click button "Next"
+see h2 "Details"
+click radio ="Neutral Good"
+click button "Next"
+see h2 "Review"
+see text "Everything is chosen"
+gone button "Finish"
+click button "Continue to level 2"
+```
+
+- **Its level-ups.** Each begins with the class that rises. `Next` keeps the one the character has. Level 3 brings the subclass.
+
+```steps player
+see text "Level 2 of 3"
+see h2 "Class"
+click button ="Next"
+see h2 ="Hit Points"
+click radio /^Average/
+click button ="Next"
+see h2 ="Features"
+text group "Features and choices" "Action Surge"
+click button ="Next"
+see h2 "Review"
+see text "Everything is chosen"
+gone button "Finish"
+click button "Continue to level 3"
+see text "Level 3 of 3"
+see h2 "Class"
+click button ="Next"
+see h2 ="Hit Points"
+click radio /^Average/
+click button ="Next"
+see h2 ="Features"
+click radio "Champion"
+shot start-dnd-subclass
+click button ="Next"
+see h2 "Review"
+see text "Everything is chosen"
+click button "Finish"
+```
+
+- **Its finished sheet** has 13 + 9 + 9 hit points, and is stored.
+
+```steps player
+see h1 "Maren Holt"
+settle
+reload
+see h1 "Maren Holt"
+see text ="Level 3"
+text region "Hit Points" "Hit Points: 31 of 31"
+text region "Overview" /Armor Class\s*17/
+shot start-dnd-sheet
+click tab "Inventory"
+see button "Remove Potion of Climbing"
+click tab "Features"
+text region ="Features & Traits" "Action Surge"
+text region ="Features & Traits" "Improved Critical"
+graphql { myCharacters { id name draft { stepId } } }
+answer /"Maren Holt",\s+"draft": null/
+keep maren myCharacters "Maren Holt" id
+graphql query($id: ID!) { character(id: $id) { state } } variables {"id":"<maren>"}
+answer /level\W+3\b/
+answer /startLevel\W+3\b/
 ```
 
 - **A campaign sets it.** Above what the rule system guides to, the hint says so.

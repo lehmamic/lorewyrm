@@ -257,6 +257,8 @@ see in complementary "Tool: Details" h2 "Sable Finch"
 see h2 "Dock Hand"
 unscrolled complementary "Tool: Details"
 shot panel-character-sheet
+click in complementary "Tool: Details" button ="Close"
+gone complementary "Tool: Details"
 ```
 
 ## Gotchas

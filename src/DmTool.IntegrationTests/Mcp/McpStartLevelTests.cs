@@ -9,6 +9,7 @@ namespace DmTool.IntegrationTests.Mcp;
 public sealed class McpStartLevelTests(SharedApi factory) : IAsyncLifetime
 {
     private const string System = "moss-courier";
+    private const string Unguided = "cinder-watch";
     private const string PeatRunners = "moss-courier:guild:peat-runners";
     private const string BellCarriers = "moss-courier:guild:bell-carriers";
     private const string CallSigns = "moss-courier:trick:call-signs";
@@ -162,11 +163,18 @@ public sealed class McpStartLevelTests(SharedApi factory) : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(System, 0)]
-    [InlineData(System, 6)]
-    [InlineData("dnd-2024", 2)]
-    public async Task RefusesAStartLevelThatThePluginDoesNotGuideTo(string ruleSystemId, int startLevel) =>
-        await _player.RefusedAsync("create_character", new { ruleSystemId, startLevel });
+    [InlineData(System, 0, 5)]
+    [InlineData(System, 6, 5)]
+    [InlineData(Unguided, 2, 1)]
+    public async Task RefusesAStartLevelThatThePluginDoesNotGuideTo(string ruleSystemId, int startLevel, int highest)
+    {
+        await factory.InstallFixturePluginAsync(ruleSystemId);
+
+        Assert.Contains(
+            $"up to level {highest}.",
+            await _player.RefusedAsync("create_character", new { ruleSystemId, startLevel }),
+            StringComparison.Ordinal);
+    }
 
     private async Task<Guid> CreateAsync(int startLevel) =>
         (await _player.ToolAsync("create_character", new { ruleSystemId = System, startLevel }))

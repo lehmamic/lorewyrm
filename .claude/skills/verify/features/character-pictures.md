@@ -145,6 +145,9 @@ size 1440 900
 click button "Level up"
 see h1 "Level up"
 gone textbox "What is your character called?"
+see h2 "Class"
+click button ="Next"
+see h2 ="Hit Points"
 click radio /^Average/
 click button ="Next"
 see h2 ="Features"
@@ -210,6 +213,8 @@ click in list "Fighters of Bruna Wick" link "Bruna Wick"
 picture complementary "Tool: Details" "512x512 <avatar>"
 settle
 shot side-panel
+click in complementary "Tool: Details" button ="Close"
+gone complementary "Tool: Details"
 ```
 
 - **The game master replaces the avatar.** The cover stays.

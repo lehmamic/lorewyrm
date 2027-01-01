@@ -178,10 +178,13 @@ shot character-opened-by-agent
 click in complementary "Tool: Agent" button ="End"
 see in complementary "Tool: Agent" button "Start session"
 gone in complementary "Tool: Agent" tab /^Running/
+click link "Lorewyrm home"
+click link /^The Dimming Lamps/
+see h1 "The Dimming Lamps"
 ```
 
-- **A session from a question.** `Ask agent…` starts one with it. `Escape` in the terminal is for the agent. `F6` leaves the terminal for the tab of the
-  session, and there `Escape` closes the panel.
+- **A session from a question** belongs to the campaign it is asked in. `Ask agent…` starts one with it. `Escape` in the terminal is for the
+  agent. `F6` leaves the terminal for the tab of the session, and there `Escape` closes the panel.
 
 ```steps gm on studio
 press "ControlOrMeta+Shift+p"

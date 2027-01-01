@@ -50,6 +50,9 @@ keep web myCharacters "Vesh Marrow" id
 goto /characters/<web>
 click button "Level up"
 see h1 "Level up"
+see h2 "Class"
+click button ="Next"
+see h2 ="Hit Points"
 click radio /^Average/
 click button ="Next"
 see h2 "Features"
@@ -80,6 +83,9 @@ gone rowheader "Poison Spray"
 ```steps player
 click button "Level up"
 see h1 "Level up"
+see h2 "Class"
+click button ="Next"
+see h2 ="Hit Points"
 click radio /^Average/
 click button ="Next"
 see h2 "Features"
@@ -132,6 +138,7 @@ unscrolled main
 scroll text /Eldritch Blast swapped for Chill Touch/
 shot review-phone
 size 1440 900
+settle
 goto /settings/appearance
 click radio "Light"
 click combobox "Language"
@@ -164,5 +171,6 @@ gone rowheader "Eldritch Blast"
 
 - The new pick of a level stays a list of its own beside the earlier ones, because it offers other spells: those already chosen are missing.
 - Input is saved a moment after it stops, and `Saved` still stands for the save before. `Next` saves at once, so go on before a reload.
+- Opening a step saves it too, which takes up to a second here, and leaving the page cuts it off. `settle` before `goto`, or the page opens on the step before.
 - The field of what pointed at a lost pick is called `Cantrip (earlier pick)`, and `Cantrip` while it is new.
 - Not driven: a swap of an invocation or a prepared spell, too many swaps, and a second class.

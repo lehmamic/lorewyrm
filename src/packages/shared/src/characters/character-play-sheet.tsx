@@ -1,6 +1,8 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useMemo, useRef } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
+import { Alert, Tone } from '@lorewyrm/design-system';
 import type { DerivedStats } from '@lorewyrm/plugin-api';
 
 import { useSecretsGroup } from '../character-secrets/use-secrets-group';
@@ -78,6 +80,7 @@ export function CharacterPlaySheet({
   onShowSection,
   onOffersAliases,
 }: CharacterPlaySheetProps) {
+  const { t } = useLingui();
   const { locale } = useLocale();
   const { execute: refresh } = useRefreshCharacterCalculationMutation();
   const character = useFragment(
@@ -126,7 +129,9 @@ export function CharacterPlaySheet({
   const isFrozen = locked.length > 0 || Boolean(character.migrationHold);
   const { values, play, enqueue } = useCharacterPlay(id, character.play, isFrozen);
   const draft = useCharacterState(state, values, character.additions);
-  const stored = useStoredCalculation(calculation, isFrozen || (!viewerCanEdit && isOutdated));
+  // A reader calculates nothing and gets what the server has, also when it is old
+  const isReadingOldValues = !viewerCanEdit && isOutdated;
+  const stored = useStoredCalculation(calculation, isFrozen || isReadingOldValues);
 
   const campaignId = character.currentCampaign?.campaignId ?? null;
   const { holding } = pack;
@@ -177,6 +182,14 @@ export function CharacterPlaySheet({
     draft && (
       <>
         {viewerCanEdit && <LockedOptionsAlert options={locked} onReplace={onReplace} isProcessing={isProcessing} />}
+        {isReadingOldValues && calculation && (
+          <Alert
+            tone={Tone.Warning}
+            role="status"
+            title={t`These values are out of date`}
+            description={t`The choices or the rules have changed since the values were calculated, so numbers such as hit points can be wrong.`}
+          />
+        )}
         <SheetPlayProvider value={isPlayable ? play : null}>
           <AdditionsProvider value={character.additions}>
             <ChoiceChanges

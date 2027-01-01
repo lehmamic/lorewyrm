@@ -697,6 +697,25 @@ describe('The character of a fellow player', () => {
     expect(calls).toEqual([]);
   });
 
+  it('says that the values are out of date', async () => {
+    const { container } = setUp({ ...fellow, isCalculationOutdated: true });
+
+    const notice = (await screen.findByText('These values are out of date')).closest('[role=status]');
+    expect(notice).toHaveTextContent('numbers such as hit points can be wrong');
+    await expectNoAxeViolations(container);
+  });
+
+  it.each([
+    ['the values are current', fellow],
+    ['nothing is stored, so the app calculates', { ...fellow, calculation: null, isCalculationOutdated: true }],
+    ['the viewer may edit and calculates', { isCalculationOutdated: true }],
+  ])('does not call the values out of date when %s', async (_, overrides) => {
+    setUp(overrides);
+
+    expect(await screen.findByRole('region', { name: 'Overview' })).toBeVisible();
+    expect(screen.queryByText('These values are out of date')).not.toBeInTheDocument();
+  });
+
   it('does not tell how to unlock an option or to end a hold', async () => {
     const { container } = setUp({
       ...fellow,

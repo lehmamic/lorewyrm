@@ -6386,6 +6386,10 @@ msgctxt "features"
 msgid "Other"
 msgstr "Other"
 
+#: src/packages/shared/src/workflows/starting-money.tsx
+msgid "other {share}"
+msgstr "other {share}"
+
 #: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 #: src/packages/shared/src/character-sheet/features/loose-choice-section.tsx
 msgid "Other choices"
@@ -8409,6 +8413,10 @@ msgid "Started crafting {name}"
 msgstr "Started crafting {name}"
 
 #: src/packages/shared/src/workflows/starting-money.tsx
+msgid "starting at level {startLevel} {share}"
+msgstr "starting at level {startLevel} {share}"
+
+#: src/packages/shared/src/workflows/starting-money.tsx
 msgid "Starting money: {sum}"
 msgstr "Starting money: {sum}"
 
@@ -8737,6 +8745,10 @@ msgstr "The characters of this encounter are a fixed choice without {leftOut}. S
 #: src/packages/shared/src/npcs/npc-statblock-field.tsx
 msgid "The choices made for {name} are lost."
 msgstr "The choices made for {name} are lost."
+
+#: src/packages/shared/src/characters/character-play-sheet.tsx
+msgid "The choices or the rules have changed since the values were calculated, so numbers such as hit points can be wrong."
+msgstr "The choices or the rules have changed since the values were calculated, so numbers such as hit points can be wrong."
 
 #: src/packages/shared/src/compendium-cleanup/replace-entry-dialog.tsx
 #: src/packages/shared/src/loot/loot-search.tsx
@@ -9183,6 +9195,10 @@ msgstr "These do not count towards what you choose here."
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "These entries are not listed"
 msgstr "These entries are not listed"
+
+#: src/packages/shared/src/characters/character-play-sheet.tsx
+msgid "These values are out of date"
+msgstr "These values are out of date"
 
 #: src/packages/shared/src/pages/compendium/compendium-page.tsx
 msgid "They appear when you search by name or choose a filter."

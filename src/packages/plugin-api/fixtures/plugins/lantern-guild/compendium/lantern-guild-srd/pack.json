@@ -1,0 +1,58 @@
+{
+  "manifest": {
+    "id": "lantern-guild-srd",
+    "system": "lantern-guild",
+    "version": "0.7.0",
+    "schemaVersion": 1,
+    "originalLanguage": "en",
+    "languages": ["en", "de"],
+    "sources": [
+      {
+        "id": "lantern-guild-srd",
+        "kind": "srd",
+        "name": {
+          "en": "Free rules (fixture)",
+          "de": "Freie Regeln (Fixture)"
+        },
+        "license": "CC-BY-4.0",
+        "attribution": "Invented rules of the test plugin, written for [Lorewyrm](https://lorewyrm.lehmamic.ch) and available under CC BY 4.0."
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "lantern-guild:rule:beacon",
+      "type": "rule",
+      "sources": [
+        {
+          "source": "lantern-guild-srd"
+        }
+      ],
+      "name": {
+        "en": "Guiding beacon",
+        "de": "Leitfeuer"
+      },
+      "description": {
+        "en": "A beacon you hold ready. Light it once to call the whole watch to you.",
+        "de": "Ein Feuer, das du bereithältst. Entzünde es einmal, um die ganze Wache zu rufen."
+      }
+    },
+    {
+      "id": "lantern-guild:rule:experience",
+      "type": "rule",
+      "sources": [
+        {
+          "source": "lantern-guild-srd"
+        }
+      ],
+      "name": {
+        "en": "Watch experience",
+        "de": "Wacherfahrung"
+      },
+      "description": {
+        "en": "Every quiet night on the walls teaches you something. Ten of them make a veteran.",
+        "de": "Jede ruhige Nacht auf den Mauern lehrt dich etwas. Zehn davon machen dich zum Veteranen."
+      }
+    }
+  ]
+}

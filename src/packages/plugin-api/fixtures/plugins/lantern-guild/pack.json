@@ -337,15 +337,6 @@
       }
     },
     {
-      "id": "lantern-guild:rule:beacon",
-      "type": "rule",
-      "name": { "en": "Guiding beacon", "de": "Leitfeuer" },
-      "description": {
-        "en": "A beacon you hold ready. Light it once to call the whole watch to you.",
-        "de": "Ein Feuer, das du bereithältst. Entzünde es einmal, um die ganze Wache zu rufen."
-      }
-    },
-    {
       "id": "lantern-guild:rule:breath",
       "type": "rule",
       "name": { "en": "Breath", "de": "Atem" },
@@ -410,6 +401,11 @@
     "shutter": {
       "label": { "en": "Storm shutter closed", "de": "Sturmklappe geschlossen" },
       "entry": "lantern-guild:rule:shutter"
+    },
+    "experience": {
+      "label": { "en": "Watch experience", "de": "Wacherfahrung" },
+      "min": 0,
+      "entry": "lantern-guild:rule:experience"
     }
   },
   "sheet": {
@@ -511,6 +507,12 @@
             "hideEmpty": true
           }
         ]
+      },
+      {
+        "id": "progress",
+        "label": { "en": "Progress", "de": "Fortschritt" },
+        "area": "side",
+        "fields": [{ "id": "experience", "widget": "experience", "bind": "values.experience" }]
       },
       {
         "id": "training",

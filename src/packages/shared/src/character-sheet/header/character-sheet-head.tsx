@@ -45,6 +45,7 @@ function ProgressSection({
       </VisuallyHidden>
       {experience && (
         <LevelProgress
+          pack={pack}
           field={experience}
           label={experience.label ? localize(experience.label) : valueLabel(pack, boundKey(experience.bind), localize)}
           source={{ character, stats: data.stats }}

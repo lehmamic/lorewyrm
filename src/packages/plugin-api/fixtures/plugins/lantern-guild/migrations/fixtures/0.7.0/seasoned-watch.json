@@ -1,0 +1,25 @@
+{
+  "systemId": "lantern-guild",
+  "level": 1,
+  "values": {
+    "nerve": 1,
+    "wit": 1,
+    "voice": 1
+  },
+  "choices": {},
+  "entries": [
+    {
+      "id": "lantern-guild:path:warden"
+    }
+  ],
+  "play": {
+    "values": {
+      "beacon": 1,
+      "experience": 4
+    },
+    "used": {
+      "breath": 3,
+      "oil": 1
+    }
+  }
+}

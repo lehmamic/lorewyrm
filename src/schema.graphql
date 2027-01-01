@@ -569,6 +569,8 @@ type AcceptInvitationPayload {
 
 type AddCharacterAdditionPayload {
   character: Character
+  "False when the roll of the way failed: the entry is not added, the character shows what it lost."
+  isAdded: Boolean
   errors: [AddCharacterAdditionError!]
 }
 
@@ -3307,6 +3309,11 @@ input AddCharacterAdditionInput {
   kindId: String!
   entryId: String!
   note: String
+  "The way of the entry when the rule system sets its terms."
+  way: String
+  "The total of the roll the way needs."
+  rollTotal: Int
+  locale: String! = "en"
 }
 
 input AddDateProposalInput {

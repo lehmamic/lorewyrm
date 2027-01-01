@@ -10,6 +10,7 @@ using DmTool.Application.Authorization;
 using DmTool.Application.Books;
 using DmTool.Application.Campaigns;
 using DmTool.Application.Characters;
+using DmTool.Application.Characters.Commands.AddCharacterAddition;
 using DmTool.Application.Characters.Secrets;
 using DmTool.Application.Compendium;
 using DmTool.Application.Compendium.Commands.ImportContentPack;
@@ -368,6 +369,12 @@ internal sealed class HandlerContext
         new(
             Characters, CharacterLoader(engine), CharacterAccess, CharacterRules, CharacterOptions,
             EntryReplacementCatalog, CharacterCalculator(engine), CharacterResponses, Clock);
+
+    public AddCharacterAdditionCommandHandler AddCharacterAdditionHandler(IRuleEngine engine) =>
+        new(
+            Characters, CharacterLoader(engine), CharacterAccess, CharacterRules, CharacterOptions,
+            EntryReplacementCatalog, CharacterCalculator(engine), CharacterRuleEngine(engine), CharacterResponses,
+            Policy, Clock);
 
     public StatblockMigrator StatblockMigrator(IRuleEngine engine) =>
         new(

@@ -409,9 +409,7 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
 
     public void AddAddition(CompendiumEntryId entryId, string? role, string? note, bool isFromGameMaster, Instant now)
     {
-        EnsureAdditionsCanChange();
-
-        EnsureHasRoomFor(entryId);
+        EnsureCanAddAddition(entryId);
 
         var text = Text.Optional(note, AdditionNoteMaxLength, "note of an addition");
         RecordedAdditions =
@@ -420,6 +418,13 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
             new CharacterAddition(CharacterAdditionId.New(), entryId, role, text, isFromGameMaster, now),
         ];
         UpdatedAt = now;
+    }
+
+    // A try that may fail is checked before it costs anything
+    public void EnsureCanAddAddition(CompendiumEntryId entryId)
+    {
+        EnsureAdditionsCanChange();
+        EnsureHasRoomFor(entryId);
     }
 
     public void RemoveAddition(CompendiumEntryId entryId, Instant now)

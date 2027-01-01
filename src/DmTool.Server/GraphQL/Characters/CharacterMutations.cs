@@ -219,15 +219,18 @@ internal static partial class CharacterMutations
             cancellationToken));
 
     [Error<ValidationError>]
-    public static async Task<CharacterModel> AddCharacterAdditionAsync(
+    public static async Task<AddCharacterAdditionPayload> AddCharacterAdditionAsync(
         [ID("Character")] CharacterId id,
         string kindId,
         string entryId,
         string? note,
         [Service] IMediator mediator,
-        CancellationToken cancellationToken) =>
-        CharacterModel.From(await mediator.Send(
-            new AddCharacterAdditionCommand(id, kindId, entryId, note), cancellationToken));
+        CancellationToken cancellationToken,
+        [GraphQLDescription("The way of the entry when the rule system sets its terms.")] string? way = null,
+        [GraphQLDescription("The total of the roll the way needs.")] int? rollTotal = null,
+        string locale = "en") =>
+        AddCharacterAdditionPayload.From(await mediator.Send(
+            new AddCharacterAdditionCommand(id, kindId, entryId, note, way, rollTotal, locale), cancellationToken));
 
     [Error<ValidationError>]
     public static async Task<CharacterModel> RemoveCharacterAdditionAsync(

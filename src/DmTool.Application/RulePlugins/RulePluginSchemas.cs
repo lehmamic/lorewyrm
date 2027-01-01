@@ -35,6 +35,8 @@ internal static class RulePluginSchemas
     public const string OptionDescriptions = "OptionDescriptions";
     public const string HazardRequest = "HazardRequest";
     public const string HazardAnswer = "HazardAnswer";
+    public const string AdditionTermsRequest = "AdditionTermsRequest";
+    public const string AdditionTerms = "AdditionTerms";
 
     private const string ResourceName = "DmTool.Application.RulePlugins.system-api.schema.json";
     private const int MaxErrors = 20;

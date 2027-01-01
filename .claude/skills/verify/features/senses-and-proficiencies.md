@@ -10,6 +10,8 @@ has one, also on a switch, on the hit points and on the uses of a resource, and 
 - `value-rule` explains a value with a rule on hover, focus, click, Enter and Space, in a row and on a card. A value without a rule is plain text.
 - `value-name-places` opens the rule from the name of a switch, of the card of the hit points and of a resource. The switch
   and its name never do the work of each other.
+- `value-name-entered` opens the rule of a value that only the player enters, before the character has it: a switch that is off and the
+  experience, whose name on the sheet is the short `XP`. Both rules come from the compendium, not from the plugin.
 - `value-card-edit` changes a value by hand on a card whose name is a link.
 - `value-elsewhere` leaves out of the list what a card shows.
 - `training-groups` shows one group per kind, leaves out an empty group and what belongs to no group.
@@ -140,6 +142,30 @@ text region "Gifts" /Passive watchfulness\s*17/
 gone in region "Senses" text /watchfulness/
 ```
 
+- **The experience.** Nobody has entered any yet, and its rule opens all the same. Adding some opens nothing.
+
+```steps player
+goto /characters/<nessa>
+text region "Progress" "0 XP"
+click in region "Progress" button ="XP"
+see in complementary "Tool: Details" h2 "Watch experience"
+text complementary "Tool: Details" "Every quiet night on the walls teaches you something."
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
+text region "Progress" "0 XP"
+click button "Add experience"
+fill spinbutton "Watch experience" "4"
+click button ="Add"
+text region "Progress" "4 XP"
+gone complementary "Tool: Details"
+focus in region "Progress" button ="XP"
+press "Enter"
+see in complementary "Tool: Details" h2 "Watch experience"
+click in complementary "Tool: Details" button "Close"
+gone complementary "Tool: Details"
+shot experience
+```
+
 - **A switch, the hit points and a resource.** The name of the switch opens the rule and does not toggle, the rest of the card
   toggles and opens nothing. The first button of that name is the name, the last one the switch.
 
@@ -231,6 +257,7 @@ click in region "Senses" button ="Dusk sight"
 see text "You see in dim light as if it were day, up to the range of your sense."
 shot phone-rule
 press "Escape"
+tappable in region "Progress" button ="XP"
 tappable in region "Gifts" first button ="Guiding beacon"
 tappable in region "Gifts" last button ="Guiding beacon"
 tappable in region "Health" button ="Health"
@@ -274,6 +301,16 @@ text region "Sinne" /Dämmersicht\s*18 m/
 text region "Sinne" /Steingespür\s*9 m/
 text region "Sinne" /Passives Gehör\s*11/
 text list "Waffen" /Bootshaken\s*Laternenstab/
+text region "Fortschritt" "4 EP"
+click in region "Fortschritt" button ="EP"
+see in complementary "Werkzeug: Details" h2 "Wacherfahrung"
+click in complementary "Werkzeug: Details" button "Schließen"
+gone complementary "Werkzeug: Details"
+click in region "Gaben" first button ="Leitfeuer"
+see in complementary "Werkzeug: Details" h2 "Leitfeuer"
+click in complementary "Werkzeug: Details" button "Schließen"
+gone complementary "Werkzeug: Details"
+unpressed in region "Gaben" last button ="Leitfeuer"
 hover in region "Sinne" button ="Dämmersicht"
 see text /Du siehst im Zwielicht wie am Tag/
 shot german-dark
@@ -331,6 +368,8 @@ axe main
 - The hover card stays while the mouse is over it, so a step moves the mouse to the heading before it expects the card to be gone.
 - `page` looks for the English navigation, so it runs only before the switch to German.
 - On a card the whole card changes the value, only the name opens the rule.
+- The switch and the experience are not among the calculated values, and their rules are only in the compendium. A rule in the plugin itself
+  would be found without loading it, so leave these two there.
 - The card of the hit points shows the name only in its heading, so the heading `Health` opens the rule of `Breath`.
 - A section without number cards shows a switch as a chip with `On` or `Off`, and its name with the rule beside it.
 - An entry of a closed book comes without tags, so it is in no group by tag. A group by type keeps it.

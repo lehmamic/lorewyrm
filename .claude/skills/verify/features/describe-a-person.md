@@ -702,8 +702,10 @@ click button "Actions for Ottoline"
 press "ArrowDown"
 press "ArrowRight"
 see menuitemradio "Retired"
+focused menuitemradio "Active"
 settle
 press "End"
+focused menuitemradio "Retired"
 press "Enter"
 see text "These details cannot be changed for a dead or retired character."
 gone button /^(Change|Add) (Person|Looks|Manner|Past|Oath)$/

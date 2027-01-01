@@ -54,6 +54,12 @@ export const PipsValue = styled.span`
   font-variant-numeric: tabular-nums;
 `;
 
+export const PipsNote = styled.div`
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+`;
+
 export const PipList = styled.div`
   display: flex;
   flex-wrap: wrap;

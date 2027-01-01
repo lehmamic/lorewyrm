@@ -138,6 +138,7 @@ unscrolled main
 scroll text /Eldritch Blast swapped for Chill Touch/
 shot review-phone
 size 1440 900
+settle
 goto /settings/appearance
 click radio "Light"
 click combobox "Language"
@@ -145,10 +146,6 @@ click option "Deutsch"
 see h1 "Einstellungen"
 settle
 goto /characters/<web>/workflow
-click in list "Schritte" button /^Klasse/
-see h2 "Klasse"
-click in list "Schritte" button /^Übersicht/
-see h2 "Übersicht"
 see last text /gegen .+ getauscht/
 scroll last text /gegen .+ getauscht/
 shot review-german
@@ -174,5 +171,6 @@ gone rowheader "Eldritch Blast"
 
 - The new pick of a level stays a list of its own beside the earlier ones, because it offers other spells: those already chosen are missing.
 - Input is saved a moment after it stops, and `Saved` still stands for the save before. `Next` saves at once, so go on before a reload.
+- Opening a step saves it too, which takes up to a second here, and leaving the page cuts it off. `settle` before `goto`, or the page opens on the step before.
 - The field of what pointed at a lost pick is called `Cantrip (earlier pick)`, and `Cantrip` while it is new.
 - Not driven: a swap of an invocation or a prepared spell, too many swaps, and a second class.

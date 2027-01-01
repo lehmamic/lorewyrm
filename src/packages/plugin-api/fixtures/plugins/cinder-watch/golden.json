@@ -3452,7 +3452,11 @@
         },
         {
           "id": "cinder-watch:feature:second-wind",
-          "group": "post"
+          "group": "post",
+          "note": {
+            "en": "Chosen: [Ember sling](entry:cinder-watch:tool:sling), [Long saw](entry:cinder-watch:tool:long-saw).",
+            "de": "Gewählt: [Glutschleuder](entry:cinder-watch:tool:sling), [Zugsäge](entry:cinder-watch:tool:long-saw)."
+          }
         },
         {
           "id": "cinder-watch:tool:long-saw",

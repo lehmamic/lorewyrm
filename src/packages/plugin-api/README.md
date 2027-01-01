@@ -508,13 +508,18 @@ Since API `1.64`, a use in `stats.resources` and a row in `stats.entries` take a
 character chose where the name or the text of the row cannot, such as a choice that another entry holds. Name `1.64` in `manifest.json`.
 
 ```ts
-return {
-  values,
-  resources: {
-    sparks: { max: 2, note: { en: 'Chosen: [Fire hook](entry:demo:tool:fire-hook).', de: 'Gewählt: [Feuerhaken](entry:demo:tool:fire-hook).' } },
-  },
-  entries: [{ id: 'demo:feature:ember-eye', note: { en: 'Nothing chosen yet.', de: 'Noch nichts gewählt.' } }],
+import type { PluginV1 } from '@lorewyrm/plugin-api';
+
+const note = {
+  en: 'Chosen: [Fire hook](entry:demo:tool:fire-hook).',
+  de: 'Gewählt: [Feuerhaken](entry:demo:tool:fire-hook).',
 };
+
+export const deriveStats: PluginV1['deriveStats'] = (character) => ({
+  values: character.values,
+  resources: { sparks: { max: 2, note } },
+  entries: [{ id: 'demo:feature:ember-eye', note }],
+});
 ```
 
 - `[Name](entry:<system>:<type>:<slug>)` links to an entry, with the syntax of content packs. No other Markdown is read. Write `\[`, `\]` and

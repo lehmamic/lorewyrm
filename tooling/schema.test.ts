@@ -338,6 +338,19 @@ describe('the v1 schema', () => {
     expect(schemaErrors('DerivedStats', { values: {}, groups: [{ id: 'post' }] })).not.toEqual([]);
   });
 
+  it('accepts the note of API 1.64 at a resource and at an entry', () => {
+    const note = { en: 'Chosen: [Oar](entry:x:tool:oar).', de: 'Gewählt: [Ruder](entry:x:tool:oar).' };
+    const stats = (added: object) => ({
+      values: {},
+      resources: { sparks: { max: 1, ...added } },
+      entries: [{ id: 'x:feature:a', ...added }],
+    });
+
+    expect(schemaErrors('DerivedStats', stats({ note }))).toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ note: { de: 'Ohne Englisch' } }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ notes: note }))).not.toEqual([]);
+  });
+
   it('accepts general actions, range, marks and alternative damage of API 1.27 and limits them', () => {
     const label = { en: 'Label' };
     const entryMark = { label, entry: 'x:feature:balanced' };
@@ -347,11 +360,11 @@ describe('the v1 schema', () => {
     const damage = { id: 'two-handed', type: 'damage', text: '1d10', alternative: true };
 
     expect(schemaErrors('DerivedStats', stats({}))).toEqual([]);
-    expect(schemaErrors('DerivedStats', stats({ marks: Array(5).fill(textMark) }))).toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ marks: Array(20).fill(textMark) }))).toEqual([]);
     expect(schemaErrors('RollDescriptions', [{ id: 'oar', type: 'attack', text: '1d20', damage: [damage] }])).toEqual(
       [],
     );
-    expect(schemaErrors('DerivedStats', stats({ marks: Array(6).fill(textMark) }))).not.toEqual([]);
+    expect(schemaErrors('DerivedStats', stats({ marks: Array(21).fill(textMark) }))).not.toEqual([]);
     expect(schemaErrors('DerivedStats', stats({ marks: [{ ...entryMark, ...textMark }] }))).not.toEqual([]);
     expect(schemaErrors('DerivedStats', stats({ marks: [{ label }] }))).not.toEqual([]);
     expect(schemaErrors('DerivedStats', stats({ marks: [{ entry: entryMark.entry }] }))).not.toEqual([]);

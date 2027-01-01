@@ -16,6 +16,12 @@ actions.
   attack is also a star at the name.
 - `action-terms` links a rule term among the properties, also one that only counts in a list, such as `two hands`.
 - `action-filter` offers only the filters that have an entry and keeps the choice in the address.
+- `use-note` names what the character chose beneath the name of a use, at the action, in the list of resources and in a feature row, with links that
+  open the entry, in English and German: `Chosen: …` or `Nothing chosen yet.` at `Sparks` and `Signal flares`.
+- `feature-note` shows the same note in the row of `Second wind` (level 2), also in the preview of a workflow. A row without a note looks as before,
+  and the note of an entry from a closed book is not shown.
+- `note-print` writes the note as plain text in the rest dialog, in the print with its layout and in the print of the sections.
+- `action-marks-many` draws all six marks of `Kindle` as links to their entries.
 - `action-uses` ticks off a limited use at the action, the same value as in the list of resources, and a rest gives it back.
 - `choice-offer` offers the marked choices after the rest that the mark names, and takes the offer back with the rest.
 - `feature-list` shows every feature in its group with origin, text, uses and what was chosen, with a filter in the address.

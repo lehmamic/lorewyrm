@@ -107,6 +107,14 @@ describe('WorkflowPreview', () => {
   beforeEach(() => vi.stubGlobal('ResizeObserver', ResizeObserverFake));
   afterEach(() => vi.unstubAllGlobals());
 
+  it('names what a character chose in the row of the entry', async () => {
+    const note = { en: `Chosen: [Map making](entry:${craft('maps')}).` };
+    renderPreview({ sheet: { ...derived, stats: { values: {}, entries: [{ id: craft('herbs'), note }] } } });
+
+    await screen.findByRole('complementary', { name: 'What you already have' });
+    expect(rowOf('Herb lore')).toHaveTextContent('Chosen: Map making.');
+  });
+
   it('lists each entry once with every origin it has', async () => {
     const { container } = renderPreview();
 

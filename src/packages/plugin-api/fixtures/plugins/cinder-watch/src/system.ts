@@ -179,7 +179,7 @@ function toolsOf(character: CharacterDraft, host: HostApiV1): Tool[] {
   );
 }
 
-// The tools are chosen at the calling, so the sparks and the ember eye name them in a note.
+// The tools are chosen at the calling, so two uses and the second wind name them in a note.
 function drillNote(drilled: readonly string[], host: HostApiV1): LocalizedText {
   const links = (locale: 'en' | 'de') =>
     drilled.map((id) => `[${host.entries.get<Entry>(id)!.name[locale]}](entry:${id})`).join(', ');
@@ -700,7 +700,7 @@ export default definePlugin({
       ...(inventory ? { inventory } : {}),
       actions: [...tools.map(toolAction), ...watchActions(character), ...itemActions],
       entries: watchEntries(character, host).map((entry) =>
-        entry.id === 'cinder-watch:feature:ember-eye' ? { ...entry, note } : entry,
+        entry.id === 'cinder-watch:feature:second-wind' ? { ...entry, note } : entry,
       ),
       groups,
       ...(notes ? { texts: { notes: { en: notes, de: notes } } } : {}),

@@ -1294,6 +1294,10 @@
                 "type": "array",
                 "items": { "$ref": "#/$defs/ResourceRecharge" },
                 "minItems": 1
+              },
+              "note": {
+                "$ref": "#/$defs/Explanation",
+                "description": "What the character chose, shown at the name of the use. [Name](entry:<system>:<type>:<slug>) links to an entry, no other Markdown is read. Since API 1.64."
               }
             },
             "not": { "required": ["recharge", "recharges"] }
@@ -1320,6 +1324,10 @@
               "group": {
                 "$ref": "#/$defs/Slug",
                 "description": "Id of a group of the stats. An unknown one counts as none. Since API 1.28."
+              },
+              "note": {
+                "$ref": "#/$defs/Explanation",
+                "description": "What the character chose, shown in the row of the entry. [Name](entry:<system>:<type>:<slug>) links to an entry, no other Markdown is read. Since API 1.64."
               }
             }
           }
@@ -1381,10 +1389,10 @@
         "general": { "type": "boolean", "description": "Everybody can do it at any time. Since API 1.27." },
         "range": { "$ref": "#/$defs/ShortText" },
         "marks": {
-          "description": "Named marks of the action, each explained by an entry or a text. Since API 1.27.",
+          "description": "Named marks of the action, each explained by an entry or a text. At most 20 since API 1.64, 5 before. Since API 1.27.",
           "type": "array",
           "items": { "$ref": "#/$defs/ActionMark" },
-          "maxItems": 5
+          "maxItems": 20
         }
       }
     },

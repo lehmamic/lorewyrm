@@ -495,12 +495,34 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
 
 - `general` marks an action that everybody can do at any time. The sheet lists such actions compactly.
 - `range` is a short text, such as `5 ft.` or `20/60 ft.`
-- `marks` are at most 5 per action. Each has a `label` and either an `entry` or a `description` of at most 1000 characters, never both.
+- `marks` are at most 20 per action since API `1.64`, 5 before. Name `1.64` in `manifest.json` for more than 5. Each has a `label` and either an `entry` or a `description` of at most 1000 characters, never both.
   Prefer the `entry`: its text follows the rights of the viewer and is not copied into the stats.
   Only a mark with an `entry` on an attack also stands as a star at the name. Every mark is listed among the properties.
 - Do not repeat `range` or the labels of `marks` in `properties`.
 - `alternative: true` on a roll in `damage` says that it replaces the first damage instead of adding to it, such as a weapon held in both
   hands. Name it with its `label`.
+
+## What a character chose at a use or a feature
+
+Since API `1.64`, a use in `stats.resources` and a row in `stats.entries` take an optional `note`, a short text per language. It says what the
+character chose where the name or the text of the row cannot, such as a choice that another entry holds. Name `1.64` in `manifest.json`.
+
+```ts
+return {
+  values,
+  resources: {
+    sparks: { max: 2, note: { en: 'Chosen: [Fire hook](entry:demo:tool:fire-hook).', de: 'Gewählt: [Feuerhaken](entry:demo:tool:fire-hook).' } },
+  },
+  entries: [{ id: 'demo:feature:ember-eye', note: { en: 'Nothing chosen yet.', de: 'Noch nichts gewählt.' } }],
+};
+```
+
+- `[Name](entry:<system>:<type>:<slug>)` links to an entry, with the syntax of content packs. No other Markdown is read. Write `\[`, `\]` and
+  `\\` for those characters in a name.
+- A note has at most 1000 characters per language. The host does not translate or complete it, so write the names yourself.
+- The sheet shows the note of a use beneath its name, wherever the use stands, and the note of an entry in its row. The rest dialog and the print
+  show them as plain text. The note of an entry from a book that the viewer may not open is not shown.
+- `deriveStats` returns the same stats for every language, so give every language you support.
 
 ## Uses that a rest gives back
 
@@ -1719,6 +1741,6 @@ snapshots of `migrations/fixtures/` in the same way before `migrate`, so never e
 
 ## Versions
 
-Major and minor are the version of the host API: `1.63.x` describes API `1.63`, which `manifest.json` names in `api`. A
+Major and minor are the version of the host API: `1.64.x` describes API `1.64`, which `manifest.json` names in `api`. A
 minor only adds. A patch changes the package, not the API. Versions under the npm tag `next` are previews that a running
 Lorewyrm server may not support yet.

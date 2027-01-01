@@ -32,6 +32,13 @@ it('asks for the entries of running work and skips what is left of removed work'
   expect(usedEntries({ ...character, play }, data)).toEqual(['demo:supply:rope']);
 });
 
+it('asks for the entry an item holds, so its name shows', () => {
+  const { character, data } = contentWith([]);
+  const play = { inventory: { sheet: { entry: 'demo:gear:sheet', quantity: 1, holds: 'demo:tune:ebb' } } };
+
+  expect(usedEntries({ ...character, play }, data)).toEqual(['demo:gear:sheet', 'demo:tune:ebb']);
+});
+
 const content = contentWith([
   ...entries.map(({ id }) => ({ id, roles: ['proficiency'] })),
   { id: 'demo:training:lost', roles: ['proficiency'] },

@@ -1,0 +1,69 @@
+{
+  "systemId": "cinder-watch",
+  "level": 1,
+  "values": {
+    "might": 2,
+    "quickness": 1
+  },
+  "choices": {
+    "cinder-watch:calling:warden#drills": {
+      "entries": [
+        "cinder-watch:tool:fire-hook",
+        "cinder-watch:tool:sling"
+      ]
+    },
+    "create#watchword": {
+      "options": [
+        "steady"
+      ]
+    },
+    "create#home": {
+      "options": [
+        "tower"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "cinder-watch:calling:warden"
+    }
+  ],
+  "play": {
+    "inventory": {
+      "wear-ember-ring-1": {
+        "entry": "cinder-watch:wear:ember-ring",
+        "quantity": 1,
+        "equipped": true,
+        "states": {
+          "bonded": true
+        }
+      },
+      "wear-soot-coat-1": {
+        "entry": "cinder-watch:wear:soot-coat",
+        "quantity": 1,
+        "equipped": true
+      },
+      "gear-hand-bell-1": {
+        "entry": "cinder-watch:gear:hand-bell",
+        "quantity": 2,
+        "equipped": true
+      },
+      "gear-iron-wedge-1": {
+        "entry": "cinder-watch:gear:iron-wedge",
+        "quantity": 6
+      },
+      "supply-lamp-wick-1": {
+        "entry": "cinder-watch:supply:lamp-wick",
+        "quantity": 4
+      },
+      "own-1": {
+        "name": "Chalk stub",
+        "quantity": 1
+      }
+    },
+    "values": {
+      "crowns": 7,
+      "bits": 3
+    }
+  }
+}

@@ -378,7 +378,7 @@ export function addEntry(
   quantity = 1,
   takenIds: readonly string[] = [],
 ): InventoryChanges {
-  const owned = items.findLast(({ item }) => 'entry' in item && item.entry === entryId && !item.note);
+  const owned = items.findLast(({ item }) => 'entry' in item && item.entry === entryId && !item.note && !item.holds);
   return owned && owned.quantity + quantity <= maxQuantity
     ? { [owned.id]: { quantity: owned.quantity + quantity } }
     : { [freeId(idPrefix(entryId), new Set([...idsOf(items), ...takenIds]))]: { entry: entryId, quantity } };

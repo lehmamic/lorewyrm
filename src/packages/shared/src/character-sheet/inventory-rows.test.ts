@@ -123,6 +123,15 @@ describe('inventoryRows', () => {
     ]);
   });
 
+  it('keeps copies apart that hold different entries', () => {
+    const rows = rowsOf({
+      a: { ...of(hook, 1, true), holds: 'test:tune:ebb' },
+      b: { ...of(hook), holds: 'test:tune:mist' },
+    });
+
+    expect(new Set(rows.map(({ group }) => group)).size).toBe(2);
+  });
+
   it('keeps two stored items of one entry that cannot be equipped apart', () => {
     const keys = rowsOf({ a: of(rope), b: of(rope) }).map(({ key }) => key);
 
@@ -320,6 +329,12 @@ describe('adding', () => {
     ['one more to the quantity', { a: of(rope) }, rope, ['rope ×2']],
     ['a new item', { a: of(rope) }, hook, ['rope', 'hook -']],
     ['a new item beside one with a note', { a: of(rope, 1, undefined, 'wet') }, rope, ['rope', 'rope']],
+    [
+      'a new item beside one that holds an entry',
+      { a: { ...of(rope), holds: 'test:tune:ebb' } },
+      rope,
+      ['rope', 'rope'],
+    ],
   ])('gives %s', (_, inventory, entry, expected) => {
     expect(add(inventory, (items) => addEntry(items, entry))).toEqual(expected);
   });

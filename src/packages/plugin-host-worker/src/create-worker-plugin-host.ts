@@ -1,5 +1,6 @@
 import { type PluginBundle, pluginKey, type PluginOperation } from '@lorewyrm/plugin-api';
 import {
+  type AdditionTerms,
   askWithOfferedEntries,
   type CharacterDraft,
   type ChoiceIssue,
@@ -315,6 +316,8 @@ export function createWorkerPluginHost(options: WorkerPluginHostOptions = {}): P
       (await call(pluginId, 'hazard', request, 0, callOptions)) as HazardAnswer,
     holding: async (pluginId, request, callOptions) =>
       (await call(pluginId, 'holding', request, 0, callOptions)) as HoldingAnswer,
+    additionTerms: async (pluginId, request, callOptions) =>
+      (await call(pluginId, 'additionTerms', request, 0, callOptions)) as AdditionTerms,
     migrate: (pluginId, request, callOptions) =>
       migrateChoices(
         request,

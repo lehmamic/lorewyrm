@@ -22,7 +22,7 @@ import { ownedIdsOfStep } from '../owned-ids-of-step';
 import { OwnedList } from '../owned-list';
 import { ownEntries } from '../shop/purchases';
 import { ShopSection } from '../shop/shop-section';
-import { StartingMoneyLines } from '../starting-money';
+import { StartingMoneyLines, useSettledMoney } from '../starting-money';
 import { useKeptPicks } from '../step-inputs';
 import type { StepOption } from '../step-option';
 import { useArrangedOptions, withSectionGroups } from '../use-arranged-options';
@@ -98,6 +98,12 @@ export function EquipmentStep(props: StepProps) {
     );
   };
 
+  // The picks change at once, the purse of the shop only with the answer of the plugin.
+  const money = useSettledMoney(
+    startingMoney(choices, character.choices, options.shop?.budget),
+    areOptionsCurrent || !options.shop,
+  );
+
   return (
     <>
       {equipmentBlocks(choices, character.choices).map((block) => (
@@ -116,7 +122,7 @@ export function EquipmentStep(props: StepProps) {
       ))}
       <div aria-live="polite">
         <StartingMoneyLines
-          money={startingMoney(choices, character.choices, options.shop?.budget)}
+          money={money ?? startingMoney(choices, character.choices)}
           startLevel={character.startLevel}
           pack={pack}
           find={find}

@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
 
 import { Text } from '@lorewyrm/design-system';
 import type { FindEntry, PluginPack } from '@lorewyrm/plugin-api';
@@ -13,6 +14,16 @@ type StartingMoneyLinesProps = {
   pack: PluginPack;
   find: FindEntry;
 };
+
+// The last lines that were settled, null as long as there were none
+export function useSettledMoney(money: readonly StartingMoney[], isSettled: boolean): readonly StartingMoney[] | null {
+  const [kept, setKept] = useState<{ key: string; money: readonly StartingMoney[] } | null>(null);
+  const key = JSON.stringify(money);
+  if (isSettled && kept?.key !== key) {
+    setKept({ key, money });
+  }
+  return isSettled ? money : (kept?.money ?? null);
+}
 
 export function StartingMoneyLines({ money, startLevel = 1, pack, find }: StartingMoneyLinesProps) {
   const { t } = useLingui();

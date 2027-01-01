@@ -293,21 +293,17 @@ describe('Starting packages in the equipment step', () => {
   });
 });
 
+const purse = (...amounts: number[]) => ({
+  entries: { types: ['gear'] },
+  price: 'price',
+  currencies: [{ key: 'mk', label: { en: 'MK' }, value: 1 }],
+  budget: amounts.map((amount) => ({ currency: 'mk', amount })),
+});
+
 // The purse holds the 29 MK of the packages and 675 MK that no option names.
 const higherStart: SetUp = {
   hooks: ({ options }) => ({
-    options: async (...call) => ({
-      ...(await options(...call)),
-      shop: {
-        entries: { types: ['gear'] },
-        price: 'price',
-        currencies: [{ key: 'mk', label: { en: 'MK' }, value: 1 }],
-        budget: [
-          { currency: 'mk', amount: 29 },
-          { currency: 'mk', amount: 675 },
-        ],
-      },
-    }),
+    options: async (...call) => ({ ...(await options(...call)), shop: purse(29, 675) }),
   }),
 };
 const bothPackages: CharacterDraft['choices'] = {
@@ -330,6 +326,31 @@ describe('Starting money beyond the packages', () => {
       ),
     );
     await expectNoAxeViolations(container);
+  });
+
+  it('keeps the last right amounts until the purse of the shop follows a pick', async () => {
+    const answered = deferred<void>();
+    const { user } = setUp({ ...traveller, startLevel: 5 }, 'gear', {
+      hooks: ({ options }) => ({
+        options: async (...call) => {
+          const picked = 'drift-caravan:home:dune#kit' in call[1].character.choices;
+          if (picked) {
+            await answered.promise;
+          }
+          return { ...(await options(...call)), shop: purse(picked ? 689 : 675) };
+        },
+      }),
+    });
+    const money = () => screen.getByText(/^Starting money/);
+    await waitFor(() => expect(money()).toHaveTextContent('Starting money: 675 MK'));
+
+    await user.click(bundled(await screen.findByRole('region', { name: 'Dune camp' })));
+    expect(money()).toHaveTextContent(/^Starting money: 675 MK$/);
+
+    answered.resolve();
+    await waitFor(() =>
+      expect(money()).toHaveTextContent('Starting money: 689 MK (Dune camp 14 MK, start level 5: 675 MK)'),
+    );
   });
 
   it('is on the overview of a creation too', async () => {

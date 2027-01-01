@@ -129,7 +129,6 @@ export function CharacterPlaySheet({
   const isFrozen = locked.length > 0 || Boolean(character.migrationHold);
   const { values, play, enqueue } = useCharacterPlay(id, character.play, isFrozen);
   const draft = useCharacterState(state, values, character.additions);
-  // A reader calculates nothing and gets what the server has, also when it is old
   const isReadingOldValues = !viewerCanEdit && isOutdated;
   const stored = useStoredCalculation(calculation, isFrozen || isReadingOldValues);
 

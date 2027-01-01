@@ -6386,10 +6386,6 @@ msgctxt "features"
 msgid "Other"
 msgstr "Sonstige"
 
-#: src/packages/shared/src/workflows/starting-money.tsx
-msgid "other {share}"
-msgstr "Weiteres {share}"
-
 #: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 #: src/packages/shared/src/character-sheet/features/loose-choice-section.tsx
 msgid "Other choices"
@@ -6418,6 +6414,10 @@ msgstr "Weiterer Besitz"
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Other scene"
 msgstr "Andere Szene"
+
+#: src/packages/shared/src/workflows/starting-money.tsx
+msgid "other: {share}"
+msgstr "Weiteres: {share}"
 
 #: src/packages/shared/src/session-run/fight-hazards.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
@@ -8363,6 +8363,10 @@ msgstr "Herstellung beginnen"
 msgid "Start level"
 msgstr "Startstufe"
 
+#: src/packages/shared/src/workflows/starting-money.tsx
+msgid "start level {startLevel}: {share}"
+msgstr "Startstufe {startLevel}: {share}"
+
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Start round 1"
 msgstr "Runde 1 starten"
@@ -8411,10 +8415,6 @@ msgstr "Gestartet"
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
 msgid "Started crafting {name}"
 msgstr "Herstellung von {name} begonnen"
-
-#: src/packages/shared/src/workflows/starting-money.tsx
-msgid "starting at level {startLevel} {share}"
-msgstr "Start auf Stufe {startLevel} {share}"
 
 #: src/packages/shared/src/workflows/starting-money.tsx
 msgid "Starting money: {sum}"

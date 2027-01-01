@@ -319,8 +319,8 @@ const bothPackages: CharacterDraft['choices'] = {
 
 describe('Starting money beyond the packages', () => {
   it.each([
-    [5, 'starting at level 5'],
-    [1, 'other'],
+    [5, 'start level 5:'],
+    [1, 'other:'],
   ])('joins the total and is named as a share for a creation that starts at level %i', async (startLevel, share) => {
     const { container } = setUp({ ...traveller, startLevel, choices: bothPackages }, 'gear', higherStart);
 

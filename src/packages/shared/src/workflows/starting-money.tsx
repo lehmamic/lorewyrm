@@ -25,7 +25,7 @@ export function StartingMoneyLines({ money, startLevel = 1, pack, find }: Starti
       .flatMap(({ source, amount }) => {
         const share = textOf(amount);
         if (source.kind === 'shop') {
-          return [startLevel > 1 ? t`starting at level ${startLevel} ${share}` : t`other ${share}`];
+          return [startLevel > 1 ? t`start level ${startLevel}: ${share}` : t`other: ${share}`];
         }
         const owner = source.ownerId ? find(source.ownerId) : null;
         return owner ? [`${localize(owner.name)} ${share}`] : [];

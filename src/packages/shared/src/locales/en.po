@@ -6386,10 +6386,6 @@ msgctxt "features"
 msgid "Other"
 msgstr "Other"
 
-#: src/packages/shared/src/workflows/starting-money.tsx
-msgid "other {share}"
-msgstr "other {share}"
-
 #: src/packages/shared/src/character-sheet/features/feature-groups-view.tsx
 #: src/packages/shared/src/character-sheet/features/loose-choice-section.tsx
 msgid "Other choices"
@@ -6418,6 +6414,10 @@ msgstr "Other possessions"
 #: src/packages/shared/src/session-run/where-to.tsx
 msgid "Other scene"
 msgstr "Other scene"
+
+#: src/packages/shared/src/workflows/starting-money.tsx
+msgid "other: {share}"
+msgstr "other: {share}"
 
 #: src/packages/shared/src/session-run/fight-hazards.tsx
 #: src/packages/shared/src/session-run/fighter-row.tsx
@@ -8363,6 +8363,10 @@ msgstr "Start crafting"
 msgid "Start level"
 msgstr "Start level"
 
+#: src/packages/shared/src/workflows/starting-money.tsx
+msgid "start level {startLevel}: {share}"
+msgstr "start level {startLevel}: {share}"
+
 #: src/packages/shared/src/session-run/running-fight.tsx
 msgid "Start round 1"
 msgstr "Start round 1"
@@ -8411,10 +8415,6 @@ msgstr "Started"
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
 msgid "Started crafting {name}"
 msgstr "Started crafting {name}"
-
-#: src/packages/shared/src/workflows/starting-money.tsx
-msgid "starting at level {startLevel} {share}"
-msgstr "starting at level {startLevel} {share}"
 
 #: src/packages/shared/src/workflows/starting-money.tsx
 msgid "Starting money: {sum}"

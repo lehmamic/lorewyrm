@@ -6,7 +6,14 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
-import type { CharacterDraft, CharacterPlay, Entry, PluginBundle, SheetSection } from '@lorewyrm/plugin-api';
+import type {
+  CharacterDraft,
+  CharacterPlay,
+  Entry,
+  LocalizedText,
+  PluginBundle,
+  SheetSection,
+} from '@lorewyrm/plugin-api';
 import { repositoryRoot } from '@lorewyrm/plugin-api/testing/repository';
 
 import { Locale } from '../../i18n/locale';
@@ -59,6 +66,7 @@ type SetUp = {
   bundle?: PluginBundle;
   compendium?: EntryFixture[];
   character?: Partial<CharacterFixture>;
+  note?: LocalizedText;
 };
 
 function setUp({
@@ -69,6 +77,7 @@ function setUp({
   bundle = choir,
   compendium,
   character,
+  note,
 }: SetUp = {}) {
   const rulePlugin = rulePluginFixture(bundle);
   const ruleSystem = { __typename: 'RuleSystem' as const, id: 'ember-choir', name: 'Ember Choir' };
@@ -86,11 +95,19 @@ function setUp({
     }),
   ];
   const { onMutation } = createCharacterMutations(characters, draft, rulePlugin);
+  const plugins = createTestPluginHost([bundle]);
+  const withNotes: typeof plugins = {
+    ...plugins,
+    deriveStats: async (...args) => {
+      const stats = await plugins.deriveStats(...args);
+      return { ...stats, entries: stats.entries?.map((entry) => ({ ...entry, note })) };
+    },
+  };
   const onSent = vi.fn(onMutation);
   const app = renderApp({
     path: `${path}${search}`,
     locale,
-    createPluginHost: () => createTestPluginHost([bundle]),
+    createPluginHost: () => (note ? withNotes : plugins),
     fetchGraphQL: createFixtureApi({
       campaigns: [campaignFixture({ ruleSystem, rulePlugin, characters })],
       compendium,
@@ -323,6 +340,24 @@ describe('a table of entries on the character sheet', () => {
     await screen.findByRole('region', { name: '2nd verse' });
 
     expect(headings()).toEqual(shown);
+  });
+
+  it('names what the character chose below an entry, but not for a closed book', async () => {
+    const bells = entryFixture({
+      id: 'ember-choir:verse:five-bells',
+      systemId: 'ember-choir',
+      type: 'verse',
+      name: 'Five bells over the drowned harbour',
+      description: null,
+      restricted: true,
+      data: null,
+    });
+    setUp({ compendium: [bells], note: { en: 'Chosen: [Ember spark](entry:ember-choir:verse:ember-spark).' } });
+    await table('2nd verse');
+
+    await waitFor(() => expect(row(/Five bells/)).toHaveTextContent('Book not available'));
+    expect(row(/Five bells/)).not.toHaveTextContent('Chosen');
+    expect(row(/Mending refrain/)).toHaveTextContent('Chosen: Ember spark.');
   });
 
   it('shows only the name of an entry of a book that is not open', async () => {

@@ -9,8 +9,7 @@ import { noteGroupOf } from '../../character-sheet/notes';
 import { rollValue } from '../../character-sheet/roll-circumstance';
 import { shownFields, shownResources, shownValues } from '../../character-sheet/sheet-content';
 import { signed } from '../../character-sheet/signed';
-import { noteParts } from '../../links/note-parts';
-import { partsText } from '../../links/text-part';
+import { plainNote } from '../../links/note-parts';
 import { valueLabel } from '../../rule-engine/value-label';
 import { PrintReady } from '../print-document-context';
 import { plainMarkdown } from '../print-markdown';
@@ -83,7 +82,7 @@ function factsOf(field: SheetField, content: PrintSheetContent): Fact[] {
         key,
         label: valueLabel(pack, key, localize),
         text: String(max),
-        note: note && partsText(noteParts(note, localize, content.measures.text)),
+        note: plainNote(note, localize, content.measures.text),
       }));
     case 'value-list':
       return shownValues(field, content).map(({ key, value }) => ({

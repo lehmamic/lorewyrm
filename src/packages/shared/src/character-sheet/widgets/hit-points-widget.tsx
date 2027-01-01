@@ -3,12 +3,14 @@ import { HeartPlus, ShieldPlus, Swords } from 'lucide-react';
 
 import { Button, Field, HitPointBar, NumberInput, VisuallyHidden } from '@lorewyrm/design-system';
 
+import { NoteText } from '../../links/note-text';
 import { ValueName } from '../../rule-engine/value-name';
 import { useIsSectionLabel } from '../section-label';
 import { useSheetPlay } from '../sheet-play';
 import { TemporaryChoice } from '../temporary-choice';
 import { useHitPoints } from '../use-hit-points';
 import { HitPointActions, HitPointButtons, HitPointPanel } from './hit-points-widget.styled';
+import { ResourceNote } from './resource-list-widget.styled';
 import { ValueEditor } from './value-editor';
 import type { WidgetProps } from './widget-props';
 
@@ -24,6 +26,7 @@ export function HitPointsWidget({ field, label, source, character, pack }: Widge
     },
   );
   const { key, max, used, temporary } = hitPoints;
+  const note = source.stats.resources?.[key]?.note;
 
   return (
     <HitPointPanel>
@@ -49,6 +52,11 @@ export function HitPointsWidget({ field, label, source, character, pack }: Widge
           />
         }
       />
+      {note && (
+        <ResourceNote>
+          <NoteText note={note} />
+        </ResourceNote>
+      )}
       {play && (
         <HitPointActions>
           <VisuallyHidden role="status">

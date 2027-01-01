@@ -256,7 +256,7 @@ see in row /^Ember sling/ button "Disadvantage: The smoke hides your mark."
 see in row /^Riposte/ button "Impossible: Nobody has attacked you this round."
 text row /^Riposte/ /—/
 gone button /^Roll Riposte/
-aligned button ="Fire hook" button /^Roll Fire hook, Attack/
+aligned in row /^Fire hook/ button ="Fire hook" button /^Roll Fire hook, Attack/
 unbroken rowheader "Roof hatchet"
 text list "Bonus action" "Rally"
 text list "Other" /Read the smoke[\s\S]*Old bell song/
@@ -348,6 +348,36 @@ see dialog "Splitting"
 press "Escape"
 gone dialog "Splitting"
 focused button ="Splitting"
+```
+
+- **What was chosen** stands beneath the name of a use, at the action and in the list of resources, with links that open the entry, and every mark of
+  an action is a link too.
+
+```steps player
+text listitem "Kindle" /Sparks[\s\S]*12 of 12 left[\s\S]*Chosen: Fire hook, Ember sling\./
+text region "Stores" /Sparks[\s\S]*Chosen: Fire hook, Ember sling\.[\s\S]*Signal flares[\s\S]*Chosen: Fire hook, Ember sling\./
+gone in listitem "Rally" text /Chosen:/
+see in listitem "Kindle" button ="Hooked"
+see in listitem "Kindle" button ="Two-handed"
+see in listitem "Kindle" button ="Alarm call"
+see in listitem "Kindle" button ="Roof hatchet"
+scroll listitem "Kindle"
+shot notes
+click in listitem "Kindle" button ="Roof hatchet"
+see in complementary "Tool: Details" h2 "Roof hatchet"
+click in complementary "Tool: Details" button ="Close"
+click in region "Stores" first button ="Ember sling"
+see in complementary "Tool: Details" h2 "Ember sling"
+shot note-details
+click in complementary "Tool: Details" button ="Close"
+gone complementary "Tool: Details"
+size 360 800
+settle
+unscrolled main
+scroll listitem "Kindle"
+shot notes-360
+size 1440 900
+settle
 ```
 
 - **Rolls** on the device: every die, with disadvantage the one that does not count, a new roll replaces the last, by keyboard too. Nothing is asked
@@ -672,6 +702,14 @@ reload
 click tab "Deeds"
 see in region "Stores" group /^Flasks of oil: 3 of 3 left/
 text listitem "Rally" "You steady one ally with a calm word."
+click tab "Features"
+text listitem "Second wind" /Chosen: Fire hook, Ember sling\./
+click in listitem "Second wind" button ="Ember sling"
+see in complementary "Tool: Details" h2 "Ember sling"
+click in complementary "Tool: Details" button ="Close"
+scroll listitem "Second wind"
+shot feature-note
+click tab "Deeds"
 ```
 
 - **By keyboard** alone: filters, a use, the dialog, and the focus comes back.
@@ -726,7 +764,7 @@ text region "Actions" /Fire hook[\s\S]*Attack[\s\S]*Damage[\s\S]*Reach 10 ft\., 
 text region "Actions" /20\/60 ft\., One hand, can be thrown, Splitting/
 text region "Actions" /1d6\+2\s*\/ Two hands 1d8\+2/
 text region "Actions" /Keep low[\s\S]*Raise the alarm[\s\S]*Catch your breath/
-text region "Actions" /Kindle[\s\S]*Sparks\s*12\s*· Night's rest[\s\S]*Old bell song\s*Nobody remembers what it was for\./
+text region "Actions" /Kindle[\s\S]*Sparks\s*Chosen: [^.]*\.\s*12\s*· Night's rest[\s\S]*Old bell song\s*Nobody remembers what it was for\./
 text region "Page 1" /Flasks of oil\s*· Night's rest/
 see first img "3"
 gone text /more in the digital sheet/
@@ -941,7 +979,8 @@ scroll radiogroup "Aktionen filtern"
 shot phone-actions
 tappable button "Feuerhaken, Angriff würfeln: 1W20+5"
 tappable button "Markierung von Feuerhaken: Widerhaken"
-tappable button ="Widerhaken"
+tappable in table "Aktion" button ="Widerhaken"
+text region "Vorräte" /Gewählt: Feuerhaken, Glutschleuder\./
 unscrolled main
 size 320 800
 settle
@@ -1083,7 +1122,7 @@ click in listitem "Signal flare" checkbox "Signal flares: use 3"
 text listitem "Signal flare" "0 of 3 left"
 click button "Breather"
 see dialog "Breather"
-text region "You get back" /Signal flares\s*1/
+text region "You get back" /Signal flares\s*Chosen: [^.]*\.\s*1/
 axe dialog "Breather"
 shot rest-return
 click in dialog "Breather" button "Cancel"
@@ -1095,7 +1134,7 @@ text listitem "Signal flare" "1 of 3 left"
 see text "You can change these choices after: Breather"
 see button "Change Watchword"
 click button "Breather"
-text region "You get back" /Signal flares\s*1/
+text region "You get back" /Signal flares\s*Chosen: [^.]*\.\s*1/
 click in dialog "Breather" button "Rest"
 text listitem "Signal flare" "2 of 3 left"
 settle
@@ -1149,7 +1188,7 @@ text listitem "Leuchtzeichen" "1 von 3 übrig · Verschnaufpause: 1 · Nachtruhe
 size 320 800
 settle
 click button "Verschnaufpause"
-text region "Du bekommst zurück" /Leuchtkugeln\s*1/
+text region "Du bekommst zurück" /Leuchtkugeln\s*Gewählt: [^.]*\.\s*1/
 unscrolled dialog "Verschnaufpause"
 shot rest-return-german-320
 click in dialog "Verschnaufpause" button "Abbrechen"

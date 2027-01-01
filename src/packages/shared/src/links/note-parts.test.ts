@@ -19,6 +19,16 @@ describe('linkedTextParts', () => {
     ]);
   });
 
+  it('links only the innermost brackets, and never an escaped one', () => {
+    expect(linkedTextParts('[2 of 3: [Sling](entry:demo:tool:sling)]')).toEqual([
+      { kind: 'text', text: '[2 of 3: ' },
+      { kind: 'entry', entryId: 'demo:tool:sling', text: 'Sling' },
+      { kind: 'text', text: ']' },
+    ]);
+    const escaped = '\\[Sling](entry:demo:tool:sling)';
+    expect(linkedTextParts(escaped)).toEqual([{ kind: 'text', text: escaped }]);
+  });
+
   it('reads no other Markdown', () => {
     const text = '**Bold** [site](https://example.com) [article](ref:article:1)';
 

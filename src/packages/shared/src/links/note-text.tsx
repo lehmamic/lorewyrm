@@ -9,5 +9,5 @@ export function NoteText({ note, self }: { note: Explanation; self?: string }) {
   const localize = useLocalize();
   const measures = useMeasures();
 
-  return <TextParts parts={noteParts(note, localize, measures.text)} self={self} />;
+  return <TextParts parts={noteParts(note, localize, measures.text)} self={self} isInText />;
 }

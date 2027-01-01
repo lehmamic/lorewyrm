@@ -20,7 +20,8 @@ import { type ShownOrigin, useEntryOrigin } from './use-entry-origin';
 
 type FeatureProps = WidgetProps & { shown: ShownEntry; origin: ShownOrigin | null };
 
-function Feature({ shown: { id, entry }, origin, ...props }: FeatureProps) {
+function Feature({ shown, origin, ...props }: FeatureProps) {
+  const { id, entry } = shown;
   const { pack, character, data, localize, find } = props;
   const measures = useMeasures();
   const { lists } = useSheetFeatures();
@@ -36,7 +37,7 @@ function Feature({ shown: { id, entry }, origin, ...props }: FeatureProps) {
     <FeatureRow
       entryId={id}
       name={entry ? <EntryName entryId={id}>{name}</EntryName> : name}
-      marks={marksOf(id)}
+      marks={marksOf(shown)}
       origin={origin && <EntryOriginText from={origin.from} detail={origin.detail} />}
       text={!isLocked && entry?.description ? measures.text(localize(entry.description)) : null}
       summary={!isLocked && entry?.summary ? measures.text(localize(entry.summary)) : null}

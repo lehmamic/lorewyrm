@@ -10,6 +10,7 @@ import { splitDescription } from '../../compendium/split-description';
 import { useEntryView } from '../../compendium/use-entry-view';
 import { useMeasures } from '../../measures/use-measures';
 import type { Localize } from '../../rule-engine/use-localize';
+import { shortenText } from './print-density';
 import { PrintTable, type PrintTableSize } from './print-table';
 import { PrintMarkedLetter } from './print-table.styled';
 
@@ -20,6 +21,8 @@ type PrintSpellsProps = PrintTableSize & {
   entryViews: EntryViews | undefined;
   noteOf: (spell: ShownEntry) => string | undefined;
 };
+
+const longestNote = 80;
 
 const beforeComma = (text: string | null | undefined) => text?.split(',')[0] ?? null;
 
@@ -76,7 +79,7 @@ export function PrintSpells({ label, spells, localize, entryViews, noteOf, ...si
         castingTime,
         range && measures.text(range),
         requirements(view),
-        [duration, noteOf(shown)].filter(Boolean).join(' · ') || null,
+        [duration, shortenText(noteOf(shown) ?? '', longestNote)].filter(Boolean).join(' · ') || null,
       ],
     };
   });

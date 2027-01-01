@@ -35,11 +35,11 @@ export function EntryTableWidget(props: WidgetProps) {
     valuesOf: (entry) => viewOf(entry.type, pack.entryViews?.[entry.type], entry.data),
   });
   const rows = groups.flatMap((group) => group.rows);
-  const roles = new Map(shownEntries(field, props).map((one) => [one.id, one.roles ?? []]));
+  const entries = new Map(shownEntries(field, props).map((one) => [one.id, one]));
 
   const originTextOf = ({ id }: EntryTableRow) => {
     const origin = originOfEntry(id);
-    const words = [...new Set(roles.get(id))].flatMap((role) => {
+    const words = [...new Set(entries.get(id)?.roles)].flatMap((role) => {
       const word = field.roleLabels?.[role];
       return word ? [localize(word)] : [];
     });
@@ -49,7 +49,7 @@ export function EntryTableWidget(props: WidgetProps) {
   const originOf = (row: EntryTableRow) => {
     const text = originTextOf(row);
     const addition = findAddition(row.id);
-    const note = row.isLocked ? undefined : data.stats.entries?.find(({ id }) => id === row.id)?.note;
+    const note = row.isLocked ? undefined : entries.get(row.id)?.note;
     if (!text && !addition && !note) {
       return null;
     }

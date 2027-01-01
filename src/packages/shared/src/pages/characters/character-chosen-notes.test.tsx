@@ -139,16 +139,26 @@ describe('what a character chose at uses and feature rows', () => {
     expect(row).not.toHaveTextContent('Chosen');
   });
 
+  it('stands at the stored uses while the rules cannot run', async () => {
+    const note = { en: 'Chosen: [Fire hook](entry:cinder-watch:tool:fire-hook).' };
+    const stats = JSON.stringify({ values: {}, resources: { sparks: { max: 2, note } } });
+    const calculation = { __typename: 'CharacterCalculation' as const, pluginVersion: '1.0.0', stats, rolls: '[]' };
+    setUp({ character: { rulePlugin: null, rulePluginNeedsClientUpdate: true, calculation } });
+
+    expect(await screen.findByText('2 of 2 · Chosen: Fire hook.')).toBeInTheDocument();
+  });
+
   it('draws each of more than five marks of an action as a link to its entry', async () => {
     const user = setUp({ search: '?tab=deeds' });
     const kindle = await screen.findByRole('listitem', { name: 'Kindle' });
 
-    for (const mark of ['Hooked', 'Two-handed', 'Alarm call', 'Fire hook', 'Ember sling', 'Roof hatchet']) {
-      expect(within(kindle).getAllByRole('button', { name: mark }).length).toBeGreaterThan(0);
+    for (const mark of ['Hooked', 'Two-handed', 'Alarm call', 'Roof hatchet']) {
+      expect(within(kindle).getByRole('button', { name: mark })).toBeInTheDocument();
     }
-    // The last button is the mark, the first one the name in the note
-    const mark = within(kindle).getByRole('button', { name: 'Hooked' });
-    await act(() => user.click(mark));
+    for (const markAndNote of ['Fire hook', 'Ember sling']) {
+      expect(within(kindle).getAllByRole('button', { name: markAndNote })).toHaveLength(2);
+    }
+    await act(() => user.click(within(kindle).getByRole('button', { name: 'Hooked' })));
 
     expect(await findDetails('Hooked')).toBeInTheDocument();
   });

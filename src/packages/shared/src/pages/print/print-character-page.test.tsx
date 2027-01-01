@@ -1242,11 +1242,11 @@ describe('Printing what a character chose', () => {
     actions: [{ id: 'kindle', label: { en: 'Kindle' }, resource: 'sparks' }],
   };
 
-  function setUpNoted(bundle = watch) {
+  function setUpNoted(bundle = watch, compendium: EntryFixture[] = []) {
     setUp({
       bundle,
       bundles: [bundle],
-      compendium: [],
+      compendium,
       host: { deriveStats: vi.fn(() => Promise.resolve(noted)), describeRolls: vi.fn(() => Promise.resolve([])) },
       character: { state: JSON.stringify(warden), calculation: null },
     });
@@ -1269,6 +1269,36 @@ describe('Printing what a character chose', () => {
 
     expect(screen.getByText('Sparks', { selector: 'dt' }).parentElement).toHaveTextContent('Sparks2 · Chosen: Hooked.');
     expect(screen.getAllByText('Fire hook')[0]!.closest('li')).toHaveTextContent('Chosen: Hooked.');
+  });
+
+  it('leaves out the note of an entry from a closed book', async () => {
+    const closed = entryFixture({
+      id: 'cinder-watch:tool:fire-hook',
+      systemId: 'cinder-watch',
+      type: 'tool',
+      name: 'Fire hook',
+      restricted: true,
+      data: null,
+    });
+    setUpNoted(watch, [closed]);
+    await findPrintable();
+
+    const tools = within(screen.getByRole('region', { name: 'Tools' }));
+    expect(tools.getByText('Fire hook').closest('li')).not.toHaveTextContent('Chosen');
+  });
+
+  it('shortens a long note of a spell', async () => {
+    const entries = stats.entries!.map((entry) =>
+      entry.id === spells[0] ? { ...entry, note: { en: 'tide '.repeat(100) } } : entry,
+    );
+    setUp({
+      host: {
+        deriveStats: vi.fn(() => Promise.resolve({ ...stats, entries })),
+        describeRolls: vi.fn(() => Promise.resolve(rolls)),
+      },
+    });
+
+    expect(await screen.findByRole('row', { name: /Tide 00/ })).toHaveTextContent(/(tide ){15}tide…$/);
   });
 
   it('adds it to the notes of a spell', async () => {

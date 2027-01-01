@@ -2,9 +2,9 @@ import type { Explanation } from '@lorewyrm/plugin-api';
 
 import type { Measures } from '../measures/use-measures';
 import type { Localize } from '../rule-engine/use-localize';
-import { type TextPart, textPart } from './text-part';
+import { partsText, type TextPart, textPart } from './text-part';
 
-const entryLink = /\[((?:\\.|[^\\\]])+)\]\(entry:([a-z0-9-]+:[a-z0-9-]+:[a-z0-9-]+)\)/g;
+const entryLink = /(?<!\\)\[((?:\\.|[^\\[\]])+)\]\(entry:([a-z0-9-]+:[a-z0-9-]+:[a-z0-9-]+)\)/g;
 
 const unescaped = (label: string) => label.replace(/\\([\\[\]])/g, '$1');
 
@@ -26,4 +26,12 @@ export function linkedTextParts(text: string): TextPart[] {
 
 export function noteParts(note: Explanation, localize: Localize, convert: Measures['text']): TextPart[] {
   return linkedTextParts(localize(note)).map((part) => ({ ...part, text: convert(part.text) }));
+}
+
+export function plainNote(
+  note: Explanation | undefined,
+  localize: Localize,
+  convert: Measures['text'],
+): string | undefined {
+  return note && partsText(noteParts(note, localize, convert));
 }

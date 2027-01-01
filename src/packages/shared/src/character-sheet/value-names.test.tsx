@@ -8,6 +8,7 @@ import {
   type CharacterDraft,
   type CharacterPlay,
   type Entry,
+  type LocalizedText,
   type PluginBundle,
   pluginKey,
   type SheetField,
@@ -81,6 +82,7 @@ type Sheet = {
   more?: SheetSection[];
   uses?: number;
   play?: CharacterPlay;
+  note?: LocalizedText;
 };
 
 function bundleWith({ fields, label = 'Own', header, hasEntry = true, more = [] }: Sheet): PluginBundle {
@@ -106,7 +108,7 @@ function renderSheet(sheet: Sheet) {
     deriveStats: () =>
       Promise.resolve({
         values: { ...(!sheet.play && { tide: 2 }), top: 5 },
-        resources: { ...(!sheet.play && { tide: { max: sheet.uses ?? 3 } }), empty: { max: 4 } },
+        resources: { ...(!sheet.play && { tide: { max: sheet.uses ?? 3, note: sheet.note } }), empty: { max: 4 } },
         texts: { tide: { en: 'High water' } },
       }),
     describeRolls: () => Promise.resolve([{ id: 'tide', type: 'check', text: '1d20', dice: '1d20' }]),
@@ -241,6 +243,21 @@ describe('the name of a value', () => {
     const heading = await screen.findByRole('heading', { name: 'Health' });
     expect(within(heading).getByRole('button', { name: 'Health' })).toBeInTheDocument();
   });
+
+  it.each([undefined, { hitPoints: 'own' }])(
+    'says at the hit points what was chosen, with the header %o',
+    async (header) => {
+      const { open } = renderSheet({
+        fields: [{ id: 'field', widget: 'hit-points', bind: 'resources.tide' }],
+        header,
+        note: { en: `Chosen: [Ebb](entry:${rule}).` },
+      });
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Ebb' }));
+
+      expect(open).toHaveBeenCalledWith(rule);
+    },
+  );
 
   it('links the name in the heading of the card at zero hit points', async () => {
     renderSheet({

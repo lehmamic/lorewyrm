@@ -526,7 +526,8 @@ export const deriveStats: PluginV1['deriveStats'] = (character) => ({
   `\\` for those characters in a name.
 - A note has at most 1000 characters per language. The host does not translate or complete it, so write the names yourself.
 - The sheet shows the note of a use beneath its name, wherever the use stands, and the note of an entry in its row. The rest dialog and the print
-  show them as plain text. The note of an entry from a book that the viewer may not open is not shown.
+  show them as plain text, and the print shortens them where space is short. A print field that lists entries in one line shows only their
+  names. The note of an entry from a book that the viewer may not open is not shown.
 - `deriveStats` returns the same stats for every language, so give every language you support.
 
 ## Uses that a rest gives back

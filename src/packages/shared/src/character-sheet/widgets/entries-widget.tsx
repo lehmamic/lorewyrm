@@ -63,12 +63,13 @@ export function EntriesWidget(props: WidgetProps) {
   const entries = shownEntries(field, props);
   const ids = entries.map(({ id }) => id);
 
-  const row = ({ id, entry }: ShownEntry) => {
+  const row = (shown: ShownEntry) => {
+    const { id, entry } = shown;
     const entryName = entry ? localize(entry.name) : id;
     return (
       <>
         {entry ? <EntryName entryId={id}>{entryName}</EntryName> : entryName}
-        {marksOf(id)}
+        {marksOf(shown)}
       </>
     );
   };
@@ -107,7 +108,9 @@ export function EntriesWidget(props: WidgetProps) {
     return (
       <EntryList
         aria-label={name}
-        $isCompact={shown.every(({ id, entry, note }) => !entry?.description && !note && !findAddition(id))}
+        $isCompact={shown.every(
+          ({ id, entry, note }) => !entry?.description && (!note || isLocked(id)) && !findAddition(id),
+        )}
       >
         {shown.map((entry) => (
           <EntryRow key={entry.id}>{row(entry)}</EntryRow>

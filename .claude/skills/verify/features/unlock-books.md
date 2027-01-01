@@ -364,7 +364,7 @@ click link "Continue Dorrit Quill"
 see h2 "Features"
 click in group ="Feat" button /^Not available/
 see in group ="Feat" radio /^Keen Caster/
-see in group ="Feat" text /Needs Intelligence 13 or higher and/
+see in group ="Feat" text ="Needs Intelligence 13 or higher and Ember Dart."
 shot admin-feat-listed
 refused "'Keen Caster' cannot be taken: Needs Intelligence 13 or higher and Ember Dart." mcp change_character_workflow_step {"characterId":"<doll>","stepId":"features","choices":[{"key":"dnd-2024:class:fighter#feat-4","entries":["dnd-2024:feat:keen-caster"]}]}
 ```

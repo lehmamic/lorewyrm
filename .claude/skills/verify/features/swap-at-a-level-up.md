@@ -145,6 +145,7 @@ click option "Deutsch"
 see h1 "Einstellungen"
 settle
 goto /characters/<web>/workflow
+click in list "Schritte" button /^Übersicht/
 see last text /gegen .+ getauscht/
 scroll last text /gegen .+ getauscht/
 shot review-german

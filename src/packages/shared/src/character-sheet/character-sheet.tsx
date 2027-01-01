@@ -25,6 +25,7 @@ import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-en
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import { ActionFilterProvider } from './action-filter-context';
+import { boundKey } from './bind-value';
 import {
   SheetAttribution,
   SheetBelow,
@@ -112,8 +113,9 @@ const noSections: SheetSectionData[] = [];
 const printedEditing: DetailsEditing = { kind: 'readOnly', aliases: [] };
 
 function entriesOfValues(pack: PluginPack, data: CharacterSheetData | null): string[] {
-  const keys = Object.keys({ ...data?.stats.values, ...data?.stats.resources });
-  return keys.flatMap((key) => pack.values?.[key]?.entry ?? []);
+  const bound = pack.sheet?.sections.flatMap(({ fields }) => fields.map(({ bind }) => boundKey(bind))) ?? [];
+  const keys = new Set([...Object.keys({ ...data?.stats.values, ...data?.stats.resources }), ...bound]);
+  return [...keys].flatMap((key) => pack.values?.[key]?.entry ?? []);
 }
 
 export function CharacterSheet({

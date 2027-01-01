@@ -58,9 +58,19 @@ type Options = {
   refusal?: string;
   stats?: DerivedStats;
   answers?: Record<string, GraphQLResponse>;
+  isAdded?: boolean;
 };
 
-function setUp({ character = {}, path: at = path, routes, locale, refusal, stats, answers = {} }: Options = {}) {
+function setUp({
+  character = {},
+  path: at = path,
+  routes,
+  locale,
+  refusal,
+  stats,
+  answers = {},
+  isAdded,
+}: Options = {}) {
   const rulePlugin = rulePluginFixture(reedFerry);
   const characters = [
     characterFixture({
@@ -83,7 +93,7 @@ function setUp({ character = {}, path: at = path, routes, locale, refusal, stats
   let removed: Addition[] = [];
   const sent: { name: string; input: Record<string, unknown> }[] = [];
   const onMutation = (name: string, variables: Record<string, unknown>) => {
-    const input = variables.input as { entryId: string; kindId?: string; note?: string | null };
+    const input = variables.input as { entryId: string; kindId?: string; note?: string | null; way?: string };
     const current = characters[0]!;
     const additions = current.additions as Addition[];
     if (name === 'useAddCharacterAdditionMutation') {
@@ -96,9 +106,12 @@ function setUp({ character = {}, path: at = path, routes, locale, refusal, stats
           },
         };
       }
+      if (isAdded === false) {
+        return { addCharacterAddition: { isAdded, character: current, errors: null } };
+      }
       const role = input.kindId === 'tongue' ? 'speaker' : null;
       characters[0] = { ...current, additions: [...additions, addition(input.entryId, { role, note: input.note })] };
-      return { addCharacterAddition: { character: characters[0], errors: null } };
+      return { addCharacterAddition: { isAdded: input.way ? true : null, character: characters[0], errors: null } };
     }
     if (name === 'useRemoveCharacterAdditionMutation') {
       sent.push({ name: 'remove', input });
@@ -370,6 +383,125 @@ describe('Added entries of a character', () => {
     expect(added).toHaveTextContent('Von der Spielleitung');
     expect(within(added).getByRole('button', { name: 'Eintrag hinzufügen' })).toBeInTheDocument();
     await expectNoAxeViolations(document.body);
+  });
+});
+
+const ebb = 'reed-ferry:tune:ebb-hum';
+const netter: CharacterDraft = { ...hero, choices: {}, entries: [{ id: 'reed-ferry:crew:net' }] };
+const withTuneSheet = (shells: number) => ({
+  state: JSON.stringify(netter),
+  play: JSON.stringify({
+    values: { shells },
+    inventory: { sheet: { entry: 'reed-ferry:gear:tune-sheet', quantity: 1, holds: ebb } },
+  }),
+});
+
+async function openTunes(user: UserEvent) {
+  await user.click(await screen.findByRole('button', { name: 'Add entry' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Add entry' });
+  await user.click(within(dialog).getByRole('combobox', { name: 'Kind' }));
+  await user.click(await screen.findByRole('option', { name: 'Tune' }));
+  return dialog;
+}
+
+describe('Added entries on terms of the rule system', () => {
+  it('hides a kind that the rule system does not offer to the character', async () => {
+    const { user } = setUp();
+
+    await user.click(await screen.findByRole('button', { name: 'Add entry' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add entry' });
+    await user.click(within(dialog).getByRole('combobox', { name: 'Kind' }));
+
+    expect(await screen.findByRole('option', { name: 'Keepsake' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Tune' })).not.toBeInTheDocument();
+  });
+
+  it('shows a locked entry with its reason and cannot choose it', async () => {
+    const { user } = setUp({ character: withTuneSheet(20) });
+
+    const dialog = await openTunes(user);
+
+    const locked = await within(dialog).findByRole('radio', { name: /^Mist reel/ });
+    expect(locked).toBeDisabled();
+    expect(within(dialog).getByText('Needs level 2.')).toBeInTheDocument();
+    expect(within(dialog).getByRole('radio', { name: 'Ebb hum' })).toBeEnabled();
+    await expectNoAxeViolations(document.body);
+  });
+
+  it('shows the terms of a way and sends the way with the roll total', async () => {
+    const { user, sent } = setUp({ character: withTuneSheet(20) });
+    const dialog = await openTunes(user);
+
+    await user.click(await within(dialog).findByRole('radio', { name: 'Ebb hum' }));
+    const terms = within(dialog).getByRole('group', { name: 'Terms' });
+    expect(within(terms).getByRole('radio', { name: 'From a tune sheet' })).toBeChecked();
+    expect(terms).toHaveTextContent('Cost4 sh');
+    expect(terms).toHaveTextContent('Time1 day');
+    expect(terms).toHaveTextContent('Uses upTune sheet with Ebb hum');
+    expect(terms).toHaveTextContent('RollReach check, at least 10');
+    expect(terms).toHaveTextContent('If the roll failsNot added, Tune sheet is lost');
+    expect(within(dialog).getByRole('button', { name: 'Add' })).toBeDisabled();
+
+    await user.type(within(terms).getByRole('spinbutton', { name: /Roll total/ }), '12');
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(sent).toEqual([
+      {
+        name: 'add',
+        input: {
+          id: 'character-1',
+          kindId: 'tune',
+          entryId: ebb,
+          note: null,
+          way: 'sheet',
+          rollTotal: 12,
+          locale: 'en',
+        },
+      },
+    ]);
+  });
+
+  it('says what the purse is short of and does not let the player confirm', async () => {
+    const { user } = setUp({ character: withTuneSheet(10) });
+    const dialog = await openTunes(user);
+
+    await user.click(await within(dialog).findByRole('radio', { name: 'Ebb hum' }));
+    await user.click(within(dialog).getByRole('radio', { name: 'From a river elder' }));
+
+    const terms = within(dialog).getByRole('group', { name: 'Terms' });
+    expect(terms).toHaveTextContent('5 sh are missing');
+    expect(terms).toHaveTextContent('Cost15 sh');
+    expect(within(terms).queryByRole('spinbutton')).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Add' })).toBeDisabled();
+  });
+
+  it('closes and says what a failed roll cost', async () => {
+    const { user } = setUp({ character: withTuneSheet(20), isAdded: false });
+    const dialog = await openTunes(user);
+
+    await user.click(await within(dialog).findByRole('radio', { name: 'Ebb hum' }));
+    await user.type(within(dialog).getByRole('spinbutton', { name: /Roll total/ }), '3');
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await screen.findByText('The roll failed')).toBeInTheDocument();
+    expect(screen.getByText('Ebb hum was not added. Lost: Tune sheet.')).toBeInTheDocument();
+  });
+
+  it('speaks German', async () => {
+    const { user } = setUp({ character: withTuneSheet(20), locale: Locale.German });
+
+    await user.click(await screen.findByRole('button', { name: 'Eintrag hinzufügen' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Eintrag hinzufügen' });
+    await user.click(within(dialog).getByRole('combobox', { name: 'Art' }));
+    await user.click(await screen.findByRole('option', { name: 'Weise' }));
+    await user.click(await within(dialog).findByRole('radio', { name: 'Ebbsummen' }));
+
+    const terms = within(dialog).getByRole('group', { name: 'Bedingungen' });
+    expect(terms).toHaveTextContent('Von einem Notenblatt');
+    expect(terms).toHaveTextContent('Verbraucht');
+    expect(within(dialog).getByText('Braucht Stufe 2.')).toBeInTheDocument();
   });
 });
 

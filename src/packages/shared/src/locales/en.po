@@ -98,6 +98,10 @@ msgstr "{changedSince} changed since"
 msgid "{chapterCount, plural, =0 {No book chapter loses sections.} one {# book chapter loses sections that no other pack has.} other {# book chapters lose sections that no other pack has.}}"
 msgstr "{chapterCount, plural, =0 {No book chapter loses sections.} one {# book chapter loses sections that no other pack has.} other {# book chapters lose sections that no other pack has.}}"
 
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "{check}, at least {target}"
+msgstr "{check}, at least {target}"
+
 #: src/packages/shared/src/workflows/option-picker.tsx
 msgid "{chosen} chosen, {min} to {max} possible"
 msgstr "{chosen} chosen, {min} to {max} possible"
@@ -279,6 +283,10 @@ msgstr "{inviter} invites you to play in this campaign."
 #: src/packages/shared/src/members/invitation-card.tsx
 msgid "{inviter} invites you to write this world with them."
 msgstr "{inviter} invites you to write this world with them."
+
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "{itemName} with {held}"
+msgstr "{itemName} with {held}"
 
 #: src/packages/shared/src/pages/admin/use-cleanup.ts
 msgid "{kept, plural, one {# was kept, because it is used.} other {# were kept, because they are used.}}"
@@ -526,6 +534,14 @@ msgstr "{name} text removed"
 #: src/packages/shared/src/members/transfer-ownership-dialog.tsx
 msgid "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
 msgstr "{name} then manages the members and can delete the world. You stay a contributor and cannot undo this yourself."
+
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "{name} was not added. Lost: {lost}."
+msgstr "{name} was not added. Lost: {lost}."
+
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "{name} was not added. Nothing was lost."
+msgstr "{name} was not added. Nothing was lost."
 
 #: src/packages/shared/src/characters/use-call-turns.ts
 msgid "{name} was not changed"
@@ -2583,6 +2599,7 @@ msgstr "Copy to another campaign…"
 
 #: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
 #: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+#: src/packages/shared/src/characters/addition-way-terms.tsx
 msgid "Cost"
 msgstr "Cost"
 
@@ -4048,6 +4065,10 @@ msgstr "I play in"
 msgid "Id"
 msgstr "Id"
 
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "If the roll fails"
+msgstr "If the roll fails"
+
 #: src/packages/shared/src/characters/npc-return-alert.tsx
 msgid "If you agree, the character leaves your list and only the game master sees it. Everything on the sheet stays as it is."
 msgstr "If you agree, the character leaves your list and only the game master sees it. Everything on the sheet stays as it is."
@@ -4115,6 +4136,7 @@ msgstr "In use"
 #: src/packages/shared/src/character-sheet/crafting/craft-item-dialog.tsx
 #: src/packages/shared/src/character-sheet/holding/facility-dialog.tsx
 #: src/packages/shared/src/character-sheet/holding/turn-dialog.tsx
+#: src/packages/shared/src/characters/addition-way-terms.tsx
 msgid "In your purse"
 msgstr "In your purse"
 
@@ -4685,6 +4707,10 @@ msgstr "Lower level"
 #: src/packages/shared/src/character-sheet/crafting/terms-fields.tsx
 msgid "Lower material cost"
 msgstr "Lower material cost"
+
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Lower the roll total"
+msgstr "Lower the roll total"
 
 #: src/packages/shared/src/print/sheet/print-spells.tsx
 msgid "M"
@@ -5696,6 +5722,14 @@ msgstr "None of these opponents carries loot."
 #: src/packages/shared/src/workflows/choices/score-bonuses.tsx
 msgid "Not above {max}"
 msgstr "Not above {max}"
+
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Not added, {lost} is lost"
+msgstr "Not added, {lost} is lost"
+
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Not added, nothing is lost"
+msgstr "Not added, nothing is lost"
 
 #: src/packages/shared/src/workflows/choices/number-targets.tsx
 msgid "Not assigned"
@@ -6914,6 +6948,10 @@ msgstr "R"
 msgid "Raise {name}"
 msgstr "Raise {name}"
 
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Raise the roll total"
+msgstr "Raise the roll total"
+
 #: src/packages/shared/src/roll-tables/roll-table.tsx
 msgid "Random table {name}"
 msgstr "Random table {name}"
@@ -7440,6 +7478,7 @@ msgid "Role of {name}"
 msgstr "Role of {name}"
 
 #: src/packages/shared/src/character-sheet/widgets/pool-widget.tsx
+#: src/packages/shared/src/characters/addition-way-terms.tsx
 #: src/packages/shared/src/roll-tables/linked-roll-tables.tsx
 #: src/packages/shared/src/roll-tables/roll-result.tsx
 #: src/packages/shared/src/roll-tables/roll-table.tsx
@@ -7521,6 +7560,10 @@ msgstr "Roll on {name}"
 #: src/packages/shared/src/character-sheet/holding/event-roll.tsx
 msgid "Roll the event again"
 msgstr "Roll the event again"
+
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Roll total"
+msgstr "Roll total"
 
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Roll under"
@@ -8535,6 +8578,10 @@ msgstr "Subclass"
 msgid "Subclasses"
 msgstr "Subclasses"
 
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Succeeds at {target} or more."
+msgstr "Succeeds at {target} or more."
+
 #: src/packages/shared/src/compendium/use-roll-labels.ts
 msgid "Success"
 msgstr "Success"
@@ -8662,6 +8709,10 @@ msgstr "Temporary hit points do not add up. The higher value is suggested."
 #: src/packages/shared/src/character-sheet/temporary-choice.tsx
 msgid "Temporary hit points of {owner}"
 msgstr "Temporary hit points of {owner}"
+
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Terms"
+msgstr "Terms"
 
 #: src/packages/shared/src/character-secrets/secret-editor.tsx
 #: src/packages/shared/src/pages/admin/admin-books.tsx
@@ -8948,6 +8999,10 @@ msgstr "The purchases could not be loaded"
 #: src/packages/shared/src/pages/admin/administrator-area.tsx
 msgid "The role \"administrator\" is given in Keycloak, not here. It applies after you sign out and in again."
 msgstr "The role \"administrator\" is given in Keycloak, not here. It applies after you sign out and in again."
+
+#: src/packages/shared/src/characters/character-additions.tsx
+msgid "The roll failed"
+msgstr "The roll failed"
 
 #: src/packages/shared/src/feedback/use-error-message.ts
 msgid "The rule plugin {name} {version} could not finish the check. This is not because of your input."
@@ -9532,6 +9587,11 @@ msgctxt "duration of crafting"
 msgid "Time"
 msgstr "Time"
 
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgctxt "duration of learning"
+msgid "Time"
+msgstr "Time"
+
 #: src/packages/shared/src/character-sheet/widgets/attack-table.tsx
 msgctxt "entries"
 msgid "Time"
@@ -9863,6 +9923,10 @@ msgstr "Used by"
 msgid "Used for markers and as the banner when there is no cover image."
 msgstr "Used for markers and as the banner when there is no cover image."
 
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Uses up"
+msgstr "Uses up"
+
 #: src/packages/shared/src/articles/use-article-labels.ts
 msgid "Vehicle"
 msgstr "Vehicle"
@@ -9924,6 +9988,10 @@ msgstr "Waiting for a locked book"
 #: src/packages/shared/src/characters/holding-partners.tsx
 msgid "wants to connect"
 msgstr "wants to connect"
+
+#: src/packages/shared/src/characters/addition-way-terms.tsx
+msgid "Way"
+msgstr "Way"
 
 #: src/packages/shared/src/compendium/use-entry-type-labels.ts
 msgid "Weapon"

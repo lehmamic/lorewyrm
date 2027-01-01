@@ -353,7 +353,7 @@ function CharacterDetails({ campaignId, isSameSystem, character }: CharacterDeta
                       </DetailsEditingProvider>
                     )}
                     {character.state ? (
-                      <CharacterAdditions character={character} pack={rules.pack} />
+                      <CharacterAdditions character={character} pack={rules.pack} pluginId={rules.pluginId} />
                     ) : (
                       secretsWithoutSheet
                     )}

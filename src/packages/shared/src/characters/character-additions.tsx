@@ -13,8 +13,10 @@ import {
   Text,
   TextColor,
   TextSize,
+  toast,
+  Tone,
 } from '@lorewyrm/design-system';
-import type { DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
+import type { CharacterPlay, DerivedStats, PluginPack } from '@lorewyrm/plugin-api';
 
 import { type AppCommand, AppCommandEffect, AppCommandSection, noParameters } from '../app-commands/app-command';
 import { useRegisterAppCommands } from '../app-commands/app-commands-context';
@@ -28,18 +30,19 @@ import { useLoadRuleEntries } from '../rule-engine/rule-entries/use-load-rule-en
 import { useFindEntry } from '../rule-engine/use-find-entry';
 import { useLocalize } from '../rule-engine/use-localize';
 import type { characterAdditions_character$key } from './__generated__/characterAdditions_character.graphql';
-import { AddEntryDialog, type NewAddition } from './add-entry-dialog';
+import { AddEntryDialog, type SubmitAddition } from './add-entry-dialog';
 import { useAdditionOrigin } from './additions-context';
 import { CharacterAdditionAccess } from './character-addition-access';
 import { AdditionHint } from './character-additions.styled';
 import { characterDraftOf } from './character-draft-of';
 import { useAddCharacterAdditionMutation } from './use-add-character-addition-mutation';
+import { useOfferedKinds } from './use-addition-terms';
 import { useRemoveCharacterAdditionMutation } from './use-remove-character-addition-mutation';
 import { useRestoreCharacterAdditionMutation } from './use-restore-character-addition-mutation';
 
-type CharacterAdditionsProps = { character: characterAdditions_character$key; pack: PluginPack };
+type CharacterAdditionsProps = { character: characterAdditions_character$key; pack: PluginPack; pluginId: string };
 
-export function CharacterAdditions({ character: characterRef, pack }: CharacterAdditionsProps) {
+export function CharacterAdditions({ character: characterRef, pack, pluginId }: CharacterAdditionsProps) {
   const { t } = useLingui();
   const messageOf = useErrorMessage();
   const { locale } = useLocale();
@@ -51,11 +54,12 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
   const add = useAddCharacterAdditionMutation();
   const remove = useRemoveCharacterAdditionMutation();
   const restore = useRestoreCharacterAdditionMutation();
-  const { id, state, migrationHold, viewerAdditionAccess, additions, calculation } = useFragment(
+  const { id, state, play, migrationHold, viewerAdditionAccess, additions, calculation } = useFragment(
     graphql`
       fragment characterAdditions_character on Character {
         id
         state
+        play
         migrationHold {
           reason
         }
@@ -77,21 +81,39 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
   const [refusal, setRefusal] = useState<string | null>(null);
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const find = useFindEntry(pack);
-  const stats = calculation?.stats;
+  const stats = useMemo(
+    (): DerivedStats => (calculation?.stats ? (JSON.parse(calculation.stats) as DerivedStats) : { values: {} }),
+    [calculation?.stats],
+  );
+  const draft = useMemo(
+    () => (state ? characterDraftOf(state, knownPlay(play, stats), additions) : null),
+    [additions, play, state, stats],
+  );
   const hadIds = useMemo(() => {
     if (!state) {
       return [];
     }
     const traced = traceEntries(characterDraftOf(state, undefined, additions), find);
-    const derived = stats ? ((JSON.parse(stats) as DerivedStats).entries ?? []) : [];
-    return [...traced, ...derived].map((entry) => entry.id);
+    return [...traced, ...(stats.entries ?? [])].map((entry) => entry.id);
   }, [additions, find, state, stats]);
+  const carriedIds = useMemo(
+    () =>
+      Object.values(draft?.play?.inventory ?? {}).flatMap((item) =>
+        'entry' in item ? [item.entry, ...(item.holds ? [item.holds] : [])] : [],
+      ),
+    [draft],
+  );
   useLoadRuleEntries(hadIds);
+  useLoadRuleEntries(carriedIds);
   const has = useMemo(() => new Set(hadIds.map((entryId) => find(entryId)?.id ?? entryId)), [find, hadIds]);
 
   const hasAll = viewerAdditionAccess === CharacterAdditionAccess.All;
   const hasOwn = viewerAdditionAccess === CharacterAdditionAccess.OwnEntries;
-  const kinds = (pack.additionKinds ?? []).filter((kind) => hasAll || (hasOwn && kind.ownerMayAdd));
+  const allowed = useMemo(
+    () => (pack.additionKinds ?? []).filter((kind) => hasAll || (hasOwn && kind.ownerMayAdd)),
+    [hasAll, hasOwn, pack.additionKinds],
+  );
+  const kinds = useOfferedKinds(pluginId, draft, allowed);
   const isEditable = state !== null && !migrationHold;
   const canAdd = isEditable && kinds.length > 0;
   const canRemove = (isFromGameMaster: boolean) => isEditable && (hasAll || (hasOwn && !isFromGameMaster));
@@ -127,11 +149,22 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
     return entry ? measures.text(localize(entry.name)) : entryId;
   };
 
-  const submit = (addition: NewAddition) => {
+  const submit: SubmitAddition = (addition, lostOnFailure) => {
     setRefusal(null);
     add
-      .execute({ input: { id, ...addition }, locale })
-      .then(() => setIsAdding(false))
+      .execute({ input: { id, ...addition, ...(addition.way && { locale }) }, locale })
+      .then(({ addCharacterAddition }) => {
+        setIsAdding(false);
+        if (addCharacterAddition.isAdded === false) {
+          const name = nameOf(addition.entryId);
+          const lost = lostOnFailure?.join(', ');
+          toast({
+            title: t`The roll failed`,
+            description: lost ? t`${name} was not added. Lost: ${lost}.` : t`${name} was not added. Nothing was lost.`,
+            tone: Tone.Warning,
+          });
+        }
+      })
       .catch((error: unknown) => setRefusal(messageOf(error)));
   };
 
@@ -184,9 +217,13 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
           </SettingsSectionFooter>
         )}
       </SettingsSection>
-      {isAdding && canAdd && (
+      {isAdding && canAdd && draft && (
         <AddEntryDialog
           pack={pack}
+          pluginId={pluginId}
+          character={draft}
+          stats={stats}
+          nameOf={nameOf}
           kinds={kinds}
           has={has}
           isProcessing={add.isProcessing}
@@ -198,4 +235,11 @@ export function CharacterAdditions({ character: characterRef, pack }: CharacterA
       )}
     </>
   );
+}
+
+// Why: the plugin answers on what the character carries, the calculated inventory while the player has none.
+function knownPlay(play: string | null | undefined, stats: DerivedStats): CharacterPlay | undefined {
+  const parsed = play ? (JSON.parse(play) as CharacterPlay) : undefined;
+  const inventory = parsed?.inventory ?? stats.inventory;
+  return parsed || inventory ? { ...parsed, ...(inventory && { inventory }) } : undefined;
 }

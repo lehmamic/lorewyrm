@@ -16,7 +16,7 @@ type PurseContent = Pick<ItemsContent, 'character' | 'data'>;
 
 export type Coins = Record<string, number>;
 
-const heldIn =
+export const heldIn =
   (play: CharacterPlay | undefined, stats: DerivedStats) =>
   (key: string): number =>
     play?.values?.[key] ?? stats.values[key] ?? 0;

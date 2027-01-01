@@ -6,8 +6,10 @@ import type { useAddCharacterAdditionMutation as Mutation } from './__generated_
 const mutation = graphql`
   mutation useAddCharacterAdditionMutation($input: AddCharacterAdditionInput!, $locale: String!) {
     addCharacterAddition(input: $input) {
+      isAdded
       character {
         id
+        play
         ...characterFields
         isCalculationOutdated
         calculation {

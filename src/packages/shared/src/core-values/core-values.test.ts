@@ -50,7 +50,7 @@ describe('The core values of a character', () => {
     expect(pairs(values)).toEqual([
       ['Armor Class', '18'],
       ['Initiative', '2'],
-      ['Proficiency Bonus', '2'],
+      ['Proficiency Bonus', '+2'],
       ['Speed (ft.)', '30'],
       ['Passive Perception', '13'],
     ]);
@@ -169,7 +169,7 @@ describe('The core values of a stat block', () => {
       hitPoints: '31',
       armorClass: '15',
       initiative: '0',
-      proficiencyBonus: '2',
+      proficiencyBonus: '+2',
       'passive.perception': '12',
     });
   });

@@ -510,6 +510,7 @@ describe('The item state in the inventory', () => {
       'Equipment',
       'Bonds',
       'Other possessions',
+      'Crafting',
     ]);
     expect(counter('0 of 2')).toBeInTheDocument();
     expect(screen.getByText("A new bond takes a night's rest.")).toBeInTheDocument();

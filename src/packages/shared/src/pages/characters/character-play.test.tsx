@@ -290,7 +290,7 @@ describe('Playing a character', () => {
       },
     );
 
-    await user.click(await screen.findByRole('button', { name: 'Heroic Inspiration' }));
+    await user.click(await screen.findByRole('button', { name: 'Heroic Inspiration', pressed: false }));
     await user.click(screen.getByRole('button', { name: 'Add experience' }));
     await user.type(await screen.findByRole('spinbutton', { name: 'Experience Points' }), '150');
     await user.tab();

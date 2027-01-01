@@ -1067,7 +1067,7 @@ describe('The review of a workflow', () => {
     expect(values).toHaveTextContent('Hit Points16 (Maximum)');
     expect(await summaryOf('Hit Points')).toHaveTextContent('Average (6)');
     expect(await summaryOf('Features')).toHaveTextContent('What you gain');
-    expect(screen.queryByRole('region', { name: 'Class' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Origin: Background' })).not.toBeInTheDocument();
     expectNoSheet();
   });
 

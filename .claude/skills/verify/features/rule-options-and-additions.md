@@ -17,9 +17,10 @@ choices. The sheet says where they come from, and the server holds everybody to 
   master.
 - `addition-terms` lets the rule system decide per character: a kind it does not offer is hidden, a locked entry shows its reason, and each
   way of an entry shows cost, time, the item it uses up and the roll before the confirm. The server takes the money and the item, and adds
-  the entry only when the roll succeeds.
-- `held-entry` lets an item of the inventory hold an entry, such as the tune on a tune sheet, with undo. The server refuses one it may not
-  hold.
+  the entry only when the roll succeeds. A kind whose plugin call fails shows a warning with `Try again`, and an open dialog stays while
+  the plugin is asked again.
+- `held-entry` lets an item of the inventory hold an entry, such as the tune on a tune sheet, with undo. On a stack only one piece is split
+  off to hold it. The server refuses one it may not hold.
 - `Add entry` lists the entries under the groups of the rule system, where it declares some, and finds them by group name.
 
 ## How to get to it (user POV)

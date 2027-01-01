@@ -355,7 +355,12 @@ internal sealed class HandlerContext
             NullLogger<CharacterMigrator>.Instance);
 
     public CharacterLoader CharacterLoader(IRuleEngine engine) =>
-        new(Characters, CharacterAccess, CharacterMigrator(engine), CharacterRules, EntryReplacementCatalog);
+        new(
+            Characters, CharacterAccess, CharacterMigrator(engine), CalculationRepeater(engine), CharacterRules,
+            EntryReplacementCatalog);
+
+    public CalculationRepeater CalculationRepeater(IRuleEngine engine) =>
+        new(Characters, CharacterRules, CharacterOptions, CharacterCalculator(engine), Clock);
 
     public CharacterAdditionEditor CharacterAdditionEditor(IRuleEngine engine) =>
         new(

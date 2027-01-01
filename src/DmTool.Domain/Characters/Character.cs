@@ -19,6 +19,7 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
     public const int MaxAdditions = 100;
 
     public static readonly Duration ReopenPeriod = Duration.FromMinutes(5);
+    public static readonly Duration CalculationRetryPause = Duration.FromMinutes(1);
 
     private readonly List<CampaignAssignment> _assignments;
 
@@ -48,7 +49,8 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         IEnumerable<CharacterAddition>? additions = null,
         IEnumerable<RemovedCharacterAddition>? removedAdditions = null,
         ArticleId? companionArticleId = null,
-        Instant? npcReturnRequestedAt = null)
+        Instant? npcReturnRequestedAt = null,
+        Instant? calculationFailedAt = null)
     {
         Id = id;
         OwnerId = ownerId;
@@ -76,6 +78,7 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         RemovedAdditions = [.. removedAdditions ?? []];
         CompanionArticleId = companionArticleId;
         NpcReturnRequestedAt = npcReturnRequestedAt;
+        CalculationFailedAt = calculationFailedAt;
     }
 
     public UserId? OwnerId { get; private set; }
@@ -106,6 +109,8 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
     public string? Play { get; private set; }
 
     public CharacterCalculation? Calculation { get; private set; }
+
+    public Instant? CalculationFailedAt { get; private set; }
 
     // Set while the character is an NPC. An older client takes every other character for one of the group.
     public ArticleId? NpcArticleId { get; private set; }
@@ -343,7 +348,25 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         RequireFinishedState();
 
         Calculation = calculation;
+        CalculationFailedAt = null;
     }
+
+    public void RecordFailedCalculation(Instant now)
+    {
+        EnsureNotDeleted();
+        RequireFinishedState();
+
+        Calculation = Calculation?.AsOutdated();
+        CalculationFailedAt = now;
+    }
+
+    public bool IsCalculationDue(Instant now) =>
+        !IsDeleted
+        && State is not null
+        && MigrationHold is null
+        && (CalculationFailedAt is { } failedAt
+            ? now - failedAt >= CalculationRetryPause
+            : Calculation?.IsMarkedOutdated == true);
 
     public void ChangeStatus(CharacterStatus status, Instant now)
     {
@@ -611,7 +634,8 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
             migrationHold: HoldIn(ruleSystemMajor),
             refusedMigrations: RefusedMigrations.All,
             images: Images,
-            additions: RecordedAdditions);
+            additions: RecordedAdditions,
+            calculationFailedAt: CalculationFailedAt);
     }
 
     public void Delete(Instant now)
@@ -798,6 +822,7 @@ public sealed class Character : Entity<CharacterId>, IReferencesEntries
         Draft = values.Draft;
         Play = values.Play;
         Calculation = values.Calculation;
+        CalculationFailedAt = null;
         StateVersion = values.StateVersion;
     }
 

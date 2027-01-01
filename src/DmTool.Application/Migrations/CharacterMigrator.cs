@@ -71,7 +71,7 @@ public sealed partial class CharacterMigrator(
                 return new CharacterMigration(target, MigrationResultKind.StateKept);
             }
 
-            access = await options.AccessForMigrationAsync(
+            access = await options.AccessOfOwnerAsync(
                 character, campaign, reading.WithBooksOfCaller, cancellationToken);
             var locked = await CharacterOptions.FindInLockedBooksAsync(
                 ReferencesOf(character), character.RuleSystemId, plugin, access, reading.Entries, cancellationToken);
@@ -330,7 +330,7 @@ public sealed partial class CharacterMigrator(
         catch (RuleEngineException exception) when (exception.Operation == PluginOperation.DescribeRolls)
         {
             LogNotCalculated(exception, character.Id.Value);
-            return character.Calculation;
+            return character.Calculation?.AsOutdated();
         }
     }
 

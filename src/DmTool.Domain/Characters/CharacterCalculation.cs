@@ -15,10 +15,12 @@ public sealed record CharacterCalculation(
 {
     public const string MissingPackVersion = "";
 
+    public bool IsMarkedOutdated => ContentPacks is null;
+
     public bool IsOutdated(RulePlugin plugin, IReadOnlyCollection<ContentPack> installedPacks) =>
         PluginVersion != plugin.Manifest.Version.Value
         || (plugin.Manifest.Version.IsDevelopment && CalculatedAt < plugin.InstalledAt)
-        || ContentPacks is null
+        || IsMarkedOutdated
         || UsedEntries is null
         || ContentPacks.Any(used => IsOutdated(used.Value, installedPacks.FirstOrDefault(pack => pack.Id == used.Key)))
         || installedPacks.Any(pack => pack.SystemId == plugin.Manifest.SystemId && pack.Retirement?.ChangedAt > CalculatedAt);

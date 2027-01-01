@@ -37,7 +37,7 @@ public sealed partial class CharacterCalculator(
         catch (RuleEngineException exception)
         {
             LogFailed(logger, exception, character.Id.Value, exception.PluginVersion);
-            MarkFormerAsOutdated(character);
+            character.RecordFailedCalculation(clock.GetCurrentInstant());
         }
 
         return session.RequestedEntries;

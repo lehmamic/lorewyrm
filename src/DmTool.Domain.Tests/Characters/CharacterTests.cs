@@ -1,6 +1,7 @@
 using DmTool.Domain.Articles;
 using DmTool.Domain.Campaigns;
 using DmTool.Domain.Characters;
+using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
 using DmTool.Domain.Migrations;
 using DmTool.Domain.RulePlugins;
@@ -481,6 +482,36 @@ public sealed class CharacterTests
         Assert.Throws<DomainException>(() => character.DiscardWorkflow(Later));
         var unfinished = Assert.Throws<DomainException>(() => Start().DiscardWorkflow(Later));
         Assert.Contains("creation of this character is not finished", unfinished.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AFailedCalculationIsDueAgainAfterAPause()
+    {
+        var character = Ready();
+
+        Assert.False(character.IsCalculationDue(Later));
+        character.RecordFailedCalculation(Now);
+
+        Assert.Null(character.Calculation);
+        Assert.False(character.IsCalculationDue(Now + Character.CalculationRetryPause - Duration.Epsilon));
+        Assert.True(character.IsCalculationDue(Now + Character.CalculationRetryPause));
+        character.RecordCalculation(Calculation with { ContentPacks = new Dictionary<ContentPackId, string>() });
+        Assert.Null(character.CalculationFailedAt);
+        Assert.False(character.IsCalculationDue(Now + Character.CalculationRetryPause));
+    }
+
+    [Fact]
+    public void AFailedCalculationKeepsTheFormerValuesAsOutOfDate()
+    {
+        var character = Ready();
+        character.RecordCalculation(Calculation with { ContentPacks = new Dictionary<ContentPackId, string>() });
+
+        character.RecordFailedCalculation(Now);
+
+        Assert.Equal(Calculation.Stats, character.Calculation!.Stats);
+        Assert.True(character.Calculation.IsMarkedOutdated);
+        var copy = character.TransferTo(CampaignId.New(), character.RuleSystemId, 1, Later);
+        Assert.Equal(Now, copy.CalculationFailedAt);
     }
 
     [Fact]

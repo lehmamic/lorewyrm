@@ -262,17 +262,15 @@ public sealed class CharacterStateVersionTests
     }
 
     [Fact]
-    public async Task ACalculationWithoutPackVersionsIsMadeAgainOnce()
+    public async Task ACalculationWithoutPackVersionsIsMadeAgainOnTheNextRead()
     {
         var character = Finished();
         character.RecordCalculation(new CharacterCalculation(
             "1.1.0", WorldFactory.CreatedAt, "{}", new Dictionary<string, string>()));
-        Assert.True(await IsOutdatedAsync(character));
 
-        await RefreshAsync(character);
+        Assert.False(await IsOutdatedAsync(character));
 
         Assert.Empty(character.Calculation!.ContentPacks!);
-        Assert.False(await IsOutdatedAsync(character));
     }
 
     [Fact]

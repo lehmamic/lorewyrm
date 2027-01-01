@@ -1,6 +1,6 @@
 {
   "id": "lantern-guild",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "api": "1.44",
   "name": { "en": "Lantern Guild (fixture)", "de": "Laternengilde (Fixture)" },
   "languages": ["en", "de"],

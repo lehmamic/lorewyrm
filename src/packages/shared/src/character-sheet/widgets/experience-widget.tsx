@@ -1,25 +1,24 @@
 import { useLingui } from '@lingui/react/macro';
 
-import { Progress, Text, TextColor, TextSize, Tone } from '@lorewyrm/design-system';
+import { Progress, Text, TextSize, Tone } from '@lorewyrm/design-system';
 
 import { useExperience } from '../use-experience';
 import { AddExperience } from './add-experience';
+import { ExperiencePoints } from './experience-points';
 import { ProgressPanel, ProgressRow, ProgressTitle } from './experience-widget.styled';
 import type { WidgetProps } from './widget-props';
 
 export function ExperienceWidget(props: WidgetProps) {
   const { t } = useLingui();
   const { level, points, start, next, hasNext, reached, needed, add } = useExperience(props);
-  const { label } = props;
+  const { label, pack, field } = props;
 
   return (
     <ProgressPanel>
       <ProgressRow>
         <ProgressTitle>{t`Level ${level}`}</ProgressTitle>
         <ProgressRow>
-          <Text size={TextSize.Small} color={TextColor.Muted}>
-            {hasNext ? t`${reached} of ${needed} XP` : t`${reached} XP`}
-          </Text>
+          <ExperiencePoints pack={pack} field={field} hasNext={hasNext} reached={reached} needed={needed} />
           {add && <AddExperience label={label} onAdd={add} />}
         </ProgressRow>
       </ProgressRow>

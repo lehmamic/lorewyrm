@@ -624,15 +624,18 @@ msgstr "{plural}: Zug für alle ansetzen"
 msgid "{quantity} pieces"
 msgstr "{quantity} Stück"
 
+#: src/packages/shared/src/character-sheet/widgets/experience-points.tsx
+msgid "{reached} <0>XP</0>"
+msgstr "{reached} <0>EP</0>"
+
+#: src/packages/shared/src/character-sheet/widgets/experience-points.tsx
+msgid "{reached} of {needed} <0>XP</0>"
+msgstr "{reached} von {needed} <0>EP</0>"
+
 #: src/packages/shared/src/character-sheet/header/level-progress.tsx
 #: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
 msgid "{reached} of {needed} XP"
 msgstr "{reached} von {needed} EP"
-
-#: src/packages/shared/src/character-sheet/header/level-progress.tsx
-#: src/packages/shared/src/character-sheet/widgets/experience-widget.tsx
-msgid "{reached} XP"
-msgstr "{reached} EP"
 
 #: src/packages/shared/src/workflows/choices/budget-choice.tsx
 msgid "{remaining} of {budget} points left"

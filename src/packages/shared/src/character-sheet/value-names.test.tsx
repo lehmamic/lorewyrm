@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '@lorewyrm/design-system/testing';
 import {
   type CharacterDraft,
+  type CharacterPlay,
+  type Entry,
   type PluginBundle,
   pluginKey,
   type SheetField,
@@ -17,6 +19,8 @@ import { AppCommandsProvider } from '../app-commands/app-commands-context';
 import { CompendiumPeekContext } from '../compendium/compendium-peek-context';
 import { createRelayEnvironment } from '../relay/create-relay-environment';
 import { PluginHostProvider } from '../rule-engine/plugin-host-context';
+import { createLocalRuleEntries } from '../rule-engine/rule-entries/create-local-rule-entries';
+import { RuleEntriesContext } from '../rule-engine/rule-entries/rule-entries-context';
 import { createFixtureApi } from '../test/api-fixtures';
 import { Providers } from '../test/render-app';
 import { createTestPluginHost, testBundle } from '../test/test-plugin-host';
@@ -25,6 +29,8 @@ import { SheetPlayProvider } from './sheet-play';
 
 const name = 'Tide sense';
 const rule = 'lantern-guild:rule:wit';
+const isRule = ({ id }: Entry) => id === rule;
+const compendium = [{ originalLanguage: 'en', entries: testBundle('lantern-guild').pack.entries.filter(isRule) }];
 
 type Answer = { linked: Omit<SheetField, 'id' | 'widget'> } | { plain: string };
 
@@ -49,7 +55,7 @@ const answers = {
   'resource-list': resource,
   'pool-roller': { linked: { bind: 'values.tide', action: { id: 'tide', type: 'pool', pool: ['tide'] } } },
   roll: { linked: { bind: 'values.tide', roll: 'tide' } },
-  experience: { plain: 'Its name is only an aria-label, nothing shows it.' },
+  experience: { plain: 'Only its short name XP stands there, and that is tested below.' },
   'slot-grid': notAValue,
   entries: notAValue,
   tags: notAValue,
@@ -74,6 +80,7 @@ type Sheet = {
   hasEntry?: boolean;
   more?: SheetSection[];
   uses?: number;
+  play?: CharacterPlay;
 };
 
 function bundleWith({ fields, label = 'Own', header, hasEntry = true, more = [] }: Sheet): PluginBundle {
@@ -84,6 +91,7 @@ function bundleWith({ fields, label = 'Own', header, hasEntry = true, more = [] 
     ...bundle,
     pack: {
       ...bundle.pack,
+      entries: bundle.pack.entries.filter((entry) => !isRule(entry)),
       values: { tide, top: { label: { en: 'Top' } } },
       sheet: { header, sections: [section, ...more] },
     },
@@ -97,21 +105,28 @@ function renderSheet(sheet: Sheet) {
   const host = createTestPluginHost([bundle], {
     deriveStats: () =>
       Promise.resolve({
-        values: { tide: 2, top: 5 },
-        resources: { tide: { max: sheet.uses ?? 3 }, empty: { max: 4 } },
+        values: { ...(!sheet.play && { tide: 2 }), top: 5 },
+        resources: { ...(!sheet.play && { tide: { max: sheet.uses ?? 3 } }), empty: { max: 4 } },
         texts: { tide: { en: 'High water' } },
       }),
     describeRolls: () => Promise.resolve([{ id: 'tide', type: 'check', text: '1d20', dice: '1d20' }]),
   });
+  const entries = createLocalRuleEntries({ pack: bundle.pack, compendium, locale: 'en' });
   const view = render(
     <Providers>
       <RelayEnvironmentProvider environment={createRelayEnvironment(createFixtureApi())}>
         <PluginHostProvider createPluginHost={() => host}>
           <CompendiumPeekContext value={{ open, campaignId: null }}>
             <AppCommandsProvider>
-              <SheetPlayProvider value={{ isFrozen: false, change, changeWithUndo: vi.fn(), changeCurrent: vi.fn() }}>
-                <CharacterSheet pack={bundle.pack} pluginId={pluginKey(bundle.manifest)} character={character} />
-              </SheetPlayProvider>
+              <RuleEntriesContext value={entries}>
+                <SheetPlayProvider value={{ isFrozen: false, change, changeWithUndo: vi.fn(), changeCurrent: vi.fn() }}>
+                  <CharacterSheet
+                    pack={bundle.pack}
+                    pluginId={pluginKey(bundle.manifest)}
+                    character={{ ...character, play: sheet.play }}
+                  />
+                </SheetPlayProvider>
+              </RuleEntriesContext>
             </AppCommandsProvider>
           </CompendiumPeekContext>
         </PluginHostProvider>
@@ -173,6 +188,39 @@ describe('the name of a value', () => {
     await user.click(toggle);
     expect(change).toHaveBeenCalledTimes(2);
     expect(open).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['off', {}],
+    ['on', { values: { tide: 1 } }],
+  ])('opens its rule when only the player enters the value and it is %s', async (state, play) => {
+    const { open, change } = renderSheet({ fields: [{ id: 'field', widget: 'toggle', bind: 'values.tide' }], play });
+
+    await userEvent.click(await findRuleLink());
+    expect(open).toHaveBeenCalledWith(rule);
+    expect(change).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name, pressed: state === 'on' }));
+    expect(change).toHaveBeenCalledOnce();
+    expect(open).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['its widget', undefined],
+    ['the head of the sheet', { progress: 'own' }],
+  ])('opens the rule of the experience from %s before the character has any', async (_, header) => {
+    const { container, open, change } = renderSheet({
+      fields: [{ id: 'field', widget: 'experience', bind: 'values.tide', max: 'values.top' }],
+      header,
+      play: {},
+    });
+
+    const link = await screen.findByRole('button', { name: 'XP' });
+    expect(link.parentElement).toHaveTextContent('0 of 5 XP');
+    await userEvent.click(link);
+    expect(open).toHaveBeenCalledWith(rule);
+    expect(change).not.toHaveBeenCalled();
+    await expectNoAxeViolations(container);
   });
 
   it('stands in the heading of a section that leaves out the label', async () => {

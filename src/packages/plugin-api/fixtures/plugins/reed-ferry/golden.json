@@ -555,5 +555,145 @@
       }
     },
     "expected": []
+  },
+  {
+    "name": "tunes are not offered to the pole crew",
+    "operation": "additionTerms",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 3,
+        "values": {
+          "reach": 1
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "reed-ferry:crew:pole"
+          }
+        ]
+      },
+      "kind": "tune",
+      "entries": []
+    },
+    "expected": {
+      "offered": false
+    }
+  },
+  {
+    "name": "the net crew learns a tune of its level from an elder and no higher one",
+    "operation": "additionTerms",
+    "seed": 0,
+    "input": {
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 1,
+        "values": {
+          "reach": 1
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "reed-ferry:crew:net"
+          }
+        ]
+      },
+      "kind": "tune",
+      "entries": ["reed-ferry:tune:ebb-hum", "reed-ferry:tune:mist-reel"]
+    },
+    "expected": {
+      "offered": true,
+      "entries": {
+        "reed-ferry:tune:ebb-hum": {
+          "ways": [
+            {
+              "id": "elder",
+              "label": "From a river elder",
+              "cost": {
+                "amount": 15,
+                "currency": "shells"
+              },
+              "days": 3
+            }
+          ]
+        },
+        "reed-ferry:tune:mist-reel": {
+          "locked": "Needs level 2."
+        }
+      }
+    }
+  },
+  {
+    "name": "a tune sheet that holds the tune is used up on a roll",
+    "operation": "additionTerms",
+    "seed": 0,
+    "locale": "de",
+    "input": {
+      "character": {
+        "systemId": "reed-ferry",
+        "level": 2,
+        "values": {
+          "reach": 1
+        },
+        "choices": {},
+        "entries": [
+          {
+            "id": "reed-ferry:crew:net"
+          }
+        ],
+        "play": {
+          "inventory": {
+            "sheet-1": {
+              "entry": "reed-ferry:gear:tune-sheet",
+              "quantity": 2,
+              "holds": "reed-ferry:tune:mist-reel"
+            },
+            "hook": {
+              "entry": "reed-ferry:gear:boat-hook",
+              "quantity": 1
+            }
+          }
+        }
+      },
+      "kind": "tune",
+      "entries": ["reed-ferry:tune:mist-reel", "reed-ferry:tune:flood-chant"]
+    },
+    "expected": {
+      "offered": true,
+      "entries": {
+        "reed-ferry:tune:mist-reel": {
+          "ways": [
+            {
+              "id": "sheet",
+              "label": "Von einem Notenblatt",
+              "cost": {
+                "amount": 8,
+                "currency": "shells"
+              },
+              "days": 2,
+              "consumes": "sheet-1",
+              "roll": {
+                "label": "Reichweitenprobe",
+                "target": 12,
+                "loses": ["item"]
+              }
+            },
+            {
+              "id": "elder",
+              "label": "Von einer Flussältesten",
+              "cost": {
+                "amount": 30,
+                "currency": "shells"
+              },
+              "days": 6
+            }
+          ]
+        },
+        "reed-ferry:tune:flood-chant": {
+          "locked": "Braucht Stufe 3."
+        }
+      }
+    }
   }
 ]

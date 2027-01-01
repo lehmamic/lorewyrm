@@ -199,6 +199,60 @@
         "en": "Tin whistle",
         "de": "Blechpfeife"
       }
+    },
+    {
+      "id": "reed-ferry:tune:ebb-hum",
+      "type": "tune",
+      "name": {
+        "en": "Ebb hum",
+        "de": "Ebbsummen"
+      },
+      "data": {
+        "level": 1
+      }
+    },
+    {
+      "id": "reed-ferry:tune:mist-reel",
+      "type": "tune",
+      "name": {
+        "en": "Mist reel",
+        "de": "Nebelreigen"
+      },
+      "data": {
+        "level": 2
+      }
+    },
+    {
+      "id": "reed-ferry:tune:flood-chant",
+      "type": "tune",
+      "name": {
+        "en": "Flood chant",
+        "de": "Flutgesang"
+      },
+      "data": {
+        "level": 3
+      }
+    },
+    {
+      "id": "reed-ferry:gear:tune-sheet",
+      "type": "gear",
+      "name": {
+        "en": "Tune sheet",
+        "de": "Notenblatt"
+      },
+      "description": {
+        "en": "A damp page with one tune on it. Learning from it wears it out.",
+        "de": "Ein feuchtes Blatt mit einer Weise darauf. Wer davon lernt, nutzt es ab."
+      },
+      "tags": ["consumable"]
+    },
+    {
+      "id": "reed-ferry:gear:boat-hook",
+      "type": "gear",
+      "name": {
+        "en": "Boat hook",
+        "de": "Bootshaken"
+      }
     }
   ],
   "values": {
@@ -209,6 +263,18 @@
       },
       "min": 0,
       "default": 1
+    },
+    "pearls": {
+      "label": {
+        "en": "Pearls",
+        "de": "Perlen"
+      }
+    },
+    "shells": {
+      "label": {
+        "en": "Shells",
+        "de": "Muscheln"
+      }
     }
   },
   "ruleOptions": [
@@ -260,6 +326,36 @@
         "types": ["keepsake"]
       },
       "ownerMayAdd": true
+    },
+    {
+      "id": "tune",
+      "label": {
+        "en": "Tune",
+        "de": "Weise"
+      },
+      "from": {
+        "types": ["tune"]
+      },
+      "ownerMayAdd": true,
+      "terms": true,
+      "currencies": [
+        {
+          "key": "pearls",
+          "label": {
+            "en": "pe",
+            "de": "Pe"
+          },
+          "value": 10
+        },
+        {
+          "key": "shells",
+          "label": {
+            "en": "sh",
+            "de": "Mu"
+          },
+          "value": 1
+        }
+      ]
     }
   ],
   "sheet": {
@@ -324,6 +420,63 @@
             "label": { "en": "Keepsakes", "de": "Andenken" },
             "widget": "entries",
             "bind": "entries:keepsake"
+          }
+        ]
+      },
+      {
+        "id": "tunes",
+        "label": {
+          "en": "Tunes",
+          "de": "Weisen"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "tunes",
+            "label": { "en": "Tunes", "de": "Weisen" },
+            "widget": "entries",
+            "bind": "entries:tune"
+          }
+        ]
+      },
+      {
+        "id": "purse",
+        "label": {
+          "en": "Purse",
+          "de": "Börse"
+        },
+        "layout": "grid",
+        "fields": [
+          {
+            "id": "pearls",
+            "widget": "number",
+            "bind": "values.pearls",
+            "edit": "play"
+          },
+          {
+            "id": "shells",
+            "widget": "number",
+            "bind": "values.shells",
+            "edit": "play"
+          }
+        ]
+      },
+      {
+        "id": "hold",
+        "label": {
+          "en": "Hold",
+          "de": "Laderaum"
+        },
+        "layout": "list",
+        "fields": [
+          {
+            "id": "hold",
+            "label": { "en": "Hold", "de": "Laderaum" },
+            "widget": "inventory",
+            "bind": "inventory",
+            "from": {
+              "types": ["gear"]
+            }
           }
         ]
       }
@@ -453,6 +606,20 @@
           "values": ["reach"]
         }
       ]
+    }
+  ],
+  "itemContents": [
+    {
+      "items": {
+        "ids": ["reed-ferry:gear:tune-sheet"]
+      },
+      "holds": {
+        "types": ["tune"]
+      },
+      "label": {
+        "en": "Tune",
+        "de": "Weise"
+      }
     }
   ]
 }

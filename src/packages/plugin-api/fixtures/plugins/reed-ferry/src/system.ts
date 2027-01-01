@@ -89,7 +89,6 @@ function sheetHolding(character: CharacterDraft, tune: string): string | undefin
   )?.[0];
 }
 
-// A tune sheet needs a roll, a river elder teaches the same tune without one
 function tuneTerms(character: CharacterDraft, tune: string, level: number, host: HostApiV1): AdditionEntryTerms {
   if (level > (character.level ?? 1)) {
     return { locked: say(host, `Needs level ${level}.`, `Braucht Stufe ${level}.`) };

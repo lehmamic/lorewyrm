@@ -9,22 +9,22 @@ namespace DmTool.Application.Compendium;
 
 public sealed class EntryReplacementCatalog(ICompendiumEntryReader compendium, IRulePluginRepository plugins)
 {
-    private readonly ConcurrentDictionary<RuleSystemId, CompendiumReplacements> _stored = new();
-    private readonly ConcurrentDictionary<(RuleSystemId, string?), EntryReplacements> _built = new();
-    private readonly ConcurrentDictionary<RuleSystemId, IReadOnlyList<RemovedRulePlugin>> _removed = new();
+    private Cache _cache = new();
 
     internal async Task<EntryReplacements> LoadAsync(
         RuleSystemId systemId, RulePlugin? plugin, CancellationToken cancellationToken)
     {
+        // A load that an invalidation overtakes fills only the cache that was dropped.
+        var cache = Volatile.Read(ref _cache);
         var key = (systemId, plugin?.ContentHash);
-        if (_built.TryGetValue(key, out var known))
+        if (cache.Built.TryGetValue(key, out var known))
         {
             return known;
         }
 
-        if (!_stored.TryGetValue(systemId, out var stored))
+        if (!cache.Stored.TryGetValue(systemId, out var stored))
         {
-            stored = _stored[systemId] = await compendium.ListReplacementsAsync(systemId, [], cancellationToken);
+            stored = cache.Stored[systemId] = await compendium.ListReplacementsAsync(systemId, [], cancellationToken);
         }
 
         var claims = stored.Claims;
@@ -32,7 +32,7 @@ public sealed class EntryReplacementCatalog(ICompendiumEntryReader compendium, I
         if (plugin?.Manifest.SystemId == systemId)
         {
             var pack = PluginPackEntrySource.Of(plugin);
-            ReplacementClaim[] packClaims = [.. pack.Claims, .. await ListFormerClaimsAsync(plugin, cancellationToken)];
+            ReplacementClaim[] packClaims = [.. pack.Claims, .. await ListFormerClaimsAsync(cache, plugin, cancellationToken)];
             if (packClaims.Length > 0)
             {
                 var both = await compendium.ListReplacementsAsync(
@@ -47,24 +47,19 @@ public sealed class EntryReplacementCatalog(ICompendiumEntryReader compendium, I
             }
         }
 
-        return _built[key] = EntryReplacements.Of(claims, active);
+        return cache.Built[key] = EntryReplacements.Of(claims, active);
     }
 
-    internal void Invalidate()
-    {
-        _stored.Clear();
-        _built.Clear();
-        _removed.Clear();
-    }
+    internal void Invalidate() => Volatile.Write(ref _cache, new Cache());
 
     private async Task<IEnumerable<ReplacementClaim>> ListFormerClaimsAsync(
-        RulePlugin plugin, CancellationToken cancellationToken)
+        Cache cache, RulePlugin plugin, CancellationToken cancellationToken)
     {
         var (systemId, version) = (plugin.Manifest.SystemId, plugin.Manifest.Version);
         var installed = await plugins.ListBySystemAsync(systemId, cancellationToken);
-        if (!_removed.TryGetValue(systemId, out var removed))
+        if (!cache.Removed.TryGetValue(systemId, out var removed))
         {
-            removed = _removed[systemId] = await plugins.ListRemovedWithClaimsAsync(systemId, cancellationToken);
+            removed = cache.Removed[systemId] = await plugins.ListRemovedWithClaimsAsync(systemId, cancellationToken);
         }
 
         return installed
@@ -72,5 +67,14 @@ public sealed class EntryReplacementCatalog(ICompendiumEntryReader compendium, I
             .SelectMany(former => PluginPackEntrySource.Of(former).Claims)
             .Select(claim => claim with { IsActive = false })
             .Concat(removed.Where(former => former.Id.Version < version).SelectMany(former => former.Claims));
+    }
+
+    private sealed class Cache
+    {
+        public ConcurrentDictionary<RuleSystemId, CompendiumReplacements> Stored { get; } = new();
+
+        public ConcurrentDictionary<(RuleSystemId, string?), EntryReplacements> Built { get; } = new();
+
+        public ConcurrentDictionary<RuleSystemId, IReadOnlyList<RemovedRulePlugin>> Removed { get; } = new();
     }
 }

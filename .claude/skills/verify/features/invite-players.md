@@ -9,6 +9,7 @@ A game master invites a person by email. The person gets a mail with a link, acc
 - `invite-accept` shows who invites to what and makes the person a member.
 - `invite-permissions` gives a player the reduced navigation without `Plan`.
 - `invite-withdraw` ends an open invitation and offers `Undo`.
+- `invite-known` offers in `Name or email` only the people who share a campaign or world with the inviter. An administrator is offered every user.
 
 ## How to get to it (user POV)
 
@@ -21,6 +22,20 @@ A game master invites a person by email. The person gets a mail with a link, acc
 ## Driving it with verify.ts
 
 Preconditions: a fresh launch. `player` is no member of `The Dimming Lamps` yet.
+
+- **Known people.** The game master does not know `player` yet. The administrator knows everyone.
+
+```steps gm
+graphql { knownPeople { displayName } }
+lacks "Paul Player"
+```
+
+```steps admin
+graphql { knownPeople { displayName } }
+answer "Paul Player"
+answer "Greta Gamemaster"
+lacks "Ada Admin"
+```
 
 - **Send the invitation.** It is listed as open.
 
@@ -72,6 +87,13 @@ click option "Invite nobody@verify.example"
 click in region "Invite" button ="Invite"
 click button "Withdraw the invitation for nobody@verify.example"
 see text "No open invitations"
+```
+
+- **Known after joining.** The game master now knows `player`.
+
+```steps gm
+graphql { knownPeople { displayName } }
+answer "Paul Player"
 ```
 
 - **Stored.** The player gets the campaign from the API, but no right to manage it and no email of others.

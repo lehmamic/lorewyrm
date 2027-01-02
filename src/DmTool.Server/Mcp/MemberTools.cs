@@ -39,7 +39,7 @@ public sealed class MemberTools(IMediator mediator)
             new GetWorldMembershipQuery(WorldId.From(worldId)), cancellationToken));
 
     [McpServerTool(Name = "list_known_people", ReadOnly = true)]
-    [Description("Lists the people who share a campaign or world with the signed-in user; they can be invited by their user id.")]
+    [Description("Lists the people who share a campaign or world with the signed-in user, or every user for an administrator; they can be invited by their user id.")]
     public async Task<IReadOnlyList<KnownPersonResponse>> ListKnownPeople(CancellationToken cancellationToken) =>
         await McpErrors.TranslateAsync(() => mediator.Send(new ListKnownPeopleQuery(), cancellationToken));
 

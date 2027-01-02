@@ -19,7 +19,7 @@ public sealed class Invitees(IUserRepository users, KnownPeople knownPeople)
         };
 
     private async Task<Invitee> ResolveUserAsync(UserId user, CancellationToken cancellationToken) =>
-        (await knownPeople.ListAsync(cancellationToken)).Contains(user)
+        await knownPeople.IncludesAsync(user, cancellationToken)
             ? Invitee.ForUser(user)
             : throw new ResourceNotFoundException("user");
 

@@ -37,8 +37,6 @@ jobs:
       TF_VAR_keycloak_terraform_client_secret: ${{ secrets.KEYCLOAK_TERRAFORM_CLIENT_SECRET }}
       TF_VAR_mail_from: ${{ vars.MAIL_FROM }}
       TF_VAR_mailtrap_api_token: ${{ secrets.MAILTRAP_API_TOKEN }}
-      MONGODB_ATLAS_CLIENT_ID: ${{ secrets.MONGODB_ATLAS_CLIENT_ID }}
-      MONGODB_ATLAS_CLIENT_SECRET: ${{ secrets.MONGODB_ATLAS_CLIENT_SECRET }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7

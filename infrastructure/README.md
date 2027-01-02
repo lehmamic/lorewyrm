@@ -21,7 +21,6 @@ cloudflared access tcp --hostname k3s-api.lehmamic.ch --url 127.0.0.1:16443 &
 kubectl --context hetzner -n keycloak port-forward svc/keycloak-keycloakx-http 18080:80 &
 export TF_VAR_keycloak_terraform_client_secret="..."
 export TF_VAR_mailtrap_api_token="..." TF_VAR_mail_from="..."
-export MONGODB_ATLAS_CLIENT_ID="..." MONGODB_ATLAS_CLIENT_SECRET="..."
 terraform init && terraform plan
 ```
 
@@ -31,10 +30,9 @@ terraform init && terraform plan
    accounts roles* on and assign the realm role `admin` to its service account.
    Under *Client scopes* add `kc-admin-api` as **Default**: since 26.8.2 Keycloak answers the Admin API with 401 without it,
    and an optional scope is not enough.
-2. MongoDB Atlas: a service account of the organization with the role *Organization Project Creator*.
-3. HCP Terraform: create the workspace `lorewyrm` with execution mode *local*.
-4. Mailtrap Sending: verify the sending domain and create an API token with access to it.
-5. GitHub secrets of this repo, and the variable `MAIL_FROM` (sender address on the domain verified in Mailtrap):
+2. HCP Terraform: create the workspace `lorewyrm` with execution mode *local*.
+3. Mailtrap Sending: verify the sending domain and create an API token with access to it.
+4. GitHub secrets of this repo, and the variable `MAIL_FROM` (sender address on the domain verified in Mailtrap):
 
 | Secret | Value |
 |---|---|
@@ -43,8 +41,6 @@ terraform init && terraform plan
 | `CLOUDFLARE_ACCESS_CLIENT_ID` | `terraform output -raw dm_tool_ci_service_token_id` in `infrastructure-as-code/infrastructure` |
 | `CLOUDFLARE_ACCESS_CLIENT_SECRET` | `terraform output -raw dm_tool_ci_service_token_secret` in `infrastructure-as-code/infrastructure` |
 | `KEYCLOAK_TERRAFORM_CLIENT_SECRET` | secret of the client `terraform` |
-| `MONGODB_ATLAS_CLIENT_ID` | client id of the Atlas service account |
-| `MONGODB_ATLAS_CLIENT_SECRET` | client secret of the Atlas service account |
 | `MAILTRAP_API_TOKEN` | Mailtrap Sending API token (SMTP password, user `api`) |
 
 ## Mail

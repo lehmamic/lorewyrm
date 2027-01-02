@@ -36,7 +36,7 @@ public sealed class CompendiumUsage(
             .ToLookup(alias => alias.Id, alias => alias.EntryId, StringComparer.Ordinal);
         var hits = await scanner.ScanAsync(subjectsById.Select(alias => alias.Key).ToHashSet(StringComparer.Ordinal), cancellationToken)
             .ToArrayAsync(cancellationToken);
-        // What a backup brings back still resolves by a replacement or an active layer.
+        // What a backup brings back still resolves by a replacement.
         var objects = hits
             .Where(hit => !hit.IsBackup || !replacements.Values.Any(system => IsReplaced(hit.EntryId, system)))
             .SelectMany(hit => subjectsById[hit.EntryId], (hit, entryId) => hit with { EntryId = entryId })

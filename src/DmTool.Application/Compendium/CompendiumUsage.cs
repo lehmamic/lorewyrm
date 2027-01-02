@@ -29,17 +29,17 @@ public sealed class CompendiumUsage(
             replacements[system.Key] = await lookup.LoadReplacementsAsync(system.Key, plugin: null, cancellationToken);
         }
 
+        // A reference only holds the id, so it keeps nothing while an active layer still brings the entry.
         var subjectsById = entries
+            .Where(entry => entry.IsRemoved)
             .SelectMany(entry => WithFormerIds(entry, replacements[entry.SystemId]))
             .ToLookup(alias => alias.Id, alias => alias.EntryId, StringComparer.Ordinal);
-        var whole = entries.Where(entry => entry.IsRemoved).Select(entry => entry.Id.Value).ToHashSet(StringComparer.Ordinal);
         var hits = await scanner.ScanAsync(subjectsById.Select(alias => alias.Key).ToHashSet(StringComparer.Ordinal), cancellationToken)
             .ToArrayAsync(cancellationToken);
         // What a backup brings back still resolves by a replacement or an active layer.
         var objects = hits
             .Where(hit => !hit.IsBackup || !replacements.Values.Any(system => IsReplaced(hit.EntryId, system)))
             .SelectMany(hit => subjectsById[hit.EntryId], (hit, entryId) => hit with { EntryId = entryId })
-            .Where(hit => !hit.IsBackup || whole.Contains(hit.EntryId))
             .DistinctBy(hit => (hit.EntryId, hit.Place, hit.Kind, hit.Id))
             .ToLookup(hit => hit.EntryId, StringComparer.Ordinal);
 

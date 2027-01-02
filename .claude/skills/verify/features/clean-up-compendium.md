@@ -8,7 +8,8 @@ They delete what nothing uses, choose a replacement for what is used, and clean 
 - `cleanup-lists` lists retired packs, removed layers and removed entries with the number of objects per place.
 - `cleanup-detail` shows the referencing objects by place, with campaign or world.
 - `cleanup-open` opens an object that the administrator may open, and links no other one.
-- `cleanup-delete` deletes what nothing uses, one or all, and `Undo` brings it back.
+- `cleanup-delete` deletes what nothing uses, one or all, and `Undo` brings it back. A retired pack or a removed layer is used only through
+  entries that no active pack has any more.
 - `cleanup-replace` rewrites the references of a used entry to another one, which can then be deleted.
 - `cleanup-plugins` lists the versions of the rule systems and keeps those that campaigns stand on.
 - `cleanup-images` counts the images that nothing shows.
@@ -144,15 +145,15 @@ shot pack
 click link "All removed content"
 click in table "Removed layers" link "Cave Toad"
 see h2 "Cave Toad"
-click in table "NPC stat blocks (1)" link "Whistling Toad"
-see h2 "Whistling Toad"
+gone table "NPC stat blocks (1)"
+see button "Delete"
 goto /admin/cleanup
 click in table "Removed layers" link "Ember Dart"
 see h2 "Ember Dart"
 see text "Removed layer"
 ```
 
-- **Delete and undo.** Only what nothing uses goes. The restore further below proves that undo brought back everything.
+- **Delete and undo.** Only what nothing uses goes. A layer goes even when it is used, as long as another active layer brings its entry. The restore further below proves that undo brought back everything.
 
 ```steps admin
 goto /admin/cleanup
@@ -166,9 +167,9 @@ click button "Undo"
 see button "Delete all unused entries"
 see in table "Removed entries" link "Lamplighter Coat"
 click button "Delete all unused layers"
-see text ="Deleted 2 items"
+see text ="Deleted 3 items"
 gone in table "Removed layers" link "Ember Dart"
-see in table "Removed layers" link "Cave Toad"
+gone in table "Removed layers" link "Cave Toad"
 shot deleted
 click button "Undo"
 see in table "Removed layers" link "Ember Dart"

@@ -272,6 +272,52 @@ public sealed class DeleteRemovedContentTests
     }
 
     [Fact]
+    public async Task ARetiredPackIsUnusedWhenAnActivePackStillHasEveryUsedEntry()
+    {
+        await RetiredPack();
+        Seed(Lamp, Layer() with { RetiredAt = Now }, Layer(Second));
+        Uses(Lamp);
+
+        var row = Assert.Single((await _scenario.ListAsync()).Packs);
+        Assert.Equal((false, 0), (row.IsUsed, row.References.Total));
+        Assert.Empty((await _scenario.ReferencesAsync(packId: Pack))!.References);
+
+        Assert.Equal((1, 0), Counts(await _scenario.DeleteAsync(new ContentToDelete(null, Pack))));
+        Assert.Equal(Second, Assert.Single(_scenario.Entry(Lamp)!.Layers).PackId.Value);
+    }
+
+    [Fact]
+    public async Task ARemovedLayerIsUnusedWhileAnotherLayerBringsItsEntry()
+    {
+        Seed(Lamp, Layer(), Layer(Second, removedAt: Now));
+        Uses(Lamp);
+
+        Assert.False(Assert.Single((await _scenario.ListAsync()).Layers).IsUsed);
+        Assert.Equal((1, 0), Counts(await _scenario.DeleteAsync(new ContentToDelete(Lamp, Second))));
+    }
+
+    [Fact]
+    public async Task ARetiredPackShowsOnlyTheUsedEntriesNoActivePackHasAndIsDeletedOnceTheyAreReplaced()
+    {
+        await RetiredPack(Wick);
+        Seed(Lamp, Layer() with { RetiredAt = Now }, Layer(Second));
+        Seed(Lantern, Layer(Second));
+        Uses(Lamp);
+        Uses(Wick);
+
+        var detail = (await _scenario.ReferencesAsync(packId: Pack))!;
+        Assert.True(detail.IsUsed);
+        Assert.Equal(Wick, Assert.Single(Assert.Single(detail.References).Entries).Id);
+        Assert.Equal((0, 1), Counts(await _scenario.DeleteAsync(new ContentToDelete(null, Pack))));
+
+        await _scenario.ReplaceAsync(Wick, Lantern);
+        await _scenario.Migrations.WorkAsync();
+
+        Assert.Equal((1, 0), Counts(await _scenario.DeleteAsync(new ContentToDelete(null, Pack))));
+        Assert.Null(_scenario.Entry(Wick));
+    }
+
+    [Fact]
     public async Task ARetiredPackThatLostAnEntryCannotBeRestoredUntilTheUndo()
     {
         await RetiredPack(Lamp, Wick);

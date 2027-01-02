@@ -430,6 +430,8 @@ pack has.
     of the same major replaces or whose major no campaign stands on. **Undo** brings it back for 30 minutes through the message, and every deletion
     is in the log of the server.
   - What is still used stays. Choose a replacement and the references are rewritten in the background, as with `replaces`.
+  - A reference holds only the id of an entry. So a retired pack or a removed layer counts as used only through entries that no active pack
+    has any more, and the page lists only those.
   - Before you delete the last version of a major, take back the conversions to the next major that you do not want. A character without a campaign
     whose conversion is taken back later can be viewed but not changed until a version of its major is installed again.
   - The server guards against uploads during a clean up only within one process. Do not clean up while a new version rolls out.

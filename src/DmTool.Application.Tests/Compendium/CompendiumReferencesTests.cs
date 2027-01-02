@@ -77,7 +77,7 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ARemovedLayerHasTheReferencesOfItsEntryAndARemovedEntryIsNoLayer()
+    public async Task ARemovedLayerIsUnusedWhileItsEntryIsActiveAndARemovedEntryIsNoLayer()
     {
         await Import(SecondPackJson());
         var smaller = SamplePackJson("1.1.0");
@@ -88,9 +88,9 @@ public sealed class CompendiumReferencesTests : IAsyncLifetime
         var list = await List();
 
         var layer = Assert.Single(list.Layers);
-        Assert.Equal((Kept, Sample, 1), (layer.EntryId, layer.PackId, layer.References.Statblocks));
+        Assert.Equal((Kept, Sample, 0, false), (layer.EntryId, layer.PackId, layer.References.Total, layer.IsUsed));
         Assert.DoesNotContain(list.Entries, row => row.EntryId == Kept);
-        Assert.Single((await References(Kept, Sample))!.References);
+        Assert.Empty((await References(Kept, Sample))!.References);
         Assert.Null(await References(Kept));
         Assert.Null(await References(Kept, Second));
         Assert.Null(await References(packId: Sample));

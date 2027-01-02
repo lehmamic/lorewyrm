@@ -182,11 +182,26 @@ public sealed class InvitationTests
         _context.Has(new UserFaker().Generate());
         await AcceptAsync(InviteToCampaign(Invitee.ForName("Guest")).Token.Value);
 
-        var known = await new ListKnownPeopleQueryHandler(_context.KnownPeople, _context.Users)
-            .Handle(new ListKnownPeopleQuery(), Token);
+        var known = await ListKnownPeopleAsync();
 
         Assert.Equal([_host.Id.Value], known.Select(person => person.UserId));
     }
+
+    [Fact]
+    public async Task AnAdministratorKnowsEveryoneElse()
+    {
+        var stranger = _context.Has(new UserFaker().Generate());
+        _context.CurrentUser.IsAdministrator.Returns(true);
+
+        var known = await ListKnownPeopleAsync();
+
+        Assert.Equal(
+            new[] { _host, stranger }.Select(user => user.Id.Value).Order(),
+            known.Select(person => person.UserId).Order());
+    }
+
+    private Task<IReadOnlyList<KnownPersonResponse>> ListKnownPeopleAsync() =>
+        new ListKnownPeopleQueryHandler(_context.KnownPeople).Handle(new ListKnownPeopleQuery(), Token).AsTask();
 
     private CampaignInvitation InviteToCampaign(Invitee invitee, CampaignRole role = CampaignRole.Player) =>
         _campaign.Invite(invitee, role, _host.Id, _context.Clock.Now);

@@ -119,6 +119,25 @@ public sealed class CampaignMembershipCommandTests
     }
 
     [Fact]
+    public async Task AnAdministratorInvitesAnyUser()
+    {
+        var stranger = _context.Has(new UserFaker().Generate());
+        _context.CurrentUser.IsAdministrator.Returns(true);
+
+        await InviteAsync(new InviteeData(stranger.Id, null, null));
+
+        Assert.Contains(_campaign.Invitations.Open, invitation => invitation.Invitee.UserId == stranger.Id);
+    }
+
+    [Fact]
+    public async Task AnAdministratorCannotInviteAnUnknownId()
+    {
+        _context.CurrentUser.IsAdministrator.Returns(true);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => InviteAsync(new InviteeData(UserId.New(), null, null)));
+    }
+
+    [Fact]
     public async Task RefusesAnUnclearInvitee()
     {
         await Assert.ThrowsAsync<InvalidInputException>(() => InviteAsync(new InviteeData(null, null, null)));

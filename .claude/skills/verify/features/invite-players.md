@@ -23,7 +23,12 @@ A game master invites a person by email. The person gets a mail with a link, acc
 
 Preconditions: a fresh launch. `player` is no member of `The Dimming Lamps` yet.
 
-- **Known people.** The game master does not know `player` yet. The administrator knows everyone.
+- **Known people.** `player` signs in once and so becomes a user. The game master does not know `player` yet. The administrator knows
+  everyone.
+
+```steps player on web
+signin
+```
 
 ```steps gm
 graphql { knownPeople { displayName } }

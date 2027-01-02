@@ -6,7 +6,7 @@ namespace DmTool.Infrastructure.Tests.RuleEngine;
 
 public sealed class RulePluginContractTests
 {
-    private readonly JintRuleEngine _engine = new(SystemApiFiles.WithTestShims(new RuleEngineOptions()));
+    private readonly JintRuleEngine _engine = new(SystemApiFiles.PatientOptions());
 
     public static TheoryData<string, string> Cases()
     {

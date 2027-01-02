@@ -5,7 +5,7 @@ namespace DmTool.Infrastructure.Tests.RuleEngine;
 
 public sealed class GoldenCaseRunnerTests
 {
-    private readonly GoldenCaseRunner _runner = new(new JintRuleEngine(SystemApiFiles.WithTestShims(new RuleEngineOptions())));
+    private readonly GoldenCaseRunner _runner = new(new JintRuleEngine(SystemApiFiles.PatientOptions()));
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 

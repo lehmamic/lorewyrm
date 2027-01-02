@@ -4,6 +4,7 @@ using DmTool.Application.Abstractions.RuleEngine;
 using DmTool.Domain.RulePlugins;
 using DmTool.Infrastructure;
 using DmTool.Infrastructure.Persistence.RulesContent;
+using DmTool.Infrastructure.RuleEngine;
 using DmTool.IntegrationTests.Persistence;
 using DmTool.Testing;
 using Microsoft.AspNetCore.Authentication;
@@ -22,8 +23,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public static string DndPluginDist { get; } = Path.Combine(SystemsFolder, "dnd-2024", "dist");
 
-    public static string DndPluginApi => JsonNode.Parse(File.ReadAllText(Path.Combine(DndPluginDist, "manifest.json")))!["api"]!
-        .GetValue<string>();
+    public static string DndPluginApi => FromDndManifest("api");
+
+    public static PluginVersion DndPluginVersion => PluginVersion.From(FromDndManifest("version"));
 
     public string DatabaseName { get; init; } = MongoServer.NewDatabaseName();
 
@@ -81,6 +83,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         builder.ConfigureServices(services =>
         {
+            // Why: the time limit counts real time, so a busy runner stops plugins that do nothing wrong
+            services.AddSingleton(new RuleEngineOptions { Timeout = TimeSpan.FromSeconds(30) });
+
             if (!BundlesBringTheirCompendium)
             {
                 LeaveOutBundledCompendium(services);
@@ -108,6 +113,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             });
         });
     }
+
+    private static string FromDndManifest(string property) =>
+        JsonNode.Parse(File.ReadAllText(Path.Combine(DndPluginDist, "manifest.json")))![property]!.GetValue<string>();
 
     private static void LeaveOutBundledCompendium(IServiceCollection services)
     {

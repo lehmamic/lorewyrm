@@ -58,7 +58,7 @@ public sealed class JintRuleEngineCacheTests
     [InlineData("v2-demo", PluginOperation.MigrateStatblock, false)]
     public async Task KnowsWhichOptionalHooksAPluginHas(string id, string hook, bool expected)
     {
-        var engine = new JintRuleEngine(SystemApiFiles.WithTestShims(new RuleEngineOptions()));
+        var engine = new JintRuleEngine(SystemApiFiles.PatientOptions());
 
         Assert.Equal(expected, await engine.HasHookAsync(SystemApiFiles.Bundle(id).Script, hook, Token));
         Assert.Equal(expected, await engine.HasHookAsync(SystemApiFiles.Bundle(id).Script, hook, Token));

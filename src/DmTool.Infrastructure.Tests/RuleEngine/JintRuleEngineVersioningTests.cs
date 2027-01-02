@@ -8,7 +8,7 @@ public sealed class JintRuleEngineVersioningTests
 {
     private static readonly JsonElement Empty = JsonDocument.Parse("{}").RootElement;
 
-    private readonly JintRuleEngine _engine = new(SystemApiFiles.WithTestShims(new RuleEngineOptions()));
+    private readonly JintRuleEngine _engine = new(SystemApiFiles.PatientOptions());
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 

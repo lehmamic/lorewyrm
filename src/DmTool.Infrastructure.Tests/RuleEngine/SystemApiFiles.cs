@@ -27,14 +27,11 @@ internal static class SystemApiFiles
 
     public static string ShimV2 => Read("src/packages/plugin-api/fixtures/shims/shim-v2.js");
 
-    public static RuleEngineOptions WithTestShims(RuleEngineOptions options) =>
+    // Why: the time limit counts real time, so a busy runner stops plugins that do nothing wrong. Statements and memory stay limited.
+    public static RuleEngineOptions PatientOptions() =>
         new()
         {
-            Timeout = options.Timeout,
-            MaxStatements = options.MaxStatements,
-            MemoryLimitBytes = options.MemoryLimitBytes,
-            MaxRecursionDepth = options.MaxRecursionDepth,
-            MaxPreparedPlugins = options.MaxPreparedPlugins,
+            Timeout = TimeSpan.FromSeconds(30),
             AdditionalShims = new Dictionary<int, string> { [2] = ShimV2 },
         };
 

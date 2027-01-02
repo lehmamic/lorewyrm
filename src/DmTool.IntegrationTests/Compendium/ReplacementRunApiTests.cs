@@ -90,6 +90,7 @@ public sealed class ReplacementRunApiTests(ApiFactory factory) : IClassFixture<A
             new { id = run.GetProperty("id").GetString() });
         var reverted = await WaitForRunAsync(administrator, "REVERTED");
 
+        Assert.Empty(await ListOpenItemsAsync(administrator, reverted));
         Assert.Equal(8, reverted.GetProperty("counts").GetProperty("reverted").GetInt32());
         Assert.Equal([Link, Link, Former, Link, Former, Link, Link, Link], await ReadAsync(documents));
     }
@@ -108,12 +109,13 @@ public sealed class ReplacementRunApiTests(ApiFactory factory) : IClassFixture<A
             1, 1, Party.Empty, Rhythm.ByArrangement, Appearance.Default, Now);
         await services.GetRequiredService<ICampaignRepository>().AddAsync(campaign, Token);
 
+        // Why: the run of the installed plugin also rewrites the references of an older character, and then this run skips it
         var state = $$$"""{"systemId":"dnd-2024","level":1,"values":{},"choices":{},"entries":[{"id":"{{{Former}}}"}]}""";
         var character = Character.StartForCampaign(
-            campaign.Id, owner, RuleSystemCatalog.DnD2024, "create", "class", state, PluginVersion.From("1.0.0"), Now);
+            campaign.Id, owner, RuleSystemCatalog.DnD2024, "create", "class", state, ApiFactory.DndPluginVersion, Now);
         await services.GetRequiredService<ICharacterRepository>().AddAsync(character, Token);
 
-        var statblock = Statblock.Create(campaign.Id, "Toad", "{}", Link, PluginVersion.From("1.0.0"), Now, entry);
+        var statblock = Statblock.Create(campaign.Id, "Toad", "{}", Link, ApiFactory.DndPluginVersion, Now, entry);
         statblock.Delete(Now);
         await services.GetRequiredService<IStatblockRepository>().AddAsync(statblock, Token);
 
@@ -175,6 +177,19 @@ public sealed class ReplacementRunApiTests(ApiFactory factory) : IClassFixture<A
         content.Headers.ContentType = new MediaTypeHeaderValue("application/zip");
         using var upload = await administrator.PostAsync("/admin/content-packs", content, Token);
         Assert.True(upload.IsSuccessStatusCode, await upload.Content.ReadAsStringAsync(Token));
+    }
+
+    private static async Task<string[]> ListOpenItemsAsync(HttpClient administrator, JsonElement run)
+    {
+        var detail = await administrator.GraphQLAsync(
+            "query($id: ID!) { migrationRun(id: $id) { items { kind outcome message } } }",
+            new { id = run.GetProperty("id").GetString() });
+
+        return
+        [
+            .. detail.GetProperty("data").GetProperty("migrationRun").GetProperty("items").EnumerateArray()
+                .Select(item => item.GetRawText()),
+        ];
     }
 
     private static async Task<JsonElement> WaitForRunAsync(HttpClient administrator, string status)

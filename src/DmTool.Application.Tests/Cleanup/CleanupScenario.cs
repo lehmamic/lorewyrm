@@ -14,6 +14,7 @@ using DmTool.Application.Migrations;
 using DmTool.Application.Tests.Migrations;
 using DmTool.Domain.Compendium;
 using DmTool.Domain.Images;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 
 namespace DmTool.Application.Tests.Cleanup;
@@ -60,13 +61,16 @@ internal sealed class CleanupScenario
                 Context.Policy)
             .Handle(new GetCompendiumReferencesQuery(entryId, packId, "en"), Token);
 
-    public async Task<CleanupResponse> DeleteAsync(params ContentToDelete[] items) =>
+    public Task<CleanupResponse> DeleteAsync(params ContentToDelete[] items) => DeleteAsync(Context, ContentLog, items);
+
+    public static async Task<CleanupResponse> DeleteAsync(
+        HandlerContext context, ILogger<RemovedContentCleanup> log, params ContentToDelete[] items) =>
         await new DeleteRemovedContentCommandHandler(
-                Context.CompendiumUsage,
+                context.CompendiumUsage,
                 new RemovedContentCleanup(
-                    Context.Compendium, Context.BookContent, Context.ContentPacks, Context.EntryReplacements,
-                    Context.MigrationRunRepository, Context.CleanupJournal, Context.EntryReplacementCatalog, ContentLog),
-                Context.WriteLock, Context.CurrentUser, Context.Policy, Context.Clock)
+                    context.Compendium, context.BookContent, context.ContentPacks, context.EntryReplacements,
+                    context.MigrationRunRepository, context.CleanupJournal, context.EntryReplacementCatalog, log),
+                context.WriteLock, context.CurrentUser, context.Policy, context.Clock)
             .Handle(new DeleteRemovedContentCommand(items), Token);
 
     public Task<CleanupResponse> DeleteEntryAsync(string id) => DeleteAsync(new ContentToDelete(id, null));

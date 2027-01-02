@@ -46,6 +46,7 @@ public sealed class ReplacementRunApiTests(ApiFactory factory) : IClassFixture<A
     public async Task OneRunRewritesEveryCollectionAndAnAdministratorTakesItBack()
     {
         using var administrator = factory.CreateAdministratorClient();
+        await WaitForStartupRunsAsync(administrator);
         var documents = await SeedAsync();
 
         await UploadRenamingPackAsync(administrator);
@@ -175,6 +176,24 @@ public sealed class ReplacementRunApiTests(ApiFactory factory) : IClassFixture<A
         content.Headers.ContentType = new MediaTypeHeaderValue("application/zip");
         using var upload = await administrator.PostAsync("/admin/content-packs", content, Token);
         Assert.True(upload.IsSuccessStatusCode, await upload.Content.ReadAsStringAsync(Token));
+    }
+
+    // The install run of the plugin would also migrate the character of version 1.0.0 and apply the replacement to it.
+    private static async Task WaitForStartupRunsAsync(HttpClient administrator)
+    {
+        for (var attempt = 0; attempt < 60; attempt++)
+        {
+            var runs = (await administrator.GraphQLAsync(Runs)).GetProperty("data").GetProperty("migrationRuns").EnumerateArray().ToArray();
+            if (runs.Any(run => run.GetProperty("trigger").GetString() == "INSTALL" && run.GetProperty("status").GetString() == "COMPLETED")
+                && runs.All(run => run.GetProperty("status").GetString() is not ("PENDING" or "RUNNING")))
+            {
+                return;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(500), Token);
+        }
+
+        throw new TimeoutException("The migration runs of the start did not finish.");
     }
 
     private static async Task<JsonElement> WaitForRunAsync(HttpClient administrator, string status)

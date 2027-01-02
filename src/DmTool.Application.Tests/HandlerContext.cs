@@ -92,8 +92,8 @@ internal sealed class HandlerContext
         Invitations = new InvitationAccess(Campaigns, Worlds, Users, CurrentUser);
         Users.FindByIdsAsync(Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
             .Returns(call => [.. _people.Where(user => call.Arg<IReadOnlyCollection<UserId>>().Contains(user.Id))]);
-        Users.SearchAsync(null, null, 0, int.MaxValue, CancellationToken.None)
-            .ReturnsForAnyArgs(_ => new UserPage([.. _people], _people.Count));
+        Users.SearchAsync(null, null, 0, int.MaxValue, Arg.Any<CancellationToken>())
+            .Returns(_ => new UserPage([.. _people], _people.Count));
     }
 
     public UserId SignedIn { get; set; } = UserId.New();
